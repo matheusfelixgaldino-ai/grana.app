@@ -19,7 +19,7 @@ R$ por dia = (saldo disponível − contas fixas a vencer no mês) ÷ dias resta
 > Você pode gastar hoje
 > **R$ 87,40** /dia
 
-Ele é recalculado a cada lançamento. Se o valor chegar a zero ou ficar negativo, a frase muda para "Você já passou do limite de hoje em…", e assim o aviso não depende só da cor.
+Ele é recalculado a cada lançamento. Se as contas do mês passarem do saldo, o número passa a mostrar quanto falta para fechar o mês ("Faltam R$ 100,00 para fechar o mês"), e assim o aviso não depende só da cor.
 
 ### 🌬️ Régua de fôlego
 

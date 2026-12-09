@@ -105,3 +105,40 @@
 .valor {
   font-variant-numeric: tabular-nums;
 }
+
+/* Número do dia (DESIGN.md › Número do dia) */
+.numero-heroi {
+  font-size: clamp(3.5rem, 15vw, 5.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  font-variation-settings: "opsz" 96, "wdth" 92;
+}
+.numero-rs {
+  font-size: 0.4em;
+  font-weight: 600;
+  vertical-align: top;
+  margin-right: 0.15em;
+  letter-spacing: 0;
+}
+.numero-cent {
+  font-size: 0.5em;
+  font-weight: 600;
+}
+
+/* Régua de fôlego (DESIGN.md › Régua de fôlego) */
+.regua-fill {
+  transform-origin: left center;
+  animation: regua-cresce 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.regua-descoberto {
+  background:
+    repeating-linear-gradient(135deg, var(--apertado-fill) 0 3px, transparent 3px 8px),
+    var(--apertado-tint);
+}
+@keyframes regua-cresce {
+  from { transform: scaleX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .regua-fill { animation: none; transition: none; }
+}
