@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import Inicio from '@/app/page';
+import { AvisoDemo } from '@/components/AvisoDemo';
 import { useGrana } from '@/lib/dados/store';
 import { AJUSTE, ALUGUEL, congelarHoje, gastos, semear } from '../helpers/dados';
 
@@ -18,6 +19,20 @@ describe('Início', () => {
     await userEvent.type(screen.getByLabelText('Saldo atual'), '3.000,00');
     await userEvent.click(screen.getByRole('button', { name: 'Começar' }));
     expect(screen.getByText('Você pode gastar hoje 125 reais por dia')).toBeInTheDocument();
+  });
+
+  it('sem saldo: "ver com dados de exemplo" abre o demo no limite, com aviso para começar de verdade', async () => {
+    semear();
+    render(<><AvisoDemo /><Inicio /></>);
+    expect(screen.queryByText('Você está vendo dados de exemplo')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Ver com dados de exemplo' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Seu fôlego' })).toBeInTheDocument();
+    expect(screen.getByText('No limite')).toBeInTheDocument();
+    expect(screen.getByText('Você está vendo dados de exemplo')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: 'Começar com meus dados' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Quanto você tem hoje?' })).toBeInTheDocument();
+    expect(useGrana.getState().lancamentos).toEqual([]);
+    expect(screen.queryByText('Você está vendo dados de exemplo')).not.toBeInTheDocument();
   });
 
   it('sem saldo: valor inválido não avança', async () => {

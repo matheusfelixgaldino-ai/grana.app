@@ -15,7 +15,7 @@ export default function Lancamentos() {
   const hidratado = useHidratado();
   if (!hidratado) {
     return (
-      <main aria-busy="true" className="mx-auto w-full max-w-[480px] px-6 pb-28 pt-8">
+      <main aria-busy="true" className="mx-auto w-full max-w-[480px] px-6 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-8">
         <p className="sr-only">Carregando…</p>
       </main>
     );
@@ -61,7 +61,7 @@ function Conteudo() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-[480px] flex-col gap-8 px-6 pb-28 pt-8">
+    <main className="mx-auto flex w-full max-w-[480px] flex-col gap-8 px-6 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-8">
       <h1 className={tituloTela}>Lançamentos</h1>
 
       <form onSubmit={salvar} noValidate className={`${cartao} flex flex-col gap-5`}>

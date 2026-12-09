@@ -14,3 +14,6 @@ Thumbs.db
 next-env.d.ts
 .vercel
 *.pem
+
+# ferramenta local de dev (cenários forçados)
+public/_seed.html

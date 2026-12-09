@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { AvisoDemo } from "@/components/AvisoDemo";
 import { DesfazerProvider } from "@/components/Desfazer";
 import { NavBar } from "@/components/NavBar";
 import "./globals.css";
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-fundo text-texto font-sans">
         <DesfazerProvider>
+          <AvisoDemo />
           {children}
           <NavBar />
         </DesfazerProvider>

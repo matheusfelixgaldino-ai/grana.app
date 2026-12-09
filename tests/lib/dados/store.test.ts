@@ -1,7 +1,7 @@
 import { beforeEach, describe, it, expect } from 'vitest';
 import { useGrana } from '@/lib/dados/store';
 
-const VAZIO = { ajuste: null, contas: [], lancamentos: [] };
+const VAZIO = { ajuste: null, contas: [], lancamentos: [], demo: false };
 
 beforeEach(() => {
   useGrana.setState(VAZIO);
@@ -87,5 +87,23 @@ describe('useGrana', () => {
     useGrana.getState().restaurarConta(conta);
     expect(useGrana.getState().contas).toEqual([conta]);
   });
-});
+  it('carregarDemo preenche saldo, contas e lançamentos e liga o modo demo', () => {
+    useGrana.getState().carregarDemo();
+    const s = useGrana.getState();
+    expect(s.demo).toBe(true);
+    expect(s.ajuste).not.toBeNull();
+    expect(s.contas.length).toBeGreaterThan(0);
+    expect(s.lancamentos.length).toBeGreaterThan(10);
+  });
 
+  it('apagarTudo volta ao estado inicial e desliga o modo demo', () => {
+    useGrana.getState().carregarDemo();
+    useGrana.getState().apagarTudo();
+    expect(useGrana.getState()).toMatchObject(VAZIO);
+  });
+
+  it('persiste o modo demo', () => {
+    useGrana.getState().carregarDemo();
+    expect(JSON.parse(localStorage.getItem('grana:v1')!).state.demo).toBe(true);
+  });
+});

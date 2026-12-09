@@ -2,7 +2,8 @@
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { DataISO } from '@/lib/datas';
+import { hojeLocal, type DataISO } from '@/lib/datas';
+import { gerarDemo } from './demo';
 import type { AjusteSaldo, ContaFixa, Lancamento } from '@/lib/folego/tipos';
 
 export type NovoLancamentoStore = Omit<Lancamento, 'id' | 'criadoEm'>;
@@ -11,6 +12,8 @@ interface EstadoGrana {
   ajuste: AjusteSaldo | null;
   contas: ContaFixa[];
   lancamentos: Lancamento[];
+  /** Dados de exemplo carregados ("ver com dados de exemplo"). */
+  demo: boolean;
   definirSaldo(valor: number): void;
   adicionarLancamento(l: NovoLancamentoStore): void;
   adicionarLancamentos(ls: NovoLancamentoStore[]): void;
@@ -21,6 +24,9 @@ interface EstadoGrana {
   removerConta(id: string): void;
   restaurarConta(c: ContaFixa): void;
   marcarContaPaga(contaId: string, hoje: DataISO): void;
+  carregarDemo(): void;
+  /** Apaga tudo do aparelho e volta à primeira tela. */
+  apagarTudo(): void;
 }
 
 const agora = () => new Date().toISOString();
@@ -33,6 +39,7 @@ export const useGrana = create<EstadoGrana>()(
       ajuste: null,
       contas: [],
       lancamentos: [],
+      demo: false,
       definirSaldo: (valor) => set({ ajuste: { valor, definidoEm: agora() } }),
       adicionarLancamento: (l) => set((s) => ({ lancamentos: [...s.lancamentos, novo(l)] })),
       adicionarLancamentos: (ls) => set((s) => ({ lancamentos: [...s.lancamentos, ...ls.map(novo)] })),
@@ -53,11 +60,13 @@ export const useGrana = create<EstadoGrana>()(
           contaFixaId: conta.id,
         });
       },
+      carregarDemo: () => set({ ...gerarDemo(hojeLocal(), new Date()), demo: true }),
+      apagarTudo: () => set({ ajuste: null, contas: [], lancamentos: [], demo: false }),
     }),
     {
       name: 'grana:v1',
       version: 1,
-      partialize: ({ ajuste, contas, lancamentos }) => ({ ajuste, contas, lancamentos }),
+      partialize: ({ ajuste, contas, lancamentos, demo }) => ({ ajuste, contas, lancamentos, demo }),
     },
   ),
 );

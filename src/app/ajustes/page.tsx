@@ -14,13 +14,13 @@ export default function Ajustes() {
   const hidratado = useHidratado();
   if (!hidratado) {
     return (
-      <main aria-busy="true" className="mx-auto w-full max-w-[480px] px-6 pb-28 pt-8">
+      <main aria-busy="true" className="mx-auto w-full max-w-[480px] px-6 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-8">
         <p className="sr-only">Carregando…</p>
       </main>
     );
   }
   return (
-    <main className="mx-auto flex w-full max-w-[480px] flex-col gap-10 px-6 pb-28 pt-8">
+    <main className="mx-auto flex w-full max-w-[480px] flex-col gap-10 px-6 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-8">
       <h1 className={tituloTela}>Ajustes</h1>
       <SecaoSaldo />
       <SecaoContas />
@@ -126,12 +126,13 @@ function SecaoContas() {
         </ul>
       )}
       <form onSubmit={enviar} noValidate className={`${cartao} flex flex-col gap-5`}>
-        <Campo id="conta-descricao" label="Descrição" value={descricao} erro={erros.descricao} onChange={(e) => setDescricao(e.target.value)} />
+        <Campo id="conta-descricao" label="Descrição" value={descricao} erro={erros.descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Aluguel, internet, academia…" />
         <CampoValor id="conta-valor" label="Valor" valor={valor} erro={erros.valor} onChange={(t) => setValor(t)} />
         <Campo
           id="conta-dia"
           label="Dia do vencimento"
           inputMode="numeric"
+          placeholder="Ex.: 10"
           value={dia}
           erro={erros.dia}
           onChange={(e) => setDia(e.target.value)}

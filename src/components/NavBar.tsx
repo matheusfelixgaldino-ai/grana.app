@@ -18,7 +18,7 @@ export function NavBar() {
       aria-label="Principal"
       className="fixed inset-x-0 bottom-0 z-10 border-t border-linha bg-superficie pb-[env(safe-area-inset-bottom)]"
     >
-      <ul className="mx-auto flex h-16 max-w-[480px] items-stretch justify-around">
+      <ul className="mx-auto flex min-h-[4.25rem] max-w-[480px] items-stretch justify-around">
         {DESTINOS.map(({ href, rotulo, Icone }) => {
           const ativo = atual === href;
           return (
@@ -26,7 +26,7 @@ export function NavBar() {
               <Link
                 href={href}
                 aria-current={ativo ? 'page' : undefined}
-                className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[0.8125rem] font-semibold ${
+                className={`flex flex-1 flex-col items-center justify-center gap-1 py-2 text-[0.8125rem] leading-tight font-semibold ${
                   ativo ? 'text-secundario-texto' : 'text-texto-suave'
                 }`}
               >

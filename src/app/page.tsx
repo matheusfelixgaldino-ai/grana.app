@@ -30,7 +30,7 @@ export default function Inicio() {
 
   if (!hidratado) {
     return (
-      <main aria-busy="true" className="mx-auto w-full max-w-[480px] px-6 pb-28 pt-8">
+      <main aria-busy="true" className="mx-auto w-full max-w-[480px] px-6 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-8">
         <p className="sr-only">Carregando…</p>
       </main>
     );
@@ -40,6 +40,7 @@ export default function Inicio() {
 
 function PrimeiroSaldo() {
   const definirSaldo = useGrana((s) => s.definirSaldo);
+  const carregarDemo = useGrana((s) => s.carregarDemo);
   const [texto, setTexto] = useState('');
   const [erro, setErro] = useState<string | null>(null);
 
@@ -51,7 +52,7 @@ function PrimeiroSaldo() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-[480px] flex-col gap-8 px-6 pb-28 pt-10">
+    <main className="mx-auto flex w-full max-w-[480px] flex-col gap-8 px-6 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-10">
       <div className="flex flex-col gap-3">
         <h1 className={tituloTela}>Quanto você tem hoje?</h1>
         <p className="text-texto-suave">
@@ -64,6 +65,12 @@ function PrimeiroSaldo() {
           Começar
         </button>
       </form>
+      <div className="flex flex-col items-center gap-1 text-center">
+        <p className="text-sm text-texto-suave">Quer ver como funciona antes?</p>
+        <button type="button" onClick={carregarDemo} className={botaoFantasma}>
+          Ver com dados de exemplo
+        </button>
+      </div>
     </main>
   );
 }
@@ -75,7 +82,7 @@ function Folego() {
   const pendentes = contasPendentes(contas, lancamentos, hoje);
 
   return (
-    <main className="mx-auto flex w-full max-w-[480px] flex-col gap-8 px-6 pb-28 pt-8">
+    <main className="mx-auto flex w-full max-w-[480px] flex-col gap-8 px-6 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-8">
       <h1 className={tituloTela}>Seu fôlego</h1>
 
       <NumeroDoDia resumo={r} />
