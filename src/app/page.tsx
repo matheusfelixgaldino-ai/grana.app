@@ -10,7 +10,8 @@ import { SeloEstado } from '@/components/SeloEstado';
 import { botaoFantasma, botaoPrimario, cartao, tituloSecao, tituloTela } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { useHidratado } from '@/lib/dados/useHidratado';
-import { hojeLocal, ultimoDiaDoMes } from '@/lib/datas';
+import { ultimoDiaDoMes } from '@/lib/datas';
+import { useHoje } from '@/lib/dados/useHoje';
 import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
 import { calcularFolego, contasPendentes } from '@/lib/folego/calculo';
 import type { ResumoFolego } from '@/lib/folego/tipos';
@@ -77,7 +78,7 @@ function PrimeiroSaldo() {
 
 function Folego() {
   const { ajuste, contas, lancamentos, marcarContaPaga } = useGrana();
-  const hoje = hojeLocal();
+  const hoje = useHoje();
   const r = calcularFolego({ ajuste: ajuste!, contas, lancamentos, hoje });
   const pendentes = contasPendentes(contas, lancamentos, hoje);
 

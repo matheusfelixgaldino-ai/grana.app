@@ -9,6 +9,17 @@ interface Oferta {
   id: number;
   mensagem: string;
   desfazer(): void;
+  /** A remoção veio do teclado: o botão removido sumiu, então o foco vai para o Desfazer. */
+  focar: boolean;
+}
+
+/** Ao fechar o aviso com o foco dentro dele, devolve o foco ao título da tela (não ao <body>). */
+function devolverFoco(aviso: HTMLElement | null) {
+  if (!aviso?.contains(document.activeElement)) return;
+  const titulo = document.querySelector<HTMLElement>('main h1');
+  if (!titulo) return;
+  titulo.tabIndex = -1;
+  titulo.focus();
 }
 
 const Contexto = createContext<((mensagem: string, desfazer: () => void) => void) | null>(null);
@@ -24,23 +35,48 @@ export function DesfazerProvider({ children }: { children: ReactNode }) {
   const [oferta, setOferta] = useState<Oferta | null>(null);
   const [pausado, setPausado] = useState(false);
   const seq = useRef(0);
+  const viaTeclado = useRef(false);
+  const aviso = useRef<HTMLDivElement>(null);
+  const botao = useRef<HTMLButtonElement>(null);
+
+  // Última forma de interação: teclado ou ponteiro.
+  useEffect(() => {
+    const teclado = () => (viaTeclado.current = true);
+    const ponteiro = () => (viaTeclado.current = false);
+    document.addEventListener('keydown', teclado, true);
+    document.addEventListener('pointerdown', ponteiro, true);
+    return () => {
+      document.removeEventListener('keydown', teclado, true);
+      document.removeEventListener('pointerdown', ponteiro, true);
+    };
+  }, []);
 
   const oferecer = useCallback((mensagem: string, desfazer: () => void) => {
     seq.current += 1;
     setPausado(false);
-    setOferta({ id: seq.current, mensagem, desfazer });
+    setOferta({ id: seq.current, mensagem, desfazer, focar: viaTeclado.current });
+  }, []);
+
+  const fechar = useCallback(() => {
+    devolverFoco(aviso.current);
+    setOferta(null);
   }, []);
 
   useEffect(() => {
+    if (oferta?.focar) botao.current?.focus();
+  }, [oferta]);
+
+  useEffect(() => {
     if (!oferta || pausado) return;
-    const t = setTimeout(() => setOferta(null), DURACAO_DESFAZER_MS);
+    const t = setTimeout(fechar, DURACAO_DESFAZER_MS);
     return () => clearTimeout(t);
-  }, [oferta, pausado]);
+  }, [oferta, pausado, fechar]);
 
   return (
     <Contexto.Provider value={oferecer}>
       {children}
       <div
+        ref={aviso}
         role="status"
         aria-label="Aviso"
         className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 flex justify-center px-4"
@@ -56,10 +92,11 @@ export function DesfazerProvider({ children }: { children: ReactNode }) {
           >
             <span className="min-w-0 truncate">{oferta.mensagem}</span>
             <button
+              ref={botao}
               type="button"
               onClick={() => {
                 oferta.desfazer();
-                setOferta(null);
+                fechar();
               }}
               className="min-h-12 shrink-0 rounded-full px-4 font-semibold underline-offset-4 hover:underline"
             >

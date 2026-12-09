@@ -17,10 +17,16 @@ interface EstadoGrana {
   definirSaldo(valor: number): void;
   adicionarLancamento(l: NovoLancamentoStore): void;
   adicionarLancamentos(ls: NovoLancamentoStore[]): void;
+  /**
+   * Importa histórico (CSV). Se já há saldo informado, os lançamentos entram como anteriores a ele:
+   * alimentam o ritmo, mas não saem do saldo de novo.
+   */
+  importarLancamentos(ls: NovoLancamentoStore[]): void;
   removerLancamento(id: string): void;
   /** Desfaz uma remoção: devolve o lançamento como era (mesmo id e criadoEm). */
   restaurarLancamento(l: Lancamento): void;
-  adicionarConta(c: Omit<ContaFixa, 'id'>): void;
+  /** `pagaEm`: a conta já foi paga este mês, antes do saldo informado (não sai do saldo de novo). */
+  adicionarConta(c: Omit<ContaFixa, 'id'>, opcoes?: { pagaEm?: DataISO }): void;
   removerConta(id: string): void;
   restaurarConta(c: ContaFixa): void;
   marcarContaPaga(contaId: string, hoje: DataISO): void;
@@ -30,7 +36,10 @@ interface EstadoGrana {
 }
 
 const agora = () => new Date().toISOString();
-const novo = (l: NovoLancamentoStore): Lancamento => ({ ...l, id: crypto.randomUUID(), criadoEm: agora() });
+const novo = (l: NovoLancamentoStore, criadoEm = agora()): Lancamento => ({ ...l, id: crypto.randomUUID(), criadoEm });
+/** Instante logo antes do saldo informado: o que já estava refletido no valor digitado. */
+const antesDoAjuste = (ajuste: AjusteSaldo | null) =>
+  ajuste ? new Date(Date.parse(ajuste.definidoEm) - 1).toISOString() : agora();
 
 /** Dados do usuário, só no aparelho (PRODUCT.md › Product Principles 5). */
 export const useGrana = create<EstadoGrana>()(
@@ -42,11 +51,23 @@ export const useGrana = create<EstadoGrana>()(
       demo: false,
       definirSaldo: (valor) => set({ ajuste: { valor, definidoEm: agora() } }),
       adicionarLancamento: (l) => set((s) => ({ lancamentos: [...s.lancamentos, novo(l)] })),
-      adicionarLancamentos: (ls) => set((s) => ({ lancamentos: [...s.lancamentos, ...ls.map(novo)] })),
+      adicionarLancamentos: (ls) => set((s) => ({ lancamentos: [...s.lancamentos, ...ls.map((l) => novo(l))] })),
+      importarLancamentos: (ls) =>
+        set((s) => {
+          const criadoEm = antesDoAjuste(s.ajuste);
+          return { lancamentos: [...s.lancamentos, ...ls.map((l) => novo(l, criadoEm))] };
+        }),
       removerLancamento: (id) => set((s) => ({ lancamentos: s.lancamentos.filter((l) => l.id !== id) })),
       restaurarLancamento: (l) =>
         set((s) => (s.lancamentos.some((x) => x.id === l.id) ? s : { lancamentos: [...s.lancamentos, l] })),
-      adicionarConta: (c) => set((s) => ({ contas: [...s.contas, { ...c, id: crypto.randomUUID() }] })),
+      adicionarConta: (c, opcoes) =>
+        set((s) => {
+          const conta = { ...c, id: crypto.randomUUID() };
+          const pagamento = opcoes?.pagaEm
+            ? [novo({ tipo: 'gasto', valor: c.valor, data: opcoes.pagaEm, descricao: c.descricao, contaFixaId: conta.id }, antesDoAjuste(s.ajuste))]
+            : [];
+          return { contas: [...s.contas, conta], lancamentos: [...s.lancamentos, ...pagamento] };
+        }),
       removerConta: (id) => set((s) => ({ contas: s.contas.filter((c) => c.id !== id) })),
       restaurarConta: (c) => set((s) => (s.contas.some((x) => x.id === c.id) ? s : { contas: [...s.contas, c] })),
       marcarContaPaga: (contaId, hoje) => {

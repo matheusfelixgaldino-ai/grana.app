@@ -7,7 +7,8 @@ import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { botaoPrimario, cartao, tituloSecao, tituloTela } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { useHidratado } from '@/lib/dados/useHidratado';
-import { formatarDataCurta, hojeLocal } from '@/lib/datas';
+import { formatarDataCurta } from '@/lib/datas';
+import { useHoje } from '@/lib/dados/useHoje';
 import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
 import type { Lancamento } from '@/lib/folego/tipos';
 
@@ -32,7 +33,14 @@ function Conteudo() {
   const [tipo, setTipo] = useState<Lancamento['tipo']>('gasto');
   const [valor, setValor] = useState('');
   const [descricao, setDescricao] = useState('');
-  const [data, setData] = useState(hojeLocal);
+  const hoje = useHoje();
+  const [data, setData] = useState(hoje);
+  // Virada do dia com o app aberto: a data que ainda era "hoje" acompanha; uma data escolhida fica.
+  const [hojeAnterior, setHojeAnterior] = useState(hoje);
+  if (hoje !== hojeAnterior) {
+    setHojeAnterior(hoje);
+    if (data === hojeAnterior) setData(hoje);
+  }
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState('');
 
@@ -81,7 +89,7 @@ function Conteudo() {
         </fieldset>
         <CampoValor id="valor" label="Valor" valor={valor} erro={erro} onChange={(t) => { setValor(t); setErro(null); }} />
         <Campo id="descricao" label="Descrição" value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Mercado, ônibus, bico…" />
-        <Campo id="data" label="Data" type="date" value={data} onChange={(e) => setData(e.target.value || hojeLocal())} />
+        <Campo id="data" label="Data" type="date" value={data} onChange={(e) => setData(e.target.value || hoje)} />
         <button type="submit" className={botaoPrimario}>
           Salvar
         </button>

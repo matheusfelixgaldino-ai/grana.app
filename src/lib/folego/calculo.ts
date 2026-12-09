@@ -32,11 +32,13 @@ export function ritmoDiario(
   return total / janelaDias;
 }
 
-/** Gastos variáveis com data de hoje que já saíram do saldo (registrados depois do ajuste). */
-export function gastoDeHoje(ajuste: AjusteSaldo, lancamentos: Lancamento[], hoje: DataISO): number {
-  const desde = Date.parse(ajuste.definidoEm);
+/**
+ * Gastos variáveis com data de hoje. Todos já saíram do saldo: os registrados depois do ajuste
+ * foram descontados dele, e os anteriores já estavam fora do valor informado.
+ */
+export function gastoDeHoje(lancamentos: Lancamento[], hoje: DataISO): number {
   return lancamentos
-    .filter((l) => l.tipo === 'gasto' && !l.contaFixaId && l.data === hoje && Date.parse(l.criadoEm) > desde)
+    .filter((l) => l.tipo === 'gasto' && !l.contaFixaId && l.data === hoje)
     .reduce((s, l) => s + l.valor, 0);
 }
 
@@ -62,7 +64,7 @@ export function calcularFolego(
   else diasCobertos = disponivel / ritmo;
 
   const cobertura = diasCobertos === null ? null : diasCobertos / diasRestantes;
-  const gastoHoje = gastoDeHoje(e.ajuste, e.lancamentos, e.hoje);
+  const gastoHoje = gastoDeHoje(e.lancamentos, e.hoje);
   const cotaDoDia = Math.floor((disponivel + gastoHoje) / diasRestantes);
 
   return {

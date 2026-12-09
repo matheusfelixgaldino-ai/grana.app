@@ -14,6 +14,25 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('Lançamentos', () => {
+  it('virada do dia com o app aberto: a data do formulário vira o novo hoje', () => {
+    render(<Lancamentos />);
+    act(() => {
+      vi.setSystemTime(new Date('2026-12-09T07:00:00-03:00'));
+      window.dispatchEvent(new Event('focus'));
+    });
+    expect(screen.getByLabelText('Data')).toHaveValue('2026-12-09');
+  });
+
+  it('virada do dia: data escolhida pela pessoa não é trocada', () => {
+    render(<Lancamentos />);
+    fireEvent.change(screen.getByLabelText('Data'), { target: { value: '2026-12-01' } });
+    act(() => {
+      vi.setSystemTime(new Date('2026-12-09T07:00:00-03:00'));
+      window.dispatchEvent(new Event('focus'));
+    });
+    expect(screen.getByLabelText('Data')).toHaveValue('2026-12-01');
+  });
+
   it('formulário com tipo, valor, descrição e data de hoje', async () => {
     const { container } = render(<Lancamentos />);
     expect(screen.getByRole('radio', { name: 'Gasto' })).toBeChecked();
@@ -77,6 +96,25 @@ describe('Lançamentos', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
     expect(useGrana.getState().lancamentos).toEqual([cafe]);
     expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull();
+  });
+
+  it('remover pelo teclado leva o foco ao Desfazer; desfazer devolve o foco à tela', async () => {
+    const cafe = { id: 'a', tipo: 'gasto' as const, valor: 1000, data: '2026-12-01', descricao: 'Café', criadoEm: AJUSTE.definidoEm };
+    semear({ ajuste: AJUSTE, lancamentos: [cafe] });
+    render(<Lancamentos />);
+    screen.getByRole('button', { name: 'Remover Café' }).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Desfazer' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    expect(useGrana.getState().lancamentos).toEqual([cafe]);
+    expect(screen.getByRole('heading', { level: 1, name: 'Lançamentos' })).toHaveFocus();
+  });
+
+  it('remover com o mouse não rouba o foco (o aviso continua sumindo sozinho)', async () => {
+    semear({ ajuste: AJUSTE, lancamentos: [{ id: 'a', tipo: 'gasto', valor: 1000, data: '2026-12-01', descricao: 'Café', criadoEm: AJUSTE.definidoEm }] });
+    render(<Lancamentos />);
+    await userEvent.click(screen.getByRole('button', { name: 'Remover Café' }));
+    expect(screen.getByRole('button', { name: 'Desfazer' })).not.toHaveFocus();
   });
 
   it('o aviso some depois de 6 segundos e a remoção fica', async () => {

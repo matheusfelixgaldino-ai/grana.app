@@ -120,11 +120,13 @@ describe('cota do dia', () => {
     expect(r.restanteHoje).toBe(8541);
   });
 
-  it('gasto de hoje registrado antes do saldo informado não conta duas vezes', () => {
+  it('gasto de hoje registrado antes de atualizar o saldo: já saiu do saldo e conta no gasto de hoje', () => {
+    // O saldo informado já não tem os R$ 50; somá-los de volta dá o dinheiro do começo do dia.
     const r = calcularFolego({ ...base, lancamentos: [gasto(HOJE, 5000)] }); // criadoEm antes do ajuste
     expect(r.disponivel).toBe(210000);
-    expect(r.gastoHoje).toBe(0);
-    expect(r.cotaDoDia).toBe(8750);
+    expect(r.gastoHoje).toBe(5000);
+    expect(r.cotaDoDia).toBe(8958); // floor(215000 / 24)
+    expect(r.restanteHoje).toBe(3958);
   });
 
   it('conta fixa paga hoje e entradas não entram no gasto de hoje', () => {

@@ -5,6 +5,7 @@ import { axe } from 'vitest-axe';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import Ajustes from '@/app/ajustes/page';
 import { useGrana } from '@/lib/dados/store';
+import { contasPendentes, saldoAtual } from '@/lib/folego/calculo';
 import { AJUSTE, ALUGUEL, congelarHoje, semear } from '../helpers/dados';
 
 beforeEach(() => {
@@ -41,6 +42,23 @@ describe('Ajustes', () => {
     expect(item).toHaveTextContent('Internet');
     expect(item).toHaveTextContent('dia 15');
     expect(item).toHaveTextContent('R$ 99,90');
+  });
+
+  it('conta que já venceu este mês: "Já paguei este mês" registra o pagamento sem tirar do saldo', async () => {
+    render(<Ajustes />);
+    const secao = screen.getByRole('region', { name: 'Contas fixas' });
+    await userEvent.type(within(secao).getByLabelText('Dia do vencimento'), '15');
+    expect(within(secao).queryByRole('checkbox', { name: 'Já paguei este mês' })).not.toBeInTheDocument();
+    await userEvent.type(within(secao).getByLabelText('Descrição'), 'Aluguel');
+    await userEvent.type(within(secao).getByLabelText('Valor'), '900,00');
+    await userEvent.clear(within(secao).getByLabelText('Dia do vencimento'));
+    await userEvent.type(within(secao).getByLabelText('Dia do vencimento'), '5');
+    await userEvent.click(within(secao).getByRole('checkbox', { name: 'Já paguei este mês' }));
+    await userEvent.click(within(secao).getByRole('button', { name: 'Adicionar conta' }));
+    const { ajuste, contas, lancamentos } = useGrana.getState();
+    expect(contasPendentes(contas, lancamentos, '2026-12-08')).toEqual([]);
+    expect(saldoAtual(ajuste!, lancamentos)).toBe(300000);
+    expect(lancamentos[0]).toMatchObject({ data: '2026-12-05', contaFixaId: contas[0].id });
   });
 
   it.each(['0', '32'])('dia do vencimento %s é inválido', async (dia) => {

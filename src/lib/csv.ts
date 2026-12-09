@@ -29,6 +29,15 @@ export function exportarCSV(lancamentos: Lancamento[]): string {
   return `${BOM}${COLUNAS.join(';')}\r\n${corpo}`;
 }
 
+/** Bytes do arquivo → texto. Tenta UTF-8; se não for válido, lê como Windows-1252 (Excel em português). */
+export function decodificarCSV(bytes: ArrayBuffer): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
 const normalizar = (s: string) =>
   s.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -48,7 +57,8 @@ function lerData(texto: string): string | null {
 
 /**
  * Lê um CSV v1. `linha` nos erros é a linha do arquivo (o cabeçalho é a linha 1).
- * Duplicada: mesma chave data|tipo|valor|descrição já em `existentes` ou antes no arquivo.
+ * Duplicada, por contagem: se o arquivo tem N linhas com a chave data|tipo|valor|descrição e o aparelho
+ * já tem M, entram max(0, N − M). Duas compras iguais no mesmo dia (ida e volta de ônibus) são reais.
  */
 export function importarCSV(texto: string, existentes: Lancamento[]): ResultadoImportacao {
   const limpo = texto.replace(/^﻿/, '');
@@ -68,7 +78,9 @@ export function importarCSV(texto: string, existentes: Lancamento[]): ResultadoI
     if (l.trim() !== '') numeros.push(i + 1);
   });
 
-  const vistas = new Set(existentes.map((l) => chave(l)));
+  // Quantas de cada chave o aparelho já tem; cada linha igual do arquivo consome uma.
+  const jaExistem = new Map<string, number>();
+  for (const l of existentes) jaExistem.set(chave(l), (jaExistem.get(chave(l)) ?? 0) + 1);
   const resultado: ResultadoImportacao = { validas: [], erros: [], duplicadas: 0 };
 
   data.slice(1).forEach((campos, i) => {
@@ -86,11 +98,12 @@ export function importarCSV(texto: string, existentes: Lancamento[]): ResultadoI
 
     const novo: NovoLancamento = { data, tipo, valor, descricao: descricao.trim() };
     const k = chave(novo);
-    if (vistas.has(k)) {
+    const restantes = jaExistem.get(k) ?? 0;
+    if (restantes > 0) {
+      jaExistem.set(k, restantes - 1);
       resultado.duplicadas++;
       return;
     }
-    vistas.add(k);
     resultado.validas.push(novo);
   });
 

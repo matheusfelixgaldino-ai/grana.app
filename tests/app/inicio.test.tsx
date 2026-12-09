@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import { renderNoApp as render } from '../helpers/render';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
@@ -35,6 +35,17 @@ describe('Início', () => {
     expect(screen.queryByText('Você está vendo dados de exemplo')).not.toBeInTheDocument();
   });
 
+  it('virada do dia com o app aberto: ao voltar para o app, o número é recalculado', () => {
+    semear({ ajuste: AJUSTE });
+    render(<Inicio />);
+    expect(screen.getByText('Você pode gastar hoje 125 reais por dia')).toBeInTheDocument();
+    act(() => {
+      vi.setSystemTime(new Date('2026-12-09T07:00:00-03:00'));
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(screen.getByText('Você pode gastar hoje 130 reais e 43 centavos por dia')).toBeInTheDocument();
+  });
+
   it('sem saldo: valor inválido não avança', async () => {
     semear();
     render(<Inicio />);
@@ -47,7 +58,7 @@ describe('Início', () => {
   it('apertado: número, régua, selo, frase, aviso e contas do mês', async () => {
     semear({ ajuste: AJUSTE, contas: [ALUGUEL], lancamentos: gastos(300000, 10) });
     const { container } = render(<Inicio />);
-    expect(screen.getByText('Você pode gastar hoje 87 reais e 50 centavos por dia')).toBeInTheDocument();
+    expect(screen.getByText('Você passou da cota de hoje em 200 reais')).toBeInTheDocument(); // cota floor((210000 + 30000) / 24) = 100 reais; 300 já gastos hoje
     expect(screen.getByRole('meter', { name: 'Régua de fôlego' })).toBeInTheDocument();
     expect(screen.getByText('Apertado')).toBeInTheDocument();
     expect(screen.getByText('No ritmo atual, o dinheiro acaba 3 dias antes do fim do mês.')).toBeInTheDocument();
@@ -67,7 +78,7 @@ describe('Início', () => {
     const contas = screen.getByRole('region', { name: 'Ainda vence este mês' });
     expect(within(contas).queryByText('Aluguel')).toBeNull();
     expect(within(contas).getByText('Nenhuma conta pendente este mês.')).toBeInTheDocument();
-    expect(screen.getByText('Você pode gastar hoje 87 reais e 50 centavos por dia')).toBeInTheDocument();
+    expect(screen.getByText('Você passou da cota de hoje em 200 reais')).toBeInTheDocument(); // cota floor((210000 + 30000) / 24) = 100 reais; 300 já gastos hoje
   });
 
   it('sem histórico: convite em vez de estado', () => {

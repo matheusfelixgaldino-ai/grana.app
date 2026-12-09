@@ -1,5 +1,6 @@
 import { beforeEach, describe, it, expect } from 'vitest';
 import { useGrana } from '@/lib/dados/store';
+import { contasPendentes, saldoAtual } from '@/lib/folego/calculo';
 
 const VAZIO = { ajuste: null, contas: [], lancamentos: [], demo: false };
 
@@ -105,5 +106,24 @@ describe('useGrana', () => {
   it('persiste o modo demo', () => {
     useGrana.getState().carregarDemo();
     expect(JSON.parse(localStorage.getItem('grana:v1')!).state.demo).toBe(true);
+  });
+  it('importarLancamentos depois do saldo: o histórico não sai do saldo de novo', () => {
+    useGrana.getState().definirSaldo(150000);
+    useGrana.getState().importarLancamentos([
+      { tipo: 'gasto', valor: 40000, data: '2026-11-20', descricao: 'Mercado' },
+      { tipo: 'entrada', valor: 100000, data: '2026-11-05', descricao: 'Salário' },
+    ]);
+    const { ajuste, lancamentos } = useGrana.getState();
+    expect(lancamentos).toHaveLength(2);
+    expect(saldoAtual(ajuste!, lancamentos)).toBe(150000);
+  });
+
+  it('adicionarConta já paga este mês: registra o pagamento sem tirar de novo do saldo', () => {
+    useGrana.getState().definirSaldo(150000);
+    useGrana.getState().adicionarConta({ descricao: 'Aluguel', valor: 90000, diaVencimento: 5 }, { pagaEm: '2026-12-05' });
+    const { ajuste, contas, lancamentos } = useGrana.getState();
+    expect(contasPendentes(contas, lancamentos, '2026-12-08')).toEqual([]);
+    expect(saldoAtual(ajuste!, lancamentos)).toBe(150000);
+    expect(lancamentos[0]).toMatchObject({ contaFixaId: contas[0].id, data: '2026-12-05', valor: 90000 });
   });
 });

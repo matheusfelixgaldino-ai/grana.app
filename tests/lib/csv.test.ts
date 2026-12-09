@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { exportarCSV, importarCSV } from '@/lib/csv';
+import { decodificarCSV, exportarCSV, importarCSV } from '@/lib/csv';
 import type { Lancamento } from '@/lib/folego/tipos';
 
 const BOM = '﻿';
@@ -79,10 +79,17 @@ describe('importarCSV', () => {
     expect(r.duplicadas).toBe(1);
   });
 
-  it('conta repetidas dentro do próprio arquivo', () => {
-    const r = importarCSV('data;tipo;descricao;valor\n2026-12-08;gasto;Café;7,50\n2026-12-08;gasto;café;7,50\n', []);
+  it('compras iguais no mesmo dia são reais: ida e volta de ônibus entram as duas', () => {
+    const r = importarCSV('data;tipo;descricao;valor\n2026-12-08;gasto;Ônibus;4,40\n2026-12-08;gasto;ônibus;4,40\n', []);
+    expect(r.validas).toHaveLength(2);
+    expect(r.duplicadas).toBe(0);
+  });
+
+  it('deduplica por contagem: só entra o que passa do que já existe', () => {
+    const csv = 'data;tipo;descricao;valor\n2026-12-08;gasto;Ônibus;4,40\n2026-12-08;gasto;Ônibus;4,40\n2026-12-08;gasto;Ônibus;4,40\n';
+    const r = importarCSV(csv, [lanc('2026-12-08', 'gasto', 440, 'Ônibus'), lanc('2026-12-08', 'gasto', 440, 'ônibus')]);
     expect(r.validas).toHaveLength(1);
-    expect(r.duplicadas).toBe(1);
+    expect(r.duplicadas).toBe(2);
   });
 
   it('ignora linhas em branco no fim', () => {
@@ -92,5 +99,17 @@ describe('importarCSV', () => {
   it('linha com colunas faltando vira erro com o número da linha', () => {
     const r = importarCSV('data;tipo;descricao;valor\n2026-12-08;gasto\n', []);
     expect(r.erros).toEqual([{ linha: 2, mensagem: 'Linha incompleta: esperado 4 colunas' }]);
+  });
+});
+
+describe('decodificarCSV', () => {
+  it('lê UTF-8', () => {
+    expect(decodificarCSV(new TextEncoder().encode('Descrição;Açaí').buffer)).toBe('Descrição;Açaí');
+  });
+
+  it('lê Windows-1252 (padrão do Excel em português)', () => {
+    // "Descrição;Açaí" em Windows-1252: ç = 0xE7, ã = 0xE3, í = 0xED
+    const bytes = new Uint8Array([0x44, 0x65, 0x73, 0x63, 0x72, 0x69, 0xe7, 0xe3, 0x6f, 0x3b, 0x41, 0xe7, 0x61, 0xed]);
+    expect(decodificarCSV(bytes.buffer)).toBe('Descrição;Açaí');
   });
 });

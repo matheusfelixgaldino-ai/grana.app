@@ -8,6 +8,8 @@ import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { botaoPrimario, botaoSecundario, cartao, tituloSecao, tituloTela } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { useHidratado } from '@/lib/dados/useHidratado';
+import { mesDe } from '@/lib/datas';
+import { useHoje } from '@/lib/dados/useHoje';
 import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
 import { saldoAtual } from '@/lib/folego/calculo';
 
@@ -70,23 +72,31 @@ function SecaoContas() {
   const [descricao, setDescricao] = useState('');
   const [valor, setValor] = useState('');
   const [dia, setDia] = useState('');
+  const [jaPaga, setJaPaga] = useState(false);
   const [erros, setErros] = useState<{ descricao?: string; valor?: string; dia?: string }>({});
+
+  const hoje = useHoje();
+  const diaN = Number(dia);
+  const diaValido = /^\d{1,2}$/.test(dia) && diaN >= 1 && diaN <= 31;
+  // Venceu (ou vence hoje) neste mês: pode já ter saído do saldo informado.
+  const podeTerPago = diaValido && diaN <= Number(hoje.slice(8, 10));
 
   function enviar(e: FormEvent) {
     e.preventDefault();
     const centavos = parseValorBRL(valor);
-    const diaN = Number(dia);
     const novos = {
       descricao: descricao.trim() ? undefined : 'Dê um nome para a conta',
       valor: centavos === null ? ERRO_VALOR : undefined,
-      dia: /^\d{1,2}$/.test(dia) && diaN >= 1 && diaN <= 31 ? undefined : 'Escolha um dia entre 1 e 31',
+      dia: diaValido ? undefined : 'Escolha um dia entre 1 e 31',
     };
     setErros(novos);
     if (novos.descricao || novos.valor || novos.dia) return;
-    adicionarConta({ descricao: descricao.trim(), valor: centavos!, diaVencimento: diaN });
+    const pagaEm = podeTerPago && jaPaga ? `${mesDe(hoje)}-${String(diaN).padStart(2, '0')}` : undefined;
+    adicionarConta({ descricao: descricao.trim(), valor: centavos!, diaVencimento: diaN }, { pagaEm });
     setDescricao('');
     setValor('');
     setDia('');
+    setJaPaga(false);
   }
 
   return (
@@ -133,6 +143,26 @@ function SecaoContas() {
           erro={erros.dia}
           onChange={(e) => setDia(e.target.value)}
         />
+        {podeTerPago && (
+          <div className="flex min-h-12 items-start gap-3">
+            <input
+              id="conta-ja-paga"
+              type="checkbox"
+              checked={jaPaga}
+              onChange={(e) => setJaPaga(e.target.checked)}
+              aria-describedby="conta-ja-paga-dica"
+              className="mt-1 size-5 shrink-0 accent-[var(--acao)]"
+            />
+            <div className="flex flex-col">
+              <label htmlFor="conta-ja-paga" className="font-semibold">
+                Já paguei este mês
+              </label>
+              <p id="conta-ja-paga-dica" className="text-[0.8125rem] text-texto-suave">
+                Marque se ela já saiu do saldo que você informou.
+              </p>
+            </div>
+          </div>
+        )}
         <button type="submit" className={botaoPrimario}>
           Adicionar conta
         </button>

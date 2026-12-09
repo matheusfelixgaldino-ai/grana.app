@@ -3,7 +3,7 @@
 import { useId, useState, type ChangeEvent } from 'react';
 import { CircleAlert, Download, Upload } from 'lucide-react';
 import { botaoSecundario, cartao, tituloSecao } from '@/components/estilos';
-import { exportarCSV, importarCSV, type ResultadoImportacao } from '@/lib/csv';
+import { decodificarCSV, exportarCSV, importarCSV, type ResultadoImportacao } from '@/lib/csv';
 import { useGrana } from '@/lib/dados/store';
 import { hojeLocal } from '@/lib/datas';
 
@@ -19,7 +19,7 @@ type Estado =
 
 /** Ajustes › Seus dados (CSV): exportar tudo e importar com revisão antes de gravar. */
 export function SecaoCSV() {
-  const { lancamentos, adicionarLancamentos } = useGrana();
+  const { lancamentos, importarLancamentos } = useGrana();
   const [estado, setEstado] = useState<Estado>({ fase: 'parado' });
   const idArquivo = useId();
 
@@ -28,12 +28,12 @@ export function SecaoCSV() {
     e.target.value = '';
     if (!arquivo) return;
     if (arquivo.size > LIMITE_CSV_BYTES) return setEstado({ fase: 'erro', mensagem: 'Arquivo muito grande (máx. 2 MB)' });
-    const texto = await arquivo.text();
+    const texto = decodificarCSV(await arquivo.arrayBuffer());
     setEstado({ fase: 'revisando', resultado: importarCSV(texto, lancamentos) });
   }
 
   function importar(resultado: ResultadoImportacao) {
-    adicionarLancamentos(resultado.validas);
+    importarLancamentos(resultado.validas);
     setEstado({ fase: 'importado', quantos: resultado.validas.length });
   }
 
