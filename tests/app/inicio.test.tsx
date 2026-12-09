@@ -1,0 +1,70 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { axe } from 'vitest-axe';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
+import Inicio from '@/app/page';
+import { AJUSTE, ALUGUEL, congelarHoje, gastos, semear } from '../helpers/dados';
+
+beforeEach(congelarHoje);
+afterEach(() => vi.useRealTimers());
+
+describe('Início', () => {
+  it('sem saldo: pede o saldo e mostra o R$ por dia', async () => {
+    semear();
+    render(<Inicio />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Quanto você tem hoje?' })).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Saldo atual'), '3.000,00');
+    await userEvent.click(screen.getByRole('button', { name: 'Começar' }));
+    expect(screen.getByText('Você pode gastar hoje 125 reais por dia')).toBeInTheDocument();
+  });
+
+  it('sem saldo: valor inválido não avança', async () => {
+    semear();
+    render(<Inicio />);
+    await userEvent.type(screen.getByLabelText('Saldo atual'), 'abc');
+    await userEvent.click(screen.getByRole('button', { name: 'Começar' }));
+    expect(screen.getByLabelText('Saldo atual')).toHaveAccessibleDescription('Digite um valor, por exemplo 12,50');
+    expect(screen.getByRole('heading', { level: 1, name: 'Quanto você tem hoje?' })).toBeInTheDocument();
+  });
+
+  it('apertado: número, régua, selo, frase, aviso e contas do mês', async () => {
+    semear({ ajuste: AJUSTE, contas: [ALUGUEL], lancamentos: gastos(300000, 10) });
+    const { container } = render(<Inicio />);
+    expect(screen.getByText('Você pode gastar hoje 87 reais e 50 centavos por dia')).toBeInTheDocument();
+    expect(screen.getByRole('meter', { name: 'Régua de fôlego' })).toBeInTheDocument();
+    expect(screen.getByText('Apertado')).toBeInTheDocument();
+    expect(screen.getByText('No ritmo atual, o dinheiro acaba 3 dias antes do fim do mês.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver onde ajustar' })).toHaveAttribute('href', '/lancamentos');
+    expect(screen.getByRole('link', { name: 'Registrar gasto' })).toHaveAttribute('href', '/lancamentos');
+
+    const contas = screen.getByRole('region', { name: 'Ainda vence este mês' });
+    expect(within(contas).getByText('Aluguel')).toBeInTheDocument();
+    expect(within(contas).getByText('R$ 900,00')).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('marcar conta como paga tira da lista sem mudar o disponível (o dinheiro já saiu do saldo)', async () => {
+    semear({ ajuste: AJUSTE, contas: [ALUGUEL], lancamentos: gastos(300000, 10) });
+    render(<Inicio />);
+    await userEvent.click(screen.getByRole('button', { name: /Marcar como paga/ }));
+    const contas = screen.getByRole('region', { name: 'Ainda vence este mês' });
+    expect(within(contas).queryByText('Aluguel')).toBeNull();
+    expect(within(contas).getByText('Nenhuma conta pendente este mês.')).toBeInTheDocument();
+    expect(screen.getByText('Você pode gastar hoje 87 reais e 50 centavos por dia')).toBeInTheDocument();
+  });
+
+  it('sem histórico: convite em vez de estado', () => {
+    semear({ ajuste: AJUSTE, contas: [ALUGUEL] });
+    render(<Inicio />);
+    expect(screen.getByText('Registre seus gastos por alguns dias para ver seu fôlego.')).toBeInTheDocument();
+    expect(screen.queryByText('Apertado')).toBeNull();
+  });
+
+  it('contas maiores que o saldo: frase sem dias e estado apertado', () => {
+    semear({ ajuste: { ...AJUSTE, valor: 80000 }, contas: [ALUGUEL] });
+    render(<Inicio />);
+    expect(screen.getByText('Faltam 100 reais para fechar o mês')).toBeInTheDocument();
+    expect(screen.getByText('As contas do mês já passam do seu saldo.')).toBeInTheDocument();
+    expect(screen.getByText('Apertado')).toBeInTheDocument();
+  });
+});

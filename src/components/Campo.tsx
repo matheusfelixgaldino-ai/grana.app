@@ -1,0 +1,43 @@
+'use client';
+
+import { CircleAlert } from 'lucide-react';
+import type { InputHTMLAttributes, ReactNode } from 'react';
+
+interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
+  id: string;
+  label: string;
+  erro?: string | null;
+  prefixo?: ReactNode;
+}
+
+/** Campo com rótulo sempre visível e erro ligado por aria-describedby (DESIGN.md › Inputs / Fields). */
+export function Campo({ id, label, erro, prefixo, className = '', ...input }: Props) {
+  const idErro = `${id}-erro`;
+  return (
+    <div className={`flex flex-col gap-1.5 ${className}`}>
+      <label htmlFor={id} className="text-[0.8125rem] font-semibold leading-[1.3] text-texto">
+        {label}
+      </label>
+      <div
+        className={`flex h-[52px] items-center gap-2 rounded-[14px] border bg-superficie px-4 focus-within:border-2 focus-within:border-foco focus-within:px-[15px] focus-within:shadow-[0_0_0_3px_var(--secundario-fundo)] ${
+          erro ? 'border-apertado-ink' : 'border-linha-forte'
+        }`}
+      >
+        {prefixo && <span className="text-texto-suave">{prefixo}</span>}
+        <input
+          id={id}
+          aria-invalid={erro ? true : undefined}
+          aria-describedby={erro ? idErro : undefined}
+          className="min-w-0 flex-1 bg-transparent text-texto outline-none placeholder:text-texto-suave"
+          {...input}
+        />
+      </div>
+      {erro && (
+        <p id={idErro} className="flex items-center gap-1.5 text-[0.8125rem] font-semibold text-apertado-ink">
+          <CircleAlert size={16} aria-hidden="true" />
+          {erro}
+        </p>
+      )}
+    </div>
+  );
+}

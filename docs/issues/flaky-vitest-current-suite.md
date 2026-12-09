@@ -24,7 +24,6 @@ Error: Vitest failed to find the current suite. One of the following is possible
 | 1 | Task 1: primeira execução de `npm run lint && npm test && npm run build`, logo depois de editar `layout.tsx`, `page.tsx` e `manifest.ts` | Não. As 5 execuções seguintes passaram, inclusive `lint` seguido de `test` |
 | 2 | Task 3: `vitest.config.ts` renomeado para `vitest.config.mts`, para silenciar o aviso do Vite "ESM syntax in a file loaded as CommonJS" | **Sim, 3 de 3.** Ao voltar para `.ts`, parou |
 | 3 | Task 3: primeira execução logo depois de criar `src/lib/folego/*.ts` | Não. As 7 execuções seguintes passaram, inclusive depois de apagar `node_modules/.vite`, `.vite-temp` e `.vitest-cache` |
-
 | 4–6 | Task 5: três primeiras execuções de `tests/components` (primeiro teste a importar `axe` de `vitest-axe` e `lucide-react`), duas antes e uma depois de criar os componentes | Sim por 3 execuções, depois parou. Rodando **um arquivo só**, apareceu outro erro: `Invalid Chai property: toHaveNoViolations` |
 
 ### Achado relacionado (corrigido na Task 5)
@@ -32,6 +31,27 @@ Error: Vitest failed to find the current suite. One of the following is possible
 `node_modules/vitest-axe/dist/extend-expect.js` é um **arquivo vazio** na 0.1.0: `import 'vitest-axe/extend-expect'` não registra nada. Corrigido em `tests/setup.ts` com `expect.extend(axeMatchers)` (de `vitest-axe/matchers`) e tipos em `tests/vitest-axe.d.ts`. Depois disso: **20 de 20 execuções verdes** da suíte completa (51 testes), limpando `node_modules/.vite`, `.vite-temp` e `.vitest-cache` a cada 4.
 
 **Mas isso não prova a causa do flaky.** Ao voltar o setup antigo por um momento, 4 execuções com cache frio mostraram só a falha do matcher, sem "failed to find the current suite". A causa continua desconhecida; a hipótese 3 está enfraquecida e as hipóteses 1 e 2 seguem abertas. Pela ordem das ocorrências, o padrão mais consistente é a **primeira execução depois de arquivos novos** (hipótese 2).
+
+### Investigação da Task 6 (estado preso reproduzível)
+
+Na Task 6 o erro passou a acontecer **em todo arquivo, até `tests/lib/datas.test.ts`**, por várias execuções seguidas. Com isso:
+
+- **Apagar só `node_modules/.vitest-cache` resolve na hora**, e devolver a cópia desse cache traz a falha de volta (testado uma vez: causa confirmada naquele momento). O `.vitest-cache` é o `fsModuleCache` do Vitest 5 (ligado por padrão; "cache transformed modules on the file system and reuse them between reruns").
+- O cache ruim tinha 18 módulos e um mapa `externalized` com entradas antigas (por exemplo, `vitest-axe/extend-expect.js`, de um setup anterior). O código transformado de `tests/setup.ts` e os metadados `vitestCache` eram **idênticos** aos do cache bom.
+- Remover uma entrada do `externalized` por vez não resolveu, mas esvaziar o `externalized` inteiro resolveu.
+- Minutos depois, **o mesmo cache ruim passou 4 de 4**. Então o conteúdo do cache sozinho não determina a falha; há um segundo fator que muda com o tempo (candidatos: `node_modules/.vite` e `.vite-temp`, que não foram resetados nos experimentos, ou mtimes dos arquivos-fonte em relação ao cache).
+- Armadilha para quem continuar a investigação: o Git Bash converte argumentos começando com `/` (por exemplo, `/tests/setup.ts`) em caminhos do Windows, e isso invalidou parte da bisseção. Passe esses caminhos dentro do script ou use `MSYS_NO_PATHCONV=1`.
+
+- Mais 3 ocorrências na Task 6, todas na primeira execução depois de criar vários arquivos (telas e testes) ou de reescrever arquivos de teste com `sed -i`/Python. Na primeira, a segunda execução já passou sem mexer em nada.
+- **Receitas que NÃO reproduziram** (3 tentativas cada): editar o conteúdo de um teste e rodar; criar um teste novo, rodar, apagá-lo e rodar.
+- Um cache gravado logo depois de uma ocorrência está guardado em `.superpowers/sdd/2026-12-08-fase-1-mvp/cache-ruim` e `cache-suspeito` (git-ignorado), para retomar a investigação.
+
+**Contorno enquanto não há causa:** se o erro aparecer, `rm -rf node_modules/.vitest-cache` e rode de novo.
+
+**Opções a levar ao dono do produto se a causa não aparecer:**
+1. `test.fsModuleCache: false` no `vitest.config.ts`. Perde a aceleração de cold start, mas ela é irrelevante no CI, que começa sem cache.
+2. Manter o cache, mas apagá-lo no início do script de teste (`rimraf node_modules/.vitest-cache && vitest run`).
+3. Reportar ao Vitest com a reprodução (cache ruim guardado), mantendo a opção 1 até a correção.
 
 - Versões: Vitest 5.1.2, Vite (embutido no Vitest 5), `vitest-axe` 0.1.0 (peer `vitest >=0.16`), `@testing-library/jest-dom` 8 (`/vitest`), Node 24.14.1, Windows 10 e Git Bash.
 - `npm ls vitest` mostra uma cópia só (`deduped`), então não há duas versões instaladas.

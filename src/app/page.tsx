@@ -1,7 +1,142 @@
+'use client';
+
+import Link from 'next/link';
+import { useState, type FormEvent } from 'react';
+import { TriangleAlert } from 'lucide-react';
+import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
+import { NumeroDoDia } from '@/components/NumeroDoDia';
+import { ReguaFolego } from '@/components/ReguaFolego';
+import { SeloEstado } from '@/components/SeloEstado';
+import { botaoFantasma, botaoPrimario, cartao, tituloSecao, tituloTela } from '@/components/estilos';
+import { useGrana } from '@/lib/dados/store';
+import { useHidratado } from '@/lib/dados/useHidratado';
+import { hojeLocal, ultimoDiaDoMes } from '@/lib/datas';
+import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
+import { calcularFolego, contasPendentes } from '@/lib/folego/calculo';
+import type { ResumoFolego } from '@/lib/folego/tipos';
+
+const dias = (n: number) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
+
+function fraseContexto(r: ResumoFolego): string {
+  if (r.disponivel <= 0) return 'As contas do mês já passam do seu saldo.';
+  if (r.diasFaltando > 0) return `No ritmo atual, o dinheiro acaba ${dias(r.diasFaltando)} antes do fim do mês.`;
+  if (r.diasSobra > 0) return `No ritmo atual, ${r.diasSobra === 1 ? 'sobra' : 'sobram'} ${dias(r.diasSobra)} no fim do mês.`;
+  return 'No ritmo atual, o dinheiro chega certinho ao fim do mês.';
+}
+
 export default function Inicio() {
+  const hidratado = useHidratado();
+  const ajuste = useGrana((s) => s.ajuste);
+
+  if (!hidratado) {
+    return (
+      <main aria-busy="true" className="mx-auto w-full max-w-[480px] px-6 pb-28 pt-8">
+        <p className="sr-only">Carregando…</p>
+      </main>
+    );
+  }
+  return ajuste === null ? <PrimeiroSaldo /> : <Folego />;
+}
+
+function PrimeiroSaldo() {
+  const definirSaldo = useGrana((s) => s.definirSaldo);
+  const [texto, setTexto] = useState('');
+  const [erro, setErro] = useState<string | null>(null);
+
+  function enviar(e: FormEvent) {
+    e.preventDefault();
+    const centavos = parseValorBRL(texto);
+    if (centavos === null) return setErro(ERRO_VALOR);
+    definirSaldo(centavos);
+  }
+
   return (
-    <main className="mx-auto w-full max-w-[480px] px-6 py-8">
-      <h1 className="font-display text-[1.75rem] font-bold leading-[1.1] tracking-[-0.02em]">grana.app</h1>
+    <main className="mx-auto flex w-full max-w-[480px] flex-col gap-8 px-6 pb-28 pt-10">
+      <div className="flex flex-col gap-3">
+        <h1 className={tituloTela}>Quanto você tem hoje?</h1>
+        <p className="text-texto-suave">
+          Some o que está na conta e na carteira. A gente divide pelo resto do mês e te diz quanto dá para gastar por dia.
+        </p>
+      </div>
+      <form onSubmit={enviar} noValidate className="flex flex-col gap-6">
+        <CampoValor id="saldo-inicial" label="Saldo atual" valor={texto} erro={erro} onChange={(t) => { setTexto(t); setErro(null); }} />
+        <button type="submit" className={botaoPrimario}>
+          Começar
+        </button>
+      </form>
+    </main>
+  );
+}
+
+function Folego() {
+  const { ajuste, contas, lancamentos, marcarContaPaga } = useGrana();
+  const hoje = hojeLocal();
+  const r = calcularFolego({ ajuste: ajuste!, contas, lancamentos, hoje });
+  const pendentes = contasPendentes(contas, lancamentos, hoje);
+
+  return (
+    <main className="mx-auto flex w-full max-w-[480px] flex-col gap-8 px-6 pb-28 pt-8">
+      <h1 className={tituloTela}>Seu fôlego</h1>
+
+      <NumeroDoDia resumo={r} />
+
+      <div className="flex flex-col gap-4">
+        <ReguaFolego resumo={r} fimDoMes={ultimoDiaDoMes(hoje)} />
+        {r.estado && (
+          <div className="flex flex-col items-start gap-2">
+            <SeloEstado estado={r.estado} />
+            <p>{fraseContexto(r)}</p>
+          </div>
+        )}
+      </div>
+
+      {r.estado === 'apertado' && (
+        <section
+          aria-labelledby="aviso-apertado"
+          className="flex gap-3 rounded-[22px] border-l-4 border-apertado-fill bg-apertado-tint p-5"
+        >
+          <TriangleAlert size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-apertado-ink" />
+          <div className="flex flex-col gap-1">
+            <h2 id="aviso-apertado" className="font-semibold text-apertado-ink">
+              Seu fôlego está curto
+            </h2>
+            <p>Dá para ajustar: olhe os gastos recentes e o que ainda vence este mês.</p>
+            <Link href="/lancamentos" className={`${botaoFantasma} -ml-2 self-start`}>
+              Ver onde ajustar
+            </Link>
+          </div>
+        </section>
+      )}
+
+      <Link href="/lancamentos" className={botaoPrimario}>
+        Registrar gasto
+      </Link>
+
+      <section aria-labelledby="vence-este-mes" className="flex flex-col gap-3">
+        <h2 id="vence-este-mes" className={tituloSecao}>
+          Ainda vence este mês
+        </h2>
+        {pendentes.length === 0 ? (
+          <p className="text-texto-suave">Nenhuma conta pendente este mês.</p>
+        ) : (
+          <ul className={`${cartao} flex flex-col divide-y divide-linha py-2`}>
+            {pendentes.map((c) => (
+              <li key={c.id} className="flex items-center justify-between gap-3 py-3">
+                <div className="flex flex-col">
+                  <span className="font-semibold">{c.descricao}</span>
+                  <span className="text-[0.8125rem] text-texto-suave">vence dia {c.diaVencimento}</span>
+                </div>
+                <div className="flex flex-col items-end">
+                  <span className="valor font-semibold">{formatarBRL(c.valor)}</span>
+                  <button type="button" onClick={() => marcarContaPaga(c.id, hoje)} className={`${botaoFantasma} -mr-2 text-[0.8125rem]`}>
+                    Marcar como paga<span className="sr-only">: {c.descricao}</span>
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </main>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { NavBar } from "@/components/NavBar";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -26,7 +27,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="pt-BR"
       className={`${bricolage.variable} ${figtree.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-fundo text-texto font-sans">{children}</body>
+      <body className="min-h-full flex flex-col bg-fundo text-texto font-sans">
+        {children}
+        <NavBar />
+      </body>
     </html>
   );
 }
