@@ -13,5 +13,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['tests/setup.ts'],
     include: ['tests/**/*.test.{ts,tsx}'],
+    // Cache de resultados desligado: com ele, criar um arquivo de teste novo quebra a execução seguinte
+    // ("failed to find the current suite"). Ver docs/issues/flaky-vitest-current-suite.md.
+    cache: false,
   },
 });

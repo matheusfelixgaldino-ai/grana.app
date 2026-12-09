@@ -1,6 +1,6 @@
 # flaky: Vitest failed to find the current suite
 
-**Status:** aberta · **Bloqueia:** criação do workflow de CI (Fase 6) · **Aberta em:** 2026-12-08, durante a Fase 1
+**Status:** contornada com `test.cache: false` (2026-12-09) · mecanismo interno ainda não explicado · não bloqueia mais o CI · **Aberta em:** 2026-12-08, durante a Fase 1
 
 ## Sintoma
 
@@ -46,7 +46,7 @@ Na Task 6 o erro passou a acontecer **em todo arquivo, até `tests/lib/datas.tes
 - **Receitas que NÃO reproduziram** (3 tentativas cada): editar o conteúdo de um teste e rodar; criar um teste novo, rodar, apagá-lo e rodar.
 - Um cache gravado logo depois de uma ocorrência está guardado em `.superpowers/sdd/2026-12-08-fase-1-mvp/cache-ruim` e `cache-suspeito` (git-ignorado), para retomar a investigação.
 
-**Contorno enquanto não há causa:** se o erro aparecer, `rm -rf node_modules/.vitest-cache` e rode de novo.
+**Contorno antigo (obsoleto):** apagar o cache e rodar de novo.
 
 **Opções a levar ao dono do produto se a causa não aparecer:**
 1. `test.fsModuleCache: false` no `vitest.config.ts`. Perde a aceleração de cold start, mas ela é irrelevante no CI, que começa sem cache.
@@ -66,3 +66,25 @@ Na Task 6 o erro passou a acontecer **em todo arquivo, até `tests/lib/datas.tes
 ## Se a causa não aparecer
 
 Rodar a suíte 20 vezes seguidas (`for i in $(seq 20); do npx vitest run; done`), medir a frequência e levar opções ao dono do produto. Candidatas: fixar a caixa do caminho no CI (Linux não tem esse problema de caixa), trocar `vitest-axe` por `axe-core` direto, ou `retry` só para falhas de coleta (último recurso, porque esconde o problema).
+
+## Causa encontrada (2026-12-09)
+
+**Receita que reproduz sempre:** com a suíte verde, crie um arquivo de teste novo qualquer (por exemplo, `tests/_novo.test.ts` com um `it` simples) e rode `npx vitest run`. **Todas** as suítes falham com "failed to find the current suite"; apagando o arquivo, volta a passar. Isso explica as ocorrências da Fase 1: elas vinham sempre depois de criar arquivos de teste novos (ou de mudanças em vários arquivos).
+
+| Variante (com o arquivo de teste novo) | Resultado |
+|---|---|
+| Config padrão | falha (todas as tentativas) |
+| `fsModuleCache: false` (cache de módulos desligado) | **falha**: o `.vitest-cache` não é a causa |
+| `npx vitest run --no-cache` | passa |
+| Apagar só `node_modules/.vite` (onde fica `vitest/<hash>/results.json`) antes de rodar | passa |
+| `test.cache: false` no config, cache de módulos ligado | **passa 8 de 8**, incluindo a receita original (reescrever 6 testes + criar 1) |
+| `test.cache: false`, 20 execuções seguidas sem mudanças | **20 de 20 verdes** |
+
+**Causa:** o **cache de resultados** do Vitest (`test.cache`, padrão `true`). Ele guarda a duração e o status de cada arquivo para ordenar a próxima execução, e um arquivo de teste que não está nesse cache leva a execução inteira ao erro. O mecanismo interno (por que a ordem afeta o contexto do `afterEach` no setup) não foi investigado; vale reportar ao Vitest com a receita acima.
+
+O que a investigação anterior acertou e errou: apagar `.vitest-cache` "resolvia" porque a execução seguinte regravava o cache de resultados com o arquivo novo incluído. O cache de módulos era um suspeito errado.
+
+**Correção aplicada:** `cache: false` em `vitest.config.ts`. Custo: o Vitest deixa de rodar primeiro os arquivos que falharam ou demoraram mais da última vez, o que é irrelevante numa suíte de ~10 s. No CI isso não muda nada, porque ele começa sem cache.
+
+**Para o CI (Fase 6+):** manter `cache: false` e incluir no workflow um passo que cria um teste temporário e roda a suíte, como teste de regressão desta issue.
+
