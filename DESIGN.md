@@ -1,0 +1,357 @@
+---
+name: grana.app
+description: Quanto você pode gastar hoje, e quantos dias de fôlego isso compra.
+colors:
+  berinjela: "#4A1D5E"
+  berinjela-deep: "#351343"
+  lavanda: "#8669CB"
+  lavanda-ink: "#6A4BA8"
+  lavanda-tint: "#EEE8FA"
+  menta: "#228D6B"
+  menta-ink: "#17715A"
+  menta-tint: "#E3F6EF"
+  coral: "#D4503B"
+  coral-ink: "#B23A27"
+  coral-tint: "#FCE9E5"
+  paper: "#F7F3FA"
+  surface: "#FFFFFF"
+  ink: "#2A1433"
+  ink-muted: "#665872"
+  line: "#E6DEEE"
+  line-strong: "#8C7E98"
+  night: "#160B1C"
+  night-surface: "#211429"
+  night-raised: "#2D1D37"
+  night-line: "#3A2A45"
+  night-line-strong: "#7D6C8C"
+  night-text: "#F4EEF8"
+  night-muted: "#B9A9C6"
+  lavanda-night: "#C4B0F0"
+  lavanda-night-hover: "#D6C7F6"
+  lavanda-night-tint: "#33244A"
+  menta-night: "#7FDDBE"
+  menta-night-tint: "#173A33"
+  coral-night: "#FF9580"
+  coral-night-tint: "#45201E"
+typography:
+  hero-number:
+    fontFamily: "'Bricolage Grotesque', 'Figtree', system-ui, sans-serif"
+    fontSize: "clamp(3.5rem, 15vw, 5.75rem)"
+    fontWeight: 700
+    lineHeight: 0.95
+    letterSpacing: "-0.035em"
+  headline:
+    fontFamily: "'Bricolage Grotesque', 'Figtree', system-ui, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "'Bricolage Grotesque', 'Figtree', system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "-0.01em"
+  body:
+    fontFamily: "'Figtree', system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: "0em"
+  body-strong:
+    fontFamily: "'Figtree', system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 600
+    lineHeight: 1.5
+    letterSpacing: "0em"
+  label:
+    fontFamily: "'Figtree', system-ui, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 600
+    lineHeight: 1.3
+    letterSpacing: "0.01em"
+  amount:
+    fontFamily: "'Figtree', system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 600
+    lineHeight: 1.3
+    letterSpacing: "0em"
+rounded:
+  sm: "8px"
+  md: "14px"
+  lg: "22px"
+  pill: "999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "24px"
+  2xl: "32px"
+  3xl: "48px"
+components:
+  button-primary:
+    backgroundColor: "{colors.berinjela}"
+    textColor: "{colors.surface}"
+    typography: "{typography.body-strong}"
+    rounded: "{rounded.pill}"
+    padding: "14px 24px"
+    height: "52px"
+  button-primary-hover:
+    backgroundColor: "{colors.berinjela-deep}"
+    textColor: "{colors.surface}"
+  button-primary-dark:
+    backgroundColor: "{colors.lavanda-night}"
+    textColor: "{colors.night}"
+    rounded: "{rounded.pill}"
+    height: "52px"
+  button-primary-dark-hover:
+    backgroundColor: "{colors.lavanda-night-hover}"
+    textColor: "{colors.night}"
+  button-secondary:
+    backgroundColor: "{colors.lavanda-tint}"
+    textColor: "{colors.berinjela}"
+    typography: "{typography.body-strong}"
+    rounded: "{rounded.pill}"
+    padding: "14px 24px"
+    height: "52px"
+  card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.lg}"
+    padding: "24px"
+  card-dark:
+    backgroundColor: "{colors.night-surface}"
+    textColor: "{colors.night-text}"
+    rounded: "{rounded.lg}"
+    padding: "24px"
+  input:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.md}"
+    padding: "14px 16px"
+    height: "52px"
+  selo-folgado:
+    backgroundColor: "{colors.menta-tint}"
+    textColor: "{colors.menta-ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "6px 12px 6px 8px"
+  selo-no-limite:
+    backgroundColor: "{colors.lavanda-tint}"
+    textColor: "{colors.lavanda-ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "6px 12px 6px 8px"
+  selo-apertado:
+    backgroundColor: "{colors.coral-tint}"
+    textColor: "{colors.coral-ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "6px 12px 6px 8px"
+  regua-track:
+    backgroundColor: "{colors.line}"
+    rounded: "{rounded.pill}"
+    height: "16px"
+  regua-fill-folgado:
+    backgroundColor: "{colors.menta}"
+    rounded: "{rounded.pill}"
+    height: "16px"
+  regua-fill-no-limite:
+    backgroundColor: "{colors.lavanda}"
+    rounded: "{rounded.pill}"
+    height: "16px"
+  regua-fill-apertado:
+    backgroundColor: "{colors.coral}"
+    rounded: "{rounded.pill}"
+    height: "16px"
+  nav-bar:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.label}"
+    height: "64px"
+---
+
+# Design System: grana.app
+
+## Overview
+
+**Creative North Star: "Fôlego"**
+
+O grana.app trata dinheiro como ar: quanto você tem para respirar até o fim do mês. A tela principal é uma frase com um número enorme ("você pode gastar **R$ 87,40** por dia") apoiada numa régua horizontal que mostra quantos dias esse dinheiro cobre. Todo o resto (lançamentos, contas fixas, ajustes) é secundário e fica abaixo da dobra ou atrás de um toque.
+
+A personalidade vem do contraste entre um número de display grosso e expressivo (Bricolage Grotesque, com os cortes apertados de uma grotesca de cartaz) e uma interface calma, de pouca densidade e com muito ar entre os blocos. O fundo é um papel levemente lavanda, não branco hospital; a berinjela ancora o texto e as ações; menta, lavanda e coral existem para dizer em que estado está o fôlego. O app tem tom de amigo prático, não de coach nem de mantra: nada de gradientes etéreos, ilustrações de pessoas flutuando ou ondas de respiração.
+
+A densidade é baixa na tela principal (um número, uma régua, uma ação) e média nas listas. O uso é no celular, com uma mão, em pé na fila do mercado: alvos grandes, leitura em dois segundos.
+
+**Key Characteristics:**
+- Um número herói por tela, em Bricolage Grotesque, com o "R$" e os centavos reduzidos.
+- A régua de fôlego é o único gráfico da tela principal e sempre traz um texto ao lado.
+- Os estados (folgado, no limite, apertado) são comunicados juntos por ícone, rótulo, cor e, no apertado, por um padrão hachurado.
+- Coral no lugar do vermelho: o alerta é quente, não alarmante.
+- Temas claro e escuro de primeira classe, com contraste AA verificado nos dois.
+
+## Colors
+
+Uma paleta de três notas (berinjela para estrutura, lavanda e menta para respiro, coral para aperto) sobre neutros arroxeados em vez de cinzas puros.
+
+Cada cor de estado tem três papéis, que não podem ser trocados entre si: **preenchimento** (a barra da régua e os ícones, ≥ 3:1 contra o fundo e contra o trilho), **tinta** (texto colorido, ≥ 4,5:1 sobre o fundo e sobre a tonalidade) e **tonalidade** (fundo de selo e de aviso, nunca usado sozinho para transmitir informação).
+
+### Primary
+- **Berinjela** (`berinjela`): é a cor do botão primário, dos links, do logotipo e do número herói no tema claro. Atinge 12,9:1 sobre a superfície branca.
+- **Berinjela funda** (`berinjela-deep`): usada no hover e no pressionado do botão primário, e no texto sobre as tonalidades de lavanda quando é preciso mais peso.
+
+### Secondary
+- **Lavanda** (`lavanda`, `lavanda-ink`, `lavanda-tint`): é a cor de marca suave e também do estado **no limite**. O preenchimento `lavanda` é usado na régua e nos ícones (3,9:1 no papel, 3,3:1 no trilho). `lavanda-ink` serve para texto colorido e para o anel de foco (6,0:1 no papel, 5,5:1 na tonalidade). `lavanda-tint` é o fundo do botão secundário e do selo "No limite".
+
+### Tertiary
+- **Menta** (`menta`, `menta-ink`, `menta-tint`): é a cor do estado **folgado** e das entradas de dinheiro. O preenchimento chega a 3,8:1 no papel e 3,2:1 no trilho; a tinta, a 5,4:1 no papel e 5,3:1 na tonalidade.
+- **Coral** (`coral`, `coral-ink`, `coral-tint`): é a cor do estado **apertado**, dos valores negativos e dos erros, e substitui o vermelho em todo o produto. O preenchimento chega a 3,8:1 no papel e 3,2:1 no trilho; a tinta, a 5,4:1 no papel e 5,1:1 na tonalidade.
+
+### Neutral
+- **Papel** (`paper`): fundo de página no tema claro, um branco levemente lavanda.
+- **Superfície** (`surface`): fundo de cartões, campos e barra de navegação.
+- **Tinta** (`ink`): texto principal (16,9:1 na superfície).
+- **Tinta suave** (`ink-muted`): texto secundário, datas e legendas (6,6:1 na superfície, 5,5:1 na lavanda-tint).
+- **Linha** (`line`): trilho vazio da régua e divisores. É decorativa e não carrega informação sozinha.
+- **Linha forte** (`line-strong`): bordas de campos e marcas de fim da régua (3,8:1 na superfície, 3,5:1 no papel).
+- **Tema escuro**: `night` (fundo), `night-surface` (cartões), `night-raised` (folhas e menus), `night-line` (trilho e divisores), `night-line-strong` (bordas de campo, 3,7:1), `night-text` (15,4:1 na superfície) e `night-muted` (8,0:1 na superfície).
+- **Estados no escuro**: `lavanda-night`, `menta-night` e `coral-night` funcionam ao mesmo tempo como preenchimento e como tinta (≥ 8:1 sobre `night-surface`, ≥ 6:1 sobre o trilho). As tonalidades `*-night-tint` são os fundos de selo, com texto de estado ≥ 6,6:1.
+
+### Named Rules
+**The Coral Rule.** O grana.app não tem vermelho. Todo alerta, valor negativo e erro usa coral. Se aparecer um `#FF0000`, um `red-500` ou equivalente, isso é um bug.
+
+**The Three Roles Rule.** Preenchimento, tinta e tonalidade não se trocam. Não existe texto em `lavanda`, `menta` ou `coral` no tema claro (falham 4,5:1 como texto pequeno) nem texto sobre esses preenchimentos; texto colorido usa sempre a variante `-ink`.
+
+**The Quiet Brand Rule.** A berinjela é a única cor de ação. Menta, lavanda e coral nunca aparecem em botões: eles descrevem estado, não pedem clique.
+
+## Typography
+
+**Display Font:** Bricolage Grotesque (com fallback para Figtree e system-ui)
+**Body Font:** Figtree (com fallback para system-ui)
+
+**Character:** Bricolage tem a irreverência de um cartaz de feira: largura variável, terminais com personalidade, contraste de peso forte. Figtree é limpa, geométrica e amigável, e some quando precisa sumir. A tensão entre as duas é o que tira o app do território "meditação genérica".
+
+Bricolage é variável (eixos `wght` 200–800, `opsz` 12–96, `wdth` 75–100). Use `font-optical-sizing: auto`; no número herói, fixe `font-variation-settings: "opsz" 96, "wdth" 92` para um desenho mais condensado e denso. Carregue as duas famílias com `font-display: swap` e faça subset para latin + latin-ext.
+
+### Hierarchy
+- **Hero number** (700, clamp de 3,5 a 5,75rem, line-height 0,95, tracking −0,035em): é só o valor do R$ por dia, uma vez por tela. O "R$" fica a 0,4em do tamanho, alinhado no topo; os centavos ficam a 0,5em, na linha de base. "/dia" é Figtree `label` em `ink-muted`.
+- **Headline** (Bricolage 700, 1,75rem, 1,1): títulos de tela ("Seu fôlego", "Contas do mês").
+- **Title** (Bricolage 600, 1,25rem, 1,2): títulos de cartão e de folha.
+- **Body** (Figtree 400, 1rem, 1,5): texto corrido, com no máximo 60ch.
+- **Body strong** (Figtree 600): botões e destaques dentro de frase.
+- **Label** (Figtree 600, 0,8125rem, +0,01em, em caixa normal): selos de estado, rótulos de campo, legendas da régua, navegação.
+- **Amount** (Figtree 600, 1rem, `font-variant-numeric: tabular-nums`): valores em listas e tabelas, alinhados à direita. Antes de lançar, verifique se a versão hospedada do Figtree tem a feature `tnum`; se não tiver, use `font-feature-settings: "tnum"` com uma família de fallback que a tenha.
+
+### Named Rules
+**The One Loud Number Rule.** Bricolage em tamanho de display aparece no máximo uma vez por tela, e só para o R$ por dia (ou para o valor que a tela existe para responder). Dois números heróis competem, e aí o usuário não sabe para onde olhar.
+
+**The No-Caps Rule.** Nada em caixa alta, nem rótulos. O tom é de conversa, não de painel de controle.
+
+## Layout
+
+Mobile-first, coluna única, com margem lateral de `spacing.xl` (24px) e largura máxima de conteúdo de 480px, centralizada a partir de 640px. No desktop, o app continua sendo uma coluna de celular centrada sobre o fundo papel; não estique a régua para 1200px.
+
+A tela principal segue sempre esta ordem: saudação curta → frase com o número herói → régua de fôlego → selo de estado com explicação de uma linha → uma ação primária → lista curta do que ainda vence este mês. Entre blocos principais o espaço é `spacing.2xl` (32px); dentro de um bloco, `spacing.md` (12px) a `spacing.lg` (16px).
+
+Alvos de toque têm no mínimo 48×48px, e botões principais têm 52px de altura. A ação primária fica na metade inferior da tela, ao alcance do polegar. A barra de navegação inferior tem 3 a 4 destinos e respeita `env(safe-area-inset-bottom)`.
+
+Breakpoints: `sm` 640px (centraliza a coluna) e `lg` 1024px (permite um painel lateral de lançamentos ao lado da coluna principal).
+
+## Elevation & Depth
+
+A profundidade vem de camadas de tom, não de sombra. No claro, a ordem é papel → superfície branca → tonalidades; no escuro, `night` → `night-surface` → `night-raised`. Os cartões não têm sombra em repouso. A única sombra do sistema é a da folha inferior (bottom sheet) e dos menus flutuantes, que precisam se separar do conteúdo que cobrem.
+
+### Shadow Vocabulary
+- **Folha** (`box-shadow: 0 -8px 32px rgba(42, 20, 51, 0.12)`): bottom sheets e menus. No tema escuro, troque a sombra por `night-raised` com borda superior de 1px em `night-line`.
+
+### Named Rules
+**The Flat-At-Rest Rule.** Nada flutua sem motivo. Se um elemento tem sombra, ele está por cima de outro conteúdo naquele momento.
+
+## Shapes
+
+As formas são arredondadas e macias, mas não infantis. Os cartões usam `rounded.lg` (22px); campos e listas agrupadas, `rounded.md` (14px); elementos pequenos, `rounded.sm` (8px); e botões, selos e a régua são pílulas completas (`rounded.pill`). A pílula é a forma-assinatura: a régua de fôlego, os botões e os selos compartilham a mesma silhueta, o que faz da régua parte da linguagem e não um gráfico colado na tela.
+
+Bordas de 1px aparecem só onde há interação (campos) ou separação de lista. Os cartões se distinguem pelo tom, sem borda.
+
+## Components
+
+### Buttons
+- **Shape:** pílula (`rounded.pill`), com 52px de altura e largura total na coluna mobile.
+- **Primary:** fundo `berinjela` com texto branco em Figtree 600. No escuro, o fundo vira `lavanda-night` e o texto, `night` (9,8:1).
+- **Hover / Focus:** o hover escurece para `berinjela-deep` (no escuro, `lavanda-night-hover`). O foco ganha um anel de 3px em `lavanda-ink` com 2px de afastamento (no escuro, `lavanda-night`). O pressionado aplica `scale(0.98)` por 120ms.
+- **Secondary:** fundo `lavanda-tint` e texto `berinjela`. Serve para ações de apoio ("Importar CSV", "Adicionar conta fixa").
+- **Ghost:** só texto em `berinjela` com sublinhado no hover, para ações terciárias dentro de cartões.
+- **Disabled:** opacidade de 0,45, com `aria-disabled` e motivo explicado em texto próximo. Nunca use um botão desabilitado sem dizer por quê.
+- **Loading:** o rótulo é trocado por "Calculando…" junto de um spinner de 16px; a largura não muda.
+
+### Selo de estado
+O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mesmo tempo.
+
+| Estado | Ícone (Lucide, 16px, traço 2) | Rótulo | Cores (claro / escuro) |
+|---|---|---|---|
+| Folgado | `wind` | "Folgado" | `menta-tint` + `menta-ink` / `menta-night-tint` + `menta-night` |
+| No limite | `gauge` | "No limite" | `lavanda-tint` + `lavanda-ink` / `lavanda-night-tint` + `lavanda-night` |
+| Apertado | `triangle-alert` | "Apertado" | `coral-tint` + `coral-ink` / `coral-night-tint` + `coral-night` |
+
+- **Shape:** pílula com padding de 6px 12px 6px 8px e 6px de espaço entre ícone e texto.
+- **Acessibilidade:** o ícone tem `aria-hidden="true"`, porque o rótulo em texto é a informação. O selo nunca é só um ícone.
+- O selo vem sempre seguido de uma frase de contexto em `body`, por exemplo: "No ritmo atual, o dinheiro acaba 4 dias antes do fim do mês."
+
+### Cards / Containers
+- **Corner Style:** `rounded.lg` (22px).
+- **Background:** `surface` no claro e `night-surface` no escuro.
+- **Shadow Strategy:** nenhuma (ver Elevation & Depth).
+- **Border:** nenhuma.
+- **Internal Padding:** `spacing.xl` (24px), ou 20px em listas densas.
+- **Aviso apertado:** é um cartão com fundo `coral-tint`, borda esquerda de 4px em `coral`, ícone `triangle-alert`, título em `coral-ink` e uma ação ("Ver onde ajustar"). Ele nunca aparece sem um próximo passo.
+
+### Inputs / Fields
+- **Style:** fundo `surface`, borda de 1px em `line-strong` (3,8:1), `rounded.md`, 52px de altura e rótulo `label` sempre visível acima do campo. Não use placeholder como rótulo.
+- **Campo de valor:** usa teclado numérico (`inputmode="decimal"`), o prefixo "R$" fica fixo dentro do campo em `ink-muted` e o valor é formatado com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })` ao perder o foco.
+- **Focus:** a borda vira `lavanda-ink` com 2px e ganha anel externo de 3px em `lavanda-tint`.
+- **Error:** borda `coral-ink`, ícone `circle-alert` e mensagem em `coral-ink` abaixo do campo, ligada por `aria-describedby`. A cor nunca é o único sinal.
+- **Disabled:** fundo `paper` e texto `ink-muted`.
+
+### Navigation
+- **Style:** barra inferior fixa de 64px (mais a safe area), fundo `surface` e divisor superior em `line`. Tem de 3 a 4 itens, cada um com ícone de 24px e rótulo `label`.
+- **States:** o inativo usa `ink-muted`; o ativo usa ícone e texto em `berinjela` sobre uma pílula `lavanda-tint` atrás do ícone, e o item ativo recebe `aria-current="page"`. No escuro, o ativo fica em `lavanda-night` sobre `lavanda-night-tint`.
+
+### Número do dia (assinatura)
+É o R$ por dia. A estrutura é um rótulo acima ("Você pode gastar hoje", em `body` e `ink-muted`), o valor em `hero-number` (`berinjela` no claro, `night-text` no escuro) e "/dia" em `label`.
+
+- O "R$" fica a 0,4em e os centavos a 0,5em, ambos em Bricolage 600.
+- **Valor zero ou negativo:** o número muda para `coral-ink` (`coral-night` no escuro) e ganha o prefixo "−". A frase acima passa a ser "Você já passou do limite de hoje em", para que o significado não dependa da cor.
+- **Leitor de tela:** o bloco inteiro é um `<p>` com `aria-label` completo ("Você pode gastar hoje 87 reais e 40 centavos por dia"), e os fragmentos visuais têm `aria-hidden`.
+- **Atualização:** quando o valor muda depois de um lançamento, ele cruza o novo número com um fade de 200ms. Não há contagem animada de dígitos.
+
+### Régua de fôlego (assinatura)
+É uma linha do tempo horizontal que vai de **hoje** (borda esquerda) até o **fim do mês** (borda direita). O preenchimento mostra até onde o dinheiro chega no ritmo de gasto atual (média dos últimos 30 dias). A largura do preenchimento é a cobertura (dias que o saldo cobre ÷ dias restantes do mês), limitada a 100% no trilho. Os limiares dos estados estão no PRODUCT.md.
+
+- **Anatomia:** trilho de pílula com 16px de altura (`line` / `night-line`), preenchimento de pílula com a cor do estado e marca de fim, um traço vertical de 2×24px em `line-strong`, com ícone `calendar` e o último dia do mês ("31/12") embaixo. Embaixo da esquerda fica a legenda "hoje".
+- **Folgado:** o preenchimento `menta` ocupa a régua inteira e passa da marca de fim por uma ponta arredondada, com o texto "+6 dias de sobra" à direita.
+- **No limite:** o preenchimento `lavanda` termina na marca de fim ou logo antes dela, com o texto "Chega no fim do mês, sem sobra".
+- **Apertado:** o preenchimento `coral` termina antes da marca de fim. O trecho entre o fim do dinheiro e o fim do mês recebe um **hachurado diagonal** (`repeating-linear-gradient(135deg, coral 0 3px, transparent 3px 8px)` sobre `coral-tint`) e a legenda "faltam 4 dias" com ícone `triangle-alert`. O hachurado é o sinal que não depende de cor: em escala de cinza ou com daltonismo, o trecho descoberto continua visível.
+- **Contraste:** o preenchimento fica ≥ 3:1 contra o trilho e contra o fundo nos dois temas (ver Colors). O trilho vazio não carrega informação.
+- **Acessibilidade:** use `role="meter"` com `aria-valuemin="0"`, `aria-valuemax` igual aos dias restantes do mês, `aria-valuenow` igual aos dias cobertos e `aria-valuetext` em frase ("Seu dinheiro cobre 22 de 26 dias. Apertado: faltam 4 dias."). O selo de estado e a frase de contexto aparecem logo abaixo, em texto real.
+- **Movimento:** ao entrar, o preenchimento cresce da esquerda em 600ms com `cubic-bezier(0.22, 1, 0.36, 1)`; quando muda de estado, transiciona a largura em 300ms. Com `prefers-reduced-motion: reduce`, o estado final aparece direto.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** abrir a tela principal com o número do dia e a régua de fôlego, nessa ordem, antes de qualquer lista ou gráfico.
+- **Do** comunicar cada estado com quatro sinais juntos: ícone (`wind`, `gauge`, `triangle-alert`), rótulo em texto, cor e, no apertado, o hachurado.
+- **Do** usar as variantes `-ink` para todo texto colorido no tema claro e as variantes `-night` no escuro.
+- **Do** formatar todo valor em BRL com `Intl.NumberFormat('pt-BR')` e números tabulares em listas.
+- **Do** acompanhar todo "apertado" de um próximo passo concreto ("Ver onde ajustar", "Mover conta de data").
+- **Do** testar cada tela nova nos dois temas e em escala de cinza antes de dar por pronta.
+
+### Don't:
+- **Don't** usar vermelho em nenhum lugar: alerta é coral (The Coral Rule).
+- **Don't** colocar texto sobre os preenchimentos `lavanda`, `menta` ou `coral` no tema claro.
+- **Don't** usar gradientes etéreos, ondas de respiração, ilustrações de pessoas meditando ou tons pastel lavados. Fôlego aqui é dinheiro, não mindfulness.
+- **Don't** colocar dois números em Bricolage de display na mesma tela (The One Loud Number Rule).
+- **Don't** usar caixa alta em rótulos ou botões.
+- **Don't** pintar botões de menta, lavanda ou coral: só a berinjela chama para ação (The Quiet Brand Rule).
+- **Don't** mostrar a régua sem o selo e a frase em texto logo abaixo.

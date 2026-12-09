@@ -1,0 +1,76 @@
+# grana.app
+
+**Quanto você pode gastar hoje, e quantos dias de fôlego isso compra.**
+
+O grana.app não começa por categorias nem por gráficos de gasto. Ele começa pelo tempo: quanto sobra por dia até o fim do mês. Foi feito para quem tem entre 18 e 28 anos, ganha pouco ou de forma irregular e prefere não abrir o app do banco: uma resposta rápida, sem planilha e sem bronca.
+
+---
+
+## Os dois recursos centrais
+
+### 💸 R$ por dia
+
+É o número principal do app, o primeiro que você vê ao abrir.
+
+```
+R$ por dia = (saldo disponível − contas fixas a vencer no mês) ÷ dias restantes do mês
+```
+
+> Você pode gastar hoje
+> **R$ 87,40** /dia
+
+Ele é recalculado a cada lançamento. Se o valor chegar a zero ou ficar negativo, a frase muda para "Você já passou do limite de hoje em…", e assim o aviso não depende só da cor.
+
+### 🌬️ Régua de fôlego
+
+É uma linha do tempo que vai de **hoje** até o **fim do mês** e mostra até onde o seu dinheiro chega no ritmo de gasto atual.
+
+```
+ritmo diário           = gastos variáveis dos últimos 30 dias ÷ 30
+dias que o saldo cobre = (saldo disponível − contas fixas a vencer no mês) ÷ ritmo diário
+cobertura              = dias que o saldo cobre ÷ dias restantes do mês
+```
+
+```
+hoje                                            31/12
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│━━▶  Folgado    +6 dias de sobra
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│     No limite  chega no fim do mês, sem sobra
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╱╱╱╱╱╱╱╱╱│     Apertado   faltam 4 dias
+```
+
+| Estado | Cobertura | O que significa | Como aparece |
+|---|---|---|---|
+| **Folgado** | ≥ 110% | No ritmo atual, o dinheiro passa do fim do mês | Ícone de vento + "Folgado" + menta |
+| **No limite** | 90% a 110% | O dinheiro chega ao fim do mês, mas com pouca ou nenhuma sobra | Ícone de medidor + "No limite" + lavanda |
+| **Apertado** | < 90% | O dinheiro acaba antes do fim do mês | Ícone de alerta + "Apertado" + coral + trecho hachurado |
+
+Os limiares (110% e 90%) e a janela de 30 dias ficam em constantes configuráveis, cobertas por testes.
+
+Nenhum estado depende só da cor: cada um tem ícone, rótulo em texto e, no apertado, um padrão hachurado no trecho descoberto. Para leitores de tela, a régua é um `meter` com descrição em frase ("Seu dinheiro cobre 22 de 26 dias. Apertado: faltam 4 dias."). Todo "apertado" vem com um próximo passo, como "Ver onde ajustar".
+
+---
+
+## Design
+
+A direção visual se chama **Fôlego**: paleta berinjela, lavanda e menta; coral no lugar do vermelho; títulos e número principal em **Bricolage Grotesque** e o resto em **Figtree**. Contraste WCAG AA verificado nos temas claro e escuro.
+
+- [PRODUCT.md](PRODUCT.md): usuários, propósito, mecânica dos recursos e princípios.
+- [DESIGN.md](DESIGN.md): tokens, tipografia, componentes e regras visuais.
+- [.impeccable/design.json](.impeccable/design.json): escalas tonais, movimento e snippets de componentes.
+
+## Stack
+
+PWA mobile-first em Next.js + TypeScript (proposta inicial; ver [PRODUCT.md](PRODUCT.md#stack)).
+
+## Entrada de dados (v1)
+
+- **Lançamento manual**: saldo, gastos, entradas e contas fixas.
+- **CSV**: importação e exportação. Seus dados ficam no seu aparelho e saem quando você quiser.
+
+## Ideias futuras
+
+- **Open Finance**: conectar contas bancárias para preencher o saldo e os gastos automaticamente. Não faz parte da v1.
+
+## Status
+
+Fase 0 (produto e design) concluída. Fase 1 em planejamento.

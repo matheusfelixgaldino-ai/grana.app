@@ -1,0 +1,68 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+Delegado: PWA mobile-first em Next.js (App Router) + TypeScript, com os tokens do DESIGN.md expostos como CSS custom properties (Tailwind v4 lendo essas variáveis). Escolha feita porque o uso é rápido, no celular e várias vezes por semana: uma PWA instalável cobre iOS e Android com um único código, sem passar por loja. O dono do produto pode trocar a stack; o DESIGN.md não depende dela.
+
+## Users
+
+**Principal: jovem de 18 a 28 anos com renda baixa e/ou irregular** (estágio, primeiro emprego, bicos, freela, mesada que acabou de virar salário). Sente uma ansiedade leve com dinheiro: evita abrir o app do banco, não sabe direito se "dá" para gastar e não quer planilha nem curso de finanças. Abre o grana.app várias vezes por semana, antes de uma compra ou no fim do dia, com uma pergunta só: "quanto posso gastar hoje sem me apertar até o fim do mês?".
+
+**Secundário:** adulto mais organizado, com salário fixo, que quer a mesma resposta rápida. Ele é atendido pelo mesmo fluxo, mas não orienta decisões de produto, tom ou design.
+
+## Product Purpose
+
+Transformar o saldo em uma resposta diária e acionável, em vez de um extrato. Dá certo quando a pessoa bate o olho, sabe quanto pode gastar hoje e se o dinheiro dura até o fim do mês, e sai do app mais tranquila do que entrou.
+
+## Positioning
+
+O grana.app não começa por categorias nem gráficos de gasto. Ele começa pelo tempo: quanto dinheiro sobra **por dia** e quantos dias de **fôlego** isso compra até o fim do mês.
+
+## Capabilities and Constraints
+
+Recursos centrais (os dois são o produto e aparecem antes de todo o resto). O horizonte de tudo é o **fim do mês corrente**; na v1 não existe "próximo recebimento".
+
+- **R$ por dia**: `(saldo disponível − contas fixas a vencer até o fim do mês) ÷ dias restantes do mês (contando hoje)`. É o número principal do app.
+- **Régua de fôlego**: linha do tempo de hoje até o fim do mês que mostra até onde o dinheiro chega no ritmo de gasto atual.
+  - **Ritmo diário** = gastos variáveis dos últimos 30 dias ÷ 30. A janela de 30 dias é configurável.
+  - **Dias que o saldo cobre** = `(saldo disponível − contas fixas a vencer até o fim do mês) ÷ ritmo diário`.
+  - **Cobertura** = dias que o saldo cobre ÷ dias restantes do mês.
+  - Estados, com limiares em constantes configuráveis e cobertos por testes:
+    - **Folgado**: cobertura ≥ 110%.
+    - **No limite**: 90% ≤ cobertura < 110%.
+    - **Apertado**: cobertura < 90%.
+
+Entrada de dados na v1: **lançamento manual** (gastos, entradas, contas fixas e saldo) e **importação e exportação de CSV**. Os dados ficam no aparelho do usuário. Open Finance é só uma ideia futura e não faz parte da v1.
+
+Terminologia oficial: "R$ por dia", "régua de fôlego", "cobertura", "folgado", "no limite", "apertado". O app é em português do Brasil, com valores em BRL (`R$ 1.234,56`).
+
+Ainda não decidido: o formato exato do CSV (colunas, separador, compatibilidade com extratos de bancos), o comportamento quando há pouco histórico de gastos, sincronização entre aparelhos e contas compartilhadas.
+
+## Brand Commitments
+
+- Nome: grana.app.
+- Direção visual escolhida pelo dono do produto: **B, "Fôlego"**. A paleta é berinjela, lavanda e menta, e coral substitui o vermelho em qualquer alerta. Os títulos e o número principal usam Bricolage Grotesque; o resto usa Figtree. A intenção declarada é ter personalidade e não parecer um app genérico de meditação.
+
+## Evidence on Hand
+
+Nenhuma até agora: o projeto ainda não tem depoimentos, métricas, logotipo, capturas de tela nem dados reais. Trabalhos futuros não podem inventar nada disso.
+
+## Product Principles
+
+1. **Uma resposta antes de um relatório.** A primeira tela responde "quanto posso gastar hoje"; o detalhe vem depois, se o usuário pedir.
+2. **Tempo é a unidade.** Dias de fôlego e R$ por dia orientam o produto, não as categorias de gasto.
+3. **Alerta sem pânico.** Para quem já tem ansiedade com dinheiro, "apertado" é uma informação para agir, não uma bronca: o tom é calmo, sem culpa, e sempre vem com um próximo passo.
+4. **Simples para quem tem pouco e irregular.** Nada exige salário fixo, conta em banco específico ou disciplina de planilha: dá para usar só com lançamentos manuais.
+5. **Os dados são da pessoa.** Ficam no aparelho e saem quando ela quiser, por CSV.
+
+## Accessibility & Inclusion
+
+- WCAG 2.2 AA: texto ≥ 4,5:1, texto grande e elementos gráficos (régua, ícones) ≥ 3:1, nos temas claro e escuro.
+- Estado financeiro nunca depende só da cor: cada estado da régua tem ícone, rótulo em texto e, no caso de "apertado", também um padrão hachurado.
+- Os valores são lidos por leitor de tela de forma completa ("cento e vinte reais e cinquenta centavos por dia"), e `prefers-reduced-motion` é respeitado.
