@@ -66,6 +66,7 @@ PWA mobile-first em Next.js + TypeScript (proposta inicial; ver [PRODUCT.md](PRO
 
 - **Lançamento manual**: saldo, gastos, entradas e contas fixas.
 - **CSV**: importação e exportação. Seus dados ficam no seu aparelho e saem quando você quiser.
+  - Ao exportar, os pagamentos de contas fixas saem como **gastos comuns**: o CSV não guarda o vínculo com a conta fixa. Ao reimportar, eles continuam contando no saldo, mas não marcam a conta como paga no mês.
 
 ## Ideias futuras
 
