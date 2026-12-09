@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { Campo } from '@/components/Campo';
+import { SecaoCSV } from '@/components/SecaoCSV';
 import { useDesfazer } from '@/components/Desfazer';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { botaoPrimario, botaoSecundario, cartao, tituloSecao, tituloTela } from '@/components/estilos';
@@ -24,12 +25,7 @@ export default function Ajustes() {
       <h1 className={tituloTela}>Ajustes</h1>
       <SecaoSaldo />
       <SecaoContas />
-      <section aria-labelledby="secao-csv" className="flex flex-col gap-3">
-        <h2 id="secao-csv" className={tituloSecao}>
-          Seus dados (CSV)
-        </h2>
-        <p className="text-texto-suave">Importar e exportar seus lançamentos em CSV chega na próxima etapa.</p>
-      </section>
+      <SecaoCSV />
     </main>
   );
 }

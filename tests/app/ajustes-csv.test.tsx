@@ -1,0 +1,73 @@
+import { fireEvent, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { axe } from 'vitest-axe';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import Ajustes from '@/app/ajustes/page';
+import { useGrana } from '@/lib/dados/store';
+import { AJUSTE, congelarHoje, semear } from '../helpers/dados';
+import { renderNoApp as render } from '../helpers/render';
+
+const CSV =
+  'data;tipo;descricao;valor\n2026-12-07;gasto;Lanche;18,90\n2026-12-06;entrada;Freela;350,00\n2026-12-05;gasto;x;abc\n';
+
+const arquivo = (conteudo: string, nome = 'extrato.csv') => new File([conteudo], nome, { type: 'text/csv' });
+
+beforeEach(() => {
+  congelarHoje();
+  semear({ ajuste: AJUSTE });
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe('Ajustes › Seus dados (CSV)', () => {
+  it('importar: mostra o resumo e os erros e só grava ao confirmar', async () => {
+    const { container } = render(<Ajustes />);
+    await userEvent.upload(screen.getByLabelText('Importar CSV'), arquivo(CSV));
+
+    expect(
+      await screen.findByText('2 lançamentos prontos para importar · 1 linha com erro · 0 repetidos'),
+    ).toBeInTheDocument();
+    const erros = screen.getByRole('list', { name: 'Linhas com erro' });
+    expect(within(erros).getByText('Linha 4: Valor inválido: abc')).toBeInTheDocument();
+    expect(useGrana.getState().lancamentos).toEqual([]);
+    expect(await axe(container)).toHaveNoViolations();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Importar 2 lançamentos' }));
+    expect(useGrana.getState().lancamentos.map((l) => [l.descricao, l.valor])).toEqual([
+      ['Lanche', 1890],
+      ['Freela', 35000],
+    ]);
+    expect(screen.getByText('2 lançamentos importados')).toBeInTheDocument();
+  });
+
+  it('importar: arquivo acima de 2 MB é recusado', async () => {
+    render(<Ajustes />);
+    const grande = arquivo('data;tipo;descricao;valor\n');
+    Object.defineProperty(grande, 'size', { value: 2 * 1024 * 1024 + 1 });
+    await userEvent.upload(screen.getByLabelText('Importar CSV'), grande);
+    expect(await screen.findByText('Arquivo muito grande (máx. 2 MB)')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Importar \d/ })).not.toBeInTheDocument();
+  });
+
+  it('exportar: baixa grana-AAAA-MM-DD.csv', async () => {
+    const criar = vi.fn<(obj: Blob | MediaSource) => string>(() => "blob:grana");
+    URL.createObjectURL = criar;
+    URL.revokeObjectURL = vi.fn();
+    const cliques: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      cliques.push(this.download);
+    });
+    useGrana.setState({
+      lancamentos: [
+        { id: 'a', tipo: 'gasto', valor: 440, data: '2026-12-08', descricao: 'Ônibus', criadoEm: '2026-12-08T12:00:00Z' },
+      ],
+    });
+    render(<Ajustes />);
+    fireEvent.click(screen.getByRole('button', { name: 'Exportar CSV' }));
+    expect(cliques).toEqual(['grana-2026-12-08.csv']);
+    const blob = criar.mock.calls[0][0] as Blob;
+    expect(await blob.text()).toContain('2026-12-08;gasto;Ônibus;4,40');
+  });
+});

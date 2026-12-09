@@ -69,6 +69,8 @@ PWA mobile-first em Next.js + TypeScript (proposta inicial; ver [PRODUCT.md](PRO
 - **Dados de exemplo**: na primeira tela, "Ver com dados de exemplo" abre o app com um mês realista (no limite, ~95% de cobertura). Uma faixa no topo avisa e "Começar com meus dados" apaga tudo.
 - **Lançamento manual**: saldo, gastos, entradas e contas fixas.
 - **CSV**: importação e exportação. Seus dados ficam no seu aparelho e saem quando você quiser.
+  - Formato v1: cabeçalho `data;tipo;descricao;valor`; separador `;` (na importação, `,` também vale); datas `AAAA-MM-DD` ou `DD/MM/AAAA`; tipo `gasto` ou `entrada`; valor `1234,56` (aceita `1.234,56`). A exportação sai em UTF-8 com BOM, para abrir certo no Excel, e com o nome `grana-AAAA-MM-DD.csv`.
+  - Antes de gravar, a importação mostra quantas linhas estão prontas, quais têm erro (com o número da linha) e quantas já existem (mesma data, tipo, valor e descrição). Arquivos acima de 2 MB são recusados.
   - Ao exportar, os pagamentos de contas fixas saem como **gastos comuns**: o CSV não guarda o vínculo com a conta fixa. Ao reimportar, eles continuam contando no saldo, mas não marcam a conta como paga no mês e passam a entrar no ritmo de gastos (como qualquer gasto variável).
 
 ## Ideias futuras
