@@ -123,6 +123,9 @@
 .numero-cent {
   font-size: 0.5em;
   font-weight: 600;
+  /* O tracking negativo do número grande colava a vírgula no último dígito. */
+  margin-left: 0.08em;
+  letter-spacing: 0;
 }
 
 /* Régua de fôlego (DESIGN.md › Régua de fôlego) */

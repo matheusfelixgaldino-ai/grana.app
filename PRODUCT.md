@@ -28,7 +28,7 @@ O grana.app não começa por categorias nem gráficos de gasto. Ele começa pelo
 
 Recursos centrais (os dois são o produto e aparecem antes de todo o resto). O horizonte de tudo é o **fim do mês corrente**; na v1 não existe "próximo recebimento".
 
-- **R$ por dia**: `(saldo disponível − contas fixas a vencer até o fim do mês) ÷ dias restantes do mês (contando hoje)`. É o número principal do app.
+- **R$ por dia** (cota do dia): `disponível = saldo − contas fixas a vencer até o fim do mês`; `cota do dia = (disponível + gastos variáveis de hoje) ÷ dias restantes do mês (contando hoje)`, como se o dia começasse agora. O número principal do app é **quanto ainda dá para gastar hoje** = `cota do dia − gastos variáveis de hoje`. Um gasto de hoje sai inteiro da cota de hoje, e a partir de amanhã é diluído no resto do mês. Passou da cota: o app mostra quanto passou. Só contam como "de hoje" os gastos registrados depois do saldo informado, para não descontar duas vezes.
 - **Régua de fôlego**: linha do tempo de hoje até o fim do mês que mostra até onde o dinheiro chega no ritmo de gasto atual.
   - **Ritmo diário** = gastos variáveis dos últimos 30 dias ÷ 30. A janela de 30 dias é configurável.
   - **Dias que o saldo cobre** = `(saldo disponível − contas fixas a vencer até o fim do mês) ÷ ritmo diário`.

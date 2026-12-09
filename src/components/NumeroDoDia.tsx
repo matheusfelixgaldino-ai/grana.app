@@ -9,41 +9,77 @@ function partes(centavos: number) {
   };
 }
 
-/** O número herói: R$ por dia, ou o total que falta quando as contas passam do saldo (DESIGN.md › Número do dia). */
-export function NumeroDoDia({ resumo: r }: { resumo: ResumoFolego }) {
-  const positivo = r.disponivel > 0;
-  const centavos = positivo ? r.reaisPorDia : r.disponivel;
-  const { inteiro, cent } = partes(centavos);
+interface Leitura {
+  rotulo: string;
+  frase: string;
+  centavos: number;
+  negativo: boolean;
+  alerta: boolean;
+  porDia: boolean;
+}
 
-  let rotulo: string;
-  let frase: string;
-  if (positivo) {
-    rotulo = 'Você pode gastar hoje';
-    frase = `Você pode gastar hoje ${valorFalado(centavos)} por dia`;
-  } else if (r.disponivel === 0) {
-    rotulo = 'Seu dinheiro do mês acabou';
-    frase = rotulo;
-  } else {
-    rotulo = 'Faltam para fechar o mês';
-    frase = `Faltam ${valorFalado(centavos)} para fechar o mês`;
+/** Decide o que o número herói mostra (DESIGN.md › Número do dia). */
+function ler(r: ResumoFolego): Leitura {
+  if (r.disponivel < 0) {
+    return {
+      rotulo: 'Faltam para fechar o mês',
+      frase: `Faltam ${valorFalado(r.disponivel)} para fechar o mês`,
+      centavos: r.disponivel, negativo: true, alerta: true, porDia: false,
+    };
   }
+  if (r.disponivel === 0) {
+    const rotulo = 'Seu dinheiro do mês acabou';
+    return { rotulo, frase: rotulo, centavos: 0, negativo: false, alerta: true, porDia: false };
+  }
+  if (r.restanteHoje < 0) {
+    return {
+      rotulo: 'Você passou da cota de hoje em',
+      frase: `Você passou da cota de hoje em ${valorFalado(r.restanteHoje)}`,
+      centavos: r.restanteHoje, negativo: true, alerta: true, porDia: false,
+    };
+  }
+  if (r.restanteHoje === 0) {
+    const rotulo = 'Você já usou a cota de hoje';
+    return { rotulo, frase: rotulo, centavos: 0, negativo: false, alerta: true, porDia: false };
+  }
+  if (r.gastoHoje > 0) {
+    return {
+      rotulo: 'Ainda dá para gastar hoje',
+      frase: `Ainda dá para gastar hoje ${valorFalado(r.restanteHoje)}`,
+      centavos: r.restanteHoje, negativo: false, alerta: false, porDia: false,
+    };
+  }
+  return {
+    rotulo: 'Você pode gastar hoje',
+    frase: `Você pode gastar hoje ${valorFalado(r.restanteHoje)} por dia`,
+    centavos: r.restanteHoje, negativo: false, alerta: false, porDia: true,
+  };
+}
+
+/**
+ * O número herói: quanto ainda dá para gastar hoje (cota do dia − gasto de hoje),
+ * ou o total que falta quando as contas passam do saldo.
+ */
+export function NumeroDoDia({ resumo }: { resumo: ResumoFolego }) {
+  const l = ler(resumo);
+  const { inteiro, cent } = partes(l.centavos);
 
   return (
     <div>
-      <p className="sr-only">{frase}</p>
+      <p className="sr-only">{l.frase}</p>
       <div aria-hidden="true">
-        <span className="mb-1 block text-texto-suave">{rotulo}</span>
+        <span className="mb-1 block text-texto-suave">{l.rotulo}</span>
         <span className="flex items-baseline gap-1.5">
           <span
             data-testid="numero-valor"
-            className={`numero-heroi font-display font-bold ${positivo ? 'text-numero' : 'text-apertado-ink'}`}
+            className={`numero-heroi font-display font-bold ${l.alerta ? 'text-apertado-ink' : 'text-numero'}`}
           >
-            {!positivo && r.disponivel < 0 && '−'}
+            {l.negativo && '−'}
             <span className="numero-rs">R$</span>
             {inteiro}
             <span className="numero-cent">,{cent}</span>
           </span>
-          {positivo && <span className="text-[0.8125rem] font-semibold text-texto-suave">/dia</span>}
+          {l.porDia && <span className="text-[0.8125rem] font-semibold text-texto-suave">/dia</span>}
         </span>
       </div>
     </div>

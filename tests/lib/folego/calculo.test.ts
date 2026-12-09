@@ -30,7 +30,9 @@ describe('calcularFolego', () => {
     expect(r.contasPendentes).toBe(90000);
     expect(r.disponivel).toBe(210000);
     expect(r.diasRestantes).toBe(24);
-    expect(r.reaisPorDia).toBe(8750);
+    expect(r.cotaDoDia).toBe(8750);
+    expect(r.gastoHoje).toBe(0);
+    expect(r.restanteHoje).toBe(8750);
   });
 
   it('no limite: ritmo 8000/dia → 26,25 dias → cobertura 1,09375', () => {
@@ -89,6 +91,53 @@ describe('calcularFolego', () => {
     const r = calcularFolego({ ...base, ajuste: { ...ajuste, valor: 90000 }, lancamentos: gastos(30000, 10) });
     expect(r.disponivel).toBe(0);
     expect(r.estado).toBe('apertado');
+  });
+});
+
+describe('cota do dia', () => {
+  const DEPOIS = '2026-12-08T09:00:00-03:00'; // registrado depois do ajuste: já saiu do saldo
+  const gastoDepois = (data: string, valor: number, extra: Partial<Lancamento> = {}): Lancamento => ({
+    ...gasto(data, valor), criadoEm: DEPOIS, ...extra,
+  });
+
+  it('gasto de hoje sai da cota de hoje, não é diluído no mês', () => {
+    const r = calcularFolego({ ...base, lancamentos: [gastoDepois(HOJE, 5000)] });
+    expect(r.disponivel).toBe(205000);
+    expect(r.gastoHoje).toBe(5000);
+    expect(r.cotaDoDia).toBe(8750); // (205000 + 5000) / 24
+    expect(r.restanteHoje).toBe(3750);
+  });
+
+  it('passou da cota: restante negativo', () => {
+    const r = calcularFolego({ ...base, lancamentos: [gastoDepois(HOJE, 10000)] });
+    expect(r.restanteHoje).toBe(-1250);
+  });
+
+  it('gasto de ontem já reduz a cota de hoje', () => {
+    const r = calcularFolego({ ...base, lancamentos: [gastoDepois('2026-12-07', 5000)] });
+    expect(r.gastoHoje).toBe(0);
+    expect(r.cotaDoDia).toBe(8541); // floor(205000 / 24)
+    expect(r.restanteHoje).toBe(8541);
+  });
+
+  it('gasto de hoje registrado antes do saldo informado não conta duas vezes', () => {
+    const r = calcularFolego({ ...base, lancamentos: [gasto(HOJE, 5000)] }); // criadoEm antes do ajuste
+    expect(r.disponivel).toBe(210000);
+    expect(r.gastoHoje).toBe(0);
+    expect(r.cotaDoDia).toBe(8750);
+  });
+
+  it('conta fixa paga hoje e entradas não entram no gasto de hoje', () => {
+    const r = calcularFolego({
+      ...base,
+      lancamentos: [
+        gastoDepois(HOJE, 90000, { contaFixaId: 'aluguel' }),
+        { ...entrada(HOJE, 20000), criadoEm: DEPOIS },
+      ],
+    });
+    expect(r.gastoHoje).toBe(0);
+    expect(r.disponivel).toBe(230000);
+    expect(r.cotaDoDia).toBe(9583);
   });
 });
 

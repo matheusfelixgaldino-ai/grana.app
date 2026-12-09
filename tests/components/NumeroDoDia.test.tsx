@@ -15,12 +15,12 @@ it('mostra o R$ por dia com frase completa para leitor de tela', async () => {
 });
 
 it('separa milhar no número grande', () => {
-  render(<NumeroDoDia resumo={resumo({ disponivel: 2962944, reaisPorDia: 123456 })} />);
+  render(<NumeroDoDia resumo={resumo({ disponivel: 2962944, cotaDoDia: 123456, restanteHoje: 123456 })} />);
   expect(screen.getByTestId('numero-valor')).toHaveTextContent('R$1.234,56');
 });
 
 it('disponível negativo: mostra o total que falta, em coral, com −', async () => {
-  const { container } = render(<NumeroDoDia resumo={resumo({ disponivel: -10000, reaisPorDia: -417 })} />);
+  const { container } = render(<NumeroDoDia resumo={resumo({ disponivel: -10000, cotaDoDia: -417, restanteHoje: -417 })} />);
   expect(screen.getByText('Faltam 100 reais para fechar o mês')).toBeInTheDocument();
   const valor = screen.getByTestId('numero-valor');
   expect(valor.textContent?.startsWith('−')).toBe(true);
@@ -31,7 +31,30 @@ it('disponível negativo: mostra o total que falta, em coral, com −', async ()
 });
 
 it('disponível zero: o dinheiro do mês acabou', () => {
-  const { container } = render(<NumeroDoDia resumo={resumo({ disponivel: 0, reaisPorDia: 0 })} />);
+  const { container } = render(<NumeroDoDia resumo={resumo({ disponivel: 0, cotaDoDia: 0, restanteHoje: 0 })} />);
   expect(container.querySelector('.sr-only')).toHaveTextContent('Seu dinheiro do mês acabou');
   expect(screen.getByTestId('numero-valor')).toHaveClass('text-apertado-ink');
 });
+
+it('com gasto hoje: mostra o que ainda dá para gastar hoje, sem /dia', () => {
+  render(<NumeroDoDia resumo={resumo({ gastoHoje: 5000, restanteHoje: 3750 })} />);
+  expect(screen.getByText('Ainda dá para gastar hoje 37 reais e 50 centavos')).toBeInTheDocument();
+  expect(screen.getByTestId('numero-valor')).toHaveTextContent('R$37,50');
+  expect(screen.getByTestId('numero-valor')).toHaveClass('text-numero');
+  expect(screen.queryByText('/dia')).toBeNull();
+});
+
+it('cota de hoje usada: zero em coral', () => {
+  const { container } = render(<NumeroDoDia resumo={resumo({ gastoHoje: 8750, restanteHoje: 0 })} />);
+  expect(container.querySelector('.sr-only')).toHaveTextContent('Você já usou a cota de hoje');
+  expect(screen.getByTestId('numero-valor')).toHaveTextContent('R$0,00');
+  expect(screen.getByTestId('numero-valor')).toHaveClass('text-apertado-ink');
+});
+
+it('passou da cota de hoje: quanto passou, com −, em coral', () => {
+  render(<NumeroDoDia resumo={resumo({ gastoHoje: 10000, restanteHoje: -1250 })} />);
+  expect(screen.getByText('Você passou da cota de hoje em 12 reais e 50 centavos')).toBeInTheDocument();
+  expect(screen.getByTestId('numero-valor')).toHaveTextContent('−R$12,50');
+  expect(screen.getByTestId('numero-valor')).toHaveClass('text-apertado-ink');
+});
+

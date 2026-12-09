@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import Inicio from '@/app/page';
+import { useGrana } from '@/lib/dados/store';
 import { AJUSTE, ALUGUEL, congelarHoje, gastos, semear } from '../helpers/dados';
 
 beforeEach(congelarHoje);
@@ -66,5 +67,12 @@ describe('Início', () => {
     expect(screen.getByText('Faltam 100 reais para fechar o mês')).toBeInTheDocument();
     expect(screen.getByText('As contas do mês já passam do seu saldo.')).toBeInTheDocument();
     expect(screen.getByText('Apertado')).toBeInTheDocument();
+  });
+
+  it('registrar um gasto hoje reduz o que ainda dá para gastar hoje (cota do dia)', () => {
+    semear({ ajuste: AJUSTE, contas: [ALUGUEL] });
+    useGrana.getState().adicionarLancamento({ tipo: 'gasto', valor: 5000, data: '2026-12-08', descricao: 'Lanche' });
+    render(<Inicio />);
+    expect(screen.getByText('Ainda dá para gastar hoje 37 reais e 50 centavos')).toBeInTheDocument();
   });
 });

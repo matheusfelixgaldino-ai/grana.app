@@ -34,8 +34,15 @@ export interface ResumoFolego {
   contasPendentes: number;
   disponivel: number;
   diasRestantes: number;
-  /** floor(disponivel / diasRestantes); só faz sentido com disponivel > 0. */
-  reaisPorDia: number;
+  /**
+   * Cota de hoje: floor((disponivel + gastoHoje) / diasRestantes), como se o dia começasse agora.
+   * Só faz sentido com disponivel > 0.
+   */
+  cotaDoDia: number;
+  /** Gastos variáveis de hoje já descontados do saldo (registrados depois do ajuste). */
+  gastoHoje: number;
+  /** cotaDoDia − gastoHoje; negativo quando passou da cota. É o número principal da tela. */
+  restanteHoje: number;
   /** Centavos por dia; pode ter fração. */
   ritmoDiario: number;
   /** null quando não há gastos na janela e há dinheiro disponível. */

@@ -319,9 +319,17 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 - **States:** o inativo usa `ink-muted`; o ativo usa ícone e texto em `berinjela` sobre uma pílula `lavanda-tint` atrás do ícone, e o item ativo recebe `aria-current="page"`. No escuro, o ativo fica em `lavanda-night` sobre `lavanda-night-tint`.
 
 ### Número do dia (assinatura)
-É o R$ por dia. A estrutura é um rótulo acima ("Você pode gastar hoje", em `body` e `ink-muted`), o valor em `hero-number` (`berinjela` no claro, `night-text` no escuro) e "/dia" em `label`.
+É quanto ainda dá para gastar hoje (cota do dia − gastos de hoje; fórmula no PRODUCT.md). A estrutura é um rótulo acima, em `body` e `ink-muted`, o valor em `hero-number` (`berinjela` no claro, `night-text` no escuro) e, só quando ainda não houve gasto hoje, "/dia" em `label`.
 
-- O "R$" fica a 0,4em e os centavos a 0,5em, ambos em Bricolage 600.
+| Situação | Rótulo | Valor |
+|---|---|---|
+| Sem gasto hoje | "Você pode gastar hoje" | cota do dia, com "/dia" |
+| Já gastou hoje, ainda há cota | "Ainda dá para gastar hoje" | o que resta, sem "/dia" |
+| Cota usada exatamente | "Você já usou a cota de hoje" | R$ 0,00 em coral |
+| Passou da cota | "Você passou da cota de hoje em" | "−" + quanto passou, em coral |
+| Contas maiores que o saldo | "Faltam para fechar o mês" | "−" + total que falta, em coral |
+
+- O "R$" fica a 0,4em e os centavos a 0,5em, ambos em Bricolage 600. Os centavos têm 0,08em de recuo à esquerda e tracking 0, para a vírgula não colar no último dígito.
 - **Disponível zero ou negativo:** quando as contas do mês passam do saldo, o número mostra o **total que falta** (não um valor por dia), em `coral-ink` (`coral-night` no escuro), com prefixo "−", sem o "/dia" e com o rótulo "Faltam para fechar o mês". Com disponível zero, o rótulo é "Seu dinheiro do mês acabou". O significado nunca depende só da cor.
 - **Leitor de tela:** uma frase completa em texto oculto visualmente (`sr-only`), como "Você pode gastar hoje 87 reais e 40 centavos por dia" ou "Faltam 100 reais para fechar o mês", e os fragmentos visuais com `aria-hidden`. Não use `aria-label` em `<p>`, que o axe acusa como atributo proibido.
 - **Atualização:** quando o valor muda depois de um lançamento, ele cruza o novo número com um fade de 200ms. Não há contagem animada de dígitos.

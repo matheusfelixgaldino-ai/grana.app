@@ -13,13 +13,15 @@ O grana.app não começa por categorias nem por gráficos de gasto. Ele começa 
 É o número principal do app, o primeiro que você vê ao abrir.
 
 ```
-R$ por dia = (saldo disponível − contas fixas a vencer no mês) ÷ dias restantes do mês
+disponível            = saldo − contas fixas a vencer no mês
+cota do dia           = (disponível + gastos de hoje) ÷ dias restantes do mês
+ainda dá para gastar  = cota do dia − gastos de hoje
 ```
 
 > Você pode gastar hoje
 > **R$ 87,40** /dia
 
-Ele é recalculado a cada lançamento. Se as contas do mês passarem do saldo, o número passa a mostrar quanto falta para fechar o mês ("Faltam R$ 100,00 para fechar o mês"), e assim o aviso não depende só da cor.
+Um gasto de hoje sai inteiro da cota de hoje (gastou R$ 50 de uma cota de R$ 86,96? Ainda dá para gastar R$ 36,96), e a partir de amanhã é diluído no resto do mês. Se passar da cota, o app mostra quanto passou. Se as contas do mês passarem do saldo, o número passa a mostrar quanto falta para fechar o mês ("Faltam R$ 100,00 para fechar o mês"), e assim o aviso não depende só da cor.
 
 ### 🌬️ Régua de fôlego
 
