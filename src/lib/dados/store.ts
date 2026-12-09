@@ -1,0 +1,57 @@
+'use client';
+
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import type { DataISO } from '@/lib/datas';
+import type { AjusteSaldo, ContaFixa, Lancamento } from '@/lib/folego/tipos';
+
+export type NovoLancamentoStore = Omit<Lancamento, 'id' | 'criadoEm'>;
+
+interface EstadoGrana {
+  ajuste: AjusteSaldo | null;
+  contas: ContaFixa[];
+  lancamentos: Lancamento[];
+  definirSaldo(valor: number): void;
+  adicionarLancamento(l: NovoLancamentoStore): void;
+  adicionarLancamentos(ls: NovoLancamentoStore[]): void;
+  removerLancamento(id: string): void;
+  adicionarConta(c: Omit<ContaFixa, 'id'>): void;
+  removerConta(id: string): void;
+  marcarContaPaga(contaId: string, hoje: DataISO): void;
+}
+
+const agora = () => new Date().toISOString();
+const novo = (l: NovoLancamentoStore): Lancamento => ({ ...l, id: crypto.randomUUID(), criadoEm: agora() });
+
+/** Dados do usuário, só no aparelho (PRODUCT.md › Product Principles 5). */
+export const useGrana = create<EstadoGrana>()(
+  persist(
+    (set, get) => ({
+      ajuste: null,
+      contas: [],
+      lancamentos: [],
+      definirSaldo: (valor) => set({ ajuste: { valor, definidoEm: agora() } }),
+      adicionarLancamento: (l) => set((s) => ({ lancamentos: [...s.lancamentos, novo(l)] })),
+      adicionarLancamentos: (ls) => set((s) => ({ lancamentos: [...s.lancamentos, ...ls.map(novo)] })),
+      removerLancamento: (id) => set((s) => ({ lancamentos: s.lancamentos.filter((l) => l.id !== id) })),
+      adicionarConta: (c) => set((s) => ({ contas: [...s.contas, { ...c, id: crypto.randomUUID() }] })),
+      removerConta: (id) => set((s) => ({ contas: s.contas.filter((c) => c.id !== id) })),
+      marcarContaPaga: (contaId, hoje) => {
+        const conta = get().contas.find((c) => c.id === contaId);
+        if (!conta) return;
+        get().adicionarLancamento({
+          tipo: 'gasto',
+          valor: conta.valor,
+          data: hoje,
+          descricao: conta.descricao,
+          contaFixaId: conta.id,
+        });
+      },
+    }),
+    {
+      name: 'grana:v1',
+      version: 1,
+      partialize: ({ ajuste, contas, lancamentos }) => ({ ajuste, contas, lancamentos }),
+    },
+  ),
+);
