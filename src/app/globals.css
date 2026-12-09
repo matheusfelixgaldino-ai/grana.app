@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+/* Tokens do DESIGN.md (frontmatter é a fonte normativa dos hex). */
+:root {
+  color-scheme: light;
+
+  --fundo: #F7F3FA;              /* paper */
+  --superficie: #FFFFFF;         /* surface */
+  --superficie-elevada: #FFFFFF; /* surface */
+  --texto: #2A1433;              /* ink */
+  --texto-suave: #665872;        /* ink-muted */
+  --linha: #E6DEEE;              /* line */
+  --linha-forte: #8C7E98;        /* line-strong */
+
+  --acao: #4A1D5E;               /* berinjela */
+  --acao-hover: #351343;         /* berinjela-deep */
+  --acao-texto: #FFFFFF;         /* surface */
+  --numero: #4A1D5E;             /* berinjela */
+  --foco: #6A4BA8;               /* lavanda-ink */
+  --secundario-fundo: #EEE8FA;   /* lavanda-tint */
+  --secundario-texto: #4A1D5E;   /* berinjela */
+
+  --folgado-fill: #228D6B;       /* menta */
+  --folgado-ink: #17715A;        /* menta-ink */
+  --folgado-tint: #E3F6EF;       /* menta-tint */
+  --limite-fill: #8669CB;        /* lavanda */
+  --limite-ink: #6A4BA8;         /* lavanda-ink */
+  --limite-tint: #EEE8FA;        /* lavanda-tint */
+  --apertado-fill: #D4503B;      /* coral */
+  --apertado-ink: #B23A27;       /* coral-ink */
+  --apertado-tint: #FCE9E5;      /* coral-tint */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --fundo: #160B1C;              /* night */
+    --superficie: #211429;         /* night-surface */
+    --superficie-elevada: #2D1D37; /* night-raised */
+    --texto: #F4EEF8;              /* night-text */
+    --texto-suave: #B9A9C6;        /* night-muted */
+    --linha: #3A2A45;              /* night-line */
+    --linha-forte: #7D6C8C;        /* night-line-strong */
+
+    --acao: #C4B0F0;               /* lavanda-night */
+    --acao-hover: #D6C7F6;         /* lavanda-night-hover */
+    --acao-texto: #160B1C;         /* night */
+    --numero: #F4EEF8;             /* night-text */
+    --foco: #C4B0F0;               /* lavanda-night */
+    --secundario-fundo: #33244A;   /* lavanda-night-tint */
+    --secundario-texto: #C4B0F0;   /* lavanda-night */
+
+    --folgado-fill: #7FDDBE;       /* menta-night */
+    --folgado-ink: #7FDDBE;
+    --folgado-tint: #173A33;       /* menta-night-tint */
+    --limite-fill: #C4B0F0;        /* lavanda-night */
+    --limite-ink: #C4B0F0;
+    --limite-tint: #33244A;        /* lavanda-night-tint */
+    --apertado-fill: #FF9580;      /* coral-night */
+    --apertado-ink: #FF9580;
+    --apertado-tint: #45201E;      /* coral-night-tint */
+  }
+}
+
+@theme inline {
+  --color-fundo: var(--fundo);
+  --color-superficie: var(--superficie);
+  --color-superficie-elevada: var(--superficie-elevada);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-linha: var(--linha);
+  --color-linha-forte: var(--linha-forte);
+  --color-acao: var(--acao);
+  --color-acao-hover: var(--acao-hover);
+  --color-acao-texto: var(--acao-texto);
+  --color-numero: var(--numero);
+  --color-foco: var(--foco);
+  --color-secundario-fundo: var(--secundario-fundo);
+  --color-secundario-texto: var(--secundario-texto);
+  --color-folgado-fill: var(--folgado-fill);
+  --color-folgado-ink: var(--folgado-ink);
+  --color-folgado-tint: var(--folgado-tint);
+  --color-limite-fill: var(--limite-fill);
+  --color-limite-ink: var(--limite-ink);
+  --color-limite-tint: var(--limite-tint);
+  --color-apertado-fill: var(--apertado-fill);
+  --color-apertado-ink: var(--apertado-ink);
+  --color-apertado-tint: var(--apertado-tint);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+
+  --font-display: var(--font-bricolage), var(--font-figtree), system-ui, sans-serif;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
