@@ -15,8 +15,11 @@ interface EstadoGrana {
   adicionarLancamento(l: NovoLancamentoStore): void;
   adicionarLancamentos(ls: NovoLancamentoStore[]): void;
   removerLancamento(id: string): void;
+  /** Desfaz uma remoção: devolve o lançamento como era (mesmo id e criadoEm). */
+  restaurarLancamento(l: Lancamento): void;
   adicionarConta(c: Omit<ContaFixa, 'id'>): void;
   removerConta(id: string): void;
+  restaurarConta(c: ContaFixa): void;
   marcarContaPaga(contaId: string, hoje: DataISO): void;
 }
 
@@ -34,8 +37,11 @@ export const useGrana = create<EstadoGrana>()(
       adicionarLancamento: (l) => set((s) => ({ lancamentos: [...s.lancamentos, novo(l)] })),
       adicionarLancamentos: (ls) => set((s) => ({ lancamentos: [...s.lancamentos, ...ls.map(novo)] })),
       removerLancamento: (id) => set((s) => ({ lancamentos: s.lancamentos.filter((l) => l.id !== id) })),
+      restaurarLancamento: (l) =>
+        set((s) => (s.lancamentos.some((x) => x.id === l.id) ? s : { lancamentos: [...s.lancamentos, l] })),
       adicionarConta: (c) => set((s) => ({ contas: [...s.contas, { ...c, id: crypto.randomUUID() }] })),
       removerConta: (id) => set((s) => ({ contas: s.contas.filter((c) => c.id !== id) })),
+      restaurarConta: (c) => set((s) => (s.contas.some((x) => x.id === c.id) ? s : { contas: [...s.contas, c] })),
       marcarContaPaga: (contaId, hoje) => {
         const conta = get().contas.find((c) => c.id === contaId);
         if (!conta) return;

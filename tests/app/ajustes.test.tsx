@@ -1,10 +1,11 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
+import { renderNoApp as render } from '../helpers/render';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import Ajustes from '@/app/ajustes/page';
 import { useGrana } from '@/lib/dados/store';
-import { AJUSTE, congelarHoje, semear } from '../helpers/dados';
+import { AJUSTE, ALUGUEL, congelarHoje, semear } from '../helpers/dados';
 
 beforeEach(() => {
   congelarHoje();
@@ -51,5 +52,15 @@ describe('Ajustes', () => {
     await userEvent.click(within(secao).getByRole('button', { name: 'Adicionar conta' }));
     expect(within(secao).getByLabelText('Dia do vencimento')).toHaveAccessibleDescription('Escolha um dia entre 1 e 31');
     expect(useGrana.getState().contas).toEqual([]);
+  });
+
+  it('remover conta oferece Desfazer', async () => {
+    semear({ ajuste: AJUSTE, contas: [ALUGUEL] });
+    render(<Ajustes />);
+    await userEvent.click(screen.getByRole('button', { name: 'Remover Aluguel' }));
+    expect(useGrana.getState().contas).toEqual([]);
+    expect(screen.getByRole('status', { name: 'Aviso' })).toHaveTextContent('"Aluguel" removida');
+    await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
+    expect(useGrana.getState().contas).toEqual([ALUGUEL]);
   });
 });

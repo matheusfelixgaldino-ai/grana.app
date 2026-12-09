@@ -70,4 +70,22 @@ describe('useGrana', () => {
     await useGrana.persist.rehydrate();
     expect(useGrana.getState().ajuste?.valor).toBe(12345);
   });
+
+  it('restaurarLancamento devolve o mesmo lançamento (mesmo id e criadoEm)', () => {
+    useGrana.getState().adicionarLancamento({ tipo: 'gasto', valor: 1890, data: '2026-12-08', descricao: 'Lanche' });
+    const original = useGrana.getState().lancamentos[0];
+    useGrana.getState().removerLancamento(original.id);
+    useGrana.getState().restaurarLancamento(original);
+    expect(useGrana.getState().lancamentos).toEqual([original]);
+  });
+
+  it('restaurarConta devolve a mesma conta e não duplica', () => {
+    useGrana.getState().adicionarConta({ descricao: 'Celular', valor: 4999, diaVencimento: 12 });
+    const conta = useGrana.getState().contas[0];
+    useGrana.getState().removerConta(conta.id);
+    useGrana.getState().restaurarConta(conta);
+    useGrana.getState().restaurarConta(conta);
+    expect(useGrana.getState().contas).toEqual([conta]);
+  });
 });
+

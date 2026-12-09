@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { Campo } from '@/components/Campo';
+import { useDesfazer } from '@/components/Desfazer';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { botaoPrimario, botaoSecundario, cartao, tituloSecao, tituloTela } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
@@ -68,7 +69,8 @@ function SecaoSaldo() {
 }
 
 function SecaoContas() {
-  const { contas, adicionarConta, removerConta } = useGrana();
+  const { contas, adicionarConta, removerConta, restaurarConta } = useGrana();
+  const oferecerDesfazer = useDesfazer();
   const [descricao, setDescricao] = useState('');
   const [valor, setValor] = useState('');
   const [dia, setDia] = useState('');
@@ -110,7 +112,10 @@ function SecaoContas() {
                 <button
                   type="button"
                   aria-label={`Remover ${c.descricao}`}
-                  onClick={() => window.confirm(`Remover "${c.descricao}"?`) && removerConta(c.id)}
+                  onClick={() => {
+                    removerConta(c.id);
+                    oferecerDesfazer(`"${c.descricao}" removida`, () => restaurarConta(c));
+                  }}
                   className="min-h-12 px-2 -mr-2 text-[0.8125rem] font-semibold text-texto-suave hover:text-texto"
                 >
                   Remover

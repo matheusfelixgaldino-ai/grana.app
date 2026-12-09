@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import { renderNoApp as render } from '../helpers/render';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
@@ -34,7 +35,7 @@ describe('Lançamentos', () => {
     expect(within(item).getByText('08/12')).toBeInTheDocument();
     const valor = within(item).getByText('−R$ 45,90');
     expect(valor).toHaveClass('valor');
-    expect(screen.getByRole('status')).toHaveTextContent('Lançamento salvo');
+    expect(screen.getByText('Lançamento salvo')).toHaveAttribute('role', 'status');
     expect(screen.getByLabelText('Valor')).toHaveValue('');
   });
 
@@ -64,15 +65,30 @@ describe('Lançamentos', () => {
     expect(useGrana.getState().lancamentos).toEqual([]);
   });
 
-  it('remover pede confirmação', async () => {
-    semear({ ajuste: AJUSTE, lancamentos: [{ id: 'a', tipo: 'gasto', valor: 1000, data: '2026-12-01', descricao: 'Café', criadoEm: AJUSTE.definidoEm }] });
-    const confirmar = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+  it('remover tira na hora e oferece Desfazer, sem diálogo', async () => {
+    const cafe = { id: 'a', tipo: 'gasto' as const, valor: 1000, data: '2026-12-01', descricao: 'Café', criadoEm: AJUSTE.definidoEm };
+    semear({ ajuste: AJUSTE, lancamentos: [cafe] });
+    const confirmar = vi.spyOn(window, 'confirm');
     render(<Lancamentos />);
-    const botao = screen.getByRole('button', { name: 'Remover Café' });
-    await userEvent.click(botao);
-    expect(useGrana.getState().lancamentos).toHaveLength(1);
-    await userEvent.click(botao);
-    expect(confirmar).toHaveBeenCalledWith('Remover "Café"?');
+    await userEvent.click(screen.getByRole('button', { name: 'Remover Café' }));
+    expect(confirmar).not.toHaveBeenCalled();
+    expect(useGrana.getState().lancamentos).toEqual([]);
+    expect(screen.getByRole('status', { name: 'Aviso' })).toHaveTextContent('"Café" removido');
+    await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
+    expect(useGrana.getState().lancamentos).toEqual([cafe]);
+    expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull();
+  });
+
+  it('o aviso some depois de 6 segundos e a remoção fica', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: new Date('2026-12-08T12:00:00-03:00') });
+    semear({ ajuste: AJUSTE, lancamentos: [{ id: 'a', tipo: 'gasto', valor: 1000, data: '2026-12-01', descricao: 'Café', criadoEm: AJUSTE.definidoEm }] });
+    render(<Lancamentos />);
+    fireEvent.click(screen.getByRole('button', { name: 'Remover Café' }));
+    expect(screen.getByRole('button', { name: 'Desfazer' })).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(5900));
+    expect(screen.getByRole('button', { name: 'Desfazer' })).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(200));
+    expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull();
     expect(useGrana.getState().lancamentos).toEqual([]);
   });
 });

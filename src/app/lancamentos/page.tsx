@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { Campo } from '@/components/Campo';
+import { useDesfazer } from '@/components/Desfazer';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { botaoPrimario, cartao, tituloSecao, tituloTela } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
@@ -26,7 +27,8 @@ const ordenar = (ls: Lancamento[]) =>
   [...ls].sort((a, b) => b.data.localeCompare(a.data) || b.criadoEm.localeCompare(a.criadoEm));
 
 function Conteudo() {
-  const { lancamentos, adicionarLancamento, removerLancamento } = useGrana();
+  const { lancamentos, adicionarLancamento, removerLancamento, restaurarLancamento } = useGrana();
+  const oferecerDesfazer = useDesfazer();
   const [tipo, setTipo] = useState<Lancamento['tipo']>('gasto');
   const [valor, setValor] = useState('');
   const [descricao, setDescricao] = useState('');
@@ -54,7 +56,8 @@ function Conteudo() {
   }
 
   function remover(l: Lancamento) {
-    if (window.confirm(`Remover "${l.descricao}"?`)) removerLancamento(l.id);
+    removerLancamento(l.id);
+    oferecerDesfazer(`"${l.descricao}" removido`, () => restaurarLancamento(l));
   }
 
   return (
