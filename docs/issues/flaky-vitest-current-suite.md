@@ -1,6 +1,6 @@
 # flaky: Vitest failed to find the current suite
 
-**Status:** contornada com `test.cache: false` (2026-12-09) · mecanismo interno ainda não explicado · não bloqueia mais o CI · **Aberta em:** 2026-12-08, durante a Fase 1
+**Status:** reincidiu com `test.cache: false`; agora também `fsModuleCache: false` · gatilho atual desconhecido · critério do dono do produto para o CI: 20 execuções seguidas verdes · **Aberta em:** 2026-12-08, durante a Fase 1
 
 ## Sintoma
 
@@ -88,3 +88,19 @@ O que a investigação anterior acertou e errou: apagar `.vitest-cache` "resolvi
 
 **Para o CI (Fase 6+):** manter `cache: false` e incluir no workflow um passo que cria um teste temporário e roda a suíte, como teste de regressão desta issue.
 
+## Reincidência com `cache: false` (2026-12-09, mais tarde)
+
+A correção acima **não fechou a issue**. Com `cache: false` o erro voltou (logs em `.superpowers/sdd/2026-12-08-fase-1-mvp/flaky-com-cache-false*.log`), e foi adicionado `fsModuleCache: false`. Mesmo com os dois caches desligados, mais duas ocorrências:
+
+| Quando | Contexto | Reproduziu? |
+|---|---|---|
+| 01:32 | Primeira execução logo depois de interromper (TaskStop) um laço de execuções. A execução interrompida tinha workers mortos ao iniciar (código 3221225794 = `0xC0000142`, artefato da interrupção) | Não. A seguinte deu o erro esperado do RED |
+| 01:38–01:39 | Primeira suíte completa depois de criar `AvisoDemo.tsx`, `demo.ts` e editar `layout.tsx`, logo após `tsc` e `eslint` | **Sim, 7 execuções seguidas** (todas as suítes falhando), inclusive com arquivos novos de teste. A partir de 01:40, **a mesma receita passou** sem mexer em nada |
+
+**Receitas que NÃO reproduziram** com os dois caches desligados: teste novo isolado; teste novo importando módulo inexistente; teste novo importando módulo novo de `src` (por `@/` e caminho relativo); arquivo criado pela ferramenta Write; duas suítes completas em paralelo (3 rodadas); só `tests/lib` em paralelo (3 rodadas). `node_modules/.vite` estava vazio e nenhum arquivo da raiz mudou na janela da falha.
+
+**Leitura atual:** a falha vem em **janelas de tempo** (minutos), não de um arquivo específico. Cache de resultados e cache de módulos estão descartados como causa única. Hipóteses abertas: estado do sistema de arquivos do Windows (antivírus/indexador segurando arquivos recém-criados; o Defender examina arquivos novos), o `next dev` do usuário recompilando em paralelo, e a hipótese 1 (caixa da letra do drive).
+
+**Próximo passo antes do CI:** a validação que conta é no Linux do GitHub Actions. O workflow da Fase de CI deve rodar a suíte 20 vezes num job de verificação inicial; se passar, fica só a execução normal. Se o erro aparecer no Linux, a hipótese do Windows cai e isto vira bug report para o Vitest.
+
+**Medição pedida pelo dono do produto (2026-12-09, 01:46–01:51):** com `cache: false` + `fsModuleCache: false`, árvore parada, **20 de 20 execuções seguidas verdes** (log em `.superpowers/sdd/2026-12-08-fase-1-mvp/flaky-20x-limpo.log`). Critério do CI atendido no Windows; a falha em janelas continua sem causa, por isso o job de verificação no Linux acima continua valendo.
