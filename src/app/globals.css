@@ -100,3 +100,8 @@
   outline: 3px solid var(--foco);
   outline-offset: 2px;
 }
+
+/* Valores em listas: Figtree tem `tnum` no subset latin (verificado por scripts/verificar-tnum.mjs). */
+.valor {
+  font-variant-numeric: tabular-nums;
+}
