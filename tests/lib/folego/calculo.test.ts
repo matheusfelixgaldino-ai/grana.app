@@ -14,9 +14,12 @@ function lanc(tipo: Lancamento['tipo'], data: string, valor: number): Lancamento
 const gasto = (data: string, valor: number) => lanc('gasto', data, valor);
 const entrada = (data: string, valor: number) => lanc('entrada', data, valor);
 
-/** n gastos que somam `total`, em dias distintos dentro da janela, criados antes do ajuste (não mexem no saldo). */
+/** Dias atrás do i-ésimo de n gastos: hoje para o primeiro, 29 dias atrás para o último (histórico de 30 dias). */
+const espalhar = (i: number, n: number) => (n === 1 ? 0 : Math.round((i * 29) / (n - 1)));
+
+/** n gastos que somam `total`, espalhados pela janela de 30 dias, criados antes do ajuste (não mexem no saldo). */
 function gastos(total: number, n: number): Lancamento[] {
-  return Array.from({ length: n }, (_, i) => gasto(somarDias(HOJE, -i), total / n));
+  return Array.from({ length: n }, (_, i) => gasto(somarDias(HOJE, -espalhar(i, n)), total / n));
 }
 
 const aluguel: ContaFixa = { id: 'aluguel', descricao: 'Aluguel', valor: 90000, diaVencimento: 10 };
@@ -167,7 +170,7 @@ describe('estadoFolego', () => {
   });
 
   it('valores padrão vêm do PRODUCT.md', () => {
-    expect(CONFIG_FOLEGO).toEqual({ limiarFolgado: 1.1, limiarNoLimite: 0.9, janelaRitmoDias: 30 });
+    expect(CONFIG_FOLEGO).toEqual({ limiarFolgado: 1.1, limiarNoLimite: 0.9, janelaRitmoDias: 30, diasEstimativa: 7 });
   });
 });
 
@@ -214,5 +217,53 @@ describe('saldoAtual', () => {
     const aj = { valor: 100000, definidoEm: '2026-12-05T15:00:00.000Z' }; // 12:00 em Brasília
     const l = [{ ...gasto('2026-12-05', 2000), criadoEm: '2026-12-05T11:30:00-03:00' }]; // antes
     expect(saldoAtual(aj, l)).toBe(100000);
+  });
+});
+
+describe('dias de dados (ritmo nos primeiros dias)', () => {
+  const ajusteEm = (data: string): AjusteSaldo => ({ valor: 300000, definidoEm: `${data}T09:00:00-03:00` });
+  const comAjuste = (data: string, lancamentos: Lancamento[]) =>
+    calcularFolego({ ajuste: ajusteEm(data), contas: [], lancamentos, hoje: HOJE });
+
+  it('1 dia: o ritmo é o gasto de hoje, e é estimativa', () => {
+    const r = comAjuste(HOJE, [gasto(HOJE, 3000)]);
+    expect(r.diasDeDados).toBe(1);
+    expect(r.ritmoDiario).toBe(3000);
+    expect(r.estimativa).toBe(true);
+  });
+
+  it('3 dias: divide por 3, não por 30 (sem falsa folga)', () => {
+    const r = comAjuste('2026-12-06', [gasto('2026-12-06', 3000), gasto('2026-12-07', 3000), gasto(HOJE, 3000)]);
+    expect(r.diasDeDados).toBe(3);
+    expect(r.ritmoDiario).toBe(3000);
+    expect(r.estimativa).toBe(true);
+    // R$ 3.000 a R$ 30/dia cobrem 100 dias: folgado de verdade. Com R$ 9.000/30 seria R$ 3/dia.
+    expect(r.diasCobertos).toBe(100);
+  });
+
+  it('7 dias: ainda é estimativa', () => {
+    const r = comAjuste('2026-12-02', [gasto('2026-12-02', 7000)]);
+    expect(r.diasDeDados).toBe(7);
+    expect(r.ritmoDiario).toBe(1000);
+    expect(r.estimativa).toBe(true);
+  });
+
+  it('8 dias: deixa de ser estimativa', () => {
+    const r = comAjuste('2026-12-01', [gasto('2026-12-01', 8000)]);
+    expect(r.diasDeDados).toBe(8);
+    expect(r.estimativa).toBe(false);
+  });
+
+  it('30 dias ou mais: limita à janela de 30', () => {
+    const r = comAjuste(HOJE, [gasto(somarDias(HOJE, -45), 99999), gasto(somarDias(HOJE, -20), 30000)]);
+    expect(r.diasDeDados).toBe(30);
+    expect(r.ritmoDiario).toBe(1000); // só o gasto dentro da janela, ÷ 30
+    expect(r.estimativa).toBe(false);
+  });
+
+  it('conta a partir do saldo informado quando ele é mais antigo que o primeiro lançamento', () => {
+    const r = comAjuste('2026-12-04', [gasto(HOJE, 5000)]);
+    expect(r.diasDeDados).toBe(5);
+    expect(r.ritmoDiario).toBe(1000);
   });
 });

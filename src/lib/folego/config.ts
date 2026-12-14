@@ -6,10 +6,13 @@ export interface ConfigFolego {
   limiarNoLimite: number;
   /** Dias de histórico usados para medir o ritmo de gasto. */
   janelaRitmoDias: number;
+  /** Com até tantos dias de dados, o ritmo é mostrado como estimativa. */
+  diasEstimativa: number;
 }
 
 export const CONFIG_FOLEGO: ConfigFolego = {
   limiarFolgado: 1.1,
   limiarNoLimite: 0.9,
   janelaRitmoDias: 30,
+  diasEstimativa: 7,
 };

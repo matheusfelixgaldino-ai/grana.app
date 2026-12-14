@@ -17,6 +17,7 @@
   --acao-texto: #FFFFFF;         /* surface */
   --numero: #4A1D5E;             /* berinjela */
   --foco: #6A4BA8;               /* lavanda-ink */
+  --estimativa: #6A4BA8;         /* lavanda-ink: aviso de estimativa (6,01:1 sobre paper) */
   --secundario-fundo: #EEE8FA;   /* lavanda-tint */
   --secundario-texto: #4A1D5E;   /* berinjela */
 
@@ -48,6 +49,7 @@
     --acao-texto: #160B1C;         /* night */
     --numero: #F4EEF8;             /* night-text */
     --foco: #C4B0F0;               /* lavanda-night */
+    --estimativa: #C4B0F0;         /* lavanda-night (9,84:1 sobre night) */
     --secundario-fundo: #33244A;   /* lavanda-night-tint */
     --secundario-texto: #C4B0F0;   /* lavanda-night */
 
@@ -69,6 +71,7 @@
   --color-superficie-elevada: var(--superficie-elevada);
   --color-texto: var(--texto);
   --color-texto-suave: var(--texto-suave);
+  --color-estimativa: var(--estimativa);
   --color-linha: var(--linha);
   --color-linha-forte: var(--linha-forte);
   --color-acao: var(--acao);

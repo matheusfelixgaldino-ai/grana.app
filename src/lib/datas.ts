@@ -33,6 +33,13 @@ export function somarDias(data: DataISO, n: number): DataISO {
   return paraISO(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
 }
 
+/** Dias de calendário de `de` até `ate` (0 se forem o mesmo dia; negativo se `ate` vier antes). */
+export function diasEntre(de: DataISO, ate: DataISO): number {
+  const [a1, m1, d1] = de.split('-').map(Number);
+  const [a2, m2, d2] = ate.split('-').map(Number);
+  return Math.round((Date.UTC(a2, m2 - 1, d2) - Date.UTC(a1, m1 - 1, d1)) / 86_400_000);
+}
+
 /** 'AAAA-MM' */
 export function mesDe(data: DataISO): string {
   return data.slice(0, 7);

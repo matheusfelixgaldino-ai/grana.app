@@ -298,6 +298,7 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 - **Shape:** pílula com padding de 6px 12px 6px 8px e 6px de espaço entre ícone e texto.
 - **Acessibilidade:** o ícone tem `aria-hidden="true"`, porque o rótulo em texto é a informação. O selo nunca é só um ícone.
 - O selo vem sempre seguido de uma frase de contexto em `body`, por exemplo: "No ritmo atual, o dinheiro acaba 4 dias antes do fim do mês."
+- **Aviso de estimativa** (até 7 dias de dados): na mesma linha do selo, como texto simples, sem pílula, para não parecer um segundo estado. Usa ícone `sprout` 14px, Figtree 13px peso 500 e o token `--estimativa` (lavanda-ink no claro, 6,01:1; lavanda-night no escuro, 9,84:1). O texto é "Estimativa com N dias de dados". Fica no mesmo `<p>` do selo, com uma vírgula `sr-only`, para o leitor de tela ler "Folgado, Estimativa com 3 dias de dados". Nunca compete com o número do dia.
 
 ### Cards / Containers
 - **Corner Style:** `rounded.lg` (22px).

@@ -1,5 +1,5 @@
 import { diasRestantesNoMes, mesDe, somarDias, type DataISO } from '@/lib/datas';
-import { calcularFolego, ritmoDiario } from '@/lib/folego/calculo';
+import { calcularFolego } from '@/lib/folego/calculo';
 import type { AjusteSaldo, ContaFixa, Lancamento } from '@/lib/folego/tipos';
 
 /** Cobertura-alvo do modo demo: "no limite" (entre 90% e 110%), um pouco abaixo de 100%. */
@@ -86,6 +86,6 @@ export function gerarDemo(hoje: DataISO, agora: Date): DadosDemo {
   // Calibra o saldo informado: disponível = 95% do que o ritmo consome até o fim do mês.
   const contas = CONTAS.map((c) => ({ ...c }));
   const base = calcularFolego({ ajuste: { valor: 0, definidoEm }, contas, lancamentos, hoje });
-  const alvo = Math.round(COBERTURA_DEMO * ritmoDiario(lancamentos, hoje) * diasRestantesNoMes(hoje));
+  const alvo = Math.round(COBERTURA_DEMO * base.ritmoDiario * diasRestantesNoMes(hoje));
   return { ajuste: { valor: alvo - base.disponivel, definidoEm }, contas, lancamentos };
 }

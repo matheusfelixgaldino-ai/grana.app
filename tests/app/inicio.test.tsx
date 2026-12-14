@@ -46,6 +46,23 @@ describe('Início', () => {
     expect(screen.getByText('Você pode gastar hoje 130 reais e 43 centavos por dia')).toBeInTheDocument();
   });
 
+  it('poucos dias de dados: aviso de estimativa lido junto com o estado', async () => {
+    const ajusteHoje = { valor: 300000, definidoEm: '2026-12-08T09:00:00-03:00' };
+    const lanche = { id: 'l1', tipo: 'gasto' as const, valor: 3000, data: '2026-12-08', descricao: 'Lanche', criadoEm: '2026-12-08T10:00:00-03:00' };
+    semear({ ajuste: ajusteHoje, lancamentos: [lanche] });
+    const { container } = render(<Inicio />);
+    const aviso = screen.getByText('Estimativa com 1 dia de dados');
+    // Mesmo parágrafo do selo: o leitor de tela lê "Folgado, Estimativa com 1 dia de dados".
+    expect(aviso.closest('p')).toHaveTextContent(/^Folgado, Estimativa com 1 dia de dados$/);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('30 dias de dados: sem aviso de estimativa', () => {
+    semear({ ajuste: AJUSTE, contas: [ALUGUEL], lancamentos: gastos(300000, 10) });
+    render(<Inicio />);
+    expect(screen.queryByText(/Estimativa com/)).not.toBeInTheDocument();
+  });
+
   it('sem saldo: valor inválido não avança', async () => {
     semear();
     render(<Inicio />);

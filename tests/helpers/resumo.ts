@@ -9,6 +9,8 @@ export function resumo(parcial: Partial<ResumoFolego> = {}): ResumoFolego {
     diasRestantes: 24,
     cotaDoDia: 8750,
     gastoHoje: 0,
+    diasDeDados: 30,
+    estimativa: false,
     restanteHoje: 8750,
     ritmoDiario: 8000,
     diasCobertos: 26.25,

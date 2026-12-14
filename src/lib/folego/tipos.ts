@@ -41,6 +41,10 @@ export interface ResumoFolego {
   cotaDoDia: number;
   /** Gastos variáveis de hoje já descontados do saldo (registrados depois do ajuste). */
   gastoHoje: number;
+  /** Dias com dados usados no ritmo (1…janela). */
+  diasDeDados: number;
+  /** Poucos dias de dados (≤ CONFIG_FOLEGO.diasEstimativa): o ritmo é estimativa. */
+  estimativa: boolean;
   /** cotaDoDia − gastoHoje; negativo quando passou da cota. É o número principal da tela. */
   restanteHoje: number;
   /** Centavos por dia; pode ter fração. */

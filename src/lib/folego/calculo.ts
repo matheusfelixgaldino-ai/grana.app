@@ -1,4 +1,4 @@
-import { diasRestantesNoMes, mesDe, somarDias, type DataISO } from '@/lib/datas';
+import { diasEntre, diasRestantesNoMes, hojeLocal, mesDe, somarDias, type DataISO } from '@/lib/datas';
 import { CONFIG_FOLEGO, type ConfigFolego } from './config';
 import type { AjusteSaldo, ContaFixa, Estado, Lancamento, ResumoFolego } from './tipos';
 
@@ -19,17 +19,36 @@ export function contasPendentes(contas: ContaFixa[], lancamentos: Lancamento[], 
   return contas.filter((c) => !pagas.has(c.id));
 }
 
-/** Gastos variáveis (sem conta fixa) na janela que termina hoje, divididos pela janela. */
+/**
+ * Quantos dias de dados existem, contando hoje: desde o saldo informado ou o lançamento mais antigo,
+ * o que vier primeiro, limitado a 1…janela. Quem começou há 3 dias tem 3 dias de dados.
+ */
+export function diasDeDados(
+  ajuste: AjusteSaldo,
+  lancamentos: Lancamento[],
+  hoje: DataISO,
+  janelaDias: number = CONFIG_FOLEGO.janelaRitmoDias,
+): number {
+  let inicio = hojeLocal(new Date(ajuste.definidoEm));
+  for (const l of lancamentos) if (l.data < inicio) inicio = l.data;
+  return Math.min(janelaDias, Math.max(1, diasEntre(inicio, hoje) + 1));
+}
+
+/**
+ * Gastos variáveis (sem conta fixa) na janela que termina hoje, divididos pelos dias com dados
+ * (no máximo a janela). Dividir sempre por 30 faria quem começou ontem parecer folgado.
+ */
 export function ritmoDiario(
   lancamentos: Lancamento[],
   hoje: DataISO,
   janelaDias: number = CONFIG_FOLEGO.janelaRitmoDias,
+  dias: number = janelaDias,
 ): number {
   const inicio = somarDias(hoje, -(janelaDias - 1));
   const total = lancamentos
     .filter((l) => l.tipo === 'gasto' && !l.contaFixaId && l.data >= inicio && l.data <= hoje)
     .reduce((s, l) => s + l.valor, 0);
-  return total / janelaDias;
+  return total / dias;
 }
 
 /**
@@ -56,7 +75,8 @@ export function calcularFolego(
   const pendentes = contasPendentes(e.contas, e.lancamentos, e.hoje).reduce((s, c) => s + c.valor, 0);
   const disponivel = saldo - pendentes;
   const diasRestantes = diasRestantesNoMes(e.hoje);
-  const ritmo = ritmoDiario(e.lancamentos, e.hoje, config.janelaRitmoDias);
+  const dias = diasDeDados(e.ajuste, e.lancamentos, e.hoje, config.janelaRitmoDias);
+  const ritmo = ritmoDiario(e.lancamentos, e.hoje, config.janelaRitmoDias, dias);
 
   let diasCobertos: number | null;
   if (disponivel <= 0) diasCobertos = 0;
@@ -76,6 +96,8 @@ export function calcularFolego(
     gastoHoje,
     restanteHoje: cotaDoDia - gastoHoje,
     ritmoDiario: ritmo,
+    diasDeDados: dias,
+    estimativa: dias <= config.diasEstimativa,
     diasCobertos,
     cobertura,
     estado: cobertura === null ? null : estadoFolego(cobertura, config),

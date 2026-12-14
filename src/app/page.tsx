@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { TriangleAlert } from 'lucide-react';
+import { Sprout, TriangleAlert } from 'lucide-react';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { NumeroDoDia } from '@/components/NumeroDoDia';
 import { ReguaFolego } from '@/components/ReguaFolego';
@@ -92,7 +92,16 @@ function Folego() {
         <ReguaFolego resumo={r} fimDoMes={ultimoDiaDoMes(hoje)} />
         {r.estado && (
           <div className="flex flex-col items-start gap-2">
-            <SeloEstado estado={r.estado} />
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <SeloEstado estado={r.estado} />
+              {r.estimativa && (
+                <span className="inline-flex items-center gap-1 text-[0.8125rem] font-medium leading-[1.3] text-estimativa">
+                  <span className="sr-only">, </span>
+                  <Sprout size={14} strokeWidth={2} aria-hidden="true" />
+                  Estimativa com {dias(r.diasDeDados)} de dados
+                </span>
+              )}
+            </p>
             <p>{fraseContexto(r)}</p>
           </div>
         )}
