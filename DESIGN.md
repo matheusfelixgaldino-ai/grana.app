@@ -298,6 +298,7 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 - **Shape:** pílula com padding de 6px 12px 6px 8px e 6px de espaço entre ícone e texto.
 - **Acessibilidade:** o ícone tem `aria-hidden="true"`, porque o rótulo em texto é a informação. O selo nunca é só um ícone.
 - O selo vem sempre seguido de uma frase de contexto em `body`, por exemplo: "No ritmo atual, o dinheiro acaba 4 dias antes do fim do mês."
+- **Aviso de estimativa** (até 7 dias de dados): na mesma linha do selo, como texto simples, sem pílula, para não parecer um segundo estado. Usa ícone `sprout` 14px, Figtree 13px peso 500 e o token `--estimativa` (lavanda-ink no claro, 6,01:1; lavanda-night no escuro, 9,84:1). O texto é "Estimativa com N dias de dados". Fica no mesmo `<p>` do selo, com uma vírgula `sr-only`, para o leitor de tela ler "Folgado, Estimativa com 3 dias de dados". Nunca compete com o número do dia.
 
 ### Cards / Containers
 - **Corner Style:** `rounded.lg` (22px).
@@ -319,11 +320,19 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 - **States:** o inativo usa `ink-muted`; o ativo usa ícone e texto em `berinjela` sobre uma pílula `lavanda-tint` atrás do ícone, e o item ativo recebe `aria-current="page"`. No escuro, o ativo fica em `lavanda-night` sobre `lavanda-night-tint`.
 
 ### Número do dia (assinatura)
-É o R$ por dia. A estrutura é um rótulo acima ("Você pode gastar hoje", em `body` e `ink-muted`), o valor em `hero-number` (`berinjela` no claro, `night-text` no escuro) e "/dia" em `label`.
+É quanto ainda dá para gastar hoje (cota do dia − gastos de hoje; fórmula no PRODUCT.md). A estrutura é um rótulo acima, em `body` e `ink-muted`, o valor em `hero-number` (`berinjela` no claro, `night-text` no escuro) e, só quando ainda não houve gasto hoje, "/dia" em `label`.
 
-- O "R$" fica a 0,4em e os centavos a 0,5em, ambos em Bricolage 600.
-- **Valor zero ou negativo:** o número muda para `coral-ink` (`coral-night` no escuro) e ganha o prefixo "−". A frase acima passa a ser "Você já passou do limite de hoje em", para que o significado não dependa da cor.
-- **Leitor de tela:** o bloco inteiro é um `<p>` com `aria-label` completo ("Você pode gastar hoje 87 reais e 40 centavos por dia"), e os fragmentos visuais têm `aria-hidden`.
+| Situação | Rótulo | Valor |
+|---|---|---|
+| Sem gasto hoje | "Você pode gastar hoje" | cota do dia, com "/dia" |
+| Já gastou hoje, ainda há cota | "Ainda dá para gastar hoje" | o que resta, sem "/dia" |
+| Cota usada exatamente | "Você já usou a cota de hoje" | R$ 0,00 em coral |
+| Passou da cota | "Você passou da cota de hoje em" | "−" + quanto passou, em coral |
+| Contas maiores que o saldo | "Faltam para fechar o mês" | "−" + total que falta, em coral |
+
+- O "R$" fica a 0,4em e os centavos a 0,5em, ambos em Bricolage 600. Os centavos têm 0,08em de recuo à esquerda e tracking 0, para a vírgula não colar no último dígito.
+- **Disponível zero ou negativo:** quando as contas do mês passam do saldo, o número mostra o **total que falta** (não um valor por dia), em `coral-ink` (`coral-night` no escuro), com prefixo "−", sem o "/dia" e com o rótulo "Faltam para fechar o mês". Com disponível zero, o rótulo é "Seu dinheiro do mês acabou". O significado nunca depende só da cor.
+- **Leitor de tela:** uma frase completa em texto oculto visualmente (`sr-only`), como "Você pode gastar hoje 87 reais e 40 centavos por dia" ou "Faltam 100 reais para fechar o mês", e os fragmentos visuais com `aria-hidden`. Não use `aria-label` em `<p>`, que o axe acusa como atributo proibido.
 - **Atualização:** quando o valor muda depois de um lançamento, ele cruza o novo número com um fade de 200ms. Não há contagem animada de dígitos.
 
 ### Régua de fôlego (assinatura)
@@ -331,7 +340,7 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 
 - **Anatomia:** trilho de pílula com 16px de altura (`line` / `night-line`), preenchimento de pílula com a cor do estado e marca de fim, um traço vertical de 2×24px em `line-strong`, com ícone `calendar` e o último dia do mês ("31/12") embaixo. Embaixo da esquerda fica a legenda "hoje".
 - **Folgado:** o preenchimento `menta` ocupa a régua inteira e passa da marca de fim por uma ponta arredondada, com o texto "+6 dias de sobra" à direita.
-- **No limite:** o preenchimento `lavanda` termina na marca de fim ou logo antes dela, com o texto "Chega no fim do mês, sem sobra".
+- **No limite:** o preenchimento `lavanda` termina na marca de fim ou logo antes dela. A legenda diz "sobram N dias" quando a cobertura passa de 100%, "faltam N dias" entre 90% e 100% (sem hachura, que é exclusiva do apertado) e "chega no fim do mês, sem sobra" quando é exatamente 100%.
 - **Apertado:** o preenchimento `coral` termina antes da marca de fim. O trecho entre o fim do dinheiro e o fim do mês recebe um **hachurado diagonal** (`repeating-linear-gradient(135deg, coral 0 3px, transparent 3px 8px)` sobre `coral-tint`) e a legenda "faltam 4 dias" com ícone `triangle-alert`. O hachurado é o sinal que não depende de cor: em escala de cinza ou com daltonismo, o trecho descoberto continua visível.
 - **Contraste:** o preenchimento fica ≥ 3:1 contra o trilho e contra o fundo nos dois temas (ver Colors). O trilho vazio não carrega informação.
 - **Acessibilidade:** use `role="meter"` com `aria-valuemin="0"`, `aria-valuemax` igual aos dias restantes do mês, `aria-valuenow` igual aos dias cobertos e `aria-valuetext` em frase ("Seu dinheiro cobre 22 de 26 dias. Apertado: faltam 4 dias."). O selo de estado e a frase de contexto aparecem logo abaixo, em texto real.

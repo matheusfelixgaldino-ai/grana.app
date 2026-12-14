@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/* Tokens do DESIGN.md (frontmatter é a fonte normativa dos hex). */
+:root {
+  color-scheme: light;
+
+  --fundo: #F7F3FA;              /* paper */
+  --superficie: #FFFFFF;         /* surface */
+  --superficie-elevada: #FFFFFF; /* surface */
+  --texto: #2A1433;              /* ink */
+  --texto-suave: #665872;        /* ink-muted */
+  --linha: #E6DEEE;              /* line */
+  --linha-forte: #8C7E98;        /* line-strong */
+
+  --acao: #4A1D5E;               /* berinjela */
+  --acao-hover: #351343;         /* berinjela-deep */
+  --acao-texto: #FFFFFF;         /* surface */
+  --numero: #4A1D5E;             /* berinjela */
+  --foco: #6A4BA8;               /* lavanda-ink */
+  --estimativa: #6A4BA8;         /* lavanda-ink: aviso de estimativa (6,01:1 sobre paper) */
+  --secundario-fundo: #EEE8FA;   /* lavanda-tint */
+  --secundario-texto: #4A1D5E;   /* berinjela */
+
+  --folgado-fill: #228D6B;       /* menta */
+  --folgado-ink: #17715A;        /* menta-ink */
+  --folgado-tint: #E3F6EF;       /* menta-tint */
+  --limite-fill: #8669CB;        /* lavanda */
+  --limite-ink: #6A4BA8;         /* lavanda-ink */
+  --limite-tint: #EEE8FA;        /* lavanda-tint */
+  --apertado-fill: #D4503B;      /* coral */
+  --apertado-ink: #B23A27;       /* coral-ink */
+  --apertado-tint: #FCE9E5;      /* coral-tint */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --fundo: #160B1C;              /* night */
+    --superficie: #211429;         /* night-surface */
+    --superficie-elevada: #2D1D37; /* night-raised */
+    --texto: #F4EEF8;              /* night-text */
+    --texto-suave: #B9A9C6;        /* night-muted */
+    --linha: #3A2A45;              /* night-line */
+    --linha-forte: #7D6C8C;        /* night-line-strong */
+
+    --acao: #C4B0F0;               /* lavanda-night */
+    --acao-hover: #D6C7F6;         /* lavanda-night-hover */
+    --acao-texto: #160B1C;         /* night */
+    --numero: #F4EEF8;             /* night-text */
+    --foco: #C4B0F0;               /* lavanda-night */
+    --estimativa: #C4B0F0;         /* lavanda-night (9,84:1 sobre night) */
+    --secundario-fundo: #33244A;   /* lavanda-night-tint */
+    --secundario-texto: #C4B0F0;   /* lavanda-night */
+
+    --folgado-fill: #7FDDBE;       /* menta-night */
+    --folgado-ink: #7FDDBE;
+    --folgado-tint: #173A33;       /* menta-night-tint */
+    --limite-fill: #C4B0F0;        /* lavanda-night */
+    --limite-ink: #C4B0F0;
+    --limite-tint: #33244A;        /* lavanda-night-tint */
+    --apertado-fill: #FF9580;      /* coral-night */
+    --apertado-ink: #FF9580;
+    --apertado-tint: #45201E;      /* coral-night-tint */
+  }
+}
+
+@theme inline {
+  --color-fundo: var(--fundo);
+  --color-superficie: var(--superficie);
+  --color-superficie-elevada: var(--superficie-elevada);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-estimativa: var(--estimativa);
+  --color-linha: var(--linha);
+  --color-linha-forte: var(--linha-forte);
+  --color-acao: var(--acao);
+  --color-acao-hover: var(--acao-hover);
+  --color-acao-texto: var(--acao-texto);
+  --color-numero: var(--numero);
+  --color-foco: var(--foco);
+  --color-secundario-fundo: var(--secundario-fundo);
+  --color-secundario-texto: var(--secundario-texto);
+  --color-folgado-fill: var(--folgado-fill);
+  --color-folgado-ink: var(--folgado-ink);
+  --color-folgado-tint: var(--folgado-tint);
+  --color-limite-fill: var(--limite-fill);
+  --color-limite-ink: var(--limite-ink);
+  --color-limite-tint: var(--limite-tint);
+  --color-apertado-fill: var(--apertado-fill);
+  --color-apertado-ink: var(--apertado-ink);
+  --color-apertado-tint: var(--apertado-tint);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+
+  --font-display: var(--font-bricolage), var(--font-figtree), system-ui, sans-serif;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+}
+
+/* Em base: um componente pode trocar o anel pelo próprio (o campo usa a borda da caixa). */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--foco);
+    outline-offset: 2px;
+  }
+}
+
+/* Valores em listas: Figtree tem `tnum` no subset latin (verificado por scripts/verificar-tnum.mjs). */
+.valor {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Número do dia (DESIGN.md › Número do dia) */
+.numero-heroi {
+  font-size: clamp(3.5rem, 15vw, 5.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  font-variation-settings: "opsz" 96, "wdth" 92;
+}
+.numero-rs {
+  font-size: 0.4em;
+  font-weight: 600;
+  vertical-align: top;
+  margin-right: 0.15em;
+  letter-spacing: 0;
+}
+.numero-cent {
+  font-size: 0.5em;
+  font-weight: 600;
+  /* O tracking negativo do número grande colava a vírgula no último dígito. */
+  margin-left: 0.08em;
+  letter-spacing: 0;
+}
+
+/* Régua de fôlego (DESIGN.md › Régua de fôlego) */
+.regua-fill {
+  transform-origin: left center;
+  animation: regua-cresce 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.regua-descoberto {
+  background:
+    repeating-linear-gradient(135deg, var(--apertado-fill) 0 3px, transparent 3px 8px),
+    var(--apertado-tint);
+}
+@keyframes regua-cresce {
+  from { transform: scaleX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .regua-fill { animation: none; transition: none; }
+}

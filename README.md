@@ -13,13 +13,15 @@ O grana.app não começa por categorias nem por gráficos de gasto. Ele começa 
 É o número principal do app, o primeiro que você vê ao abrir.
 
 ```
-R$ por dia = (saldo disponível − contas fixas a vencer no mês) ÷ dias restantes do mês
+disponível            = saldo − contas fixas a vencer no mês
+cota do dia           = (disponível + gastos de hoje) ÷ dias restantes do mês
+ainda dá para gastar  = cota do dia − gastos de hoje
 ```
 
 > Você pode gastar hoje
 > **R$ 87,40** /dia
 
-Ele é recalculado a cada lançamento. Se o valor chegar a zero ou ficar negativo, a frase muda para "Você já passou do limite de hoje em…", e assim o aviso não depende só da cor.
+Um gasto de hoje sai inteiro da cota de hoje (gastou R$ 50 de uma cota de R$ 86,96? Ainda dá para gastar R$ 36,96), e a partir de amanhã é diluído no resto do mês. Se passar da cota, o app mostra quanto passou. Se as contas do mês passarem do saldo, o número passa a mostrar quanto falta para fechar o mês ("Faltam R$ 100,00 para fechar o mês"), e assim o aviso não depende só da cor.
 
 ### 🌬️ Régua de fôlego
 
@@ -64,9 +66,13 @@ PWA mobile-first em Next.js + TypeScript (proposta inicial; ver [PRODUCT.md](PRO
 
 ## Entrada de dados (v1)
 
+- **Dados de exemplo**: na primeira tela, "Ver com dados de exemplo" abre o app com um mês realista (no limite, ~95% de cobertura). Uma faixa no topo avisa e "Começar com meus dados" apaga tudo.
 - **Lançamento manual**: saldo, gastos, entradas e contas fixas.
 - **CSV**: importação e exportação. Seus dados ficam no seu aparelho e saem quando você quiser.
-  - Ao exportar, os pagamentos de contas fixas saem como **gastos comuns**: o CSV não guarda o vínculo com a conta fixa. Ao reimportar, eles continuam contando no saldo, mas não marcam a conta como paga no mês.
+  - Formato v1: cabeçalho `data;tipo;descricao;valor`; separador `;` (na importação, `,` também vale); datas `AAAA-MM-DD` ou `DD/MM/AAAA`; tipo `gasto` ou `entrada`; valor `1234,56` (aceita `1.234,56`). A exportação sai em UTF-8 com BOM, para abrir certo no Excel, e com o nome `grana-AAAA-MM-DD.csv`.
+  - Antes de gravar, a importação mostra quantas linhas estão prontas, quais têm erro (com o número da linha) e quantas já existem (mesma data, tipo, valor e descrição; duas compras iguais no mesmo dia continuam sendo duas). Arquivos acima de 2 MB são recusados; arquivos salvos pelo Excel em Windows-1252 também são lidos.
+  - Importar não mexe no saldo: o que vem do arquivo entra como histórico (alimenta o ritmo), porque o saldo que você informou já reflete esses gastos e entradas. Se o saldo mudou, atualize em Ajustes.
+  - Ao exportar, os pagamentos de contas fixas saem como **gastos comuns**: o CSV não guarda o vínculo com a conta fixa. Ao reimportar, não marcam a conta como paga no mês e passam a entrar no ritmo de gastos (como qualquer gasto variável).
 
 ## Ideias futuras
 
@@ -74,4 +80,11 @@ PWA mobile-first em Next.js + TypeScript (proposta inicial; ver [PRODUCT.md](PRO
 
 ## Status
 
-Fase 0 (produto e design) concluída. Fase 1 em planejamento.
+Fase 1 (MVP) concluída: R$ por dia, régua de fôlego, lançamentos, contas fixas, CSV e dados de exemplo. Próxima: Fase 2, layout responsivo para telas largas (veja `docs/superpowers/plans/`).
+
+Para rodar (Prompt de Comando, macOS ou Linux):
+
+```
+npm install
+npm run dev
+```

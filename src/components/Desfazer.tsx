@@ -1,0 +1,128 @@
+'use client';
+
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+
+/** Tempo do aviso na tela. Pausa enquanto o ponteiro ou o foco estão nele (WCAG 2.2.1). */
+export const DURACAO_DESFAZER_MS = 6000;
+
+interface Oferta {
+  id: number;
+  mensagem: string;
+  desfazer(): void;
+  /** Quantas remoções este aviso junta (remoções seguidas viram um aviso só). */
+  quantidade: number;
+  /** A remoção veio do teclado: o botão removido sumiu, então o foco vai para o Desfazer. */
+  focar: boolean;
+}
+
+/** Ao fechar o aviso com o foco dentro dele, devolve o foco ao título da tela (não ao <body>). */
+function devolverFoco(aviso: HTMLElement | null) {
+  if (!aviso?.contains(document.activeElement)) return;
+  const titulo = document.querySelector<HTMLElement>('main h1');
+  if (!titulo) return;
+  titulo.tabIndex = -1;
+  titulo.focus();
+}
+
+const Contexto = createContext<((mensagem: string, desfazer: () => void) => void) | null>(null);
+
+/** Remove na hora e oferece "Desfazer" por alguns segundos, no lugar de um diálogo de confirmação. */
+export function useDesfazer() {
+  const oferecer = useContext(Contexto);
+  if (!oferecer) throw new Error('useDesfazer precisa de <DesfazerProvider>');
+  return oferecer;
+}
+
+export function DesfazerProvider({ children }: { children: ReactNode }) {
+  const [oferta, setOferta] = useState<Oferta | null>(null);
+  const [pausado, setPausado] = useState(false);
+  const seq = useRef(0);
+  const viaTeclado = useRef(false);
+  const aviso = useRef<HTMLDivElement>(null);
+  const botao = useRef<HTMLButtonElement>(null);
+
+  // Última forma de interação: teclado ou ponteiro.
+  useEffect(() => {
+    const teclado = () => (viaTeclado.current = true);
+    const ponteiro = () => (viaTeclado.current = false);
+    document.addEventListener('keydown', teclado, true);
+    document.addEventListener('pointerdown', ponteiro, true);
+    return () => {
+      document.removeEventListener('keydown', teclado, true);
+      document.removeEventListener('pointerdown', ponteiro, true);
+    };
+  }, []);
+
+  const oferecer = useCallback((mensagem: string, desfazer: () => void) => {
+    seq.current += 1;
+    setPausado(false);
+    const focar = viaTeclado.current;
+    // Remoção com o aviso ainda na tela: agrupa ("2 itens removidos") e o Desfazer devolve todas.
+    // Um aviso só evita empilhar caixas sobre o conteúdo em 390px e mantém uma única região de status.
+    setOferta((anterior) => {
+      if (!anterior) return { id: seq.current, mensagem, desfazer, quantidade: 1, focar };
+      const quantidade = anterior.quantidade + 1;
+      return {
+        id: seq.current,
+        mensagem: `${quantidade} itens removidos`,
+        desfazer: () => {
+          anterior.desfazer();
+          desfazer();
+        },
+        quantidade,
+        focar,
+      };
+    });
+  }, []);
+
+  const fechar = useCallback(() => {
+    devolverFoco(aviso.current);
+    setOferta(null);
+  }, []);
+
+  useEffect(() => {
+    if (oferta?.focar) botao.current?.focus();
+  }, [oferta]);
+
+  useEffect(() => {
+    if (!oferta || pausado) return;
+    const t = setTimeout(fechar, DURACAO_DESFAZER_MS);
+    return () => clearTimeout(t);
+  }, [oferta, pausado, fechar]);
+
+  return (
+    <Contexto.Provider value={oferecer}>
+      {children}
+      <div
+        ref={aviso}
+        role="status"
+        aria-label="Aviso"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 flex justify-center px-4"
+      >
+        {oferta && (
+          <div
+            key={oferta.id}
+            onMouseEnter={() => setPausado(true)}
+            onMouseLeave={() => setPausado(false)}
+            onFocus={() => setPausado(true)}
+            onBlur={() => setPausado(false)}
+            className="pointer-events-auto flex w-full max-w-[448px] items-center justify-between gap-3 rounded-[14px] bg-texto py-2 pl-4 pr-2 text-fundo shadow-[0_-8px_32px_rgba(42,20,51,0.12)]"
+          >
+            <span className="min-w-0 truncate">{oferta.mensagem}</span>
+            <button
+              ref={botao}
+              type="button"
+              onClick={() => {
+                oferta.desfazer();
+                fechar();
+              }}
+              className="min-h-12 shrink-0 rounded-full px-4 font-semibold underline-offset-4 hover:underline"
+            >
+              Desfazer
+            </button>
+          </div>
+        )}
+      </div>
+    </Contexto.Provider>
+  );
+}

@@ -9,3 +9,11 @@ coverage/
 .DS_Store
 Thumbs.db
 .impeccable/config.local.json
+.superpowers/
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+*.pem
+
+# ferramenta local de dev (cenários forçados)
+public/_seed.html

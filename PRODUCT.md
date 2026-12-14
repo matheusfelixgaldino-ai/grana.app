@@ -28,9 +28,9 @@ O grana.app não começa por categorias nem gráficos de gasto. Ele começa pelo
 
 Recursos centrais (os dois são o produto e aparecem antes de todo o resto). O horizonte de tudo é o **fim do mês corrente**; na v1 não existe "próximo recebimento".
 
-- **R$ por dia**: `(saldo disponível − contas fixas a vencer até o fim do mês) ÷ dias restantes do mês (contando hoje)`. É o número principal do app.
+- **R$ por dia** (cota do dia): `disponível = saldo − contas fixas a vencer até o fim do mês`; `cota do dia = (disponível + gastos variáveis de hoje) ÷ dias restantes do mês (contando hoje)`, como se o dia começasse agora. O número principal do app é **quanto ainda dá para gastar hoje** = `cota do dia − gastos variáveis de hoje`. Um gasto de hoje sai inteiro da cota de hoje, e a partir de amanhã é diluído no resto do mês. Passou da cota: o app mostra quanto passou. Todos os gastos variáveis com data de hoje contam como "de hoje": os registrados antes de atualizar o saldo já estão fora do valor informado, e somá-los de volta dá o dinheiro do começo do dia.
 - **Régua de fôlego**: linha do tempo de hoje até o fim do mês que mostra até onde o dinheiro chega no ritmo de gasto atual.
-  - **Ritmo diário** = gastos variáveis dos últimos 30 dias ÷ 30. A janela de 30 dias é configurável.
+  - **Ritmo diário** = gastos variáveis dos últimos 30 dias ÷ dias com dados (desde o saldo informado ou o lançamento mais antigo, contando hoje, no máximo 30). Quem começou há 3 dias tem o ritmo dividido por 3, não por 30, para não parecer folgado sem estar. Com até 7 dias de dados, o app avisa que é uma estimativa ("Estimativa com N dias de dados"). Janela (30) e limite da estimativa (7) são configuráveis.
   - **Dias que o saldo cobre** = `(saldo disponível − contas fixas a vencer até o fim do mês) ÷ ritmo diário`.
   - **Cobertura** = dias que o saldo cobre ÷ dias restantes do mês.
   - Estados, com limiares em constantes configuráveis e cobertos por testes:
