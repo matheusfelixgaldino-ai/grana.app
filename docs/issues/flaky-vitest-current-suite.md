@@ -108,3 +108,11 @@ A correção acima **não fechou a issue**. Com `cache: false` o erro voltou (lo
 **Mais uma ocorrência (02:1x, passada de correções da revisão final):** "failed to find the current suite" em `npx vitest run tests/app`, logo depois de editar `Desfazer.tsx`; a execução seguinte passou (29/29). Log em `.superpowers/sdd/2026-12-08-fase-1-mvp/flaky-fix8-*.log`. Atenção ao ler os logs: nessa mesma passada, três "no tests" foram erros meus (sintaxe), não o flaky; só conta como ocorrência a mensagem "failed to find the current suite".
 
 **Janela às ~02:2x (fechamento do branch):** `npm test` falhou 2 vezes seguidas (todas as 15 suítes), minutos depois de `next build` e de várias edições em `src` com o `next dev` do usuário rodando (Turbopack, processos de pool ativos). Durante a janela: um arquivo isolado passava (com `C:` e `c:`), e quando a janela fechou tudo passou (inclusive `npm test` 3/3). `npm` × `npx` descartado. **Padrão das janelas:** todas vieram logo depois de edições em `src` e/ou `next build` com o `next dev` rodando. Hipótese principal agora: o `next dev`/`next build` mexendo em arquivos (por exemplo `.next`, `next-env.d.ts`, `tsconfig.json`) enquanto o Vitest sobe. O CI no Linux, sem `next dev`, testa isso.
+
+## 2026-12-14: a hipótese do `next dev` caiu
+
+- O erro apareceu **sem nenhum processo node rodando** (conferido na hora com `Get-CimInstance Win32_Process`). O `next dev` e o `next build` em paralelo não são a causa.
+- Frequência alta nesta sessão: 7 janelas em cerca de 1 h, quase sempre na primeira execução depois de editar um teste ou um componente. Cada janela durou de ~30 s a ~1 min, com 1 a 4 execuções seguidas falhando, às vezes em todos os arquivos, inclusive `tests/lib/datas.test.ts`, que ninguém tinha editado.
+- Não reproduziu de propósito: `touch` num teste (só a data de modificação), acrescentar um comentário num teste e tirar ou repor o `CLAUDE.md`.
+- Logs em `.superpowers/sdd/fase-1-pendencias/flaky-*.log`.
+- **Leitura atual:** algo do sistema no Windows nos segundos depois de uma escrita em disco (antivírus examinando arquivos novos, indexador ou o próprio VS Code). O CI no Linux é o teste decisivo; se lá ficar verde em 20 execuções seguidas, o problema é deste ambiente Windows.
