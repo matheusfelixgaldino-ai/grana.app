@@ -122,7 +122,7 @@ function SecaoContas() {
                     removerConta(c.id);
                     oferecerDesfazer(`"${c.descricao}" removida`, () => restaurarConta(c));
                   }}
-                  className="min-h-12 px-2 -mr-2 text-[0.8125rem] font-semibold text-texto-suave hover:text-texto"
+                  className="-mr-2 min-h-12 rounded-[10px] px-2 text-[0.8125rem] font-semibold text-texto-suave hover:text-texto"
                 >
                   Remover
                 </button>

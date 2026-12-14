@@ -6,7 +6,7 @@ export const botaoSecundario =
   'inline-flex h-[52px] w-full items-center justify-center rounded-full bg-secundario-fundo px-6 font-semibold text-secundario-texto transition-colors duration-150 hover:brightness-95';
 
 export const botaoFantasma =
-  'inline-flex min-h-12 items-center px-2 font-semibold text-acao underline-offset-4 hover:underline';
+  'inline-flex min-h-12 items-center rounded-[10px] px-2 font-semibold text-acao underline-offset-4 hover:underline';
 
 export const cartao = 'rounded-[22px] bg-superficie p-6';
 

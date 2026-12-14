@@ -99,9 +99,12 @@
   --font-sans: var(--font-figtree), system-ui, sans-serif;
 }
 
-:focus-visible {
-  outline: 3px solid var(--foco);
-  outline-offset: 2px;
+/* Em base: um componente pode trocar o anel pelo próprio (o campo usa a borda da caixa). */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--foco);
+    outline-offset: 2px;
+  }
 }
 
 /* Valores em listas: Figtree tem `tnum` no subset latin (verificado por scripts/verificar-tnum.mjs). */

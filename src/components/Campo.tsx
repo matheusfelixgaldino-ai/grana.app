@@ -19,16 +19,16 @@ export function Campo({ id, label, erro, prefixo, className = '', ...input }: Pr
         {label}
       </label>
       <div
-        className={`flex h-[52px] items-center gap-2 rounded-[14px] border bg-superficie px-4 focus-within:border-2 focus-within:border-foco focus-within:px-[15px] focus-within:shadow-[0_0_0_3px_var(--secundario-fundo)] ${
+        className={`flex h-[52px] items-stretch gap-2 rounded-[14px] border bg-superficie px-4 focus-within:border-2 focus-within:border-foco focus-within:px-[15px] focus-within:shadow-[0_0_0_3px_var(--secundario-fundo)] ${
           erro ? 'border-apertado-ink' : 'border-linha-forte'
         }`}
       >
-        {prefixo && <span className="text-texto-suave">{prefixo}</span>}
+        {prefixo && <span className="self-center text-texto-suave">{prefixo}</span>}
         <input
           id={id}
           aria-invalid={erro ? true : undefined}
           aria-describedby={erro ? idErro : undefined}
-          className="min-w-0 flex-1 bg-transparent text-texto outline-none placeholder:text-texto-suave"
+          className="min-w-0 flex-1 self-stretch bg-transparent text-texto outline-none placeholder:text-texto-suave"
           {...input}
         />
       </div>
