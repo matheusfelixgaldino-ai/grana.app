@@ -117,6 +117,19 @@ describe('Lançamentos', () => {
     expect(screen.getByRole('button', { name: 'Desfazer' })).not.toHaveFocus();
   });
 
+  it('duas remoções seguidas: um aviso só, "2 itens removidos", e Desfazer devolve as duas', async () => {
+    const cafe = { id: 'a', tipo: 'gasto' as const, valor: 750, data: '2026-12-01', descricao: 'Café', criadoEm: AJUSTE.definidoEm };
+    const onibus = { id: 'b', tipo: 'gasto' as const, valor: 440, data: '2026-12-02', descricao: 'Ônibus', criadoEm: AJUSTE.definidoEm };
+    semear({ ajuste: AJUSTE, lancamentos: [cafe, onibus] });
+    render(<Lancamentos />);
+    await userEvent.click(screen.getByRole('button', { name: 'Remover Café' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Remover Ônibus' }));
+    expect(screen.getByRole('status', { name: 'Aviso' })).toHaveTextContent('2 itens removidos');
+    expect(screen.getAllByRole('button', { name: 'Desfazer' })).toHaveLength(1);
+    await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
+    expect(useGrana.getState().lancamentos.map((l) => l.id).sort()).toEqual(['a', 'b']);
+  });
+
   it('o aviso some depois de 6 segundos e a remoção fica', async () => {
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: new Date('2026-12-08T12:00:00-03:00') });
     semear({ ajuste: AJUSTE, lancamentos: [{ id: 'a', tipo: 'gasto', valor: 1000, data: '2026-12-01', descricao: 'Café', criadoEm: AJUSTE.definidoEm }] });

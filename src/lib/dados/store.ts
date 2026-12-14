@@ -41,6 +41,15 @@ const novo = (l: NovoLancamentoStore, criadoEm = agora()): Lancamento => ({ ...l
 const antesDoAjuste = (ajuste: AjusteSaldo | null) =>
   ajuste ? new Date(Date.parse(ajuste.definidoEm) - 1).toISOString() : agora();
 
+/** Falha ao ler o armazenamento do navegador (JSON corrompido). Bloqueio total aparece como `persist` ausente. */
+let falhaLeitura = false;
+const ouvintesFalha = new Set<() => void>();
+export const leituraFalhou = () => falhaLeitura;
+export function ouvirFalhaLeitura(avisar: () => void) {
+  ouvintesFalha.add(avisar);
+  return () => ouvintesFalha.delete(avisar);
+}
+
 /** Dados do usuário, só no aparelho (PRODUCT.md › Product Principles 5). */
 export const useGrana = create<EstadoGrana>()(
   persist(
@@ -88,6 +97,10 @@ export const useGrana = create<EstadoGrana>()(
       name: 'grana:v1',
       version: 1,
       partialize: ({ ajuste, contas, lancamentos, demo }) => ({ ajuste, contas, lancamentos, demo }),
+      onRehydrateStorage: () => (_estado, erro) => {
+        falhaLeitura = Boolean(erro);
+        ouvintesFalha.forEach((avisar) => avisar());
+      },
     },
   ),
 );

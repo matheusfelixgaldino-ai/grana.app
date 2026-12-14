@@ -9,6 +9,8 @@ interface Oferta {
   id: number;
   mensagem: string;
   desfazer(): void;
+  /** Quantas remoções este aviso junta (remoções seguidas viram um aviso só). */
+  quantidade: number;
   /** A remoção veio do teclado: o botão removido sumiu, então o foco vai para o Desfazer. */
   focar: boolean;
 }
@@ -54,7 +56,23 @@ export function DesfazerProvider({ children }: { children: ReactNode }) {
   const oferecer = useCallback((mensagem: string, desfazer: () => void) => {
     seq.current += 1;
     setPausado(false);
-    setOferta({ id: seq.current, mensagem, desfazer, focar: viaTeclado.current });
+    const focar = viaTeclado.current;
+    // Remoção com o aviso ainda na tela: agrupa ("2 itens removidos") e o Desfazer devolve todas.
+    // Um aviso só evita empilhar caixas sobre o conteúdo em 390px e mantém uma única região de status.
+    setOferta((anterior) => {
+      if (!anterior) return { id: seq.current, mensagem, desfazer, quantidade: 1, focar };
+      const quantidade = anterior.quantidade + 1;
+      return {
+        id: seq.current,
+        mensagem: `${quantidade} itens removidos`,
+        desfazer: () => {
+          anterior.desfazer();
+          desfazer();
+        },
+        quantidade,
+        focar,
+      };
+    });
   }, []);
 
   const fechar = useCallback(() => {

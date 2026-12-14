@@ -8,6 +8,8 @@ import { useGrana } from '@/lib/dados/store';
 import { hojeLocal } from '@/lib/datas';
 
 export const LIMITE_CSV_BYTES = 2 * 1024 * 1024;
+/** O iOS Safari ainda lê o arquivo depois do clique: liberar o link na hora aborta o download. */
+export const DEMORA_LIBERAR_DOWNLOAD_MS = 10_000;
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
@@ -42,8 +44,14 @@ export function SecaoCSV() {
     const a = document.createElement('a');
     a.href = url;
     a.download = `grana-${hojeLocal()}.csv`;
+    a.hidden = true;
+    // Na página no momento do clique: algumas versões do Safari ignoram clique em link solto.
+    document.body.append(a);
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => {
+      a.remove();
+      URL.revokeObjectURL(url);
+    }, DEMORA_LIBERAR_DOWNLOAD_MS);
   }
 
   return (

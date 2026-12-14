@@ -1,9 +1,10 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Ajustes from '@/app/ajustes/page';
 import { useGrana } from '@/lib/dados/store';
+import { DEMORA_LIBERAR_DOWNLOAD_MS } from '@/components/SecaoCSV';
 import { AJUSTE, congelarHoje, semear } from '../helpers/dados';
 import { renderNoApp as render } from '../helpers/render';
 
@@ -69,5 +70,22 @@ describe('Ajustes › Seus dados (CSV)', () => {
     expect(cliques).toEqual(['grana-2026-12-08.csv']);
     const blob = criar.mock.calls[0][0] as Blob;
     expect(await blob.text()).toContain('2026-12-08;gasto;Ônibus;4,40');
+  });
+  it('exportar no iOS Safari: o link fica na página no clique e só é liberado depois', () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: new Date('2026-12-08T12:00:00-03:00') });
+    URL.createObjectURL = vi.fn(() => 'blob:grana');
+    const liberar = vi.fn();
+    URL.revokeObjectURL = liberar;
+    const clicados: HTMLAnchorElement[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      clicados.push(this);
+    });
+    render(<Ajustes />);
+    fireEvent.click(screen.getByRole('button', { name: 'Exportar CSV' }));
+    expect(document.body.contains(clicados[0])).toBe(true);
+    expect(liberar).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(DEMORA_LIBERAR_DOWNLOAD_MS));
+    expect(liberar).toHaveBeenCalledWith('blob:grana');
+    expect(document.body.contains(clicados[0])).toBe(false);
   });
 });
