@@ -80,4 +80,11 @@ PWA mobile-first em Next.js + TypeScript (proposta inicial; ver [PRODUCT.md](PRO
 
 ## Status
 
-Fase 0 (produto e design) concluída. Fase 1 em planejamento.
+Fase 1 (MVP) concluída: R$ por dia, régua de fôlego, lançamentos, contas fixas, CSV e dados de exemplo. Próxima: Fase 2, layout responsivo para telas largas (veja `docs/superpowers/plans/`).
+
+Para rodar (Prompt de Comando, macOS ou Linux):
+
+```
+npm install
+npm run dev
+```
