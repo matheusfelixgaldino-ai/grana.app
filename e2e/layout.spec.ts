@@ -165,3 +165,20 @@ for (const rota of ['/lancamentos', '/ajustes'])
     const h1 = await caixaDe(page.getByRole('heading', { level: 1 }));
     expect(Math.abs(aviso.x - h1.x)).toBeLessThanOrEqual(2);
   });
+
+test.describe('conta fixa com nome longo (80 caracteres sem espaço) quebra a linha', () => {
+  const longa = 'Supermercado'.repeat(7).slice(0, 80);
+  for (const rota of ['/', '/ajustes'])
+    for (const largura of ['celular', 'notebook'] as const)
+      test(`${rota} em ${largura}`, async ({ page }) => {
+        const demo = estadoDemo();
+        demo.contas = [{ id: 'longa', descricao: longa, valor: 5000, diaVencimento: 28 }, ...demo.contas!];
+        await semear(page, demo);
+        await abrir(page, rota, { largura });
+        await semScrollHorizontal(page);
+        const texto = page.getByText(longa, { exact: true }).first();
+        const t = await caixaDe(texto);
+        const cartao = await caixaDe(page.locator('ul').filter({ has: texto }));
+        expect(t.x + t.width).toBeLessThanOrEqual(cartao.x + cartao.width);
+      });
+});

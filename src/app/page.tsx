@@ -155,7 +155,7 @@ function Folego() {
               {pendentes.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-3 py-3">
                   <div className="flex min-w-0 flex-col">
-                    <span className="font-semibold">{c.descricao}</span>
+                    <span className="font-semibold [overflow-wrap:anywhere]">{c.descricao}</span>
                     <span className="text-[0.8125rem] text-texto-suave">vence dia {c.diaVencimento}</span>
                   </div>
                   <div className="ml-auto flex flex-col items-end">
