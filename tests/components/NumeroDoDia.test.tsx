@@ -36,9 +36,12 @@ it('disponível zero: o dinheiro do mês acabou', () => {
   expect(screen.getByTestId('numero-valor')).toHaveClass('text-apertado-ink');
 });
 
-it('com gasto hoje: mostra o que ainda dá para gastar hoje, sem /dia', () => {
+it('com gasto hoje: mostra o que resta e de qual R$ por dia ele sai, sem /dia', () => {
   render(<NumeroDoDia resumo={resumo({ gastoHoje: 5000, restanteHoje: 3750 })} />);
-  expect(screen.getByText('Ainda dá para gastar hoje 37 reais e 50 centavos')).toBeInTheDocument();
+  expect(
+    screen.getByText('Ainda dá para gastar hoje 37 reais e 50 centavos, dos 87 reais e 50 centavos por dia'),
+  ).toBeInTheDocument();
+  expect(screen.getByText('dos R$ 87,50 por dia')).toBeInTheDocument();
   expect(screen.getByTestId('numero-valor')).toHaveTextContent('R$37,50');
   expect(screen.getByTestId('numero-valor')).toHaveClass('text-numero');
   expect(screen.queryByText('/dia')).toBeNull();

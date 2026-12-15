@@ -19,7 +19,7 @@ export function Campo({ id, label, erro, prefixo, className = '', ...input }: Pr
         {label}
       </label>
       <div
-        className={`flex h-[52px] items-stretch gap-2 rounded-[14px] border bg-superficie px-4 focus-within:border-2 focus-within:border-foco focus-within:px-[15px] focus-within:shadow-[0_0_0_3px_var(--secundario-fundo)] ${
+        className={`flex min-h-[3.25rem] items-stretch gap-2 rounded-[14px] border bg-superficie px-4 focus-within:border-2 focus-within:border-foco focus-within:px-[15px] focus-within:shadow-[0_0_0_3px_var(--secundario-fundo)] ${
           erro ? 'border-apertado-ink' : 'border-linha-forte'
         }`}
       >

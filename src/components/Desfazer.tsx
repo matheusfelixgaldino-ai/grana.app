@@ -97,7 +97,7 @@ export function DesfazerProvider({ children }: { children: ReactNode }) {
         ref={aviso}
         role="status"
         aria-label="Aviso"
-        className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 flex justify-center px-4"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 flex justify-center px-4 lg:bottom-8 lg:left-[6rem] xl:left-[15.5rem]"
       >
         {oferta && (
           <div

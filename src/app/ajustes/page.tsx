@@ -5,7 +5,7 @@ import { Campo } from '@/components/Campo';
 import { SecaoCSV } from '@/components/SecaoCSV';
 import { useDesfazer } from '@/components/Desfazer';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
-import { botaoPrimario, botaoSecundario, cartao, tituloSecao, tituloTela } from '@/components/estilos';
+import { botaoPrimario, botaoSecundario, cartao, colunaTela, gradeTela, tituloSecao, tituloTela, paddingInferiorMain } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { useHidratado } from '@/lib/dados/useHidratado';
 import { mesDe } from '@/lib/datas';
@@ -17,17 +17,21 @@ export default function Ajustes() {
   const hidratado = useHidratado();
   if (!hidratado) {
     return (
-      <main aria-busy="true" className="mx-auto w-full max-w-[480px] px-6 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-8">
+      <main aria-busy="true" className={`${colunaTela} ${paddingInferiorMain}`}>
         <p className="sr-only">Carregando…</p>
       </main>
     );
   }
   return (
-    <main className="mx-auto flex w-full max-w-[480px] flex-col gap-10 px-6 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-8">
-      <h1 className={tituloTela}>Ajustes</h1>
-      <SecaoSaldo />
-      <SecaoContas />
-      <SecaoCSV />
+    <main className={`${gradeTela} ${paddingInferiorMain}`}>
+      <div className="flex flex-col gap-10">
+        <h1 className={tituloTela}>Ajustes</h1>
+        <SecaoSaldo />
+        <SecaoContas />
+      </div>
+      <div className="mt-10 lg:mt-0">
+        <SecaoCSV />
+      </div>
     </main>
   );
 }
@@ -108,12 +112,12 @@ function SecaoContas() {
       {contas.length > 0 && (
         <ul className={`${cartao} flex flex-col divide-y divide-linha py-2`}>
           {contas.map((c) => (
-            <li key={c.id} className="flex items-center justify-between gap-3 py-3">
-              <div className="flex flex-col">
-                <span className="font-semibold">{c.descricao}</span>
+            <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-3 py-3">
+              <div className="flex min-w-0 flex-col">
+                <span className="font-semibold [overflow-wrap:anywhere]">{c.descricao}</span>
                 <span className="text-[0.8125rem] text-texto-suave">dia {c.diaVencimento}</span>
               </div>
-              <div className="flex flex-col items-end">
+              <div className="ml-auto flex flex-col items-end">
                 <span className="valor font-semibold">{formatarBRL(c.valor)}</span>
                 <button
                   type="button"
