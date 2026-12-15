@@ -80,11 +80,30 @@ PWA mobile-first em Next.js + TypeScript (proposta inicial; ver [PRODUCT.md](PRO
 
 ## Status
 
-Fase 1 (MVP) concluída: R$ por dia, régua de fôlego, lançamentos, contas fixas, CSV e dados de exemplo. Próxima: Fase 2, layout responsivo para telas largas (veja `docs/superpowers/plans/`).
+- **Fase 1 (MVP), concluída:** R$ por dia, régua de fôlego, lançamentos, contas fixas, CSV e dados de exemplo.
+- **Fase 2 (layout responsivo), concluída:** barra inferior no celular, trilho lateral em 1024px e lateral com a marca em 1440px; duas colunas a partir de 1024px, com o número do dia e a régua sempre na coluna da esquerda. Prints antes e depois em `docs/prints/fase-2/`.
+
+Os planos de cada fase ficam em `docs/superpowers/plans/`.
 
 Para rodar (Prompt de Comando, macOS ou Linux):
 
 ```
 npm install
 npm run dev
+```
+
+Testes:
+
+```
+npm test
+npx playwright install chromium
+npm run test:e2e
+```
+
+`npm test` roda os testes de unidade e de componente (Vitest). `npm run test:e2e` gera o build e roda no Chromium os testes de navegação por breakpoint, de layout, de zoom e fonte grande, e o axe em todas as telas.
+
+Para regerar os prints de revisão (390, 1024 e 1440px, claro e escuro):
+
+```
+npx cross-env PRINTS_DIR=docs/prints/fase-2/depois npm run prints
 ```
