@@ -17,7 +17,7 @@ export type Tema = 'light' | 'dark';
 export const AGORA = new Date('2026-12-15T12:00:00-03:00');
 export const HOJE = '2026-12-15';
 
-export type Estado = DadosDemo & { demo?: boolean; categorias?: Categoria[] };
+export type Estado = Omit<DadosDemo, 'categorias'> & { demo?: boolean; categorias?: Categoria[] };
 
 export function estadoDemo(): Estado {
   return { ...gerarDemo(HOJE, AGORA), demo: true };
@@ -25,7 +25,7 @@ export function estadoDemo(): Estado {
 
 /** Grava o estado persistido uma vez por aba (navegações seguintes mantêm o que o usuário fez). */
 export async function semear(page: Page, estado: Estado) {
-  const valor = JSON.stringify({ state: { demo: false, categorias: CATEGORIAS_INICIAIS, ...estado }, version: 2 });
+  const valor = JSON.stringify({ state: { demo: false, ...estado, categorias: estado.categorias ?? CATEGORIAS_INICIAIS }, version: 2 });
   await page.addInitScript((v) => {
     if (sessionStorage.getItem('grana:semeado')) return;
     localStorage.setItem('grana:v1', v);

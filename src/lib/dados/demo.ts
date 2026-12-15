@@ -1,6 +1,7 @@
 import { diasRestantesNoMes, mesDe, somarDias, type DataISO } from '@/lib/datas';
 import { calcularFolego } from '@/lib/folego/calculo';
 import type { AjusteSaldo, ContaFixa, Lancamento } from '@/lib/folego/tipos';
+import { CATEGORIAS_INICIAIS, type Categoria } from '@/lib/categorias/catalogo';
 
 /** Cobertura-alvo do modo demo: "no limite" (entre 90% e 110%), um pouco abaixo de 100%. */
 export const COBERTURA_DEMO = 0.95;
@@ -9,7 +10,18 @@ export interface DadosDemo {
   ajuste: AjusteSaldo;
   contas: ContaFixa[];
   lancamentos: Lancamento[];
+  categorias: Categoria[];
 }
+
+/** Categoria de cada gasto do demo (spec da Fase 3 › Demo). */
+const CATEGORIA_DO_GASTO: Record<string, string> = {
+  'Ônibus': 'transporte', 'Uber': 'transporte', 'Recarga do bilhete': 'transporte',
+  'Lanche': 'comida', 'Café': 'comida', 'iFood': 'comida', 'Padaria': 'comida', 'Açaí': 'comida',
+  'Mercado': 'mercado',
+  'Farmácia': 'saude',
+  'Cinema': 'lazer',
+  'Barbearia': 'compras', 'Presente de aniversário': 'compras',
+};
 
 const CONTAS: ContaFixa[] = [
   { id: 'demo-celular', descricao: 'Celular', valor: 4999, diaVencimento: 12 },
@@ -70,7 +82,7 @@ export function gerarDemo(hoje: DataISO, agora: Date): DadosDemo {
   const add = (l: Omit<Lancamento, 'id'>) => lancamentos.push({ ...l, id: `demo-${lancamentos.length + 1}` });
 
   for (const [atras, descricao, valor] of GASTOS)
-    add({ tipo: 'gasto', valor, data: somarDias(hoje, -atras), descricao, criadoEm: antes });
+    add({ tipo: 'gasto', valor, data: somarDias(hoje, -atras), descricao, criadoEm: antes, categoriaId: CATEGORIA_DO_GASTO[descricao] });
   for (const [atras, descricao, valor] of ENTRADAS)
     add({ tipo: 'entrada', valor, data: somarDias(hoje, -atras), descricao, criadoEm: antes });
 
@@ -81,11 +93,11 @@ export function gerarDemo(hoje: DataISO, agora: Date): DadosDemo {
     add({ tipo: 'gasto', valor: c.valor, data, descricao: c.descricao, criadoEm: antes, contaFixaId: c.id });
   }
   for (const [descricao, valor] of GASTOS_DE_HOJE)
-    add({ tipo: 'gasto', valor, data: hoje, descricao, criadoEm: depois });
+    add({ tipo: 'gasto', valor, data: hoje, descricao, criadoEm: depois, categoriaId: CATEGORIA_DO_GASTO[descricao] });
 
   // Calibra o saldo informado: disponível = 95% do que o ritmo consome até o fim do mês.
   const contas = CONTAS.map((c) => ({ ...c }));
   const base = calcularFolego({ ajuste: { valor: 0, definidoEm }, contas, lancamentos, hoje });
   const alvo = Math.round(COBERTURA_DEMO * base.ritmoDiario * diasRestantesNoMes(hoje));
-  return { ajuste: { valor: alvo - base.disponivel, definidoEm }, contas, lancamentos };
+  return { ajuste: { valor: alvo - base.disponivel, definidoEm }, contas, lancamentos, categorias: CATEGORIAS_INICIAIS };
 }

@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { Suspense, useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Campo } from '@/components/Campo';
 import { useDesfazer } from '@/components/Desfazer';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
@@ -8,7 +10,7 @@ import { IconeCategoria } from '@/components/IconeCategoria';
 import { SeletorCategoria } from '@/components/SeletorCategoria';
 import { ID_OUTROS } from '@/lib/categorias/catalogo';
 import { categoriaDe, sugerirCategoria } from '@/lib/categorias/regras';
-import { botaoPrimario, cartao, colunaTela, gradeTela, tituloSecao, tituloTela, paddingInferiorMain } from '@/components/estilos';
+import { botaoFantasma, botaoPrimario, cartao, colunaTela, gradeTela, tituloSecao, tituloTela, paddingInferiorMain } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { useHidratado } from '@/lib/dados/useHidratado';
 import { formatarDataCurta } from '@/lib/datas';
@@ -18,22 +20,34 @@ import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
 import type { Lancamento } from '@/lib/folego/tipos';
 import { Plus } from 'lucide-react';
 
+function Carregando() {
+  return (
+    <main aria-busy="true" className={`${colunaTela} ${paddingInferiorMain}`}>
+      <p className="sr-only">Carregando…</p>
+    </main>
+  );
+}
+
 export default function Lancamentos() {
   const hidratado = useHidratado();
-  if (!hidratado) {
-    return (
-      <main aria-busy="true" className={`${colunaTela} ${paddingInferiorMain}`}>
-        <p className="sr-only">Carregando…</p>
-      </main>
-    );
-  }
-  return <Conteudo />;
+  if (!hidratado) return <Carregando />;
+  // O filtro (?categoria=) lê a URL: no build estático, isso precisa de um Suspense (docs do Next 16 › useSearchParams).
+  return (
+    <Suspense fallback={<Carregando />}>
+      <Conteudo />
+    </Suspense>
+  );
 }
 
 
 function Conteudo() {
   const { lancamentos, categorias, adicionarLancamento, removerLancamento, restaurarLancamento } = useGrana();
   const oferecerDesfazer = useDesfazer();
+  const idFiltro = useSearchParams()?.get('categoria');
+  const filtro = categorias.find((c) => c.id === idFiltro) ?? null;
+  const visiveis = filtro
+    ? lancamentos.filter((l) => l.tipo === 'gasto' && categoriaDe(l, categorias).id === filtro.id)
+    : lancamentos;
   const [tipo, setTipo] = useState<Lancamento['tipo']>('gasto');
   const [valor, setValor] = useState('');
   const [descricao, setDescricao] = useState('');
@@ -117,11 +131,22 @@ function Conteudo() {
         <h2 id="historico" className={tituloSecao}>
           Histórico
         </h2>
-        {lancamentos.length === 0 ? (
-          <p className="text-texto-suave">Nenhum lançamento ainda.</p>
+        {filtro && (
+          <div className="flex flex-wrap items-center justify-between gap-x-3">
+            <p className="flex items-center gap-2 font-semibold">
+              <IconeCategoria categoria={filtro} tamanho="sm" />
+              <span className="[overflow-wrap:anywhere]">Mostrando só {filtro.nome}</span>
+            </p>
+            <Link href="/lancamentos" className={`${botaoFantasma} -mr-2`}>
+              Ver todos os lançamentos
+            </Link>
+          </div>
+        )}
+        {visiveis.length === 0 ? (
+          <p className="text-texto-suave">{filtro ? `Nenhum gasto em ${filtro.nome} ainda.` : 'Nenhum lançamento ainda.'}</p>
         ) : (
           <ul aria-labelledby="historico" className={`${cartao} flex flex-col divide-y divide-linha py-2`}>
-            {maisRecentes(lancamentos).map((l) => (
+            {maisRecentes(visiveis).map((l) => (
               <li key={l.id} className="flex items-center justify-between gap-3 py-3">
                 <div className="flex min-w-0 items-center gap-3">
                   {l.tipo === 'gasto' ? (

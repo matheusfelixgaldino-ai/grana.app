@@ -20,9 +20,11 @@ test.describe('Início', () => {
       expect(regua.width).toBeLessThanOrEqual(coluna);
       expect(regua.x + regua.width).toBeLessThanOrEqual(contas.x);
       expect(Math.abs(ultimos.x - contas.x)).toBeLessThanOrEqual(1);
-      // A coluna da direita começa no alto, ao lado do título, não abaixo do número.
+      // A coluna da direita começa no alto, ao lado do título, não abaixo do número (Fase 3: com "Onde mais foi").
       const h1 = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
-      expect(Math.abs(contas.y - h1.y)).toBeLessThanOrEqual(16);
+      const primeira = (await page.getByRole('heading', { name: 'Onde mais foi este mês' }).boundingBox())!;
+      expect(Math.abs(primeira.y - h1.y)).toBeLessThanOrEqual(16);
+      expect(Math.abs(primeira.x - contas.x)).toBeLessThanOrEqual(1);
     });
 
   for (const largura of ['celular', 'tablet'] as const)
@@ -220,3 +222,34 @@ test.describe('categoria no registro e no histórico', () => {
     });
 });
 
+
+test.describe('Onde mais foi este mês no Início', () => {
+  for (const largura of ['notebook', 'desktop'] as const)
+    test(`${largura}: primeira seção da coluna da direita, alinhada ao título`, async ({ page }) => {
+      await semear(page, demoComCategoriaLonga());
+      await abrir(page, '/', { largura });
+      await semScrollHorizontal(page);
+      const h1 = await caixaDe(page.getByRole('heading', { level: 1 }));
+      const secao = await caixaDe(page.getByRole('heading', { name: 'Onde mais foi este mês' }));
+      const registrar = await caixaDe(page.getByRole('link', { name: 'Registrar gasto' }));
+      expect(secao.x).toBeGreaterThan(registrar.x + registrar.width);
+      expect(Math.abs(secao.y - h1.y)).toBeLessThanOrEqual(16);
+      const contas = await caixaDe(page.getByRole('heading', { name: 'Ainda vence este mês' }));
+      expect(contas.y).toBeGreaterThan(secao.y);
+    });
+
+  test('celular: depois de "Registrar gasto"; nome de 24 caracteres sem rolagem horizontal', async ({ page }) => {
+    const demo = demoComCategoriaLonga();
+    demo.lancamentos = demo.lancamentos!.map((l) => (l.id === 'cat-longa' ? { ...l, valor: 99999 } : l));
+    await semear(page, demo);
+    await abrir(page, '/', { largura: 'celular' });
+    await semScrollHorizontal(page);
+    const registrar = await caixaDe(page.getByRole('link', { name: 'Registrar gasto' }));
+    const secao = await caixaDe(page.getByRole('heading', { name: 'Onde mais foi este mês' }));
+    expect(secao.y).toBeGreaterThan(registrar.y + registrar.height);
+    const nome = page.getByRole('region', { name: 'Onde mais foi este mês' }).getByText(CATEGORIA_LONGA);
+    const lista = await caixaDe(page.getByRole('region', { name: 'Onde mais foi este mês' }).getByRole('list'));
+    const t = await caixaDe(nome);
+    expect(t.x + t.width).toBeLessThanOrEqual(lista.x + lista.width);
+  });
+});

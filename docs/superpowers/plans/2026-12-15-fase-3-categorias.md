@@ -29,6 +29,8 @@
 
 - **Task 3:** a fileira "Categoria" fica **depois** da Descrição, não depois do Valor como no desenho. A sugestão nasce da descrição, então a categoria marcada aparece logo abaixo de onde a pessoa está digitando, e não acima, fora da vista. Se estiver errado, custa mover um bloco no formulário.
 - **Task 3:** no histórico, entradas ganham um círculo menta com "+" no lugar do ícone de categoria, para alinhar as linhas. A segunda linha diz "Entrada · 04/12".
+- **Task 4:** "Ver todas as categorias" abre o resto da lista no lugar (botão com `aria-expanded`), em vez de levar a Lançamentos, porque o histórico não mostra totais por categoria e o nome do link prometeria algo que a tela de destino não tem. Cada linha leva a `/lancamentos?categoria=<id>`. Ordem de leitura de cada linha: nome, valor e parte.
+- **Task 4:** a categorização do demo (parte da Task 6) veio antes, para os prints da parada B mostrarem dados reais. O CSV v2 continua na Task 6.
 - **Task 1:** `restaurarCategoria(c, posicao)` recebe a posição original, para o Desfazer devolver a categoria ao mesmo lugar da lista. `sugerirCategoria` recebe as categorias e não sugere uma que foi excluída.
 
 ## Opções apresentadas na parada A

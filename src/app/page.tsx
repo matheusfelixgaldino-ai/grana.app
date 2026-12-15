@@ -5,6 +5,8 @@ import { useState, type FormEvent } from 'react';
 import { Sprout, TriangleAlert } from 'lucide-react';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { NumeroDoDia } from '@/components/NumeroDoDia';
+import { OndeMaisGastei } from '@/components/OndeMaisGastei';
+import { ondeMaisGastei } from '@/lib/categorias/resumo';
 import { ReguaFolego } from '@/components/ReguaFolego';
 import { SeloEstado } from '@/components/SeloEstado';
 import { UltimosLancamentos } from '@/components/UltimosLancamentos';
@@ -78,7 +80,7 @@ function PrimeiroSaldo() {
 }
 
 function Folego() {
-  const { ajuste, contas, lancamentos, marcarContaPaga } = useGrana();
+  const { ajuste, contas, lancamentos, categorias, marcarContaPaga } = useGrana();
   const hoje = useHoje();
   const r = calcularFolego({ ajuste: ajuste!, contas, lancamentos, hoje });
   const pendentes = contasPendentes(contas, lancamentos, hoje);
@@ -135,6 +137,7 @@ function Folego() {
 
       {/* Coluna de apoio: listas para consulta, sem ação primária, visualmente abaixo do número. */}
       <div className="mt-8 flex flex-col gap-8 lg:mt-0">
+        <OndeMaisGastei itens={ondeMaisGastei(lancamentos, categorias, hoje)} />
         <section aria-labelledby="vence-este-mes" className="flex flex-col gap-3">
           <h2 id="vence-este-mes" className={tituloSecao}>
             Ainda vence este mês

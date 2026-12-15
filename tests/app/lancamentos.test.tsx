@@ -8,7 +8,11 @@ import { useGrana } from '@/lib/dados/store';
 import { AJUSTE, congelarHoje, semear } from '../helpers/dados';
 import type { Lancamento } from '@/lib/folego/tipos';
 
+let busca = new URLSearchParams();
+vi.mock('next/navigation', () => ({ useSearchParams: () => busca }));
+
 beforeEach(() => {
+  busca = new URLSearchParams();
   congelarHoje();
   semear({ ajuste: AJUSTE });
 });
@@ -255,4 +259,45 @@ describe('Lançamentos', () => {
       expect(await axe(container)).toHaveNoViolations();
     });
   });
+
+  describe('filtro por categoria (?categoria=)', () => {
+    const l = (id: string, descricao: string, categoriaId?: string, tipo: Lancamento['tipo'] = 'gasto'): Lancamento => ({
+      id, tipo, valor: 1000, data: '2026-12-05', descricao, criadoEm: '2026-12-05T10:00:00-03:00', categoriaId,
+    });
+    const historico = () => screen.getByRole('list', { name: 'Histórico' });
+
+    it('mostra só os gastos da categoria e diz qual é o filtro', () => {
+      busca = new URLSearchParams('categoria=comida');
+      semear({ ajuste: AJUSTE, lancamentos: [l('a', 'Lanche', 'comida'), l('b', 'Ônibus', 'transporte'), l('c', 'Pix', undefined, 'entrada')] });
+      render(<Lancamentos />);
+      expect(within(historico()).getAllByRole('listitem')).toHaveLength(1);
+      expect(within(historico()).getByText('Lanche')).toBeInTheDocument();
+      expect(screen.getByText('Mostrando só Comida')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Ver todos os lançamentos' })).toHaveAttribute('href', '/lancamentos');
+    });
+
+    it('Outros inclui gastos sem categoria e de categoria excluída', () => {
+      busca = new URLSearchParams('categoria=outros');
+      semear({ ajuste: AJUSTE, lancamentos: [l('a', 'Lanche', 'comida'), l('b', 'Chaveiro'), l('c', 'Antigo', 'apagada')] });
+      render(<Lancamentos />);
+      expect(within(historico()).getAllByRole('listitem')).toHaveLength(2);
+    });
+
+    it('categoria que não existe: mostra tudo, sem filtro', () => {
+      busca = new URLSearchParams('categoria=nada');
+      semear({ ajuste: AJUSTE, lancamentos: [l('a', 'Lanche', 'comida'), l('b', 'Ônibus', 'transporte')] });
+      render(<Lancamentos />);
+      expect(within(historico()).getAllByRole('listitem')).toHaveLength(2);
+      expect(screen.queryByText(/Mostrando só/)).not.toBeInTheDocument();
+    });
+
+    it('categoria sem gastos: explica e oferece ver todos', () => {
+      busca = new URLSearchParams('categoria=saude');
+      semear({ ajuste: AJUSTE, lancamentos: [l('a', 'Lanche', 'comida')] });
+      render(<Lancamentos />);
+      expect(screen.getByText('Nenhum gasto em Saúde ainda.')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Ver todos os lançamentos' })).toBeInTheDocument();
+    });
+  });
 });
+
