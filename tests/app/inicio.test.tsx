@@ -94,7 +94,7 @@ describe('Início', () => {
     await userEvent.click(screen.getByRole('button', { name: /Marcar como paga/ }));
     const contas = screen.getByRole('region', { name: 'Ainda vence este mês' });
     expect(within(contas).queryByText('Aluguel')).toBeNull();
-    expect(within(contas).getByText('Nenhuma conta pendente este mês.')).toBeInTheDocument();
+    expect(within(contas).getByText('Tudo pago este mês. Nenhuma conta fixa vence até o fim do mês.')).toBeInTheDocument();
     expect(screen.getByText('Você passou da cota de hoje em 200 reais')).toBeInTheDocument(); // cota floor((210000 + 30000) / 24) = 100 reais; 300 já gastos hoje
   });
 
@@ -118,5 +118,69 @@ describe('Início', () => {
     useGrana.getState().adicionarLancamento({ tipo: 'gasto', valor: 5000, data: '2026-12-08', descricao: 'Lanche' });
     render(<Inicio />);
     expect(screen.getByText('Ainda dá para gastar hoje 37 reais e 50 centavos')).toBeInTheDocument();
+  });
+});
+
+describe('Início em tela larga (coluna da direita)', () => {
+  const lanc = (i: number, data: string) => ({
+    id: `r${i}`, tipo: 'gasto' as const, valor: 1000 + i, data, descricao: `Compra ${i}`, criadoEm: '2026-11-30T00:00:00-03:00',
+  });
+
+  it('mostra os 5 lançamentos mais recentes, do mais novo ao mais antigo', () => {
+    const datas = ['2026-12-01', '2026-12-07', '2026-12-03', '2026-12-08', '2026-12-05', '2026-12-02', '2026-12-06'];
+    semear({ ajuste: AJUSTE, lancamentos: datas.map((d, i) => lanc(i, d)) });
+    render(<Inicio />);
+    const ultimos = screen.getByRole('region', { name: 'Últimos lançamentos' });
+    const itens = within(ultimos).getAllByRole('listitem');
+    expect(itens).toHaveLength(5);
+    expect(itens.map((li) => li.querySelector('span')?.textContent)).toEqual(['Compra 3', 'Compra 1', 'Compra 6', 'Compra 4', 'Compra 2']);
+    expect(within(ultimos).getByRole('link', { name: 'Ver todos os lançamentos' })).toHaveAttribute('href', '/lancamentos');
+  });
+
+  it('"Últimos lançamentos" fica escondido abaixo de 1024px', () => {
+    semear({ ajuste: AJUSTE, lancamentos: [lanc(0, '2026-12-08')] });
+    render(<Inicio />);
+    expect(screen.getByRole('region', { name: 'Últimos lançamentos' })).toHaveClass('hidden', 'lg:flex');
+  });
+
+  it('sem lançamentos: explica e oferece registrar o primeiro gasto', () => {
+    semear({ ajuste: AJUSTE });
+    render(<Inicio />);
+    const ultimos = screen.getByRole('region', { name: 'Últimos lançamentos' });
+    expect(within(ultimos).getByText('Nenhum lançamento ainda. Quando você registrar um gasto ou uma entrada, ele aparece aqui.')).toBeInTheDocument();
+    expect(within(ultimos).getByRole('link', { name: 'Registrar o primeiro gasto' })).toHaveAttribute('href', '/lancamentos');
+  });
+
+  it('sem contas cadastradas: explica e oferece "Adicionar conta fixa"', () => {
+    semear({ ajuste: AJUSTE, lancamentos: gastos(30000, 10) });
+    render(<Inicio />);
+    const contas = screen.getByRole('region', { name: 'Ainda vence este mês' });
+    expect(within(contas).getByText(/Você ainda não tem contas fixas\./)).toBeInTheDocument();
+    expect(within(contas).getByRole('link', { name: 'Adicionar conta fixa' })).toHaveAttribute('href', '/ajustes#secao-contas');
+  });
+
+  it('a coluna da direita não tem ação primária: a única é "Registrar gasto"', async () => {
+    semear({ ajuste: AJUSTE, contas: [ALUGUEL], lancamentos: gastos(30000, 10) });
+    const { container } = render(<Inicio />);
+    const primarias = [...container.querySelectorAll('a, button')].filter((el) => el.className.includes('bg-acao'));
+    expect(primarias.map((el) => el.textContent)).toEqual(['Registrar gasto']);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('ordem de leitura mantida: título, número, régua, selo, ação, contas, últimos lançamentos', () => {
+    semear({ ajuste: AJUSTE, contas: [ALUGUEL], lancamentos: gastos(30000, 10) });
+    const { container } = render(<Inicio />);
+    const ordem = [
+      screen.getByRole('heading', { level: 1, name: 'Seu fôlego' }),
+      screen.getByText(/gastar hoje \d+ reais/),
+      screen.getByRole('meter'),
+      screen.getByText('Folgado'),
+      screen.getByRole('link', { name: 'Registrar gasto' }),
+      screen.getByRole('heading', { name: 'Ainda vence este mês' }),
+      screen.getByRole('heading', { name: 'Últimos lançamentos' }),
+    ];
+    const todos = [...container.querySelectorAll('*')];
+    const pos = ordem.map((el) => todos.indexOf(el));
+    expect(pos).toEqual([...pos].sort((a, b) => a - b));
   });
 });

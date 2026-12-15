@@ -261,7 +261,9 @@ Bricolage é variável (eixos `wght` 200–800, `opsz` 12–96, `wdth` 75–100)
 
 ## Layout
 
-Mobile-first, coluna única, com margem lateral de `spacing.xl` (24px) e largura máxima de conteúdo de 480px, centralizada a partir de 640px. No desktop, o app continua sendo uma coluna de celular centrada sobre o fundo papel; não estique a régua para 1200px.
+Mobile-first, coluna única, com margem lateral de `spacing.xl` (24px) e largura máxima de conteúdo de 480px, centralizada a partir de 640px.
+
+**Tela larga (≥ 1024px): coluna-âncora.** A coluna do celular vira a coluna da esquerda, com a mesma sequência e na mesma ordem, e a régua fica na largura dela (480px em `lg`, 560px em `xl`); não estique a régua para a largura da tela. A coluna da direita é de apoio: listas para consulta ("Ainda vence este mês", "Últimos lançamentos"), títulos em `title`, listas em cartão, só ações fantasmas e estados vazios em `ink-muted` com uma ação discreta. Ela começa no alto, ao lado do título da tela, e nunca recebe um número em display, um cartão de métrica ou a ação primária. Telas de uma coluna só (primeiro saldo, erro de armazenamento) continuam sendo a coluna do celular, centralizada na área de conteúdo.
 
 A tela principal segue sempre esta ordem: saudação curta → frase com o número herói → régua de fôlego → selo de estado com explicação de uma linha → uma ação primária → lista curta do que ainda vence este mês. Entre blocos principais o espaço é `spacing.2xl` (32px); dentro de um bloco, `spacing.md` (12px) a `spacing.lg` (16px).
 
@@ -357,6 +359,7 @@ Um único `<nav aria-label="Principal">`, com os mesmos destinos, na mesma ordem
 | Passou da cota | "Você passou da cota de hoje em" | "−" + quanto passou, em coral |
 | Contas maiores que o saldo | "Faltam para fechar o mês" | "−" + total que falta, em coral |
 
+- **Tamanho:** `clamp(3.5rem, 15vw, 5.75rem)` até 1023px, 6,5rem em `lg` e 7,5rem em `xl`. Continua sendo o único display da tela.
 - O "R$" fica a 0,4em e os centavos a 0,5em, ambos em Bricolage 600. Os centavos têm 0,08em de recuo à esquerda e tracking 0, para a vírgula não colar no último dígito.
 - **Disponível zero ou negativo:** quando as contas do mês passam do saldo, o número mostra o **total que falta** (não um valor por dia), em `coral-ink` (`coral-night` no escuro), com prefixo "−", sem o "/dia" e com o rótulo "Faltam para fechar o mês". Com disponível zero, o rótulo é "Seu dinheiro do mês acabou". O significado nunca depende só da cor.
 - **Leitor de tela:** uma frase completa em texto oculto visualmente (`sr-only`), como "Você pode gastar hoje 87 reais e 40 centavos por dia" ou "Faltam 100 reais para fechar o mês", e os fragmentos visuais com `aria-hidden`. Não use `aria-label` em `<p>`, que o axe acusa como atributo proibido.

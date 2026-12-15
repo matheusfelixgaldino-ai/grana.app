@@ -124,6 +124,13 @@
   letter-spacing: -0.035em;
   font-variation-settings: "opsz" 96, "wdth" 92;
 }
+/* Em tela larga o número cresce com a coluna-âncora (480px em lg, 560px em xl) e continua o único display da tela. */
+@media (width >= 64rem) {
+  .numero-heroi { font-size: 6.5rem; }
+}
+@media (width >= 90rem) {
+  .numero-heroi { font-size: 7.5rem; }
+}
 .numero-rs {
   font-size: 0.4em;
   font-weight: 600;

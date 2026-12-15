@@ -8,6 +8,7 @@ import { botaoPrimario, cartao, tituloSecao, tituloTela, paddingInferiorMain } f
 import { useGrana } from '@/lib/dados/store';
 import { useHidratado } from '@/lib/dados/useHidratado';
 import { formatarDataCurta } from '@/lib/datas';
+import { maisRecentes } from '@/lib/dados/ordenar';
 import { useHoje } from '@/lib/dados/useHoje';
 import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
 import type { Lancamento } from '@/lib/folego/tipos';
@@ -24,8 +25,6 @@ export default function Lancamentos() {
   return <Conteudo />;
 }
 
-const ordenar = (ls: Lancamento[]) =>
-  [...ls].sort((a, b) => b.data.localeCompare(a.data) || b.criadoEm.localeCompare(a.criadoEm));
 
 function Conteudo() {
   const { lancamentos, adicionarLancamento, removerLancamento, restaurarLancamento } = useGrana();
@@ -106,7 +105,7 @@ function Conteudo() {
           <p className="text-texto-suave">Nenhum lançamento ainda.</p>
         ) : (
           <ul aria-labelledby="historico" className={`${cartao} flex flex-col divide-y divide-linha py-2`}>
-            {ordenar(lancamentos).map((l) => (
+            {maisRecentes(lancamentos).map((l) => (
               <li key={l.id} className="flex items-center justify-between gap-3 py-3">
                 <div className="flex min-w-0 flex-col">
                   <span className="truncate font-semibold">{l.descricao}</span>

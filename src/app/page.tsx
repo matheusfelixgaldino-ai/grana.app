@@ -7,7 +7,8 @@ import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { NumeroDoDia } from '@/components/NumeroDoDia';
 import { ReguaFolego } from '@/components/ReguaFolego';
 import { SeloEstado } from '@/components/SeloEstado';
-import { botaoFantasma, botaoPrimario, cartao, tituloSecao, tituloTela, paddingInferiorMain } from '@/components/estilos';
+import { UltimosLancamentos } from '@/components/UltimosLancamentos';
+import { botaoFantasma, botaoPrimario, cartao, colunaTela, gradeTela, paddingInferiorMain, tituloSecao, tituloTela } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { useHidratado } from '@/lib/dados/useHidratado';
 import { ultimoDiaDoMes } from '@/lib/datas';
@@ -31,7 +32,7 @@ export default function Inicio() {
 
   if (!hidratado) {
     return (
-      <main aria-busy="true" className={`mx-auto w-full max-w-[480px] px-6 ${paddingInferiorMain} pt-8`}>
+      <main aria-busy="true" className={`${colunaTela} ${paddingInferiorMain}`}>
         <p className="sr-only">Carregando…</p>
       </main>
     );
@@ -53,7 +54,7 @@ function PrimeiroSaldo() {
   }
 
   return (
-    <main className={`mx-auto flex w-full max-w-[480px] flex-col gap-8 px-6 ${paddingInferiorMain} pt-10`}>
+    <main className={`${colunaTela} gap-8 pt-10 ${paddingInferiorMain}`}>
       <div className="flex flex-col gap-3">
         <h1 className={tituloTela}>Quanto você tem hoje?</h1>
         <p className="text-texto-suave">
@@ -83,77 +84,93 @@ function Folego() {
   const pendentes = contasPendentes(contas, lancamentos, hoje);
 
   return (
-    <main className={`mx-auto flex w-full max-w-[480px] flex-col gap-8 px-6 ${paddingInferiorMain} pt-8`}>
-      <h1 className={tituloTela}>Seu fôlego</h1>
+    <main className={`${gradeTela} ${paddingInferiorMain}`}>
+      {/* Coluna-âncora: a mesma sequência do celular, na mesma ordem (DESIGN.md › Layout). */}
+      <div className="flex flex-col gap-8">
+        <h1 className={tituloTela}>Seu fôlego</h1>
 
-      <NumeroDoDia resumo={r} />
+        <NumeroDoDia resumo={r} />
 
-      <div className="flex flex-col gap-4">
-        <ReguaFolego resumo={r} fimDoMes={ultimoDiaDoMes(hoje)} />
-        {r.estado && (
-          <div className="flex flex-col items-start gap-2">
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <SeloEstado estado={r.estado} />
-              {r.estimativa && (
-                <span className="inline-flex items-center gap-1 text-[0.8125rem] font-medium leading-[1.3] text-estimativa">
-                  <span className="sr-only">, </span>
-                  <Sprout size={14} strokeWidth={2} aria-hidden="true" />
-                  Estimativa com {dias(r.diasDeDados)} de dados
-                </span>
-              )}
-            </p>
-            <p>{fraseContexto(r)}</p>
-          </div>
+        <div className="flex flex-col gap-4">
+          <ReguaFolego resumo={r} fimDoMes={ultimoDiaDoMes(hoje)} />
+          {r.estado && (
+            <div className="flex flex-col items-start gap-2">
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <SeloEstado estado={r.estado} />
+                {r.estimativa && (
+                  <span className="inline-flex items-center gap-1 text-[0.8125rem] font-medium leading-[1.3] text-estimativa">
+                    <span className="sr-only">, </span>
+                    <Sprout size={14} strokeWidth={2} aria-hidden="true" />
+                    Estimativa com {dias(r.diasDeDados)} de dados
+                  </span>
+                )}
+              </p>
+              <p>{fraseContexto(r)}</p>
+            </div>
+          )}
+        </div>
+
+        {r.estado === 'apertado' && (
+          <section
+            aria-labelledby="aviso-apertado"
+            className="flex gap-3 rounded-[22px] border-l-4 border-apertado-fill bg-apertado-tint p-5"
+          >
+            <TriangleAlert size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-apertado-ink" />
+            <div className="flex flex-col gap-1">
+              <h2 id="aviso-apertado" className="font-semibold text-apertado-ink">
+                Seu fôlego está curto
+              </h2>
+              <p>Dá para ajustar: olhe os gastos recentes e o que ainda vence este mês.</p>
+              <Link href="/lancamentos" className={`${botaoFantasma} -ml-2 self-start`}>
+                Ver onde ajustar
+              </Link>
+            </div>
+          </section>
         )}
+
+        <Link href="/lancamentos" className={botaoPrimario}>
+          Registrar gasto
+        </Link>
       </div>
 
-      {r.estado === 'apertado' && (
-        <section
-          aria-labelledby="aviso-apertado"
-          className="flex gap-3 rounded-[22px] border-l-4 border-apertado-fill bg-apertado-tint p-5"
-        >
-          <TriangleAlert size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-apertado-ink" />
-          <div className="flex flex-col gap-1">
-            <h2 id="aviso-apertado" className="font-semibold text-apertado-ink">
-              Seu fôlego está curto
-            </h2>
-            <p>Dá para ajustar: olhe os gastos recentes e o que ainda vence este mês.</p>
-            <Link href="/lancamentos" className={`${botaoFantasma} -ml-2 self-start`}>
-              Ver onde ajustar
-            </Link>
-          </div>
+      {/* Coluna de apoio: listas para consulta, sem ação primária, visualmente abaixo do número. */}
+      <div className="mt-8 flex flex-col gap-8 lg:mt-0">
+        <section aria-labelledby="vence-este-mes" className="flex flex-col gap-3">
+          <h2 id="vence-este-mes" className={tituloSecao}>
+            Ainda vence este mês
+          </h2>
+          {contas.length === 0 ? (
+            <div className="flex flex-col items-start gap-1">
+              <p className="max-w-[60ch] text-texto-suave">
+                Você ainda não tem contas fixas. Aluguel, internet e assinaturas entram aqui e saem do cálculo antes da divisão por dia.
+              </p>
+              <Link href="/ajustes#secao-contas" className={`${botaoFantasma} -ml-2`}>
+                Adicionar conta fixa
+              </Link>
+            </div>
+          ) : pendentes.length === 0 ? (
+            <p className="max-w-[60ch] text-texto-suave">Tudo pago este mês. Nenhuma conta fixa vence até o fim do mês.</p>
+          ) : (
+            <ul className={`${cartao} flex flex-col divide-y divide-linha py-2`}>
+              {pendentes.map((c) => (
+                <li key={c.id} className="flex items-center justify-between gap-3 py-3">
+                  <div className="flex flex-col">
+                    <span className="font-semibold">{c.descricao}</span>
+                    <span className="text-[0.8125rem] text-texto-suave">vence dia {c.diaVencimento}</span>
+                  </div>
+                  <div className="flex flex-col items-end">
+                    <span className="valor font-semibold">{formatarBRL(c.valor)}</span>
+                    <button type="button" onClick={() => marcarContaPaga(c.id, hoje)} className={`${botaoFantasma} -mr-2 text-[0.8125rem]`}>
+                      Marcar como paga<span className="sr-only">: {c.descricao}</span>
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
-      )}
-
-      <Link href="/lancamentos" className={botaoPrimario}>
-        Registrar gasto
-      </Link>
-
-      <section aria-labelledby="vence-este-mes" className="flex flex-col gap-3">
-        <h2 id="vence-este-mes" className={tituloSecao}>
-          Ainda vence este mês
-        </h2>
-        {pendentes.length === 0 ? (
-          <p className="text-texto-suave">Nenhuma conta pendente este mês.</p>
-        ) : (
-          <ul className={`${cartao} flex flex-col divide-y divide-linha py-2`}>
-            {pendentes.map((c) => (
-              <li key={c.id} className="flex items-center justify-between gap-3 py-3">
-                <div className="flex flex-col">
-                  <span className="font-semibold">{c.descricao}</span>
-                  <span className="text-[0.8125rem] text-texto-suave">vence dia {c.diaVencimento}</span>
-                </div>
-                <div className="flex flex-col items-end">
-                  <span className="valor font-semibold">{formatarBRL(c.valor)}</span>
-                  <button type="button" onClick={() => marcarContaPaga(c.id, hoje)} className={`${botaoFantasma} -mr-2 text-[0.8125rem]`}>
-                    Marcar como paga<span className="sr-only">: {c.descricao}</span>
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+        <UltimosLancamentos lancamentos={lancamentos} />
+      </div>
     </main>
   );
 }
