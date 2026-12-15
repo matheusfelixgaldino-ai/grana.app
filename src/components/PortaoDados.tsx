@@ -41,7 +41,7 @@ function ErroArmazenamento({ tipo }: { tipo: 'bloqueado' | 'ilegivel' }) {
   return (
     <main
       aria-labelledby="erro-armazenamento"
-      className="mx-auto flex w-full max-w-[480px] flex-col gap-6 px-6 pb-[calc(3rem+env(safe-area-inset-bottom))] pt-12"
+      className="mx-auto flex w-full max-w-[480px] flex-col gap-6 px-6 pb-[calc(3rem+env(safe-area-inset-bottom))] pt-12 md:max-w-[560px] md:px-8"
     >
       <span className="flex size-14 items-center justify-center rounded-full bg-secundario-fundo text-secundario-texto">
         <Icone size={26} strokeWidth={1.75} aria-hidden="true" />

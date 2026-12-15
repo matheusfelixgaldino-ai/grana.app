@@ -5,7 +5,7 @@ import { Campo } from '@/components/Campo';
 import { SecaoCSV } from '@/components/SecaoCSV';
 import { useDesfazer } from '@/components/Desfazer';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
-import { botaoPrimario, botaoSecundario, cartao, tituloSecao, tituloTela, paddingInferiorMain } from '@/components/estilos';
+import { botaoPrimario, botaoSecundario, cartao, colunaTela, gradeTela, tituloSecao, tituloTela, paddingInferiorMain } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { useHidratado } from '@/lib/dados/useHidratado';
 import { mesDe } from '@/lib/datas';
@@ -17,17 +17,21 @@ export default function Ajustes() {
   const hidratado = useHidratado();
   if (!hidratado) {
     return (
-      <main aria-busy="true" className={`mx-auto w-full max-w-[480px] px-6 ${paddingInferiorMain} pt-8`}>
+      <main aria-busy="true" className={`${colunaTela} ${paddingInferiorMain}`}>
         <p className="sr-only">Carregando…</p>
       </main>
     );
   }
   return (
-    <main className={`mx-auto flex w-full max-w-[480px] flex-col gap-10 px-6 ${paddingInferiorMain} pt-8`}>
-      <h1 className={tituloTela}>Ajustes</h1>
-      <SecaoSaldo />
-      <SecaoContas />
-      <SecaoCSV />
+    <main className={`${gradeTela} ${paddingInferiorMain}`}>
+      <div className="flex flex-col gap-10">
+        <h1 className={tituloTela}>Ajustes</h1>
+        <SecaoSaldo />
+        <SecaoContas />
+      </div>
+      <div className="mt-10 lg:mt-0">
+        <SecaoCSV />
+      </div>
     </main>
   );
 }

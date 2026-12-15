@@ -61,3 +61,107 @@ for (const largura of ['tablet', 'notebook', 'desktop'] as const)
     // O <p> do aviso começa no ícone, que deve alinhar com o título da tela.
     expect(Math.abs(aviso.x - h1.x)).toBeLessThanOrEqual(2);
   });
+
+const caixaDe = async (loc: ReturnType<Page['locator']>) => (await loc.boundingBox())!;
+
+for (const largura of ['notebook', 'desktop'] as const) {
+  test(`${largura}: Lançamentos com formulário à esquerda e histórico à direita`, async ({ page }) => {
+    await semear(page, estadoDemo());
+    await abrir(page, '/lancamentos', { largura });
+    const form = await caixaDe(page.locator('main form'));
+    const historico = await caixaDe(page.getByRole('heading', { name: 'Histórico' }));
+    const h1 = await caixaDe(page.getByRole('heading', { level: 1 }));
+    expect(form.x + form.width).toBeLessThanOrEqual(historico.x);
+    expect(Math.abs(form.x - h1.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(historico.y - h1.y)).toBeLessThanOrEqual(16);
+    await semScrollHorizontal(page);
+  });
+
+  test(`${largura}: Ajustes com saldo e contas à esquerda, CSV à direita`, async ({ page }) => {
+    await semear(page, estadoDemo());
+    await abrir(page, '/ajustes', { largura });
+    const h1 = await caixaDe(page.getByRole('heading', { level: 1 }));
+    const saldo = await caixaDe(page.getByRole('heading', { name: 'Saldo', exact: true }));
+    const contas = await caixaDe(page.getByRole('heading', { name: 'Contas fixas' }));
+    const csv = await caixaDe(page.getByRole('heading', { name: 'Seus dados (CSV)' }));
+    const cartaoSaldo = await caixaDe(page.locator('section[aria-labelledby="secao-saldo"] form'));
+    expect(Math.abs(saldo.x - h1.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(contas.x - h1.x)).toBeLessThanOrEqual(1);
+    expect(csv.x).toBeGreaterThanOrEqual(cartaoSaldo.x + cartaoSaldo.width);
+    expect(Math.abs(csv.y - h1.y)).toBeLessThanOrEqual(16);
+    await semScrollHorizontal(page);
+  });
+}
+
+test.describe('descrição longa (80 caracteres sem espaço) quebra a linha em 1024', () => {
+  const longa = 'Supermercado'.repeat(7).slice(0, 80);
+  for (const rota of ['/lancamentos', '/'])
+    test(rota, async ({ page }) => {
+      const demo = estadoDemo();
+      demo.lancamentos = [
+        { id: 'longo', tipo: 'gasto', valor: 1234, data: '2026-12-15', descricao: longa, criadoEm: AGORA.toISOString() },
+        ...demo.lancamentos!,
+      ];
+      await semear(page, demo);
+      await abrir(page, rota, { largura: 'notebook' });
+      await semScrollHorizontal(page);
+      const texto = page.getByText(longa, { exact: true }).first();
+      await expect(texto).toBeVisible();
+      // Inteira, sem reticências: quebra em mais de uma linha dentro da coluna.
+      const corte = await texto.evaluate((e) => e.scrollWidth - e.clientWidth);
+      expect(corte).toBeLessThanOrEqual(0);
+      expect((await caixaDe(texto)).height).toBeGreaterThan(30);
+    });
+});
+
+test.describe('toast de desfazer', () => {
+  const toast = (page: Page) => page.getByRole('status', { name: 'Aviso' }).locator('> div');
+  test('notebook: fica na área de conteúdo, fora do trilho', async ({ page }) => {
+    await semear(page, estadoDemo());
+    await abrir(page, '/lancamentos', { largura: 'notebook' });
+    await page.getByRole('button', { name: /^Remover / }).first().click();
+    await expect(toast(page)).toContainText('removido');
+    const t = await caixaDe(toast(page));
+    expect(t.x).toBeGreaterThanOrEqual(96);
+    expect(t.y + t.height).toBeLessThanOrEqual(768 - 24);
+    // Centrado na área de conteúdo (à direita do trilho), não na janela.
+    expect(Math.abs(t.x + t.width / 2 - (96 + (1024 - 96) / 2))).toBeLessThanOrEqual(2);
+  });
+  test('celular: continua acima da barra inferior', async ({ page }) => {
+    await semear(page, estadoDemo());
+    await abrir(page, '/lancamentos', { largura: 'celular' });
+    await page.getByRole('button', { name: /^Remover / }).first().click();
+    await expect(toast(page)).toContainText('removido');
+    const t = await caixaDe(toast(page));
+    const nav = await caixaDe(page.getByRole('navigation', { name: 'Principal' }));
+    expect(t.y + t.height).toBeLessThanOrEqual(nav.y);
+  });
+});
+
+test.describe('telas de coluna única no desktop', () => {
+  test('primeiro saldo: até 560px, centrado na área de conteúdo', async ({ page }) => {
+    await abrir(page, '/', { largura: 'desktop' });
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const main = await caixaDe(page.getByRole('main'));
+    expect(main.width).toBeLessThanOrEqual(560);
+    expect(Math.abs(main.x + main.width / 2 - (248 + (1440 - 248) / 2))).toBeLessThanOrEqual(2);
+  });
+  test('erro de armazenamento: até 560px, centrado na janela (não há navegação)', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('grana:v1', '{não é json'));
+    await abrir(page, '/', { largura: 'desktop' });
+    await expect(page.getByRole('heading', { name: /Não conseguimos acessar/ })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Principal' })).toHaveCount(0);
+    const main = await caixaDe(page.getByRole('main'));
+    expect(main.width).toBeLessThanOrEqual(560);
+    expect(Math.abs(main.x + main.width / 2 - 720)).toBeLessThanOrEqual(2);
+  });
+});
+
+for (const rota of ['/lancamentos', '/ajustes'])
+  test(`desktop: aviso de demo alinhado ao conteúdo em ${rota}`, async ({ page }) => {
+    await semear(page, estadoDemo());
+    await abrir(page, rota, { largura: 'desktop' });
+    const aviso = await caixaDe(page.getByText('Você está vendo dados de exemplo'));
+    const h1 = await caixaDe(page.getByRole('heading', { level: 1 }));
+    expect(Math.abs(aviso.x - h1.x)).toBeLessThanOrEqual(2);
+  });

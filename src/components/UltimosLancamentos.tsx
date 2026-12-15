@@ -31,7 +31,7 @@ export function UltimosLancamentos({ lancamentos, limite = 5 }: { lancamentos: L
             {recentes.map((l) => (
               <li key={l.id} className="flex items-center justify-between gap-3 py-3">
                 <div className="flex min-w-0 flex-col">
-                  <span className="truncate font-semibold">{l.descricao}</span>
+                  <span className="font-semibold [overflow-wrap:anywhere]">{l.descricao}</span>
                   <span className="text-[0.8125rem] text-texto-suave">{formatarDataCurta(l.data)}</span>
                 </div>
                 <span className={`valor shrink-0 font-semibold ${l.tipo === 'entrada' ? 'text-folgado-ink' : ''}`}>

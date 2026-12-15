@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { Campo } from '@/components/Campo';
 import { useDesfazer } from '@/components/Desfazer';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
-import { botaoPrimario, cartao, tituloSecao, tituloTela, paddingInferiorMain } from '@/components/estilos';
+import { botaoPrimario, cartao, colunaTela, gradeTela, tituloSecao, tituloTela, paddingInferiorMain } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { useHidratado } from '@/lib/dados/useHidratado';
 import { formatarDataCurta } from '@/lib/datas';
@@ -17,7 +17,7 @@ export default function Lancamentos() {
   const hidratado = useHidratado();
   if (!hidratado) {
     return (
-      <main aria-busy="true" className={`mx-auto w-full max-w-[480px] px-6 ${paddingInferiorMain} pt-8`}>
+      <main aria-busy="true" className={`${colunaTela} ${paddingInferiorMain}`}>
         <p className="sr-only">Carregando…</p>
       </main>
     );
@@ -68,36 +68,38 @@ function Conteudo() {
   }
 
   return (
-    <main className={`mx-auto flex w-full max-w-[480px] flex-col gap-8 px-6 ${paddingInferiorMain} pt-8`}>
-      <h1 className={tituloTela}>Lançamentos</h1>
+    <main className={`${gradeTela} ${paddingInferiorMain}`}>
+      <div className="flex flex-col gap-8">
+        <h1 className={tituloTela}>Lançamentos</h1>
 
-      <form onSubmit={salvar} noValidate className={`${cartao} flex flex-col gap-5`}>
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-[0.8125rem] font-semibold">Tipo</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {(['gasto', 'entrada'] as const).map((t) => (
-              <label
-                key={t}
-                className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full py-1 text-center leading-tight border border-linha-forte font-semibold has-[:checked]:border-acao has-[:checked]:bg-secundario-fundo has-[:checked]:text-secundario-texto has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-foco"
-              >
-                <input type="radio" name="tipo" value={t} checked={tipo === t} onChange={() => setTipo(t)} className="sr-only" />
-                {t === 'gasto' ? 'Gasto' : 'Entrada'}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <CampoValor id="valor" label="Valor" valor={valor} erro={erro} onChange={(t) => { setValor(t); setErro(null); }} />
-        <Campo id="descricao" label="Descrição" value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Mercado, ônibus, bico…" />
-        <Campo id="data" label="Data" type="date" value={data} onChange={(e) => setData(e.target.value || hoje)} />
-        <button type="submit" className={botaoPrimario}>
-          Salvar
-        </button>
-        <p role="status" className="min-h-5 text-[0.8125rem] font-semibold text-folgado-ink">
-          {aviso}
-        </p>
-      </form>
+        <form onSubmit={salvar} noValidate className={`${cartao} flex flex-col gap-5`}>
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-[0.8125rem] font-semibold">Tipo</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {(['gasto', 'entrada'] as const).map((t) => (
+                <label
+                  key={t}
+                  className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full py-1 text-center leading-tight border border-linha-forte font-semibold has-[:checked]:border-acao has-[:checked]:bg-secundario-fundo has-[:checked]:text-secundario-texto has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-foco"
+                >
+                  <input type="radio" name="tipo" value={t} checked={tipo === t} onChange={() => setTipo(t)} className="sr-only" />
+                  {t === 'gasto' ? 'Gasto' : 'Entrada'}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <CampoValor id="valor" label="Valor" valor={valor} erro={erro} onChange={(t) => { setValor(t); setErro(null); }} />
+          <Campo id="descricao" label="Descrição" value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Mercado, ônibus, bico…" />
+          <Campo id="data" label="Data" type="date" value={data} onChange={(e) => setData(e.target.value || hoje)} />
+          <button type="submit" className={botaoPrimario}>
+            Salvar
+          </button>
+          <p role="status" className="min-h-5 text-[0.8125rem] font-semibold text-folgado-ink">
+            {aviso}
+          </p>
+        </form>
+      </div>
 
-      <section aria-labelledby="historico" className="flex flex-col gap-3">
+      <section aria-labelledby="historico" className="mt-8 flex flex-col gap-3 lg:mt-0">
         <h2 id="historico" className={tituloSecao}>
           Histórico
         </h2>
@@ -108,7 +110,7 @@ function Conteudo() {
             {maisRecentes(lancamentos).map((l) => (
               <li key={l.id} className="flex items-center justify-between gap-3 py-3">
                 <div className="flex min-w-0 flex-col">
-                  <span className="truncate font-semibold">{l.descricao}</span>
+                  <span className="font-semibold [overflow-wrap:anywhere]">{l.descricao}</span>
                   <span className="text-[0.8125rem] text-texto-suave">{formatarDataCurta(l.data)}</span>
                 </div>
                 <div className="flex shrink-0 flex-col items-end">
