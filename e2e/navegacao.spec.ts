@@ -18,23 +18,23 @@ for (const largura of ['celular', 'tablet'] as const)
     expect(b.height).toBeLessThanOrEqual(80);
   });
 
-test('notebook (1024): trilho lateral de 88px', async ({ page }) => {
+test('notebook (1024): trilho lateral de 96px (6rem)', async ({ page }) => {
   await abrir(page, '/', { largura: 'notebook' });
   const b = await caixa(page, nav(page));
-  expect(b).toMatchObject({ x: 0, y: 0, width: 88, height: LARGURAS.notebook.height });
-  expect((await caixa(page, page.getByRole('main'))).x).toBeGreaterThanOrEqual(88);
+  expect(b).toMatchObject({ x: 0, y: 0, width: 96, height: LARGURAS.notebook.height });
+  expect((await caixa(page, page.getByRole('main'))).x).toBeGreaterThanOrEqual(96);
   await expect(nav(page).getByText('Lançamentos')).toBeVisible();
   await expect(nav(page).getByText('grana')).toBeHidden();
 });
 
 test('1280: ainda é trilho (xl do projeto é 1440, não o padrão 1280 do Tailwind)', async ({ page }) => {
   await abrir(page, '/', { largura: { width: 1280, height: 800 } });
-  expect((await caixa(page, nav(page))).width).toBe(88);
+  expect((await caixa(page, nav(page))).width).toBe(96);
 });
 
 test('1439 é trilho e 1440 já é lateral', async ({ page }) => {
   await abrir(page, '/', { largura: { width: 1439, height: 900 } });
-  expect((await caixa(page, nav(page))).width).toBe(88);
+  expect((await caixa(page, nav(page))).width).toBe(96);
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect.poll(async () => (await caixa(page, nav(page))).width).toBe(248);
 });

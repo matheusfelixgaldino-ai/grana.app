@@ -80,7 +80,7 @@ function ErroArmazenamento({ tipo }: { tipo: 'bloqueado' | 'ilegivel' }) {
               <button
                 type="button"
                 onClick={apagar}
-                className="inline-flex h-[52px] w-full items-center justify-center rounded-full bg-apertado-tint px-6 font-semibold text-apertado-ink"
+                className="inline-flex min-h-[3.25rem] w-full items-center justify-center rounded-full py-2 text-center leading-tight bg-apertado-tint px-6 font-semibold text-apertado-ink"
               >
                 Apagar e começar do zero
               </button>

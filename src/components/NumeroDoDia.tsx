@@ -1,4 +1,4 @@
-import { valorFalado } from '@/lib/dinheiro';
+import { formatarBRL, valorFalado } from '@/lib/dinheiro';
 import type { ResumoFolego } from '@/lib/folego/tipos';
 
 function partes(centavos: number) {
@@ -16,6 +16,8 @@ interface Leitura {
   negativo: boolean;
   alerta: boolean;
   porDia: boolean;
+  /** Linha de apoio sob o número: de qual R$ por dia sai o que resta hoje. */
+  origem?: string;
 }
 
 /** Decide o que o número herói mostra (DESIGN.md › Número do dia). */
@@ -45,8 +47,9 @@ function ler(r: ResumoFolego): Leitura {
   if (r.gastoHoje > 0) {
     return {
       rotulo: 'Ainda dá para gastar hoje',
-      frase: `Ainda dá para gastar hoje ${valorFalado(r.restanteHoje)}`,
+      frase: `Ainda dá para gastar hoje ${valorFalado(r.restanteHoje)}, dos ${valorFalado(r.cotaDoDia)} por dia`,
       centavos: r.restanteHoje, negativo: false, alerta: false, porDia: false,
+      origem: `dos ${formatarBRL(r.cotaDoDia)} por dia`,
     };
   }
   return {
@@ -81,6 +84,7 @@ export function NumeroDoDia({ resumo }: { resumo: ResumoFolego }) {
           </span>
           {l.porDia && <span className="text-[0.8125rem] font-semibold text-texto-suave">/dia</span>}
         </span>
+        {l.origem && <span className="mt-2 block text-texto-suave">{l.origem}</span>}
       </div>
     </div>
   );

@@ -117,7 +117,9 @@ describe('Início', () => {
     semear({ ajuste: AJUSTE, contas: [ALUGUEL] });
     useGrana.getState().adicionarLancamento({ tipo: 'gasto', valor: 5000, data: '2026-12-08', descricao: 'Lanche' });
     render(<Inicio />);
-    expect(screen.getByText('Ainda dá para gastar hoje 37 reais e 50 centavos')).toBeInTheDocument();
+    expect(
+      screen.getByText('Ainda dá para gastar hoje 37 reais e 50 centavos, dos 87 reais e 50 centavos por dia'),
+    ).toBeInTheDocument();
   });
 });
 

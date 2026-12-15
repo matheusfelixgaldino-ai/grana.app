@@ -48,7 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {/* Ordem do Tab = ordem visual da lateral: pular → navegação → conteúdo. */}
             <PularParaConteudo />
             <NavBar />
-            <div id="conteudo" tabIndex={-1} className="flex flex-1 flex-col outline-none lg:pl-[88px] xl:pl-[248px]">
+            <div id="conteudo" tabIndex={-1} className="flex flex-1 flex-col outline-none lg:pl-[6rem] xl:pl-[15.5rem]">
               <AvisoDemo />
               {children}
             </div>

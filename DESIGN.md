@@ -175,12 +175,12 @@ components:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink-muted}"
     typography: "{typography.label}"
-    width: "88px"
+    width: "6rem"
   nav-sidebar:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink-muted}"
     typography: "{typography.body-strong}"
-    width: "248px"
+    width: "15.5rem"
 ---
 
 # Design System: grana.app
@@ -267,7 +267,7 @@ Mobile-first, coluna única, com margem lateral de `spacing.xl` (24px) e largura
 
 A tela principal segue sempre esta ordem: saudação curta → frase com o número herói → régua de fôlego → selo de estado com explicação de uma linha → uma ação primária → lista curta do que ainda vence este mês. Entre blocos principais o espaço é `spacing.2xl` (32px); dentro de um bloco, `spacing.md` (12px) a `spacing.lg` (16px).
 
-Alvos de toque têm no mínimo 48×48px, e botões principais têm 52px de altura. A ação primária fica na metade inferior da tela, ao alcance do polegar. A barra de navegação inferior tem 3 a 4 destinos e respeita `env(safe-area-inset-bottom)`.
+Alvos de toque têm no mínimo 48×48px, e botões principais têm 52px de altura **mínima** (`min-h`, nunca altura fixa: com fonte grande o rótulo quebra e o botão cresce). A ação primária fica na metade inferior da tela, ao alcance do polegar. A barra de navegação inferior tem 3 a 4 destinos e respeita `env(safe-area-inset-bottom)`.
 
 ### Breakpoints
 
@@ -277,8 +277,8 @@ Mobile-first: cada faixa só acrescenta regras à anterior, e abaixo de 768px tu
 |---|---|---|---|
 | base | < 768px (referência: 390) | barra inferior | uma coluna, máx. 480px, margem 24px |
 | `md` | ≥ 768px | barra inferior | uma coluna, máx. 560px, margem 32px |
-| `lg` | ≥ 1024px | trilho lateral de 88px | duas colunas: 30rem (a coluna do celular) + o resto, 48px entre elas |
-| `xl` | ≥ 1440px (`--breakpoint-xl: 90rem`) | lateral de 248px com a marca | duas colunas: 35rem + o resto, 80px entre elas, conteúdo máx. 68rem |
+| `lg` | ≥ 1024px | trilho lateral de 6rem (96px) | duas colunas: 30rem (a coluna do celular) + o resto, 48px entre elas |
+| `xl` | ≥ 1440px (`--breakpoint-xl: 90rem`) | lateral de 15,5rem (248px) com a marca | duas colunas: 35rem + o resto, 80px entre elas, conteúdo máx. 68rem |
 
 O layout troca só por CSS, nunca por `matchMedia` em JavaScript: não há diferença entre servidor e cliente nem duas versões da mesma tela.
 
@@ -301,7 +301,7 @@ Bordas de 1px aparecem só onde há interação (campos) ou separação de lista
 ## Components
 
 ### Buttons
-- **Shape:** pílula (`rounded.pill`), com 52px de altura e largura total na coluna mobile.
+- **Shape:** pílula (`rounded.pill`), com 52px de altura mínima e largura total na coluna mobile.
 - **Primary:** fundo `berinjela` com texto branco em Figtree 600. No escuro, o fundo vira `lavanda-night` e o texto, `night` (9,8:1).
 - **Hover / Focus:** o hover escurece para `berinjela-deep` (no escuro, `lavanda-night-hover`). O foco ganha um anel de 3px em `lavanda-ink` com 2px de afastamento (no escuro, `lavanda-night`). O pressionado aplica `scale(0.98)` por 120ms.
 - **Secondary:** fundo `lavanda-tint` e texto `berinjela`. Serve para ações de apoio ("Importar CSV", "Adicionar conta fixa").
@@ -332,7 +332,7 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 - **Aviso apertado:** é um cartão com fundo `coral-tint`, borda esquerda de 4px em `coral`, ícone `triangle-alert`, título em `coral-ink` e uma ação ("Ver onde ajustar"). Ele nunca aparece sem um próximo passo.
 
 ### Inputs / Fields
-- **Style:** fundo `surface`, borda de 1px em `line-strong` (3,8:1), `rounded.md`, 52px de altura e rótulo `label` sempre visível acima do campo. Não use placeholder como rótulo.
+- **Style:** fundo `surface`, borda de 1px em `line-strong` (3,8:1), `rounded.md`, 52px de altura mínima e rótulo `label` sempre visível acima do campo. Não use placeholder como rótulo.
 - **Campo de valor:** usa teclado numérico (`inputmode="decimal"`), o prefixo "R$" fica fixo dentro do campo em `ink-muted` e o valor é formatado com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })` ao perder o foco.
 - **Focus:** a borda vira `lavanda-ink` com 2px e ganha anel externo de 3px em `lavanda-tint`.
 - **Error:** borda `coral-ink`, ícone `circle-alert` e mensagem em `coral-ink` abaixo do campo, ligada por `aria-describedby`. A cor nunca é o único sinal.
@@ -342,10 +342,11 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 Um único `<nav aria-label="Principal">`, com os mesmos destinos, na mesma ordem e com os mesmos ícones em todas as larguras. Ele muda de forma só por CSS, e nunca aparecem duas navegações ao mesmo tempo.
 
 - **Barra inferior (< 1024px):** fixa, com 64px (mais a safe area), fundo `surface` e divisor superior em `line`. Tem de 3 a 4 itens, cada um com ícone de 22px sobre o rótulo `label`.
-- **Trilho (1024–1439px):** fixo à esquerda, com 88px de largura e a altura da tela, fundo `surface` e divisor direito em `line`. Os itens têm 72px de altura, com o ícone sobre o rótulo, o mesmo desenho da barra inferior em pé. Não mostra a marca.
-- **Lateral (≥ 1440px):** 248px. No topo fica a marca "grana" em Bricolage 700 1,25rem (`berinjela`; no escuro, `lavanda-night`). Os itens são linhas de 48px, com ícone e rótulo lado a lado em Figtree 600 1rem. Não tem avatar, botão de ação nem rodapé: a única ação primária de cada tela fica no conteúdo.
+- **Trilho (1024–1439px):** fixo à esquerda, com 6rem (96px) de largura e a altura da tela, fundo `surface` e divisor direito em `line`. Os itens têm 4,5rem (72px) de altura, com o ícone sobre o rótulo, o mesmo desenho da barra inferior em pé. Não mostra a marca.
+- **Lateral (≥ 1440px):** 15,5rem (248px). No topo fica a marca "grana" em Bricolage 700 1,25rem (`berinjela`; no escuro, `lavanda-night`). Os itens são linhas de 48px, com ícone e rótulo lado a lado em Figtree 600 1rem. Não tem avatar, botão de ação nem rodapé: a única ação primária de cada tela fica no conteúdo.
 - **States:** o inativo usa `ink-muted`; o ativo, `berinjela` com `aria-current="page"`. Na barra e no trilho, a pílula `lavanda-tint` fica atrás do ícone; na lateral, cobre a linha inteira. No escuro, o ativo fica em `lavanda-night` sobre `lavanda-night-tint`.
 - **Ordem e teclado:** a ordem no DOM é link "Pular para o conteúdo" → navegação → `#conteudo` (aviso de demo + `main`). O link de pular só aparece com foco, numa pílula `berinjela` no canto superior esquerdo, e leva o foco a `#conteudo`.
+- **Zoom e fonte do usuário:** larguras da navegação e breakpoints são em `rem`, então trilho e lateral crescem junto com o tamanho de fonte do navegador e o rótulo "Lançamentos" nunca corta nem quebra. Testado com zoom de 125%, 150% e 200% e com fonte padrão nesses mesmos níveis (`e2e/zoom.spec.ts`).
 - **Compensação:** abaixo de 1024px, o `main` reserva `7rem + safe area` embaixo para a barra; a partir de 1024px, o conteúdo ganha recuo à esquerda igual à largura do trilho ou da lateral.
 
 ### Número do dia (assinatura)
@@ -354,11 +355,12 @@ Um único `<nav aria-label="Principal">`, com os mesmos destinos, na mesma ordem
 | Situação | Rótulo | Valor |
 |---|---|---|
 | Sem gasto hoje | "Você pode gastar hoje" | cota do dia, com "/dia" |
-| Já gastou hoje, ainda há cota | "Ainda dá para gastar hoje" | o que resta, sem "/dia" |
+| Já gastou hoje, ainda há cota | "Ainda dá para gastar hoje" | o que resta, sem "/dia", e abaixo a linha "dos R$ 26,09 por dia" |
 | Cota usada exatamente | "Você já usou a cota de hoje" | R$ 0,00 em coral |
 | Passou da cota | "Você passou da cota de hoje em" | "−" + quanto passou, em coral |
 | Contas maiores que o saldo | "Faltam para fechar o mês" | "−" + total que falta, em coral |
 
+- **Regra do "/dia":** sem gasto hoje, o número **é** o R$ por dia e leva "/dia". Depois do primeiro gasto, ele vira o que sobra hoje dessa cota: sai o "/dia" e entra, abaixo do número, a linha "dos R$ X por dia" em `body` e `ink-muted`, para a pessoa ver de onde o valor sai. A frase do leitor de tela acompanha ("Ainda dá para gastar hoje 14 reais e 19 centavos, dos 26 reais e 9 centavos por dia").
 - **Tamanho:** `clamp(3.5rem, 15vw, 5.75rem)` até 1023px, 6,5rem em `lg` e 7,5rem em `xl`. Continua sendo o único display da tela.
 - O "R$" fica a 0,4em e os centavos a 0,5em, ambos em Bricolage 600. Os centavos têm 0,08em de recuo à esquerda e tracking 0, para a vírgula não colar no último dígito.
 - **Disponível zero ou negativo:** quando as contas do mês passam do saldo, o número mostra o **total que falta** (não um valor por dia), em `coral-ink` (`coral-night` no escuro), com prefixo "−", sem o "/dia" e com o rótulo "Faltam para fechar o mês". Com disponível zero, o rótulo é "Seu dinheiro do mês acabou". O significado nunca depende só da cor.

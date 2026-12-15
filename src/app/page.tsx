@@ -153,12 +153,12 @@ function Folego() {
           ) : (
             <ul className={`${cartao} flex flex-col divide-y divide-linha py-2`}>
               {pendentes.map((c) => (
-                <li key={c.id} className="flex items-center justify-between gap-3 py-3">
-                  <div className="flex flex-col">
+                <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-3 py-3">
+                  <div className="flex min-w-0 flex-col">
                     <span className="font-semibold">{c.descricao}</span>
                     <span className="text-[0.8125rem] text-texto-suave">vence dia {c.diaVencimento}</span>
                   </div>
-                  <div className="flex flex-col items-end">
+                  <div className="ml-auto flex flex-col items-end">
                     <span className="valor font-semibold">{formatarBRL(c.valor)}</span>
                     <button type="button" onClick={() => marcarContaPaga(c.id, hoje)} className={`${botaoFantasma} -mr-2 text-[0.8125rem]`}>
                       Marcar como paga<span className="sr-only">: {c.descricao}</span>

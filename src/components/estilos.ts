@@ -1,9 +1,9 @@
 /** Classes compartilhadas dos componentes (DESIGN.md › Components). */
 export const botaoPrimario =
-  'inline-flex h-[52px] w-full items-center justify-center rounded-full bg-acao px-6 font-semibold text-acao-texto transition-[background-color,transform] duration-150 hover:bg-acao-hover active:scale-[0.98] motion-reduce:transition-none';
+  'inline-flex min-h-[3.25rem] w-full items-center justify-center rounded-full py-2 text-center leading-tight bg-acao px-6 font-semibold text-acao-texto transition-[background-color,transform] duration-150 hover:bg-acao-hover active:scale-[0.98] motion-reduce:transition-none';
 
 export const botaoSecundario =
-  'inline-flex h-[52px] w-full items-center justify-center rounded-full bg-secundario-fundo px-6 font-semibold text-secundario-texto transition-colors duration-150 hover:brightness-95';
+  'inline-flex min-h-[3.25rem] w-full items-center justify-center rounded-full py-2 text-center leading-tight bg-secundario-fundo px-6 font-semibold text-secundario-texto transition-colors duration-150 hover:brightness-95';
 
 export const botaoFantasma =
   'inline-flex min-h-12 items-center rounded-[10px] px-2 font-semibold text-acao underline-offset-4 hover:underline';
