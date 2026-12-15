@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import Lancamentos from '@/app/lancamentos/page';
 import { useGrana } from '@/lib/dados/store';
 import { AJUSTE, congelarHoje, semear } from '../helpers/dados';
+import type { Lancamento } from '@/lib/folego/tipos';
 
 beforeEach(() => {
   congelarHoje();
@@ -141,5 +142,117 @@ describe('Lançamentos', () => {
     act(() => vi.advanceTimersByTime(200));
     expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull();
     expect(useGrana.getState().lancamentos).toEqual([]);
+  });
+
+  describe('categoria', () => {
+    const ultimo = () => useGrana.getState().lancamentos.at(-1)!;
+    const grupo = () => screen.getByRole('radiogroup', { name: 'Categoria' });
+    const onibusAnterior: Lancamento = {
+      id: 'antigo', tipo: 'gasto', valor: 440, data: '2026-12-07', descricao: 'Ônibus',
+      criadoEm: '2026-12-07T08:00:00-03:00', categoriaId: 'transporte',
+    };
+
+    async function registrar(descricao = 'Lanche') {
+      await userEvent.type(screen.getByLabelText('Valor'), '18,90');
+      if (descricao) await userEvent.type(screen.getByLabelText('Descrição'), descricao);
+      await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+    }
+
+    it('mostra as 8 categorias como opções, com o nome visível, e Outros marcada', () => {
+      render(<Lancamentos />);
+      const opcoes = within(grupo()).getAllByRole('radio');
+      expect(opcoes).toHaveLength(8);
+      expect(within(grupo()).getByText('Transporte')).toBeVisible();
+      expect(within(grupo()).getByRole('radio', { name: 'Outros' })).toBeChecked();
+    });
+
+    it('escolher Transporte e salvar grava a categoria', async () => {
+      render(<Lancamentos />);
+      await userEvent.click(within(grupo()).getByRole('radio', { name: 'Transporte' }));
+      await registrar();
+      expect(ultimo().categoriaId).toBe('transporte');
+    });
+
+    it('sem escolher nada, o gasto vai para Outros', async () => {
+      render(<Lancamentos />);
+      await registrar();
+      expect(ultimo().categoriaId).toBe('outros');
+    });
+
+    it('entrada não tem categoria', async () => {
+      render(<Lancamentos />);
+      await userEvent.click(screen.getByRole('radio', { name: 'Entrada' }));
+      expect(screen.queryByRole('radiogroup', { name: 'Categoria' })).not.toBeInTheDocument();
+      await registrar('Freela');
+      expect(ultimo().categoriaId).toBeUndefined();
+    });
+
+    it('as setas trocam a categoria', async () => {
+      render(<Lancamentos />);
+      await userEvent.click(within(grupo()).getByRole('radio', { name: 'Comida' }));
+      await userEvent.keyboard('{ArrowRight}');
+      expect(within(grupo()).getByRole('radio', { name: 'Mercado' })).toBeChecked();
+    });
+
+    it('a descrição já usada sugere a categoria: marcada, anunciada e trocável com um toque', async () => {
+      semear({ ajuste: AJUSTE, lancamentos: [onibusAnterior] });
+      render(<Lancamentos />);
+      await userEvent.type(screen.getByLabelText('Descrição'), 'ônibus');
+
+      const sugerida = within(grupo()).getByRole('radio', { name: 'Transporte, sugerida' });
+      expect(sugerida).toBeChecked();
+      const anuncio = screen.getByText('Categoria sugerida: Transporte');
+      expect(anuncio.closest('[aria-live="polite"]')).not.toBeNull();
+
+      await userEvent.click(within(grupo()).getByRole('radio', { name: 'Lazer' }));
+      expect(within(grupo()).getByRole('radio', { name: 'Lazer' })).toBeChecked();
+      expect(screen.queryByText('Categoria sugerida: Transporte')).not.toBeInTheDocument();
+    });
+
+    it('depois que a pessoa escolhe, digitar a descrição não troca a escolha', async () => {
+      semear({ ajuste: AJUSTE, lancamentos: [onibusAnterior] });
+      render(<Lancamentos />);
+      await userEvent.click(within(grupo()).getByRole('radio', { name: 'Lazer' }));
+      await userEvent.type(screen.getByLabelText('Descrição'), 'Ônibus');
+      expect(within(grupo()).getByRole('radio', { name: 'Lazer' })).toBeChecked();
+      await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+    });
+
+    it('salvar com a sugestão grava a categoria sugerida', async () => {
+      semear({ ajuste: AJUSTE, lancamentos: [onibusAnterior] });
+      render(<Lancamentos />);
+      await registrar('Ônibus');
+      expect(ultimo().categoriaId).toBe('transporte');
+    });
+
+    it('depois de salvar, volta para Outros', async () => {
+      render(<Lancamentos />);
+      await userEvent.click(within(grupo()).getByRole('radio', { name: 'Transporte' }));
+      await registrar();
+      expect(within(grupo()).getByRole('radio', { name: 'Outros' })).toBeChecked();
+    });
+
+    it('o histórico mostra a categoria de cada gasto, com o nome', async () => {
+      render(<Lancamentos />);
+      await userEvent.click(within(grupo()).getByRole('radio', { name: 'Transporte' }));
+      await registrar('Uber');
+      const item = within(screen.getByRole('list', { name: 'Histórico' })).getByRole('listitem');
+      expect(within(item).getByText('Transporte')).toBeInTheDocument();
+      expect(within(item).getByText('08/12')).toBeInTheDocument();
+    });
+
+    it('gasto de categoria excluída aparece como Outros no histórico', () => {
+      semear({ ajuste: AJUSTE, lancamentos: [{ ...onibusAnterior, categoriaId: 'apagada' }] });
+      render(<Lancamentos />);
+      const item = within(screen.getByRole('list', { name: 'Histórico' })).getByRole('listitem');
+      expect(within(item).getByText('Outros')).toBeInTheDocument();
+    });
+
+    it('sem violações de acessibilidade com a sugestão ativa', async () => {
+      semear({ ajuste: AJUSTE, lancamentos: [onibusAnterior] });
+      const { container } = render(<Lancamentos />);
+      await userEvent.type(screen.getByLabelText('Descrição'), 'Ônibus');
+      expect(await axe(container)).toHaveNoViolations();
+    });
   });
 });

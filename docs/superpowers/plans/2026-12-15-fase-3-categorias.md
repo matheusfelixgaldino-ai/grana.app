@@ -25,6 +25,12 @@
   2. A sugestão pela descrição deixa a pílula marcada, como uma escolha comum, e um toque troca. O leitor de tela anuncia "Categoria sugerida: Transporte" numa região `aria-live="polite"`, e a pílula sugerida diz "Transporte, sugerida". (Task 3)
   3. CSV: no máximo 20 categorias novas por importação (`LIMITE_CATEGORIAS_NOVAS = 20`). As linhas com nomes além do limite entram em "Outros", e o resultado avisa: "N categorias novas além do limite de 20 entraram em Outros". (Task 6)
 
+## Decisões de execução
+
+- **Task 3:** a fileira "Categoria" fica **depois** da Descrição, não depois do Valor como no desenho. A sugestão nasce da descrição, então a categoria marcada aparece logo abaixo de onde a pessoa está digitando, e não acima, fora da vista. Se estiver errado, custa mover um bloco no formulário.
+- **Task 3:** no histórico, entradas ganham um círculo menta com "+" no lugar do ícone de categoria, para alinhar as linhas. A segunda linha diz "Entrada · 04/12".
+- **Task 1:** `restaurarCategoria(c, posicao)` recebe a posição original, para o Desfazer devolver a categoria ao mesmo lugar da lista. `sugerirCategoria` recebe as categorias e não sugere uma que foi excluída.
+
 ## Opções apresentadas na parada A
 
 ### Escolher a categoria ao registrar um gasto

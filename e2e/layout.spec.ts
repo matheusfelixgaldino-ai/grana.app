@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { abrir, AGORA, estadoDemo, semear, type Estado } from './apoio';
+import { CATEGORIAS_INICIAIS } from '../src/lib/categorias/catalogo';
 
 const semScrollHorizontal = async (page: Page) => {
   const [scroll, largo] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
@@ -182,3 +183,40 @@ test.describe('conta fixa com nome longo (80 caracteres sem espaço) quebra a li
         expect(t.x + t.width).toBeLessThanOrEqual(cartao.x + cartao.width);
       });
 });
+
+/** 24 caracteres, o limite: o pior caso de nome de categoria (Review Focus 3). */
+const CATEGORIA_LONGA = 'Manutenção da bicicleta!';
+
+function demoComCategoriaLonga(): Estado {
+  const demo = estadoDemo();
+  demo.categorias = [{ id: 'longa', nome: CATEGORIA_LONGA, icone: 'bicicleta', cor: 'oliva' }, ...(demo.categorias ?? CATEGORIAS_INICIAIS)];
+  demo.lancamentos = [
+    { id: 'cat-longa', tipo: 'gasto', valor: 9990, data: '2026-12-15', descricao: 'Câmara de ar', criadoEm: AGORA.toISOString(), categoriaId: 'longa' },
+    ...demo.lancamentos!,
+  ];
+  return demo;
+}
+
+test.describe('categoria no registro e no histórico', () => {
+  for (const largura of ['celular', 'notebook'] as const)
+    test(`${largura}: opções com 44px ou mais, nome de 24 caracteres sem rolagem horizontal`, async ({ page }) => {
+      await semear(page, demoComCategoriaLonga());
+      await abrir(page, '/lancamentos', { largura });
+      await semScrollHorizontal(page);
+      const grupo = page.getByRole('radiogroup', { name: 'Categoria' });
+      const opcoes = grupo.locator('label');
+      expect(await opcoes.count()).toBe(9);
+      const form = await caixaDe(page.locator('form'));
+      for (const opcao of await opcoes.all()) {
+        const c = await caixaDe(opcao);
+        expect(c.height).toBeGreaterThanOrEqual(44);
+        expect(c.x + c.width).toBeLessThanOrEqual(form.x + form.width);
+      }
+      const noHistorico = page.getByRole('list', { name: 'Histórico' }).getByText(CATEGORIA_LONGA);
+      await expect(noHistorico).toBeVisible();
+      const lista = await caixaDe(page.getByRole('list', { name: 'Histórico' }));
+      const t = await caixaDe(noHistorico);
+      expect(t.x + t.width).toBeLessThanOrEqual(lista.x + lista.width);
+    });
+});
+

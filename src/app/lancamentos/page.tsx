@@ -4,6 +4,10 @@ import { useState, type FormEvent } from 'react';
 import { Campo } from '@/components/Campo';
 import { useDesfazer } from '@/components/Desfazer';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
+import { IconeCategoria } from '@/components/IconeCategoria';
+import { SeletorCategoria } from '@/components/SeletorCategoria';
+import { ID_OUTROS } from '@/lib/categorias/catalogo';
+import { categoriaDe, sugerirCategoria } from '@/lib/categorias/regras';
 import { botaoPrimario, cartao, colunaTela, gradeTela, tituloSecao, tituloTela, paddingInferiorMain } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { useHidratado } from '@/lib/dados/useHidratado';
@@ -12,6 +16,7 @@ import { maisRecentes } from '@/lib/dados/ordenar';
 import { useHoje } from '@/lib/dados/useHoje';
 import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
 import type { Lancamento } from '@/lib/folego/tipos';
+import { Plus } from 'lucide-react';
 
 export default function Lancamentos() {
   const hidratado = useHidratado();
@@ -27,11 +32,15 @@ export default function Lancamentos() {
 
 
 function Conteudo() {
-  const { lancamentos, adicionarLancamento, removerLancamento, restaurarLancamento } = useGrana();
+  const { lancamentos, categorias, adicionarLancamento, removerLancamento, restaurarLancamento } = useGrana();
   const oferecerDesfazer = useDesfazer();
   const [tipo, setTipo] = useState<Lancamento['tipo']>('gasto');
   const [valor, setValor] = useState('');
   const [descricao, setDescricao] = useState('');
+  /** null enquanto a pessoa não toca numa categoria: aí vale a sugestão pela descrição, ou "Outros". */
+  const [escolha, setEscolha] = useState<string | null>(null);
+  const sugerida = escolha === null ? sugerirCategoria(descricao, lancamentos, categorias) : null;
+  const categoriaId = escolha ?? sugerida ?? ID_OUTROS;
   const hoje = useHoje();
   const [data, setData] = useState(hoje);
   // Virada do dia com o app aberto: a data que ainda era "hoje" acompanha; uma data escolhida fica.
@@ -56,9 +65,11 @@ function Conteudo() {
       valor: centavos,
       data,
       descricao: descricao.trim() || (tipo === 'gasto' ? 'Gasto' : 'Entrada'),
+      ...(tipo === 'gasto' && { categoriaId }),
     });
     setValor('');
     setDescricao('');
+    setEscolha(null);
     setAviso('Lançamento salvo');
   }
 
@@ -89,6 +100,9 @@ function Conteudo() {
           </fieldset>
           <CampoValor id="valor" label="Valor" valor={valor} erro={erro} onChange={(t) => { setValor(t); setErro(null); }} />
           <Campo id="descricao" label="Descrição" value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Mercado, ônibus, bico…" />
+          {tipo === 'gasto' && (
+            <SeletorCategoria categorias={categorias} valor={categoriaId} sugerida={sugerida} onChange={setEscolha} />
+          )}
           <Campo id="data" label="Data" type="date" value={data} onChange={(e) => setData(e.target.value || hoje)} />
           <button type="submit" className={botaoPrimario}>
             Salvar
@@ -109,9 +123,22 @@ function Conteudo() {
           <ul aria-labelledby="historico" className={`${cartao} flex flex-col divide-y divide-linha py-2`}>
             {maisRecentes(lancamentos).map((l) => (
               <li key={l.id} className="flex items-center justify-between gap-3 py-3">
-                <div className="flex min-w-0 flex-col">
-                  <span className="font-semibold [overflow-wrap:anywhere]">{l.descricao}</span>
-                  <span className="text-[0.8125rem] text-texto-suave">{formatarDataCurta(l.data)}</span>
+                <div className="flex min-w-0 items-center gap-3">
+                  {l.tipo === 'gasto' ? (
+                    <IconeCategoria categoria={categoriaDe(l, categorias)} tamanho="sm" />
+                  ) : (
+                    <span aria-hidden="true" className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-folgado-tint text-folgado-ink">
+                      <Plus size={16} strokeWidth={2} aria-hidden="true" />
+                    </span>
+                  )}
+                  <div className="flex min-w-0 flex-col">
+                    <span className="font-semibold [overflow-wrap:anywhere]">{l.descricao}</span>
+                    <span className="text-[0.8125rem] text-texto-suave [overflow-wrap:anywhere]">
+                      <span>{l.tipo === 'gasto' ? categoriaDe(l, categorias).nome : 'Entrada'}</span>
+                      <span aria-hidden="true"> · </span>
+                      <span>{formatarDataCurta(l.data)}</span>
+                    </span>
+                  </div>
                 </div>
                 <div className="flex shrink-0 flex-col items-end">
                   <span className={`valor font-semibold ${l.tipo === 'entrada' ? 'text-folgado-ink' : ''}`}>
