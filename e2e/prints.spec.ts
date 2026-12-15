@@ -21,8 +21,15 @@ for (const t of TELAS)
         await semear(page, estadoDemo());
         await abrir(page, t.rota, { largura, tema });
         await page.evaluate(() => document.fonts.ready);
+        // Com trilho/lateral (≥ 1024), o print de página inteira cortaria a navegação fixa na altura da janela:
+        // a janela cresce até a altura da página, como uma tela alta veria.
+        const lateral = largura === 'notebook' || largura === 'desktop';
+        if (lateral) {
+          const altura = await page.evaluate(() => document.documentElement.scrollHeight);
+          await page.setViewportSize({ width: LARGURA_PX[largura], height: Math.max(altura, page.viewportSize()!.height) });
+        }
         await page.screenshot({
-          fullPage: true,
+          fullPage: !lateral,
           animations: 'disabled',
           path: `${DIR}/${t.nome}-${LARGURA_PX[largura]}-${tema === 'dark' ? 'escuro' : 'claro'}.png`,
         });

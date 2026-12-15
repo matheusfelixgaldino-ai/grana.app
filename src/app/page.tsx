@@ -7,7 +7,7 @@ import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { NumeroDoDia } from '@/components/NumeroDoDia';
 import { ReguaFolego } from '@/components/ReguaFolego';
 import { SeloEstado } from '@/components/SeloEstado';
-import { botaoFantasma, botaoPrimario, cartao, tituloSecao, tituloTela } from '@/components/estilos';
+import { botaoFantasma, botaoPrimario, cartao, tituloSecao, tituloTela, paddingInferiorMain } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { useHidratado } from '@/lib/dados/useHidratado';
 import { ultimoDiaDoMes } from '@/lib/datas';
@@ -31,7 +31,7 @@ export default function Inicio() {
 
   if (!hidratado) {
     return (
-      <main aria-busy="true" className="mx-auto w-full max-w-[480px] px-6 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-8">
+      <main aria-busy="true" className={`mx-auto w-full max-w-[480px] px-6 ${paddingInferiorMain} pt-8`}>
         <p className="sr-only">Carregando…</p>
       </main>
     );
@@ -53,7 +53,7 @@ function PrimeiroSaldo() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-[480px] flex-col gap-8 px-6 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-10">
+    <main className={`mx-auto flex w-full max-w-[480px] flex-col gap-8 px-6 ${paddingInferiorMain} pt-10`}>
       <div className="flex flex-col gap-3">
         <h1 className={tituloTela}>Quanto você tem hoje?</h1>
         <p className="text-texto-suave">
@@ -83,7 +83,7 @@ function Folego() {
   const pendentes = contasPendentes(contas, lancamentos, hoje);
 
   return (
-    <main className="mx-auto flex w-full max-w-[480px] flex-col gap-8 px-6 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-8">
+    <main className={`mx-auto flex w-full max-w-[480px] flex-col gap-8 px-6 ${paddingInferiorMain} pt-8`}>
       <h1 className={tituloTela}>Seu fôlego</h1>
 
       <NumeroDoDia resumo={r} />

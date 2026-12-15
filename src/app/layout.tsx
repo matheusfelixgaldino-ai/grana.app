@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import { AvisoDemo } from "@/components/AvisoDemo";
 import { DesfazerProvider } from "@/components/Desfazer";
 import { PortaoDados } from "@/components/PortaoDados";
+import { PularParaConteudo } from "@/components/PularParaConteudo";
 import { NavBar } from "@/components/NavBar";
 import "./globals.css";
 
@@ -44,9 +45,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-fundo text-texto font-sans">
         <DesfazerProvider>
           <PortaoDados>
-            <AvisoDemo />
-            {children}
+            {/* Ordem do Tab = ordem visual da lateral: pular → navegação → conteúdo. */}
+            <PularParaConteudo />
             <NavBar />
+            <div id="conteudo" tabIndex={-1} className="flex flex-1 flex-col outline-none lg:pl-[88px] xl:pl-[248px]">
+              <AvisoDemo />
+              {children}
+            </div>
           </PortaoDados>
         </DesfazerProvider>
       </body>

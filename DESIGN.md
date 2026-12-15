@@ -171,6 +171,16 @@ components:
     textColor: "{colors.ink-muted}"
     typography: "{typography.label}"
     height: "64px"
+  nav-rail:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.label}"
+    width: "88px"
+  nav-sidebar:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.body-strong}"
+    width: "248px"
 ---
 
 # Design System: grana.app
@@ -257,7 +267,18 @@ A tela principal segue sempre esta ordem: saudação curta → frase com o núme
 
 Alvos de toque têm no mínimo 48×48px, e botões principais têm 52px de altura. A ação primária fica na metade inferior da tela, ao alcance do polegar. A barra de navegação inferior tem 3 a 4 destinos e respeita `env(safe-area-inset-bottom)`.
 
-Breakpoints: `sm` 640px (centraliza a coluna) e `lg` 1024px (permite um painel lateral de lançamentos ao lado da coluna principal).
+### Breakpoints
+
+Mobile-first: cada faixa só acrescenta regras à anterior, e abaixo de 768px tudo continua como na referência de 390px.
+
+| Faixa | Largura | Navegação | Conteúdo |
+|---|---|---|---|
+| base | < 768px (referência: 390) | barra inferior | uma coluna, máx. 480px, margem 24px |
+| `md` | ≥ 768px | barra inferior | uma coluna, máx. 560px, margem 32px |
+| `lg` | ≥ 1024px | trilho lateral de 88px | duas colunas: 30rem (a coluna do celular) + o resto, 48px entre elas |
+| `xl` | ≥ 1440px (`--breakpoint-xl: 90rem`) | lateral de 248px com a marca | duas colunas: 35rem + o resto, 80px entre elas, conteúdo máx. 68rem |
+
+O layout troca só por CSS, nunca por `matchMedia` em JavaScript: não há diferença entre servidor e cliente nem duas versões da mesma tela.
 
 ## Elevation & Depth
 
@@ -316,8 +337,14 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 - **Disabled:** fundo `paper` e texto `ink-muted`.
 
 ### Navigation
-- **Style:** barra inferior fixa de 64px (mais a safe area), fundo `surface` e divisor superior em `line`. Tem de 3 a 4 itens, cada um com ícone de 24px e rótulo `label`.
-- **States:** o inativo usa `ink-muted`; o ativo usa ícone e texto em `berinjela` sobre uma pílula `lavanda-tint` atrás do ícone, e o item ativo recebe `aria-current="page"`. No escuro, o ativo fica em `lavanda-night` sobre `lavanda-night-tint`.
+Um único `<nav aria-label="Principal">`, com os mesmos destinos, na mesma ordem e com os mesmos ícones em todas as larguras. Ele muda de forma só por CSS, e nunca aparecem duas navegações ao mesmo tempo.
+
+- **Barra inferior (< 1024px):** fixa, com 64px (mais a safe area), fundo `surface` e divisor superior em `line`. Tem de 3 a 4 itens, cada um com ícone de 22px sobre o rótulo `label`.
+- **Trilho (1024–1439px):** fixo à esquerda, com 88px de largura e a altura da tela, fundo `surface` e divisor direito em `line`. Os itens têm 72px de altura, com o ícone sobre o rótulo, o mesmo desenho da barra inferior em pé. Não mostra a marca.
+- **Lateral (≥ 1440px):** 248px. No topo fica a marca "grana" em Bricolage 700 1,25rem (`berinjela`; no escuro, `lavanda-night`). Os itens são linhas de 48px, com ícone e rótulo lado a lado em Figtree 600 1rem. Não tem avatar, botão de ação nem rodapé: a única ação primária de cada tela fica no conteúdo.
+- **States:** o inativo usa `ink-muted`; o ativo, `berinjela` com `aria-current="page"`. Na barra e no trilho, a pílula `lavanda-tint` fica atrás do ícone; na lateral, cobre a linha inteira. No escuro, o ativo fica em `lavanda-night` sobre `lavanda-night-tint`.
+- **Ordem e teclado:** a ordem no DOM é link "Pular para o conteúdo" → navegação → `#conteudo` (aviso de demo + `main`). O link de pular só aparece com foco, numa pílula `berinjela` no canto superior esquerdo, e leva o foco a `#conteudo`.
+- **Compensação:** abaixo de 1024px, o `main` reserva `7rem + safe area` embaixo para a barra; a partir de 1024px, o conteúdo ganha recuo à esquerda igual à largura do trilho ou da lateral.
 
 ### Número do dia (assinatura)
 É quanto ainda dá para gastar hoje (cota do dia − gastos de hoje; fórmula no PRODUCT.md). A estrutura é um rótulo acima, em `body` e `ink-muted`, o valor em `hero-number` (`berinjela` no claro, `night-text` no escuro) e, só quando ainda não houve gasto hoje, "/dia" em `label`.

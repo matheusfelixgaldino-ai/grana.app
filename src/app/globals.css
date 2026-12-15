@@ -65,6 +65,11 @@
   }
 }
 
+/* Breakpoints da Fase 2 (DESIGN.md › Layout): md 768, lg 1024 e xl 1440 (o padrão do Tailwind seria 1280). */
+@theme {
+  --breakpoint-xl: 90rem;
+}
+
 @theme inline {
   --color-fundo: var(--fundo);
   --color-superficie: var(--superficie);

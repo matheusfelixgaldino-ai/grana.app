@@ -16,3 +16,14 @@ it('3 destinos e o ativo com aria-current', async () => {
   expect(screen.getByRole('link', { name: 'Ajustes' })).toHaveAttribute('href', '/ajustes');
   expect(await axe(container)).toHaveNoViolations();
 });
+
+it('destinos na ordem Início, Lançamentos, Ajustes', () => {
+  render(<NavBar />);
+  expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual(['Início', 'Lançamentos', 'Ajustes']);
+});
+
+it('marca "grana" existe só para a lateral (≥ 1440px)', () => {
+  render(<NavBar />);
+  const marca = screen.getByText('grana');
+  expect(marca).toHaveClass('hidden', 'xl:block');
+});

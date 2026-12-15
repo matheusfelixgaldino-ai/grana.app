@@ -13,3 +13,6 @@ export const cartao = 'rounded-[22px] bg-superficie p-6';
 export const tituloTela = 'font-display text-[1.75rem] font-bold leading-[1.1] tracking-[-0.02em]';
 
 export const tituloSecao = 'font-display text-[1.25rem] font-semibold leading-[1.2] tracking-[-0.01em]';
+
+/** Espaço sob o conteúdo: abaixo de 1024px a barra inferior cobre o fim da tela; com o trilho/lateral, não. */
+export const paddingInferiorMain = 'pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-16';
