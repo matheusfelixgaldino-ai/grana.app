@@ -109,7 +109,7 @@ A régua vira o horizonte da tela: atravessa toda a largura do conteúdo e, com 
 
 **Recomendação: Opção A.** Ela cumpre o roadmap ("número do dia e régua à esquerda; contas do mês e últimos lançamentos à direita") sem mudar o que a régua significa. Os marcadores de vencimento da B são uma boa ideia de produto, mas valem para o celular também; por isso cabem melhor numa fase própria do que num trabalho de layout.
 
-> **Parada obrigatória:** a Task 3 está escrita para as duas opções. O dono do produto escolhe A ou B antes de qualquer código.
+> **Decisão (15/12/2026):** o dono do produto escolheu a **opção A**. A ideia da B virou a issue #7. Depois da Task 3, parar e enviar os prints do Início em 1024 e 1440, nos dois temas, para revisão.
 
 ---
 
@@ -236,11 +236,15 @@ A régua vira o horizonte da tela: atravessa toda a largura do conteúdo e, com 
 - Produces:
   - `estilos.colunaTela = 'mx-auto flex w-full max-w-[480px] flex-col px-6 pt-8 md:max-w-[560px] md:px-8'`;
   - `estilos.gradeTela = 'mx-auto w-full max-w-[480px] px-6 pt-8 md:max-w-[560px] md:px-8 lg:grid lg:max-w-[56rem] lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:gap-12 lg:px-12 lg:pt-10 xl:max-w-[68rem] xl:grid-cols-[minmax(0,35rem)_minmax(0,1fr)] xl:gap-20'`;
-  - `UltimosLancamentos({ lancamentos, limite = 5 })`: `<section aria-labelledby="ultimos-lancamentos">` com h2 "Últimos lançamentos", lista em `cartao` (descrição, data curta, valor com sinal e `valor` tabular) e o link "Ver todos os lançamentos" para `/lancamentos`. Sem lançamentos, mostra o texto "Nenhum lançamento ainda." e o link "Registrar o primeiro gasto".
+  - `UltimosLancamentos({ lancamentos, limite = 5 })`: `<section aria-labelledby="ultimos-lancamentos">` com h2 "Últimos lançamentos", lista em `cartao` (descrição, data curta, valor com sinal e `valor` tabular) e o link "Ver todos os lançamentos" para `/lancamentos`. Sem lançamentos, mostra "Nenhum lançamento ainda. Quando você registrar um gasto ou uma entrada, ele aparece aqui." e o link fantasma "Registrar o primeiro gasto" (`/lancamentos`).
+  - Estados vazios de "Ainda vence este mês", em todas as larguras: **sem contas cadastradas**, "Você ainda não tem contas fixas. Aluguel, internet e assinaturas entram aqui e saem do cálculo antes da divisão por dia." com o link fantasma "Adicionar conta fixa" (`/ajustes#secao-contas`); **todas pagas**, "Tudo pago este mês. Nenhuma conta fixa vence até o fim do mês." sem ação.
+  - Coluna da direita visualmente secundária: títulos em `tituloSecao` (nada de Bricolage de display), listas em `cartao`, ações só fantasmas (a única ação primária do Início continua sendo "Registrar gasto", na coluna-âncora), texto vazio em `texto-suave`.
 
 - [ ] **Step 1: testes unitários (devem falhar).** Em `tests/app/inicio.test.tsx`:
   - `mostra os 5 lançamentos mais recentes, do mais novo ao mais antigo`, com 7 lançamentos semeados: 5 `listitem` dentro de `region` "Últimos lançamentos", e o primeiro é o de data mais recente;
   - `Últimos lançamentos fica escondido abaixo de lg`, verificando que a `section` tem as classes `hidden lg:flex`;
+  - `sem contas cadastradas: explica e oferece "Adicionar conta fixa"` e `com todas as contas pagas: diz "Tudo pago este mês."`;
+  - `sem lançamentos: "Nenhum lançamento ainda." com link para registrar`;
   - `a ordem de leitura continua: título, número, régua, selo, ação, contas`, pela sequência dos elementos no DOM (h1 → texto do número → `meter` → selo → link "Registrar gasto" → h2 "Ainda vence este mês").
 - [ ] **Step 2:** Rode `npx vitest run tests/app/inicio.test.tsx`. Esperado: FAIL nos dois primeiros.
 - [ ] **Step 3: testes e2e (devem falhar).** Em `e2e/layout.spec.ts`:

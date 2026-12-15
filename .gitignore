@@ -17,3 +17,6 @@ next-env.d.ts
 
 # ferramenta local de dev (cenários forçados)
 public/_seed.html
+test-results/
+playwright-report/
+blob-report/

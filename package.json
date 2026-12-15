@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "prints": "playwright test e2e/prints.spec.ts"
   },
   "dependencies": {
     "lucide-react": "^1.89.0",
@@ -18,7 +20,9 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@fontsource-variable/figtree": "^5.3.1",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
@@ -28,6 +32,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.1",
+    "cross-env": "^10.1.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "fontkit": "^3.0.0",
