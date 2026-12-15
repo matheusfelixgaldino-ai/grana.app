@@ -33,6 +33,26 @@ colors:
   menta-night-tint: "#173A33"
   coral-night: "#FF9580"
   coral-night-tint: "#45201E"
+  cat-ambar: "#8A5A00"
+  cat-ambar-tint: "#FBF0D9"
+  cat-ambar-night: "#F2C46B"
+  cat-ambar-night-tint: "#3A2C12"
+  cat-oliva: "#5A6812"
+  cat-oliva-tint: "#EEF2D5"
+  cat-oliva-night: "#C5D67A"
+  cat-oliva-night-tint: "#2B3115"
+  cat-azul: "#1F5FA8"
+  cat-azul-tint: "#E3EEFA"
+  cat-azul-night: "#8DBDF2"
+  cat-azul-night-tint: "#16273D"
+  cat-magenta: "#A02C7A"
+  cat-magenta-tint: "#F9E4F1"
+  cat-magenta-night: "#F29AD3"
+  cat-magenta-night-tint: "#3D1A33"
+  cat-ardosia: "#4F5D6B"
+  cat-ardosia-tint: "#E9EDF1"
+  cat-ardosia-night: "#B5C1CC"
+  cat-ardosia-night-tint: "#262C33"
 typography:
   hero-number:
     fontFamily: "'Bricolage Grotesque', 'Figtree', system-ui, sans-serif"
@@ -229,12 +249,25 @@ Cada cor de estado tem três papéis, que não podem ser trocados entre si: **pr
 - **Tema escuro**: `night` (fundo), `night-surface` (cartões), `night-raised` (folhas e menus), `night-line` (trilho e divisores), `night-line-strong` (bordas de campo, 3,7:1), `night-text` (15,4:1 na superfície) e `night-muted` (8,0:1 na superfície).
 - **Estados no escuro**: `lavanda-night`, `menta-night` e `coral-night` funcionam ao mesmo tempo como preenchimento e como tinta (≥ 8:1 sobre `night-surface`, ≥ 6:1 sobre o trilho). As tonalidades `*-night-tint` são os fundos de selo, com texto de estado ≥ 6,6:1.
 
+### Categorias
+Cinco tons só para o ícone de categoria (Fase 3): **âmbar**, **oliva**, **azul**, **magenta** e **ardósia**. Cada um tem tinta (o ícone) e tonalidade (o fundo do ícone), mais as duas versões `-night`. Hex no frontmatter (`cat-*`) e em `src/lib/categorias/tons.ts`; um teste confere que `globals.css` usa os mesmos.
+
+| Tom | Matiz | Tinta: superfície / papel / tonalidade | Night: night-surface / tonalidade |
+|---|---|---|---|
+| Âmbar | 39° | 5,93 / 5,41 / 5,24 | 10,77 / 8,32 |
+| Oliva | 70° | 6,13 / 5,60 / 5,34 | 11,09 / 8,55 |
+| Azul | 212° | 6,44 / 5,87 / 5,48 | 8,94 / 7,68 |
+| Magenta | 320° | 6,70 / 6,11 / 5,55 | 8,64 / 7,42 |
+| Ardósia | 210° | 6,75 / 6,16 / 5,74 | 9,58 / 7,69 |
+
 ### Named Rules
 **The Coral Rule.** O grana.app não tem vermelho. Todo alerta, valor negativo e erro usa coral. Se aparecer um `#FF0000`, um `red-500` ou equivalente, isso é um bug.
 
 **The Three Roles Rule.** Preenchimento, tinta e tonalidade não se trocam. Não existe texto em `lavanda`, `menta` ou `coral` no tema claro (falham 4,5:1 como texto pequeno) nem texto sobre esses preenchimentos; texto colorido usa sempre a variante `-ink`.
 
 **The Quiet Brand Rule.** A berinjela é a única cor de ação. Menta, lavanda e coral nunca aparecem em botões: eles descrevem estado, não pedem clique.
+
+**The Category Rule.** Categoria nunca é identificada só pela cor nem só pelo ícone: aparece sempre ícone + nome. A cor pinta só o ícone e o fundo dele, nunca o nome nem o valor. Os tons ficam a pelo menos 30° das matizes de coral (8°), menta (161°), lavanda (258°) e berinjela (282°), para nunca parecerem estado nem ação. Ícones são SVG da Lucide, nunca emoji.
 
 ## Typography
 
