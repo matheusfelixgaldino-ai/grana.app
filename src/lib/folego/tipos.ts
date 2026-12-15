@@ -13,6 +13,8 @@ export interface Lancamento {
   criadoEm: string;
   /** Presente quando o gasto é o pagamento de uma conta fixa. */
   contaFixaId?: string;
+  /** Só em gastos. Sem ela, ou com uma categoria excluída, o gasto conta como "Outros". */
+  categoriaId?: string;
 }
 
 export interface ContaFixa {

@@ -5,6 +5,7 @@ import { persist } from 'zustand/middleware';
 import { hojeLocal, type DataISO } from '@/lib/datas';
 import { gerarDemo } from './demo';
 import type { AjusteSaldo, ContaFixa, Lancamento } from '@/lib/folego/tipos';
+import { CATEGORIAS_INICIAIS, ID_OUTROS, type Categoria } from '@/lib/categorias/catalogo';
 
 export type NovoLancamentoStore = Omit<Lancamento, 'id' | 'criadoEm'>;
 
@@ -14,6 +15,7 @@ interface EstadoGrana {
   lancamentos: Lancamento[];
   /** Dados de exemplo carregados ("ver com dados de exemplo"). */
   demo: boolean;
+  categorias: Categoria[];
   definirSaldo(valor: number): void;
   adicionarLancamento(l: NovoLancamentoStore): void;
   adicionarLancamentos(ls: NovoLancamentoStore[]): void;
@@ -30,10 +32,19 @@ interface EstadoGrana {
   removerConta(id: string): void;
   restaurarConta(c: ContaFixa): void;
   marcarContaPaga(contaId: string, hoje: DataISO): void;
+  /** Cria a categoria e devolve o id. */
+  adicionarCategoria(c: Omit<Categoria, 'id'>): string;
+  editarCategoria(id: string, dados: Omit<Categoria, 'id'>): void;
+  /** Remove só a categoria: os gastos dela passam a contar como "Outros". "Outros" não sai. */
+  removerCategoria(id: string): void;
+  /** Desfaz uma remoção: devolve a categoria na posição em que estava. */
+  restaurarCategoria(c: Categoria, posicao: number): void;
   carregarDemo(): void;
   /** Apaga tudo do aparelho e volta à primeira tela. */
   apagarTudo(): void;
 }
+
+type DadosPersistidos = Pick<EstadoGrana, 'ajuste' | 'contas' | 'lancamentos' | 'demo' | 'categorias'>;
 
 const agora = () => new Date().toISOString();
 const novo = (l: NovoLancamentoStore, criadoEm = agora()): Lancamento => ({ ...l, id: crypto.randomUUID(), criadoEm });
@@ -58,6 +69,7 @@ export const useGrana = create<EstadoGrana>()(
       contas: [],
       lancamentos: [],
       demo: false,
+      categorias: CATEGORIAS_INICIAIS,
       definirSaldo: (valor) => set({ ajuste: { valor, definidoEm: agora() } }),
       adicionarLancamento: (l) => set((s) => ({ lancamentos: [...s.lancamentos, novo(l)] })),
       adicionarLancamentos: (ls) => set((s) => ({ lancamentos: [...s.lancamentos, ...ls.map((l) => novo(l))] })),
@@ -90,13 +102,34 @@ export const useGrana = create<EstadoGrana>()(
           contaFixaId: conta.id,
         });
       },
+      adicionarCategoria: (c) => {
+        const id = crypto.randomUUID();
+        set((s) => ({ categorias: [...s.categorias, { ...c, id }] }));
+        return id;
+      },
+      editarCategoria: (id, dados) =>
+        set((s) => ({ categorias: s.categorias.map((c) => (c.id === id ? { ...dados, id } : c)) })),
+      removerCategoria: (id) =>
+        set((s) => (id === ID_OUTROS ? s : { categorias: s.categorias.filter((c) => c.id !== id) })),
+      restaurarCategoria: (c, posicao) =>
+        set((s) => {
+          if (s.categorias.some((x) => x.id === c.id)) return s;
+          const categorias = [...s.categorias];
+          categorias.splice(Math.min(Math.max(posicao, 0), categorias.length), 0, c);
+          return { categorias };
+        }),
       carregarDemo: () => set({ ...gerarDemo(hojeLocal(), new Date()), demo: true }),
-      apagarTudo: () => set({ ajuste: null, contas: [], lancamentos: [], demo: false }),
+      apagarTudo: () => set({ ajuste: null, contas: [], lancamentos: [], demo: false, categorias: CATEGORIAS_INICIAIS }),
     }),
     {
       name: 'grana:v1',
-      version: 1,
-      partialize: ({ ajuste, contas, lancamentos, demo }) => ({ ajuste, contas, lancamentos, demo }),
+      version: 2,
+      partialize: ({ ajuste, contas, lancamentos, demo, categorias }) => ({ ajuste, contas, lancamentos, demo, categorias }),
+      /** v1 → v2: ganha as categorias iniciais; os gastos antigos ficam sem categoria ("Outros"). */
+      migrate: (persistido, versao) => {
+        const estado = (persistido ?? {}) as DadosPersistidos;
+        return versao < 2 ? { ...estado, categorias: CATEGORIAS_INICIAIS } : estado;
+      },
       onRehydrateStorage: () => (_estado, erro) => {
         falhaLeitura = Boolean(erro);
         ouvintesFalha.forEach((avisar) => avisar());

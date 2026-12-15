@@ -15,7 +15,17 @@
 
 ---
 
-## Decisões pendentes (parada A: o dono escolhe antes de codar)
+## Decisões da parada A (dono, 2026-12-15)
+
+- **A1** (fileira no formulário) e **B1** (lista das 3 maiores). Os passos de A2 e B2 abaixo ficam só como registro.
+- PRODUCT.md e roadmap: confirmado. O app começa pelo tempo, e "Onde mais foi meu dinheiro este mês?" é a segunda pergunta, depois do número, da régua e do "Registrar gasto". Os docs são atualizados na Task 7.
+- Aprovados: as 8 categorias (sem Assinaturas), os 5 tons, a exclusão com Desfazer, o CSV v2 e a migração para "Outros".
+- Ajustes pedidos:
+  1. Ícones só em SVG do lucide-react, nunca emoji. Teste: nenhum caractere emoji (`\p{Extended_Pictographic}`) no catálogo nem nos nomes acessíveis.
+  2. A sugestão pela descrição deixa a pílula marcada, como uma escolha comum, e um toque troca. O leitor de tela anuncia "Categoria sugerida: Transporte" numa região `aria-live="polite"`, e a pílula sugerida diz "Transporte, sugerida". (Task 3)
+  3. CSV: no máximo 20 categorias novas por importação (`LIMITE_CATEGORIAS_NOVAS = 20`). As linhas com nomes além do limite entram em "Outros", e o resultado avisa: "N categorias novas além do limite de 20 entraram em Outros". (Task 6)
+
+## Opções apresentadas na parada A
 
 ### Escolher a categoria ao registrar um gasto
 
