@@ -136,8 +136,24 @@ describe('Início em tela larga (coluna da direita)', () => {
     const ultimos = screen.getByRole('region', { name: 'Últimos lançamentos' });
     const itens = within(ultimos).getAllByRole('listitem');
     expect(itens).toHaveLength(5);
-    expect(itens.map((li) => li.querySelector('span')?.textContent)).toEqual(['Compra 3', 'Compra 1', 'Compra 6', 'Compra 4', 'Compra 2']);
+    expect(itens.map((li) => li.querySelector('.font-semibold')?.textContent)).toEqual(['Compra 3', 'Compra 1', 'Compra 6', 'Compra 4', 'Compra 2']);
     expect(within(ultimos).getByRole('link', { name: 'Ver todos os lançamentos' })).toHaveAttribute('href', '/lancamentos');
+  });
+
+  it('cada lançamento recente mostra o ícone e o nome da categoria, como em "Onde mais foi"', () => {
+    semear({
+      ajuste: AJUSTE,
+      lancamentos: [
+        { ...lanc(0, '2026-12-08'), categoriaId: 'transporte' },
+        { ...lanc(1, '2026-12-07'), tipo: 'entrada' },
+      ],
+    });
+    render(<Inicio />);
+    const [gasto, entrada] = within(screen.getByRole('region', { name: 'Últimos lançamentos' })).getAllByRole('listitem');
+    expect(within(gasto).getByText('Transporte')).toBeInTheDocument();
+    expect(gasto.querySelector('[aria-hidden="true"].size-10')).toHaveClass('bg-cat-azul-tint');
+    expect(within(entrada).getByText('Entrada')).toBeInTheDocument();
+    expect(entrada.querySelector('[aria-hidden="true"].size-10')).toHaveClass('bg-folgado-tint');
   });
 
   it('"Últimos lançamentos" fica escondido abaixo de 1024px', () => {

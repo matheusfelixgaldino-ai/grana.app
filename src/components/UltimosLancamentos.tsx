@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { botaoFantasma, cartao, tituloSecao } from '@/components/estilos';
-import { formatarDataCurta } from '@/lib/datas';
+import { ResumoLancamento } from '@/components/ResumoLancamento';
+import type { Categoria } from '@/lib/categorias/catalogo';
 import { maisRecentes } from '@/lib/dados/ordenar';
 import { formatarBRL } from '@/lib/dinheiro';
 import type { Lancamento } from '@/lib/folego/tipos';
@@ -9,7 +10,7 @@ import type { Lancamento } from '@/lib/folego/tipos';
  * Coluna de apoio do Início em tela larga (≥ 1024px): os lançamentos mais recentes, só para consulta.
  * Abaixo de 1024px fica escondida; no celular o histórico mora em Lançamentos.
  */
-export function UltimosLancamentos({ lancamentos, limite = 5 }: { lancamentos: Lancamento[]; limite?: number }) {
+export function UltimosLancamentos({ lancamentos, categorias, limite = 5 }: { lancamentos: Lancamento[]; categorias: Categoria[]; limite?: number }) {
   const recentes = maisRecentes(lancamentos).slice(0, limite);
   return (
     <section aria-labelledby="ultimos-lancamentos" className="hidden flex-col gap-3 lg:flex">
@@ -30,10 +31,7 @@ export function UltimosLancamentos({ lancamentos, limite = 5 }: { lancamentos: L
           <ul className={`${cartao} flex flex-col divide-y divide-linha py-2`}>
             {recentes.map((l) => (
               <li key={l.id} className="flex items-center justify-between gap-3 py-3">
-                <div className="flex min-w-0 flex-col">
-                  <span className="font-semibold [overflow-wrap:anywhere]">{l.descricao}</span>
-                  <span className="text-[0.8125rem] text-texto-suave">{formatarDataCurta(l.data)}</span>
-                </div>
+                <ResumoLancamento lancamento={l} categorias={categorias} />
                 <span className={`valor shrink-0 font-semibold ${l.tipo === 'entrada' ? 'text-folgado-ink' : ''}`}>
                   {l.tipo === 'gasto' ? '−' : '+'}
                   {formatarBRL(l.valor)}

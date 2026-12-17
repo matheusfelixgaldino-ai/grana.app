@@ -253,3 +253,22 @@ test.describe('Onde mais foi este mês no Início', () => {
     expect(t.x + t.width).toBeLessThanOrEqual(lista.x + lista.width);
   });
 });
+
+test.describe('celular: a barra inferior fixa não esconde o fim do conteúdo', () => {
+  for (const rota of ['/', '/lancamentos', '/ajustes'])
+    test(rota, async ({ page }) => {
+      await semear(page, estadoDemo());
+      await abrir(page, rota, { largura: 'celular' });
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      const barra = await page.getByRole('navigation').last().boundingBox();
+      // Último elemento com conteúdo visível dentro do main, depois de rolar até o fim.
+      const fundoDoConteudo = await page.evaluate(() => {
+        const visiveis = [...document.querySelectorAll('main *')].filter((e) => {
+          const r = e.getBoundingClientRect();
+          return r.height > 0 && r.width > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.sr-only');
+        });
+        return Math.max(...visiveis.map((e) => e.getBoundingClientRect().bottom));
+      });
+      expect(fundoDoConteudo).toBeLessThanOrEqual(barra!.y);
+    });
+});

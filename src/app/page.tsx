@@ -172,7 +172,7 @@ function Folego() {
             </ul>
           )}
         </section>
-        <UltimosLancamentos lancamentos={lancamentos} />
+        <UltimosLancamentos lancamentos={lancamentos} categorias={categorias} />
       </div>
     </main>
   );

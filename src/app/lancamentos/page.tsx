@@ -7,18 +7,17 @@ import { Campo } from '@/components/Campo';
 import { useDesfazer } from '@/components/Desfazer';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { IconeCategoria } from '@/components/IconeCategoria';
+import { ResumoLancamento } from '@/components/ResumoLancamento';
 import { SeletorCategoria } from '@/components/SeletorCategoria';
 import { ID_OUTROS } from '@/lib/categorias/catalogo';
 import { categoriaDe, sugerirCategoria } from '@/lib/categorias/regras';
 import { botaoFantasma, botaoPrimario, cartao, colunaTela, gradeTela, tituloSecao, tituloTela, paddingInferiorMain } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { useHidratado } from '@/lib/dados/useHidratado';
-import { formatarDataCurta } from '@/lib/datas';
 import { maisRecentes } from '@/lib/dados/ordenar';
 import { useHoje } from '@/lib/dados/useHoje';
 import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
 import type { Lancamento } from '@/lib/folego/tipos';
-import { Plus } from 'lucide-react';
 
 function Carregando() {
   return (
@@ -148,23 +147,7 @@ function Conteudo() {
           <ul aria-labelledby="historico" className={`${cartao} flex flex-col divide-y divide-linha py-2`}>
             {maisRecentes(visiveis).map((l) => (
               <li key={l.id} className="flex items-center justify-between gap-3 py-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  {l.tipo === 'gasto' ? (
-                    <IconeCategoria categoria={categoriaDe(l, categorias)} tamanho="sm" />
-                  ) : (
-                    <span aria-hidden="true" className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-folgado-tint text-folgado-ink">
-                      <Plus size={16} strokeWidth={2} aria-hidden="true" />
-                    </span>
-                  )}
-                  <div className="flex min-w-0 flex-col">
-                    <span className="font-semibold [overflow-wrap:anywhere]">{l.descricao}</span>
-                    <span className="text-[0.8125rem] text-texto-suave [overflow-wrap:anywhere]">
-                      <span>{l.tipo === 'gasto' ? categoriaDe(l, categorias).nome : 'Entrada'}</span>
-                      <span aria-hidden="true"> · </span>
-                      <span>{formatarDataCurta(l.data)}</span>
-                    </span>
-                  </div>
-                </div>
+                <ResumoLancamento lancamento={l} categorias={categorias} />
                 <div className="flex shrink-0 flex-col items-end">
                   <span className={`valor font-semibold ${l.tipo === 'entrada' ? 'text-folgado-ink' : ''}`}>
                     {l.tipo === 'gasto' ? '−' : '+'}

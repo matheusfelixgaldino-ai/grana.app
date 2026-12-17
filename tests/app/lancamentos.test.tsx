@@ -243,6 +243,7 @@ describe('Lançamentos', () => {
       const item = within(screen.getByRole('list', { name: 'Histórico' })).getByRole('listitem');
       expect(within(item).getByText('Transporte')).toBeInTheDocument();
       expect(within(item).getByText('08/12')).toBeInTheDocument();
+      expect(item.querySelector('[aria-hidden="true"].size-10')).toHaveClass('bg-cat-azul-tint');
     });
 
     it('gasto de categoria excluída aparece como Outros no histórico', () => {
