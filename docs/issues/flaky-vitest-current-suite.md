@@ -116,3 +116,13 @@ A correção acima **não fechou a issue**. Com `cache: false` o erro voltou (lo
 - Não reproduziu de propósito: `touch` num teste (só a data de modificação), acrescentar um comentário num teste e tirar ou repor o `CLAUDE.md`.
 - Logs em `.superpowers/sdd/fase-1-pendencias/flaky-*.log`.
 - **Leitura atual:** algo do sistema no Windows nos segundos depois de uma escrita em disco (antivírus examinando arquivos novos, indexador ou o próprio VS Code). O CI no Linux é o teste decisivo; se lá ficar verde em 20 execuções seguidas, o problema é deste ambiente Windows.
+
+## Reincidência na Fase 3 (15–17/12/2026)
+
+Com `cache: false` e `fsModuleCache: false` ligados, o erro voltou várias vezes. Detalhes no comentário da issue #2. A pista nova mais forte:
+
+- Num período em que **toda** execução pelo Git Bash falhava (até `tests/lib/datas.test.ts`, por mais de 4 minutos e com esperas de 30 s), a mesma execução pelo **PowerShell** passou na hora, várias vezes seguidas. Os dois rodavam no mesmo diretório e com a mesma versão do Node.
+- Isso reforça uma diferença de ambiente entre os shells (variáveis, `TEMP`, conversão de caminhos do MSYS, caixa da letra do drive) e enfraquece a hipótese "tempo desde a última escrita".
+- Contorno usado até o fim da Fase 3: rodar o Vitest pelo PowerShell.
+
+**Próximo passo:** mini-fase dedicada, depois do PR da Fase 3 e antes da Fase 4 (decisão do dono do produto, 17/12/2026).

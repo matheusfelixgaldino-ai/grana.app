@@ -24,6 +24,8 @@ Transformar o saldo em uma resposta diária e acionável, em vez de um extrato. 
 
 O grana.app não começa por categorias nem gráficos de gasto. Ele começa pelo tempo: quanto dinheiro sobra **por dia** e quantos dias de **fôlego** isso compra até o fim do mês.
 
+A segunda pergunta, só depois dessa, é **onde mais foi o dinheiro este mês?**. Ela aparece no Início abaixo do número, da régua e do "Registrar gasto", sem competir com eles.
+
 ## Capabilities and Constraints
 
 Recursos centrais (os dois são o produto e aparecem antes de todo o resto). O horizonte de tudo é o **fim do mês corrente**; na v1 não existe "próximo recebimento".
@@ -40,11 +42,15 @@ Recursos centrais (os dois são o produto e aparecem antes de todo o resto). O h
 
 Layout responsivo (Fase 2): o celular (390px) é a referência. Abaixo de 1024px a navegação é uma barra inferior; de 1024px a 1439px vira um trilho lateral, e a partir de 1440px uma lateral com a marca. Em 1024px ou mais, as telas usam duas colunas: a da esquerda é a coluna do celular (no Início, o número do dia e a régua) e a da direita traz o apoio (contas do mês e últimos lançamentos; o histórico; o CSV). Navegação e breakpoints são em `rem`, então tudo acompanha o zoom e o tamanho de fonte do navegador até 200%.
 
+Categorias (Fase 3): todo gasto tem uma categoria com nome, ícone e cor. O conjunto inicial é pensado para a persona: Comida, Mercado, Transporte, Lazer, Saúde, Estudos, Compras e Outros. Não há "Assinaturas", porque assinaturas são contas fixas e já saem do cálculo. A pessoa cria, edita e exclui categorias em Ajustes. "Outros" não pode ser excluída: ela recebe todo gasto sem categoria, e excluir uma categoria só faz os gastos dela contarem como "Outros", com Desfazer. Ao registrar, a categoria é opcional, fica numa fileira visível e é sugerida pela descrição. No Início, "Onde mais foi este mês" mostra as três maiores categorias do mês (sem contas fixas), em texto e sem gráfico. Categoria é sempre ícone + nome, nunca só cor.
+
 Entrada de dados na v1: **lançamento manual** (gastos, entradas, contas fixas e saldo) e **importação e exportação de CSV**. Os dados ficam no aparelho do usuário. Open Finance é só uma ideia futura e não faz parte da v1.
 
 Terminologia oficial: "R$ por dia", "régua de fôlego", "cobertura", "folgado", "no limite", "apertado". O app é em português do Brasil, com valores em BRL (`R$ 1.234,56`).
 
-Ainda não decidido: o formato exato do CSV (colunas, separador, compatibilidade com extratos de bancos), o comportamento quando há pouco histórico de gastos, sincronização entre aparelhos e contas compartilhadas.
+CSV: formato do grana.app com `data;tipo;descricao;valor` e, desde a Fase 3, a coluna opcional `categoria` (arquivos antigos sem ela continuam importando; cada importação cria no máximo 20 categorias novas).
+
+Ainda não decidido: compatibilidade do CSV com extratos de bancos, o comportamento quando há pouco histórico de gastos, sincronização entre aparelhos e contas compartilhadas.
 
 ## Brand Commitments
 

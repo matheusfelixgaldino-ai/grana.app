@@ -411,6 +411,12 @@ Um único `<nav aria-label="Principal">`, com os mesmos destinos, na mesma ordem
 - **Acessibilidade:** use `role="meter"` com `aria-valuemin="0"`, `aria-valuemax` igual aos dias restantes do mês, `aria-valuenow` igual aos dias cobertos e `aria-valuetext` em frase ("Seu dinheiro cobre 22 de 26 dias. Apertado: faltam 4 dias."). O selo de estado e a frase de contexto aparecem logo abaixo, em texto real.
 - **Movimento:** ao entrar, o preenchimento cresce da esquerda em 600ms com `cubic-bezier(0.22, 1, 0.36, 1)`; quando muda de estado, transiciona a largura em 300ms. Com `prefers-reduced-motion: reduce`, o estado final aparece direto.
 
+### Categoria (Fase 3)
+- **Ícone de categoria:** círculo de 40px (32px em lugares apertados) com o fundo `cat-*-tint` e o ícone Lucide em `cat-*` (tinta). É sempre decorativo (`aria-hidden`), e o nome vem escrito ao lado. Entradas, que não têm categoria, usam o mesmo círculo com "+" em menta.
+- **Seletor de categoria (registro):** fileira de pílulas (ícone de 32px + nome, 44px de altura mínima), todas visíveis, num grupo de rádio nativo (as setas trocam a escolha). A marcada tem a borda dupla em `acao` e o fundo `secundario-fundo`, como Gasto/Entrada. Fica depois da Descrição: a categoria sugerida pela descrição aparece marcada logo abaixo, com a frase "Categoria sugerida: …" numa região `aria-live` e ", sugerida" no nome acessível da pílula.
+- **Onde mais foi este mês (Início):** lista em cartão com as 3 maiores categorias do mês. Cada linha mostra ícone, nome, valor (Figtree semibold, `tnum`) e "N% dos gastos" em `ink-muted`, e leva ao histórico filtrado. Não tem barra (que ecoaria a régua) nem número em display. "Ver todas as categorias" abre o resto no lugar (`aria-expanded`). No celular, vem depois de "Registrar gasto"; no desktop, é a primeira seção da coluna da direita.
+- **Gerenciar (Ajustes):** lista com "Editar"; o formulário abre no lugar da linha (sem diálogo), com prévia, grade de 24 ícones (44px, com nome acessível) e os 5 tons com o nome escrito. Excluir usa o toast de Desfazer: "Lazer excluída. 12 gastos agora contam como Outros."
+
 ## Do's and Don'ts
 
 ### Do:
