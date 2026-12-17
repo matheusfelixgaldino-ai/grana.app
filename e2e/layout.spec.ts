@@ -80,7 +80,7 @@ for (const largura of ['notebook', 'desktop'] as const) {
     await semScrollHorizontal(page);
   });
 
-  test(`${largura}: Ajustes com saldo e contas à esquerda, CSV à direita`, async ({ page }) => {
+  test(`${largura}: Ajustes com saldo e contas à esquerda, categorias e CSV à direita`, async ({ page }) => {
     await semear(page, estadoDemo());
     await abrir(page, '/ajustes', { largura });
     const h1 = await caixaDe(page.getByRole('heading', { level: 1 }));
@@ -90,8 +90,12 @@ for (const largura of ['notebook', 'desktop'] as const) {
     const cartaoSaldo = await caixaDe(page.locator('section[aria-labelledby="secao-saldo"] form'));
     expect(Math.abs(saldo.x - h1.x)).toBeLessThanOrEqual(1);
     expect(Math.abs(contas.x - h1.x)).toBeLessThanOrEqual(1);
+    const categorias = await caixaDe(page.getByRole('heading', { name: 'Categorias' }));
     expect(csv.x).toBeGreaterThanOrEqual(cartaoSaldo.x + cartaoSaldo.width);
-    expect(Math.abs(csv.y - h1.y)).toBeLessThanOrEqual(16);
+    expect(Math.abs(categorias.x - csv.x)).toBeLessThanOrEqual(1);
+    // Fase 3: Categorias abre a coluna da direita, alinhada ao título; o CSV vem depois.
+    expect(Math.abs(categorias.y - h1.y)).toBeLessThanOrEqual(16);
+    expect(csv.y).toBeGreaterThan(categorias.y);
     await semScrollHorizontal(page);
   });
 }
@@ -270,5 +274,23 @@ test.describe('celular: a barra inferior fixa não esconde o fim do conteúdo', 
         return Math.max(...visiveis.map((e) => e.getBoundingClientRect().bottom));
       });
       expect(fundoDoConteudo).toBeLessThanOrEqual(barra!.y);
+    });
+});
+
+test.describe('Ajustes › Categorias', () => {
+  for (const largura of ['celular', 'notebook'] as const)
+    test(`${largura}: formulário de nova categoria com toques de 44px, sem rolagem horizontal`, async ({ page }) => {
+      await semear(page, estadoDemo());
+      await abrir(page, '/ajustes', { largura });
+      await page.getByRole('button', { name: 'Nova categoria' }).click();
+      await expect(page.getByLabel('Nome')).toBeFocused();
+      await semScrollHorizontal(page);
+      const opcoes = page.getByRole('region', { name: 'Categorias' }).getByRole('radiogroup').locator('label');
+      expect(await opcoes.count()).toBe(24 + 5);
+      for (const o of await opcoes.all()) {
+        const c = await caixaDe(o);
+        expect(c.height).toBeGreaterThanOrEqual(44);
+        expect(c.width).toBeGreaterThanOrEqual(44);
+      }
     });
 });
