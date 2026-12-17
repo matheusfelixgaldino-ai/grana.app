@@ -43,6 +43,42 @@ describe('Ajustes › Seus dados (CSV)', () => {
     expect(screen.getByText('2 lançamentos importados')).toBeInTheDocument();
   });
 
+  it('importar v2: avisa as categorias novas e as cria ao confirmar', async () => {
+    render(<Ajustes />);
+    const csv = 'data;tipo;descricao;valor;categoria\n2026-12-07;gasto;Ração;50,00;Pet\n2026-12-06;gasto;Farmácia;23,49;saude\n';
+    await userEvent.upload(screen.getByLabelText('Importar CSV'), arquivo(csv));
+    expect(await screen.findByText('Cria 1 categoria nova: Pet.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Importar 2 lançamentos' }));
+    const { categorias, lancamentos } = useGrana.getState();
+    const pet = categorias.find((c) => c.nome === 'Pet')!;
+    expect(lancamentos.map((l) => l.categoriaId)).toEqual([pet.id, 'saude']);
+  });
+
+  it('importar v2: acima de 20 categorias novas, o resto entra em Outros e a tela avisa', async () => {
+    render(<Ajustes />);
+    const linhas = Array.from({ length: 22 }, (_, i) => `2026-12-07;gasto;Item ${i};1,00;Nova ${i}`).join('\n');
+    await userEvent.upload(screen.getByLabelText('Importar CSV'), arquivo(`data;tipo;descricao;valor;categoria\n${linhas}\n`));
+    expect(await screen.findByText(/Cria 20 categorias novas/)).toBeInTheDocument();
+    expect(screen.getByText('2 categorias novas além do limite de 20 entram em Outros.')).toBeInTheDocument();
+  });
+
+  it('exportar: o arquivo tem a coluna categoria', async () => {
+    semear({
+      ajuste: AJUSTE,
+      lancamentos: [{ id: 'a', tipo: 'gasto', valor: 440, data: '2026-12-07', descricao: 'Ônibus', criadoEm: '2026-12-07T08:00:00-03:00', categoriaId: 'transporte' }],
+    });
+    let blob: Blob | undefined;
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => {
+      blob = b as Blob;
+      return 'blob:x';
+    });
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    render(<Ajustes />);
+    await userEvent.click(screen.getByRole('button', { name: 'Exportar CSV' }));
+    expect(await blob!.text()).toContain('data;tipo;descricao;valor;categoria\r\n2026-12-07;gasto;Ônibus;4,40;Transporte');
+  });
+
   it('importar: arquivo acima de 2 MB é recusado', async () => {
     render(<Ajustes />);
     const grande = arquivo('data;tipo;descricao;valor\n');

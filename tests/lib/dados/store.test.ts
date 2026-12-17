@@ -186,6 +186,22 @@ describe('useGrana', () => {
       expect(useGrana.getState().categorias).toEqual(CATEGORIAS_INICIAIS);
     });
 
+    it('importarLancamentos cria as categorias novas e liga cada gasto pelo nome', () => {
+      useGrana.getState().importarLancamentos(
+        [
+          { tipo: 'gasto', valor: 5000, data: '2026-12-01', descricao: 'Ração', categoria: 'Pet' },
+          { tipo: 'gasto', valor: 2349, data: '2026-12-02', descricao: 'Farmácia', categoria: 'Saúde' },
+          { tipo: 'gasto', valor: 1000, data: '2026-12-03', descricao: 'Chaveiro' },
+        ],
+        ['Pet'],
+      );
+      const { categorias, lancamentos } = useGrana.getState();
+      const pet = categorias.find((c) => c.nome === 'Pet')!;
+      expect(pet).toMatchObject({ icone: 'etiqueta', cor: 'ardosia' });
+      expect(lancamentos.map((l) => l.categoriaId)).toEqual([pet.id, 'saude', undefined]);
+      expect(lancamentos.every((l) => !('categoria' in l))).toBe(true);
+    });
+
     it('migra dados da versão 1: cria as categorias e mantém os lançamentos', async () => {
       const lancamentos = [
         { id: 'a', tipo: 'gasto', valor: 440, data: '2026-12-01', descricao: 'Ônibus', criadoEm: '2026-12-01T08:00:00-03:00' },

@@ -6,6 +6,8 @@ import { hojeLocal, type DataISO } from '@/lib/datas';
 import { gerarDemo } from './demo';
 import type { AjusteSaldo, ContaFixa, Lancamento } from '@/lib/folego/tipos';
 import { CATEGORIAS_INICIAIS, ID_OUTROS, type Categoria } from '@/lib/categorias/catalogo';
+import { normalizarNome } from '@/lib/categorias/regras';
+import type { NovoLancamento as LinhaCSV } from '@/lib/csv';
 
 export type NovoLancamentoStore = Omit<Lancamento, 'id' | 'criadoEm'>;
 
@@ -23,7 +25,7 @@ interface EstadoGrana {
    * Importa histórico (CSV). Se já há saldo informado, os lançamentos entram como anteriores a ele:
    * alimentam o ritmo, mas não saem do saldo de novo.
    */
-  importarLancamentos(ls: NovoLancamentoStore[]): void;
+  importarLancamentos(ls: LinhaCSV[], categoriasNovas?: string[]): void;
   removerLancamento(id: string): void;
   /** Desfaz uma remoção: devolve o lançamento como era (mesmo id e criadoEm). */
   restaurarLancamento(l: Lancamento): void;
@@ -73,10 +75,20 @@ export const useGrana = create<EstadoGrana>()(
       definirSaldo: (valor) => set({ ajuste: { valor, definidoEm: agora() } }),
       adicionarLancamento: (l) => set((s) => ({ lancamentos: [...s.lancamentos, novo(l)] })),
       adicionarLancamentos: (ls) => set((s) => ({ lancamentos: [...s.lancamentos, ...ls.map((l) => novo(l))] })),
-      importarLancamentos: (ls) =>
+      importarLancamentos: (ls, categoriasNovas = []) =>
         set((s) => {
           const criadoEm = antesDoAjuste(s.ajuste);
-          return { lancamentos: [...s.lancamentos, ...ls.map((l) => novo(l, criadoEm))] };
+          // Categorias que o CSV trouxe e o aparelho não tinha: ícone de etiqueta e tom ardósia, como "Outros".
+          const criadas: Categoria[] = categoriasNovas
+            .filter((nome) => !s.categorias.some((c) => normalizarNome(c.nome) === normalizarNome(nome)))
+            .map((nome) => ({ id: crypto.randomUUID(), nome, icone: 'etiqueta', cor: 'ardosia' }));
+          const categorias = [...s.categorias, ...criadas];
+          const porNome = new Map(categorias.map((c) => [normalizarNome(c.nome), c.id]));
+          const lancamentos = ls.map(({ categoria, ...l }) => {
+            const categoriaId = categoria ? porNome.get(normalizarNome(categoria)) : undefined;
+            return novo(categoriaId ? { ...l, categoriaId } : l, criadoEm);
+          });
+          return { categorias, lancamentos: [...s.lancamentos, ...lancamentos] };
         }),
       removerLancamento: (id) => set((s) => ({ lancamentos: s.lancamentos.filter((l) => l.id !== id) })),
       restaurarLancamento: (l) =>

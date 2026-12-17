@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { decodificarCSV, exportarCSV, importarCSV } from '@/lib/csv';
+import { decodificarCSV, exportarCSV, importarCSV, LIMITE_CATEGORIAS_NOVAS } from '@/lib/csv';
 import type { Lancamento } from '@/lib/folego/tipos';
+import { CATEGORIAS_INICIAIS } from '@/lib/categorias/catalogo';
 
 const BOM = '﻿';
 let seq = 0;
@@ -14,14 +15,20 @@ const lanc = (data: string, tipo: Lancamento['tipo'], valor: number, descricao: 
 });
 
 describe('exportarCSV', () => {
-  it('exporta no formato v1', () => {
-    expect(exportarCSV([lanc('2026-12-08', 'gasto', 4590, 'Mercado; feira')])).toBe(
-      `${BOM}data;tipo;descricao;valor\r\n2026-12-08;gasto;"Mercado; feira";45,90\r\n`,
+  it('exporta no formato v2, com a categoria pelo nome (vazia em entradas)', () => {
+    const gasto = { ...lanc('2026-12-08', 'gasto', 4590, 'Mercado; feira'), categoriaId: 'mercado' };
+    const semCategoria = lanc('2026-12-07', 'gasto', 440, 'Chaveiro');
+    const entrada = lanc('2026-12-06', 'entrada', 35000, 'Freela');
+    expect(exportarCSV([gasto, semCategoria, entrada], CATEGORIAS_INICIAIS)).toBe(
+      `${BOM}data;tipo;descricao;valor;categoria\r\n` +
+        `2026-12-08;gasto;"Mercado; feira";45,90;Mercado\r\n` +
+        `2026-12-07;gasto;Chaveiro;4,40;Outros\r\n` +
+        `2026-12-06;entrada;Freela;350,00;\r\n`,
     );
   });
 
   it('exporta só o cabeçalho quando não há lançamentos', () => {
-    expect(exportarCSV([])).toBe(`${BOM}data;tipo;descricao;valor\r\n`);
+    expect(exportarCSV([], CATEGORIAS_INICIAIS)).toBe(`${BOM}data;tipo;descricao;valor;categoria\r\n`);
   });
 });
 
@@ -64,12 +71,12 @@ describe('importarCSV', () => {
 
   it('cabeçalho errado vira um erro só, na linha 1', () => {
     expect(importarCSV('foo;bar\n1;2\n', []).erros).toEqual([
-      { linha: 1, mensagem: 'Cabeçalho esperado: data;tipo;descricao;valor' },
+      { linha: 1, mensagem: 'Cabeçalho esperado: data;tipo;descricao;valor (e, se quiser, categoria)' },
     ]);
   });
 
   it('arquivo vazio vira erro de cabeçalho', () => {
-    expect(importarCSV('', []).erros).toEqual([{ linha: 1, mensagem: 'Cabeçalho esperado: data;tipo;descricao;valor' }]);
+    expect(importarCSV('', []).erros).toEqual([{ linha: 1, mensagem: 'Cabeçalho esperado: data;tipo;descricao;valor (e, se quiser, categoria)' }]);
   });
 
   it('não duplica ao reimportar', () => {
@@ -113,3 +120,55 @@ describe('decodificarCSV', () => {
     expect(decodificarCSV(bytes.buffer)).toBe('Descrição;Açaí');
   });
 });
+
+describe('importarCSV › categoria (v2)', () => {
+  const CAB = 'data;tipo;descricao;valor;categoria\n';
+  const ler = (corpo: string) => importarCSV(CAB + corpo, [], CATEGORIAS_INICIAIS);
+
+  it('arquivo v1, sem a coluna: os gastos entram sem categoria (Outros)', () => {
+    const r = importarCSV('data;tipo;descricao;valor\n2026-12-08;gasto;Lanche;18,90\n', [], CATEGORIAS_INICIAIS);
+    expect(r.validas).toEqual([{ data: '2026-12-08', tipo: 'gasto', valor: 1890, descricao: 'Lanche' }]);
+    expect(r.categoriasNovas).toEqual([]);
+  });
+
+  it('casa o nome sem diferenciar maiúsculas e acentos, sem criar duplicata', () => {
+    const r = ler('2026-12-08;gasto;Farmácia;23,49;saude\n2026-12-08;gasto;Lanche;18,90;COMIDA\n');
+    expect(r.validas.map((v) => v.categoria)).toEqual(['Saúde', 'Comida']);
+    expect(r.categoriasNovas).toEqual([]);
+  });
+
+  it('categoria vazia vai para Outros; entrada ignora a categoria', () => {
+    const r = ler('2026-12-08;gasto;Chaveiro;10,00;\n2026-12-08;entrada;Freela;350,00;Comida\n');
+    expect(r.validas.map((v) => v.categoria)).toEqual([undefined, undefined]);
+  });
+
+  it('nome desconhecido vira uma categoria nova, uma vez só', () => {
+    const r = ler('2026-12-01;gasto;Ração;50,00;Pet\n2026-12-02;gasto;Banho;40,00;pet\n2026-12-03;gasto;Vacina;90,00;PET\n');
+    expect(r.categoriasNovas).toEqual(['Pet']);
+    expect(r.validas.map((v) => v.categoria)).toEqual(['Pet', 'Pet', 'Pet']);
+  });
+
+  it('cria no máximo 20 categorias novas; o resto entra em Outros, com aviso', () => {
+    const corpo = Array.from({ length: 23 }, (_, i) => `2026-12-08;gasto;Item ${i};1,00;Nova ${i}\n`).join('');
+    const r = ler(corpo);
+    expect(r.categoriasNovas).toHaveLength(LIMITE_CATEGORIAS_NOVAS);
+    expect(LIMITE_CATEGORIAS_NOVAS).toBe(20);
+    expect(r.categoriasForaDoLimite).toBe(3);
+    expect(r.validas.slice(20).map((v) => v.categoria)).toEqual([undefined, undefined, undefined]);
+  });
+
+  it('nome com mais de 24 caracteres é cortado no limite', () => {
+    const r = ler('2026-12-08;gasto;x;1,00;Uma categoria com nome longo demais\n');
+    expect(r.categoriasNovas).toEqual(['Uma categoria com nome l']);
+  });
+
+  it('ida e volta preserva a categoria de cada gasto', () => {
+    const ls = [
+      { ...lanc('2026-12-08', 'gasto', 440, 'Ônibus'), categoriaId: 'transporte' },
+      { ...lanc('2026-12-07', 'gasto', 1890, 'Lanche'), categoriaId: 'comida' },
+    ];
+    const r = importarCSV(exportarCSV(ls, CATEGORIAS_INICIAIS), [], CATEGORIAS_INICIAIS);
+    expect(r.validas.map((v) => v.categoria)).toEqual(['Transporte', 'Comida']);
+  });
+});
+
