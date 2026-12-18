@@ -5,6 +5,9 @@ import { persist } from 'zustand/middleware';
 import { hojeLocal, type DataISO } from '@/lib/datas';
 import { gerarDemo } from './demo';
 import type { AjusteSaldo, ContaFixa, Lancamento } from '@/lib/folego/tipos';
+import { CATEGORIAS_INICIAIS, ID_OUTROS, type Categoria } from '@/lib/categorias/catalogo';
+import { nomeLivre, normalizarNome } from '@/lib/categorias/regras';
+import type { NovoLancamento as LinhaCSV } from '@/lib/csv';
 
 export type NovoLancamentoStore = Omit<Lancamento, 'id' | 'criadoEm'>;
 
@@ -14,6 +17,7 @@ interface EstadoGrana {
   lancamentos: Lancamento[];
   /** Dados de exemplo carregados ("ver com dados de exemplo"). */
   demo: boolean;
+  categorias: Categoria[];
   definirSaldo(valor: number): void;
   adicionarLancamento(l: NovoLancamentoStore): void;
   adicionarLancamentos(ls: NovoLancamentoStore[]): void;
@@ -21,7 +25,7 @@ interface EstadoGrana {
    * Importa histórico (CSV). Se já há saldo informado, os lançamentos entram como anteriores a ele:
    * alimentam o ritmo, mas não saem do saldo de novo.
    */
-  importarLancamentos(ls: NovoLancamentoStore[]): void;
+  importarLancamentos(ls: LinhaCSV[], categoriasNovas?: string[]): void;
   removerLancamento(id: string): void;
   /** Desfaz uma remoção: devolve o lançamento como era (mesmo id e criadoEm). */
   restaurarLancamento(l: Lancamento): void;
@@ -30,10 +34,19 @@ interface EstadoGrana {
   removerConta(id: string): void;
   restaurarConta(c: ContaFixa): void;
   marcarContaPaga(contaId: string, hoje: DataISO): void;
+  /** Cria a categoria e devolve o id. */
+  adicionarCategoria(c: Omit<Categoria, 'id'>): string;
+  editarCategoria(id: string, dados: Omit<Categoria, 'id'>): void;
+  /** Remove só a categoria: os gastos dela passam a contar como "Outros". "Outros" não sai. */
+  removerCategoria(id: string): void;
+  /** Desfaz uma remoção: devolve a categoria na posição em que estava (com nome livre, se o dela foi reusado). */
+  restaurarCategoria(c: Categoria, posicao: number): void;
   carregarDemo(): void;
   /** Apaga tudo do aparelho e volta à primeira tela. */
   apagarTudo(): void;
 }
+
+type DadosPersistidos = Pick<EstadoGrana, 'ajuste' | 'contas' | 'lancamentos' | 'demo' | 'categorias'>;
 
 const agora = () => new Date().toISOString();
 const novo = (l: NovoLancamentoStore, criadoEm = agora()): Lancamento => ({ ...l, id: crypto.randomUUID(), criadoEm });
@@ -58,13 +71,24 @@ export const useGrana = create<EstadoGrana>()(
       contas: [],
       lancamentos: [],
       demo: false,
+      categorias: CATEGORIAS_INICIAIS,
       definirSaldo: (valor) => set({ ajuste: { valor, definidoEm: agora() } }),
       adicionarLancamento: (l) => set((s) => ({ lancamentos: [...s.lancamentos, novo(l)] })),
       adicionarLancamentos: (ls) => set((s) => ({ lancamentos: [...s.lancamentos, ...ls.map((l) => novo(l))] })),
-      importarLancamentos: (ls) =>
+      importarLancamentos: (ls, categoriasNovas = []) =>
         set((s) => {
           const criadoEm = antesDoAjuste(s.ajuste);
-          return { lancamentos: [...s.lancamentos, ...ls.map((l) => novo(l, criadoEm))] };
+          // Categorias que o CSV trouxe e o aparelho não tinha: ícone de etiqueta e tom ardósia, como "Outros".
+          const criadas: Categoria[] = categoriasNovas
+            .filter((nome) => !s.categorias.some((c) => normalizarNome(c.nome) === normalizarNome(nome)))
+            .map((nome) => ({ id: crypto.randomUUID(), nome, icone: 'etiqueta', cor: 'ardosia' }));
+          const categorias = [...s.categorias, ...criadas];
+          const porNome = new Map(categorias.map((c) => [normalizarNome(c.nome), c.id]));
+          const lancamentos = ls.map(({ categoria, ...l }) => {
+            const categoriaId = categoria ? porNome.get(normalizarNome(categoria)) : undefined;
+            return novo(categoriaId ? { ...l, categoriaId } : l, criadoEm);
+          });
+          return { categorias, lancamentos: [...s.lancamentos, ...lancamentos] };
         }),
       removerLancamento: (id) => set((s) => ({ lancamentos: s.lancamentos.filter((l) => l.id !== id) })),
       restaurarLancamento: (l) =>
@@ -90,13 +114,34 @@ export const useGrana = create<EstadoGrana>()(
           contaFixaId: conta.id,
         });
       },
+      adicionarCategoria: (c) => {
+        const id = crypto.randomUUID();
+        set((s) => ({ categorias: [...s.categorias, { ...c, id }] }));
+        return id;
+      },
+      editarCategoria: (id, dados) =>
+        set((s) => ({ categorias: s.categorias.map((c) => (c.id === id ? { ...dados, id } : c)) })),
+      removerCategoria: (id) =>
+        set((s) => (id === ID_OUTROS ? s : { categorias: s.categorias.filter((c) => c.id !== id) })),
+      restaurarCategoria: (c, posicao) =>
+        set((s) => {
+          if (s.categorias.some((x) => x.id === c.id)) return s;
+          const categorias = [...s.categorias];
+          categorias.splice(Math.min(Math.max(posicao, 0), categorias.length), 0, { ...c, nome: nomeLivre(c.nome, s.categorias) });
+          return { categorias };
+        }),
       carregarDemo: () => set({ ...gerarDemo(hojeLocal(), new Date()), demo: true }),
-      apagarTudo: () => set({ ajuste: null, contas: [], lancamentos: [], demo: false }),
+      apagarTudo: () => set({ ajuste: null, contas: [], lancamentos: [], demo: false, categorias: CATEGORIAS_INICIAIS }),
     }),
     {
       name: 'grana:v1',
-      version: 1,
-      partialize: ({ ajuste, contas, lancamentos, demo }) => ({ ajuste, contas, lancamentos, demo }),
+      version: 2,
+      partialize: ({ ajuste, contas, lancamentos, demo, categorias }) => ({ ajuste, contas, lancamentos, demo, categorias }),
+      /** v1 → v2: ganha as categorias iniciais; os gastos antigos ficam sem categoria ("Outros"). */
+      migrate: (persistido, versao) => {
+        const estado = (persistido ?? {}) as DadosPersistidos;
+        return versao < 2 ? { ...estado, categorias: CATEGORIAS_INICIAIS } : estado;
+      },
       onRehydrateStorage: () => (_estado, erro) => {
         falhaLeitura = Boolean(erro);
         ouvintesFalha.forEach((avisar) => avisar());

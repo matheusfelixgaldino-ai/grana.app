@@ -3,7 +3,8 @@
 import { useId, useState, type ChangeEvent } from 'react';
 import { CircleAlert, Download, Upload } from 'lucide-react';
 import { botaoSecundario, cartao, tituloSecao } from '@/components/estilos';
-import { decodificarCSV, exportarCSV, importarCSV, type ResultadoImportacao } from '@/lib/csv';
+import { decodificarCSV, exportarCSV, importarCSV, LIMITE_CATEGORIAS_NOVAS, type ResultadoImportacao } from '@/lib/csv';
+import { nomeDeOutros } from '@/lib/categorias/regras';
 import { useGrana } from '@/lib/dados/store';
 import { hojeLocal } from '@/lib/datas';
 
@@ -21,7 +22,7 @@ type Estado =
 
 /** Ajustes › Seus dados (CSV): exportar tudo e importar com revisão antes de gravar. */
 export function SecaoCSV() {
-  const { lancamentos, importarLancamentos } = useGrana();
+  const { lancamentos, categorias, importarLancamentos } = useGrana();
   const [estado, setEstado] = useState<Estado>({ fase: 'parado' });
   const idArquivo = useId();
 
@@ -31,16 +32,16 @@ export function SecaoCSV() {
     if (!arquivo) return;
     if (arquivo.size > LIMITE_CSV_BYTES) return setEstado({ fase: 'erro', mensagem: 'Arquivo muito grande (máx. 2 MB)' });
     const texto = decodificarCSV(await arquivo.arrayBuffer());
-    setEstado({ fase: 'revisando', resultado: importarCSV(texto, lancamentos) });
+    setEstado({ fase: 'revisando', resultado: importarCSV(texto, lancamentos, categorias) });
   }
 
   function importar(resultado: ResultadoImportacao) {
-    importarLancamentos(resultado.validas);
+    importarLancamentos(resultado.validas, resultado.categoriasNovas);
     setEstado({ fase: 'importado', quantos: resultado.validas.length });
   }
 
   function exportar() {
-    const url = URL.createObjectURL(new Blob([exportarCSV(lancamentos)], { type: 'text/csv;charset=utf-8' }));
+    const url = URL.createObjectURL(new Blob([exportarCSV(lancamentos, categorias)], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;
     a.download = `grana-${hojeLocal()}.csv`;
@@ -61,7 +62,7 @@ export function SecaoCSV() {
       </h2>
       <p className="text-texto-suave">
         Seus dados ficam só neste aparelho. Exporte para guardar uma cópia ou abrir numa planilha; importe um CSV com as
-        colunas data, tipo, descricao e valor.
+        colunas data, tipo, descricao e valor. A coluna categoria é opcional.
       </p>
       <div className={`${cartao} flex flex-col gap-4`}>
         <button type="button" onClick={exportar} className={`${botaoSecundario} gap-2`}>
@@ -89,7 +90,7 @@ export function SecaoCSV() {
           {estado.fase === 'importado' && (
             <p className="font-semibold text-folgado-ink">{plural(estado.quantos, 'lançamento importado', 'lançamentos importados')}</p>
           )}
-          {estado.fase === 'revisando' && <Resumo r={estado.resultado} />}
+          {estado.fase === 'revisando' && <Resumo r={estado.resultado} outros={nomeDeOutros(categorias)} />}
         </div>
 
         {estado.fase === 'revisando' && estado.resultado.validas.length > 0 && (
@@ -111,13 +112,24 @@ export function SecaoCSV() {
   );
 }
 
-function Resumo({ r }: { r: ResultadoImportacao }) {
+function Resumo({ r, outros }: { r: ResultadoImportacao; outros: string }) {
   return (
     <div className="flex flex-col gap-3">
       <p className="font-semibold">
         {plural(r.validas.length, 'lançamento pronto', 'lançamentos prontos')} para importar ·{' '}
         {plural(r.erros.length, 'linha com erro', 'linhas com erro')} · {plural(r.duplicadas, 'repetido', 'repetidos')}
       </p>
+      {r.categoriasNovas.length > 0 && (
+        <p>
+          Cria {plural(r.categoriasNovas.length, 'categoria nova', 'categorias novas')}: {r.categoriasNovas.join(', ')}.
+        </p>
+      )}
+      {r.categoriasForaDoLimite > 0 && (
+        <p className="text-texto-suave">
+          {plural(r.categoriasForaDoLimite, 'categoria passou', 'categorias passaram')} do limite de {LIMITE_CATEGORIAS_NOVAS}. Os gastos{' '}
+          {r.categoriasForaDoLimite === 1 ? 'dela' : 'delas'} vão para {outros}.
+        </p>
+      )}
       {r.erros.length > 0 && (
         <ul aria-label="Linhas com erro" className="flex max-h-48 flex-col gap-1 overflow-y-auto text-sm text-apertado-ink">
           {r.erros.map((e) => (

@@ -27,12 +27,13 @@ export function NavBar() {
       <ul className="mx-auto flex min-h-[4.25rem] max-w-[480px] items-stretch justify-around lg:mx-0 lg:max-w-none lg:flex-col lg:justify-start lg:gap-2 lg:pt-6 xl:gap-1 xl:pt-0">
         {DESTINOS.map(({ href, rotulo, Icone }) => {
           const ativo = atual === href;
+          // Anel de foco por dentro: o link encosta na borda da janela, e o anel externo saía cortado.
           return (
             <li key={href} className="flex flex-1 lg:flex-none">
               <Link
                 href={href}
                 aria-current={ativo ? 'page' : undefined}
-                className={`flex flex-1 flex-col items-center justify-center gap-1 py-2 text-[0.8125rem] leading-tight font-semibold lg:min-h-[4.5rem] xl:min-h-12 xl:flex-row xl:justify-start xl:gap-3 xl:rounded-full xl:px-3 xl:py-0 xl:text-base ${
+                className={`flex flex-1 flex-col items-center justify-center gap-1 py-2 text-[0.8125rem] leading-tight font-semibold -outline-offset-3 lg:min-h-[4.5rem] xl:min-h-12 xl:flex-row xl:justify-start xl:gap-3 xl:rounded-full xl:px-3 xl:py-0 xl:text-base ${
                   ativo ? 'text-secundario-texto xl:bg-secundario-fundo' : 'text-texto-suave'
                 }`}
               >

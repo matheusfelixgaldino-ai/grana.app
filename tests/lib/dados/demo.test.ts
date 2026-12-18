@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { gerarDemo } from '@/lib/dados/demo';
 import { calcularFolego } from '@/lib/folego/calculo';
+import { CATEGORIAS_INICIAIS } from '@/lib/categorias/catalogo';
+import { ondeMaisGastei } from '@/lib/categorias/resumo';
 
 const AGORA = '2026-12-08T12:00:00-03:00';
 
@@ -50,4 +52,21 @@ describe('gerarDemo', () => {
     const b = gerarDemo('2026-12-08', new Date(AGORA));
     expect(a).toEqual(b);
   });
+
+  it('traz as categorias iniciais, e todo gasto variável tem uma delas', () => {
+    const demo = gerarDemo('2026-12-15', new Date('2026-12-15T12:00:00-03:00'));
+    expect(demo.categorias).toEqual(CATEGORIAS_INICIAIS);
+    const ids = new Set(CATEGORIAS_INICIAIS.map((c) => c.id));
+    const variaveis = demo.lancamentos.filter((l) => l.tipo === 'gasto' && !l.contaFixaId);
+    for (const l of variaveis) expect(ids.has(l.categoriaId!), l.descricao).toBe(true);
+    expect(variaveis.some((l) => l.categoriaId === 'outros')).toBe(false);
+    for (const l of demo.lancamentos.filter((x) => x.tipo === 'entrada' || x.contaFixaId)) expect(l.categoriaId).toBeUndefined();
+  });
+
+  it('onde mais foi em 15/12: Comida, Mercado e Transporte no topo', () => {
+    const demo = gerarDemo('2026-12-15', new Date('2026-12-15T12:00:00-03:00'));
+    const topo = ondeMaisGastei(demo.lancamentos, demo.categorias, '2026-12-15').slice(0, 3).map((i) => i.categoria.id);
+    expect(new Set(topo)).toEqual(new Set(['comida', 'mercado', 'transporte']));
+  });
 });
+

@@ -1,37 +1,60 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { Suspense, useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Campo } from '@/components/Campo';
 import { useDesfazer } from '@/components/Desfazer';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
-import { botaoPrimario, cartao, colunaTela, gradeTela, tituloSecao, tituloTela, paddingInferiorMain } from '@/components/estilos';
+import { IconeCategoria } from '@/components/IconeCategoria';
+import { ResumoLancamento } from '@/components/ResumoLancamento';
+import { SeletorCategoria } from '@/components/SeletorCategoria';
+import { ID_OUTROS } from '@/lib/categorias/catalogo';
+import { categoriaDe, ehGastoVariavel, sugerirCategoria } from '@/lib/categorias/regras';
+import { botaoFantasma, botaoPrimario, cartao, colunaTela, gradeTela, tituloSecao, tituloTela, paddingInferiorMain } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { useHidratado } from '@/lib/dados/useHidratado';
-import { formatarDataCurta } from '@/lib/datas';
 import { maisRecentes } from '@/lib/dados/ordenar';
 import { useHoje } from '@/lib/dados/useHoje';
 import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
+import { encurtar } from '@/lib/texto';
 import type { Lancamento } from '@/lib/folego/tipos';
+
+function Carregando() {
+  return (
+    <main aria-busy="true" className={`${colunaTela} ${paddingInferiorMain}`}>
+      <p className="sr-only">Carregando…</p>
+    </main>
+  );
+}
 
 export default function Lancamentos() {
   const hidratado = useHidratado();
-  if (!hidratado) {
-    return (
-      <main aria-busy="true" className={`${colunaTela} ${paddingInferiorMain}`}>
-        <p className="sr-only">Carregando…</p>
-      </main>
-    );
-  }
-  return <Conteudo />;
+  if (!hidratado) return <Carregando />;
+  // O filtro (?categoria=) lê a URL: no build estático, isso precisa de um Suspense (docs do Next 16 › useSearchParams).
+  return (
+    <Suspense fallback={<Carregando />}>
+      <Conteudo />
+    </Suspense>
+  );
 }
 
 
 function Conteudo() {
-  const { lancamentos, adicionarLancamento, removerLancamento, restaurarLancamento } = useGrana();
+  const { lancamentos, categorias, adicionarLancamento, removerLancamento, restaurarLancamento } = useGrana();
   const oferecerDesfazer = useDesfazer();
+  const idFiltro = useSearchParams()?.get('categoria');
+  const filtro = categorias.find((c) => c.id === idFiltro) ?? null;
+  const visiveis = filtro
+    ? lancamentos.filter((l) => ehGastoVariavel(l) && categoriaDe(l, categorias).id === filtro.id)
+    : lancamentos;
   const [tipo, setTipo] = useState<Lancamento['tipo']>('gasto');
   const [valor, setValor] = useState('');
   const [descricao, setDescricao] = useState('');
+  /** null enquanto a pessoa não toca numa categoria: aí vale a sugestão pela descrição, ou "Outros". */
+  const [escolha, setEscolha] = useState<string | null>(null);
+  const sugerida = escolha === null ? sugerirCategoria(descricao, lancamentos, categorias) : null;
+  const categoriaId = escolha ?? sugerida ?? ID_OUTROS;
   const hoje = useHoje();
   const [data, setData] = useState(hoje);
   // Virada do dia com o app aberto: a data que ainda era "hoje" acompanha; uma data escolhida fica.
@@ -56,15 +79,23 @@ function Conteudo() {
       valor: centavos,
       data,
       descricao: descricao.trim() || (tipo === 'gasto' ? 'Gasto' : 'Entrada'),
+      ...(tipo === 'gasto' && { categoriaId }),
     });
     setValor('');
     setDescricao('');
-    setAviso('Lançamento salvo');
+    setEscolha(null);
+    const foraDoFiltro = filtro && (tipo === 'entrada' || categoriaId !== filtro.id);
+    const nome = categorias.find((c) => c.id === categoriaId)?.nome;
+    setAviso(
+      foraDoFiltro
+        ? `${tipo === 'entrada' ? 'Entrada salva' : `Salvo em ${nome}`}. O histórico está mostrando só ${filtro.nome}.`
+        : 'Lançamento salvo',
+    );
   }
 
   function remover(l: Lancamento) {
     removerLancamento(l.id);
-    oferecerDesfazer(`"${l.descricao}" removido`, () => restaurarLancamento(l));
+    oferecerDesfazer(`"${encurtar(l.descricao)}" removido`, () => restaurarLancamento(l));
   }
 
   return (
@@ -89,6 +120,9 @@ function Conteudo() {
           </fieldset>
           <CampoValor id="valor" label="Valor" valor={valor} erro={erro} onChange={(t) => { setValor(t); setErro(null); }} />
           <Campo id="descricao" label="Descrição" value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Mercado, ônibus, bico…" />
+          {tipo === 'gasto' && (
+            <SeletorCategoria categorias={categorias} valor={categoriaId} sugerida={sugerida} onChange={setEscolha} />
+          )}
           <Campo id="data" label="Data" type="date" value={data} onChange={(e) => setData(e.target.value || hoje)} />
           <button type="submit" className={botaoPrimario}>
             Salvar
@@ -103,16 +137,28 @@ function Conteudo() {
         <h2 id="historico" className={tituloSecao}>
           Histórico
         </h2>
-        {lancamentos.length === 0 ? (
-          <p className="text-texto-suave">Nenhum lançamento ainda.</p>
+        {filtro && (
+          <div className="flex flex-wrap items-center justify-between gap-x-3">
+            <p className="flex items-center gap-2 font-semibold">
+              <IconeCategoria categoria={filtro} tamanho="sm" />
+              <span className="[overflow-wrap:anywhere]">Gastos em {filtro.nome}, de todos os meses</span>
+            </p>
+            <Link href="/lancamentos" className={`${botaoFantasma} -mx-2`}>
+              Ver todos os lançamentos
+            </Link>
+          </div>
+        )}
+        {visiveis.length === 0 ? (
+          <p className="max-w-[60ch] text-texto-suave">
+            {filtro
+              ? `Nenhum gasto em ${filtro.nome} ainda. Quando você registrar um, ele aparece aqui.`
+              : 'Nenhum lançamento ainda. Registre o primeiro gasto no formulário e ele aparece aqui.'}
+          </p>
         ) : (
           <ul aria-labelledby="historico" className={`${cartao} flex flex-col divide-y divide-linha py-2`}>
-            {maisRecentes(lancamentos).map((l) => (
+            {maisRecentes(visiveis).map((l) => (
               <li key={l.id} className="flex items-center justify-between gap-3 py-3">
-                <div className="flex min-w-0 flex-col">
-                  <span className="font-semibold [overflow-wrap:anywhere]">{l.descricao}</span>
-                  <span className="text-[0.8125rem] text-texto-suave">{formatarDataCurta(l.data)}</span>
-                </div>
+                <ResumoLancamento lancamento={l} categorias={categorias} />
                 <div className="flex shrink-0 flex-col items-end">
                   <span className={`valor font-semibold ${l.tipo === 'entrada' ? 'text-folgado-ink' : ''}`}>
                     {l.tipo === 'gasto' ? '−' : '+'}

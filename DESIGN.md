@@ -33,6 +33,26 @@ colors:
   menta-night-tint: "#173A33"
   coral-night: "#FF9580"
   coral-night-tint: "#45201E"
+  cat-ambar: "#8A5A00"
+  cat-ambar-tint: "#FBF0D9"
+  cat-ambar-night: "#F2C46B"
+  cat-ambar-night-tint: "#3A2C12"
+  cat-oliva: "#5A6812"
+  cat-oliva-tint: "#EEF2D5"
+  cat-oliva-night: "#C5D67A"
+  cat-oliva-night-tint: "#2B3115"
+  cat-azul: "#1F5FA8"
+  cat-azul-tint: "#E3EEFA"
+  cat-azul-night: "#8DBDF2"
+  cat-azul-night-tint: "#16273D"
+  cat-magenta: "#A02C7A"
+  cat-magenta-tint: "#F9E4F1"
+  cat-magenta-night: "#F29AD3"
+  cat-magenta-night-tint: "#3D1A33"
+  cat-ardosia: "#4F5D6B"
+  cat-ardosia-tint: "#E9EDF1"
+  cat-ardosia-night: "#B5C1CC"
+  cat-ardosia-night-tint: "#262C33"
 typography:
   hero-number:
     fontFamily: "'Bricolage Grotesque', 'Figtree', system-ui, sans-serif"
@@ -229,12 +249,25 @@ Cada cor de estado tem três papéis, que não podem ser trocados entre si: **pr
 - **Tema escuro**: `night` (fundo), `night-surface` (cartões), `night-raised` (folhas e menus), `night-line` (trilho e divisores), `night-line-strong` (bordas de campo, 3,7:1), `night-text` (15,4:1 na superfície) e `night-muted` (8,0:1 na superfície).
 - **Estados no escuro**: `lavanda-night`, `menta-night` e `coral-night` funcionam ao mesmo tempo como preenchimento e como tinta (≥ 8:1 sobre `night-surface`, ≥ 6:1 sobre o trilho). As tonalidades `*-night-tint` são os fundos de selo, com texto de estado ≥ 6,6:1.
 
+### Categorias
+Cinco tons só para o ícone de categoria (Fase 3): **âmbar**, **oliva**, **azul**, **magenta** e **ardósia**. Cada um tem tinta (o ícone) e tonalidade (o fundo do ícone), mais as duas versões `-night`. Hex no frontmatter (`cat-*`) e em `src/lib/categorias/tons.ts`; um teste confere que `globals.css` usa os mesmos.
+
+| Tom | Matiz | Tinta: superfície / papel / tonalidade | Night: night-surface / tonalidade |
+|---|---|---|---|
+| Âmbar | 39° | 5,93 / 5,41 / 5,24 | 10,77 / 8,32 |
+| Oliva | 70° | 6,13 / 5,60 / 5,34 | 11,09 / 8,55 |
+| Azul | 212° | 6,44 / 5,87 / 5,48 | 8,94 / 7,68 |
+| Magenta | 320° | 6,70 / 6,11 / 5,55 | 8,64 / 7,42 |
+| Ardósia | 210° | 6,75 / 6,16 / 5,74 | 9,58 / 7,69 |
+
 ### Named Rules
 **The Coral Rule.** O grana.app não tem vermelho. Todo alerta, valor negativo e erro usa coral. Se aparecer um `#FF0000`, um `red-500` ou equivalente, isso é um bug.
 
 **The Three Roles Rule.** Preenchimento, tinta e tonalidade não se trocam. Não existe texto em `lavanda`, `menta` ou `coral` no tema claro (falham 4,5:1 como texto pequeno) nem texto sobre esses preenchimentos; texto colorido usa sempre a variante `-ink`.
 
 **The Quiet Brand Rule.** A berinjela é a única cor de ação. Menta, lavanda e coral nunca aparecem em botões: eles descrevem estado, não pedem clique.
+
+**The Category Rule.** Categoria nunca é identificada só pela cor nem só pelo ícone: aparece sempre ícone + nome. A cor pinta só o ícone e o fundo dele, nunca o nome nem o valor. Os tons ficam a pelo menos 30° das matizes de coral (8°), menta (161°), lavanda (258°) e berinjela (282°), para nunca parecerem estado nem ação. Ícones são SVG da Lucide, nunca emoji.
 
 ## Typography
 
@@ -345,7 +378,7 @@ Um único `<nav aria-label="Principal">`, com os mesmos destinos, na mesma ordem
 - **Trilho (1024–1439px):** fixo à esquerda, com 6rem (96px) de largura e a altura da tela, fundo `surface` e divisor direito em `line`. Os itens têm 4,5rem (72px) de altura, com o ícone sobre o rótulo, o mesmo desenho da barra inferior em pé. Não mostra a marca.
 - **Lateral (≥ 1440px):** 15,5rem (248px). No topo fica a marca "grana" em Bricolage 700 1,25rem (`berinjela`; no escuro, `lavanda-night`). Os itens são linhas de 48px, com ícone e rótulo lado a lado em Figtree 600 1rem. Não tem avatar, botão de ação nem rodapé: a única ação primária de cada tela fica no conteúdo.
 - **States:** o inativo usa `ink-muted`; o ativo, `berinjela` com `aria-current="page"`. Na barra e no trilho, a pílula `lavanda-tint` fica atrás do ícone; na lateral, cobre a linha inteira. No escuro, o ativo fica em `lavanda-night` sobre `lavanda-night-tint`.
-- **Ordem e teclado:** a ordem no DOM é link "Pular para o conteúdo" → navegação → `#conteudo` (aviso de demo + `main`). O link de pular só aparece com foco, numa pílula `berinjela` no canto superior esquerdo, e leva o foco a `#conteudo`.
+- **Ordem e teclado:** a ordem no DOM é link "Pular para o conteúdo" → navegação → `#conteudo` (aviso de demo + `main`). O link de pular só aparece com foco, numa pílula `berinjela` no canto superior esquerdo, e leva o foco a `#conteudo`. O anel de foco dos destinos é interno, porque eles encostam na borda da janela; abaixo de 1024px, `scroll-padding-bottom` impede que o item focado pare atrás da barra.
 - **Zoom e fonte do usuário:** larguras da navegação e breakpoints são em `rem`, então trilho e lateral crescem junto com o tamanho de fonte do navegador e o rótulo "Lançamentos" nunca corta nem quebra. Testado com zoom de 125%, 150% e 200% e com fonte padrão nesses mesmos níveis (`e2e/zoom.spec.ts`).
 - **Compensação:** abaixo de 1024px, o `main` reserva `7rem + safe area` embaixo para a barra; a partir de 1024px, o conteúdo ganha recuo à esquerda igual à largura do trilho ou da lateral.
 
@@ -377,6 +410,14 @@ Um único `<nav aria-label="Principal">`, com os mesmos destinos, na mesma ordem
 - **Contraste:** o preenchimento fica ≥ 3:1 contra o trilho e contra o fundo nos dois temas (ver Colors). O trilho vazio não carrega informação.
 - **Acessibilidade:** use `role="meter"` com `aria-valuemin="0"`, `aria-valuemax` igual aos dias restantes do mês, `aria-valuenow` igual aos dias cobertos e `aria-valuetext` em frase ("Seu dinheiro cobre 22 de 26 dias. Apertado: faltam 4 dias."). O selo de estado e a frase de contexto aparecem logo abaixo, em texto real.
 - **Movimento:** ao entrar, o preenchimento cresce da esquerda em 600ms com `cubic-bezier(0.22, 1, 0.36, 1)`; quando muda de estado, transiciona a largura em 300ms. Com `prefers-reduced-motion: reduce`, o estado final aparece direto.
+
+### Categoria (Fase 3)
+- **Ícone de categoria:** círculo de 40px (32px em lugares apertados) com o fundo `cat-*-tint` e o ícone Lucide em `cat-*` (tinta). É sempre decorativo (`aria-hidden`), e o nome vem escrito ao lado. Entradas, que não têm categoria, usam o mesmo círculo com "+" em menta; pagamentos de conta fixa, um `calendar-check` em `ink-muted` sobre `paper`, com o texto "Conta fixa".
+- **Linha de lançamento:** "Categoria · data" são dois blocos. Se não cabem juntos, a data desce inteira e o "·" some; ele nunca fica solto no começo ou no fim da linha.
+- **Seletor de categoria (registro):** fileira de pílulas (ícone de 32px + nome, 44px de altura mínima), todas visíveis, num grupo de rádio nativo (as setas trocam a escolha). A marcada tem a borda dupla em `acao` e o fundo `secundario-fundo`, como Gasto/Entrada. Fica depois da Descrição: a categoria sugerida pela descrição aparece marcada logo abaixo, com "Sugerida: …" na linha do rótulo, à direita (região `aria-live`, lida como "Categoria sugerida: …"), e ", sugerida" no nome acessível da pílula. A frase usa uma linha que já existe: não move o formulário nem reserva vão. Tocar na opção já marcada vale como escolha.
+- **Onde mais foi este mês (Início):** lista em cartão com as 3 maiores categorias do mês. Cada linha mostra ícone, nome, valor (Figtree semibold, `tnum`) e "N% dos gastos" em `ink-muted`, e leva ao histórico filtrado ("Gastos em Comida, de todos os meses"). Abaixo do título, "Sem contar as contas fixas." diz sobre o que é a porcentagem. Não tem barra (que ecoaria a régua) nem número em display. "Ver todas as categorias" abre o resto no lugar (`aria-expanded`). No celular, vem depois de "Registrar gasto"; no desktop, é a primeira seção da coluna da direita.
+- **Gerenciar (Ajustes):** lista com "Editar"; o formulário abre no lugar da linha (sem diálogo), com prévia, grade de 24 ícones (44px, com nome acessível) e os 5 tons com o nome escrito. Excluir usa o toast de Desfazer: "Lazer excluída. 12 gastos foram para Outros." "Excluir categoria" é texto em `ink-muted`, como "Remover", nunca coral (The Quiet Brand Rule). O foco vai para o "Editar" vizinho ou, pelo teclado, para "Desfazer".
+- **Texto do toast:** quebra a linha, nunca vira reticências. Uma descrição escrita pela pessoa é encurtada no próprio nome (40 caracteres), para "removido" continuar visível.
 
 ## Do's and Don'ts
 

@@ -30,6 +30,18 @@
   --apertado-fill: #D4503B;      /* coral */
   --apertado-ink: #B23A27;       /* coral-ink */
   --apertado-tint: #FCE9E5;      /* coral-tint */
+
+  /* Categorias (DESIGN.md › Categorias): ink no ícone, tint no fundo dele. Fora das matizes de estado e da marca. */
+  --cat-ambar-ink: #8A5A00;
+  --cat-ambar-tint: #FBF0D9;
+  --cat-oliva-ink: #5A6812;
+  --cat-oliva-tint: #EEF2D5;
+  --cat-azul-ink: #1F5FA8;
+  --cat-azul-tint: #E3EEFA;
+  --cat-magenta-ink: #A02C7A;
+  --cat-magenta-tint: #F9E4F1;
+  --cat-ardosia-ink: #4F5D6B;
+  --cat-ardosia-tint: #E9EDF1;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -62,6 +74,17 @@
     --apertado-fill: #FF9580;      /* coral-night */
     --apertado-ink: #FF9580;
     --apertado-tint: #45201E;      /* coral-night-tint */
+
+    --cat-ambar-ink: #F2C46B;
+    --cat-ambar-tint: #3A2C12;
+    --cat-oliva-ink: #C5D67A;
+    --cat-oliva-tint: #2B3115;
+    --cat-azul-ink: #8DBDF2;
+    --cat-azul-tint: #16273D;
+    --cat-magenta-ink: #F29AD3;
+    --cat-magenta-tint: #3D1A33;
+    --cat-ardosia-ink: #B5C1CC;
+    --cat-ardosia-tint: #262C33;
   }
 }
 
@@ -95,6 +118,16 @@
   --color-apertado-fill: var(--apertado-fill);
   --color-apertado-ink: var(--apertado-ink);
   --color-apertado-tint: var(--apertado-tint);
+  --color-cat-ambar-ink: var(--cat-ambar-ink);
+  --color-cat-ambar-tint: var(--cat-ambar-tint);
+  --color-cat-oliva-ink: var(--cat-oliva-ink);
+  --color-cat-oliva-tint: var(--cat-oliva-tint);
+  --color-cat-azul-ink: var(--cat-azul-ink);
+  --color-cat-azul-tint: var(--cat-azul-tint);
+  --color-cat-magenta-ink: var(--cat-magenta-ink);
+  --color-cat-magenta-tint: var(--cat-magenta-tint);
+  --color-cat-ardosia-ink: var(--cat-ardosia-ink);
+  --color-cat-ardosia-tint: var(--cat-ardosia-tint);
 
   --radius-sm: 8px;
   --radius-md: 14px;
@@ -106,6 +139,12 @@
 
 /* Em base: um componente pode trocar o anel pelo próprio (o campo usa a borda da caixa). */
 @layer base {
+  /* A barra inferior é fixa abaixo de 1024px: sem isto, o item focado pelo Tab podia parar atrás dela. */
+  @media (width < 64rem) {
+    html {
+      scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+    }
+  }
   :focus-visible {
     outline: 3px solid var(--foco);
     outline-offset: 2px;

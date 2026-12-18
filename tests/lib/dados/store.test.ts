@@ -1,8 +1,10 @@
 import { beforeEach, describe, it, expect } from 'vitest';
 import { useGrana } from '@/lib/dados/store';
 import { contasPendentes, saldoAtual } from '@/lib/folego/calculo';
+import { CATEGORIAS_INICIAIS } from '@/lib/categorias/catalogo';
+import { leituraFalhou } from '@/lib/dados/store';
 
-const VAZIO = { ajuste: null, contas: [], lancamentos: [], demo: false };
+const VAZIO = { ajuste: null, contas: [], lancamentos: [], demo: false, categorias: CATEGORIAS_INICIAIS };
 
 beforeEach(() => {
   useGrana.setState(VAZIO);
@@ -64,7 +66,8 @@ describe('useGrana', () => {
     useGrana.getState().definirSaldo(12345);
     const gravado = JSON.parse(localStorage.getItem('grana:v1')!);
     expect(gravado.state.ajuste.valor).toBe(12345);
-    expect(gravado.version).toBe(1);
+    expect(gravado.version).toBe(2);
+    expect(gravado.state.categorias).toEqual(CATEGORIAS_INICIAIS);
 
     useGrana.setState(VAZIO);
     localStorage.setItem('grana:v1', JSON.stringify(gravado));
@@ -125,5 +128,104 @@ describe('useGrana', () => {
     expect(contasPendentes(contas, lancamentos, '2026-12-08')).toEqual([]);
     expect(saldoAtual(ajuste!, lancamentos)).toBe(150000);
     expect(lancamentos[0]).toMatchObject({ contaFixaId: contas[0].id, data: '2026-12-05', valor: 90000 });
+  });
+
+  describe('categorias', () => {
+    const lancamentosComLazer = () => {
+      const s = useGrana.getState();
+      s.adicionarLancamento({ tipo: 'gasto', valor: 2800, data: '2026-12-08', descricao: 'Cinema', categoriaId: 'lazer' });
+      s.adicionarLancamento({ tipo: 'gasto', valor: 1890, data: '2026-12-08', descricao: 'Lanche', categoriaId: 'comida' });
+      return useGrana.getState().lancamentos;
+    };
+
+    it('começa com as categorias iniciais', () => {
+      expect(useGrana.getState().categorias).toEqual(CATEGORIAS_INICIAIS);
+    });
+
+    it('adicionarLancamento guarda a categoria do gasto', () => {
+      const [cinema] = lancamentosComLazer();
+      expect(cinema.categoriaId).toBe('lazer');
+    });
+
+    it('adicionarCategoria cria com id novo e devolve o id', () => {
+      const id = useGrana.getState().adicionarCategoria({ nome: 'Pet', icone: 'pata', cor: 'azul' });
+      expect(id).toBeTruthy();
+      expect(useGrana.getState().categorias.at(-1)).toEqual({ id, nome: 'Pet', icone: 'pata', cor: 'azul' });
+    });
+
+    it('editarCategoria troca nome, ícone e cor, mantendo o id', () => {
+      useGrana.getState().editarCategoria('lazer', { nome: 'Rolê', icone: 'musica', cor: 'ambar' });
+      expect(useGrana.getState().categorias.find((c) => c.id === 'lazer')).toEqual({
+        id: 'lazer', nome: 'Rolê', icone: 'musica', cor: 'ambar',
+      });
+    });
+
+    it('removerCategoria não altera nenhum lançamento', () => {
+      const antes = structuredClone(lancamentosComLazer());
+      useGrana.getState().removerCategoria('lazer');
+      expect(useGrana.getState().categorias.some((c) => c.id === 'lazer')).toBe(false);
+      expect(useGrana.getState().lancamentos).toEqual(antes);
+    });
+
+    it('restaurar uma categoria cujo nome foi reusado devolve com um nome livre', () => {
+      const lazer = useGrana.getState().categorias.find((c) => c.id === 'lazer')!;
+      useGrana.getState().removerCategoria('lazer');
+      useGrana.getState().adicionarCategoria({ nome: 'lazer', icone: 'musica', cor: 'azul' });
+      useGrana.getState().restaurarCategoria(lazer, 3);
+      expect(useGrana.getState().categorias.find((c) => c.id === 'lazer')!.nome).toBe('Lazer 2');
+    });
+
+    it('restaurarCategoria devolve a categoria na mesma posição e não duplica', () => {
+      const lazer = CATEGORIAS_INICIAIS.find((c) => c.id === 'lazer')!;
+      useGrana.getState().removerCategoria('lazer');
+      useGrana.getState().restaurarCategoria(lazer, 3);
+      useGrana.getState().restaurarCategoria(lazer, 3);
+      expect(useGrana.getState().categorias).toEqual(CATEGORIAS_INICIAIS);
+    });
+
+    it('Outros não pode ser excluída', () => {
+      useGrana.getState().removerCategoria('outros');
+      expect(useGrana.getState().categorias).toEqual(CATEGORIAS_INICIAIS);
+    });
+
+    it('apagarTudo volta às categorias iniciais', () => {
+      useGrana.getState().adicionarCategoria({ nome: 'Pet', icone: 'pata', cor: 'azul' });
+      useGrana.getState().apagarTudo();
+      expect(useGrana.getState().categorias).toEqual(CATEGORIAS_INICIAIS);
+    });
+
+    it('importarLancamentos cria as categorias novas e liga cada gasto pelo nome', () => {
+      useGrana.getState().importarLancamentos(
+        [
+          { tipo: 'gasto', valor: 5000, data: '2026-12-01', descricao: 'Ração', categoria: 'Pet' },
+          { tipo: 'gasto', valor: 2349, data: '2026-12-02', descricao: 'Farmácia', categoria: 'Saúde' },
+          { tipo: 'gasto', valor: 1000, data: '2026-12-03', descricao: 'Chaveiro' },
+        ],
+        ['Pet'],
+      );
+      const { categorias, lancamentos } = useGrana.getState();
+      const pet = categorias.find((c) => c.nome === 'Pet')!;
+      expect(pet).toMatchObject({ icone: 'etiqueta', cor: 'ardosia' });
+      expect(lancamentos.map((l) => l.categoriaId)).toEqual([pet.id, 'saude', undefined]);
+      expect(lancamentos.every((l) => !('categoria' in l))).toBe(true);
+    });
+
+    it('migra dados da versão 1: cria as categorias e mantém os lançamentos', async () => {
+      const lancamentos = [
+        { id: 'a', tipo: 'gasto', valor: 440, data: '2026-12-01', descricao: 'Ônibus', criadoEm: '2026-12-01T08:00:00-03:00' },
+        { id: 'b', tipo: 'gasto', valor: 1890, data: '2026-12-02', descricao: 'Lanche', criadoEm: '2026-12-02T12:00:00-03:00' },
+        { id: 'c', tipo: 'entrada', valor: 50000, data: '2026-12-03', descricao: 'Freela', criadoEm: '2026-12-03T18:00:00-03:00' },
+      ];
+      const ajuste = { valor: 120000, definidoEm: '2026-11-30T10:00:00-03:00' };
+      useGrana.setState({ ...VAZIO, categorias: [] });
+      localStorage.setItem('grana:v1', JSON.stringify({ state: { ajuste, contas: [], lancamentos, demo: false }, version: 1 }));
+
+      await useGrana.persist.rehydrate();
+
+      expect(leituraFalhou()).toBe(false);
+      expect(useGrana.getState().categorias).toEqual(CATEGORIAS_INICIAIS);
+      expect(useGrana.getState().lancamentos).toEqual(lancamentos);
+      expect(useGrana.getState().ajuste).toEqual(ajuste);
+    });
   });
 });

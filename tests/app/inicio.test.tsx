@@ -7,6 +7,7 @@ import Inicio from '@/app/page';
 import { AvisoDemo } from '@/components/AvisoDemo';
 import { useGrana } from '@/lib/dados/store';
 import { AJUSTE, ALUGUEL, congelarHoje, gastos, semear } from '../helpers/dados';
+import type { Lancamento } from '@/lib/folego/tipos';
 
 beforeEach(congelarHoje);
 afterEach(() => vi.useRealTimers());
@@ -135,8 +136,24 @@ describe('Início em tela larga (coluna da direita)', () => {
     const ultimos = screen.getByRole('region', { name: 'Últimos lançamentos' });
     const itens = within(ultimos).getAllByRole('listitem');
     expect(itens).toHaveLength(5);
-    expect(itens.map((li) => li.querySelector('span')?.textContent)).toEqual(['Compra 3', 'Compra 1', 'Compra 6', 'Compra 4', 'Compra 2']);
+    expect(itens.map((li) => li.querySelector('.font-semibold')?.textContent)).toEqual(['Compra 3', 'Compra 1', 'Compra 6', 'Compra 4', 'Compra 2']);
     expect(within(ultimos).getByRole('link', { name: 'Ver todos os lançamentos' })).toHaveAttribute('href', '/lancamentos');
+  });
+
+  it('cada lançamento recente mostra o ícone e o nome da categoria, como em "Onde mais foi"', () => {
+    semear({
+      ajuste: AJUSTE,
+      lancamentos: [
+        { ...lanc(0, '2026-12-08'), categoriaId: 'transporte' },
+        { ...lanc(1, '2026-12-07'), tipo: 'entrada' },
+      ],
+    });
+    render(<Inicio />);
+    const [gasto, entrada] = within(screen.getByRole('region', { name: 'Últimos lançamentos' })).getAllByRole('listitem');
+    expect(within(gasto).getByText('Transporte')).toBeInTheDocument();
+    expect(gasto.querySelector('[aria-hidden="true"].size-10')).toHaveClass('bg-cat-azul-tint');
+    expect(within(entrada).getByText('Entrada')).toBeInTheDocument();
+    expect(entrada.querySelector('[aria-hidden="true"].size-10')).toHaveClass('bg-folgado-tint');
   });
 
   it('"Últimos lançamentos" fica escondido abaixo de 1024px', () => {
@@ -169,7 +186,7 @@ describe('Início em tela larga (coluna da direita)', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('ordem de leitura mantida: título, número, régua, selo, ação, contas, últimos lançamentos', () => {
+  it('ordem de leitura mantida: título, número, régua, selo, ação, onde mais foi, contas, últimos lançamentos', () => {
     semear({ ajuste: AJUSTE, contas: [ALUGUEL], lancamentos: gastos(30000, 10) });
     const { container } = render(<Inicio />);
     const ordem = [
@@ -178,11 +195,81 @@ describe('Início em tela larga (coluna da direita)', () => {
       screen.getByRole('meter'),
       screen.getByText('Folgado'),
       screen.getByRole('link', { name: 'Registrar gasto' }),
+      screen.getByRole('heading', { name: 'Onde mais foi este mês' }),
       screen.getByRole('heading', { name: 'Ainda vence este mês' }),
       screen.getByRole('heading', { name: 'Últimos lançamentos' }),
     ];
     const todos = [...container.querySelectorAll('*')];
     const pos = ordem.map((el) => todos.indexOf(el));
     expect(pos).toEqual([...pos].sort((a, b) => a - b));
+  });
+
+  describe('Onde mais foi este mês', () => {
+    const ANTES = '2026-11-30T00:00:00-03:00';
+    let n = 0;
+    const g = (categoriaId: string | undefined, valor: number, data = '2026-12-05', extra: Partial<Lancamento> = {}): Lancamento => ({
+      id: `om${n++}`, tipo: 'gasto', valor, data, descricao: `Gasto ${n}`, criadoEm: ANTES, categoriaId, ...extra,
+    });
+    const mes = [
+      g('comida', 6000), g('mercado', 3000), g('transporte', 1000), g('lazer', 500),
+      g('comida', 99999, '2026-11-20'),
+      g('mercado', 90000, '2026-12-05', { contaFixaId: 'aluguel' }),
+    ];
+    const secao = () => screen.getByRole('region', { name: 'Onde mais foi este mês' });
+
+    it('lista as 3 maiores com ícone, nome, valor e parte dos gastos', () => {
+      semear({ ajuste: AJUSTE, lancamentos: mes });
+      render(<Inicio />);
+      const itens = within(secao()).getAllByRole('listitem');
+      expect(itens).toHaveLength(3);
+      expect(itens.map((i) => i.textContent)).toEqual([
+        expect.stringMatching(/Comida.*R\$\s60,00.*57% dos gastos/),
+        expect.stringMatching(/Mercado.*R\$\s30,00.*29% dos gastos/),
+        expect.stringMatching(/Transporte.*R\$\s10,00.*10% dos gastos/),
+      ]);
+      expect(itens[0].querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    it('diz que as contas fixas não entram na conta', () => {
+      render(<Inicio />);
+      expect(within(secao()).getByText('Sem contar as contas fixas.')).toBeInTheDocument();
+    });
+
+    it('cada categoria leva ao histórico filtrado', () => {
+      semear({ ajuste: AJUSTE, lancamentos: mes });
+      render(<Inicio />);
+      expect(within(secao()).getByRole('link', { name: /^Comida/ })).toHaveAttribute('href', '/lancamentos?categoria=comida');
+    });
+
+    it('"Ver todas as categorias" mostra o resto da lista no lugar', async () => {
+      semear({ ajuste: AJUSTE, lancamentos: mes });
+      render(<Inicio />);
+      const botao = within(secao()).getByRole('button', { name: 'Ver todas as categorias' });
+      expect(botao).toHaveAttribute('aria-expanded', 'false');
+      await userEvent.click(botao);
+      expect(within(secao()).getAllByRole('listitem')).toHaveLength(4);
+      expect(within(secao()).getByRole('button', { name: 'Mostrar só as 3 maiores' })).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('com até 3 categorias, não oferece "Ver todas"', () => {
+      semear({ ajuste: AJUSTE, lancamentos: mes.slice(0, 3) });
+      render(<Inicio />);
+      expect(within(secao()).queryByRole('button')).not.toBeInTheDocument();
+    });
+
+    it('sem gastos no mês: explica o que vai aparecer', () => {
+      semear({ ajuste: AJUSTE, lancamentos: [g('comida', 5000, '2026-11-20')] });
+      render(<Inicio />);
+      expect(within(secao()).getByText('Nenhum gasto do dia a dia este mês ainda. Quando você registrar um, aparece aqui onde o dinheiro mais foi.')).toBeInTheDocument();
+      expect(within(secao()).queryByRole('list')).not.toBeInTheDocument();
+    });
+
+    it('não cria outro número em destaque: o número do dia continua o único', async () => {
+      semear({ ajuste: AJUSTE, lancamentos: mes });
+      const { container } = render(<Inicio />);
+      expect(container.querySelectorAll('.numero-heroi')).toHaveLength(1);
+      expect(secao().querySelector('.font-display:not(h2)')).toBeNull();
+      expect(await axe(container)).toHaveNoViolations();
+    });
   });
 });
