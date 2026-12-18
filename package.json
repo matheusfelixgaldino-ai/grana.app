@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "tipos": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "test:repetir": "node scripts/repetir-testes.mjs",
     "test:e2e": "playwright test",
     "prints": "playwright test e2e/prints.spec.ts"
   },
