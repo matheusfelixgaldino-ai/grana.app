@@ -32,18 +32,22 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - id: instalar
+        run: npm ci
       - name: Lint
+        if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
         run: npm run lint
       - name: Tipos
+        if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
         run: npm run tipos
       - name: Testes
+        if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
         run: npm test
       - name: Caixa do caminho no Windows (issue 2)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
         run: node scripts/verificar-caixa-do-caminho.mjs
       - name: Build
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
         run: npm run build
 
   repetir:

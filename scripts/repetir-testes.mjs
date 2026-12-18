@@ -25,10 +25,11 @@ console.log(`Node ${process.version} · ${process.platform} · pasta ${process.c
 for (let i = 1; i <= vezes; i++) {
   const inicio = performance.now();
   const r = spawnSync(comando, { shell: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env: { ...process.env, NO_COLOR: '1' } });
-  const saida = `${r.stdout}${r.stderr}`;
+  const saida = `${r.stdout ?? ''}${r.stderr ?? ''}`;
   const tipo = r.status === 0 ? 'verde' : saida.includes('failed to find the current suite') ? 'sem suíte (issue #2)' : 'outra falha';
   contagem[tipo]++;
   console.log(`${String(i).padStart(3)}/${vezes} ${tipo} ${((performance.now() - inicio) / 1000).toFixed(1)}s`);
+  if (r.error) console.log(r.error.message);
   if (tipo === 'outra falha') console.log(saida.split('\n').slice(-40).join('\n'));
 }
 
