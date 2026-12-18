@@ -34,6 +34,9 @@
 - **Task 6:** no CSV, o nome "Outros" (ou o nome que a pessoa deu a ela) entra sem `categoriaId`, que é a mesma leitura. Um nome com mais de 24 caracteres é cortado no limite. Linhas repetidas não criam categoria. `exportarCSV` e `importarCSV` usam as categorias iniciais quando ninguém passa as do aparelho.
 - **Task 6:** a revisão da importação diz "Cria N categorias novas: …" antes de gravar, para nada ser criado sem a pessoa ver.
 - **Task 1:** `restaurarCategoria(c, posicao)` recebe a posição original, para o Desfazer devolver a categoria ao mesmo lugar da lista. `sugerirCategoria` recebe as categorias e não sugere uma que foi excluída.
+- **Revisão final:** pagamento de conta fixa não tem categoria em lugar nenhum: aparece como "Conta fixa" no histórico, fica fora do filtro e da sugestão e sai com a categoria vazia no CSV (`ehGastoVariavel`).
+- **Revisão final:** o filtro por categoria mostra todos os meses e diz isso no texto, em vez de filtrar também o mês, porque a lista é o histórico da categoria. Se estiver errado, custa um parâmetro a mais na URL.
+- **Revisão final:** se o nome de uma categoria excluída foi reusado, o Desfazer a devolve com um nome livre ("Lazer 2"), em vez de fundir as duas, para não misturar gastos sem a pessoa pedir.
 
 ## Opções apresentadas na parada A
 
