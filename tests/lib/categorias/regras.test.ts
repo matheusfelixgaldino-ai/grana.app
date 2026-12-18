@@ -118,4 +118,26 @@ describe('sugerirCategoria', () => {
     const semTransporte = CATEGORIAS_INICIAIS.filter((c) => c.id !== 'transporte');
     expect(sugerirCategoria('Ônibus', ls, semTransporte)).toBeNull();
   });
+
+  it('histórico importado (mesmo criadoEm): vale o gasto de data mais recente, em qualquer ordem', () => {
+    const uber = [
+      gasto({ descricao: 'Uber', categoriaId: 'lazer', data: '2026-10-05' }),
+      gasto({ descricao: 'Uber', categoriaId: 'transporte', data: '2026-12-05' }),
+    ];
+    expect(sugerirCategoria('Uber', uber, CATEGORIAS_INICIAIS)).toBe('transporte');
+    expect(sugerirCategoria('Uber', [...uber].reverse(), CATEGORIAS_INICIAIS)).toBe('transporte');
+  });
+
+  it('mesmo criadoEm e mesma data: vale o último da lista', () => {
+    const uber = [gasto({ descricao: 'Uber', categoriaId: 'lazer' }), gasto({ descricao: 'Uber', categoriaId: 'transporte' })];
+    expect(sugerirCategoria('Uber', uber, CATEGORIAS_INICIAIS)).toBe('transporte');
+  });
+
+  it('pagamento de conta fixa não apaga a sugestão', () => {
+    const academia = [
+      gasto({ descricao: 'Academia', categoriaId: 'saude', criadoEm: '2026-12-01T10:00:00-03:00' }),
+      gasto({ descricao: 'Academia', contaFixaId: 'academia', criadoEm: '2026-12-05T10:00:00-03:00' }),
+    ];
+    expect(sugerirCategoria('Academia', academia, CATEGORIAS_INICIAIS)).toBe('saude');
+  });
 });

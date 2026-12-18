@@ -222,6 +222,31 @@ describe('Lançamentos', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
     });
 
+    it('tocar na categoria sugerida confirma a escolha, mesmo que a descrição mude depois', async () => {
+      semear({ ajuste: AJUSTE, lancamentos: [onibusAnterior] });
+      render(<Lancamentos />);
+      await userEvent.type(screen.getByLabelText('Descrição'), 'Ônibus');
+      await userEvent.click(within(grupo()).getByRole('radio', { name: 'Transporte, sugerida' }));
+      await userEvent.type(screen.getByLabelText('Descrição'), ' volta');
+      expect(within(grupo()).getByRole('radio', { name: 'Transporte' })).toBeChecked();
+    });
+
+    it('tocar em Outros (já marcada) vale como escolha: a sugestão não troca', async () => {
+      semear({ ajuste: AJUSTE, lancamentos: [onibusAnterior] });
+      render(<Lancamentos />);
+      await userEvent.click(within(grupo()).getByRole('radio', { name: 'Outros' }));
+      await userEvent.type(screen.getByLabelText('Descrição'), 'Ônibus');
+      expect(within(grupo()).getByRole('radio', { name: 'Outros' })).toBeChecked();
+    });
+
+    it('pagamento de conta fixa aparece como "Conta fixa", não como Outros', () => {
+      semear({ ajuste: AJUSTE, lancamentos: [{ ...onibusAnterior, descricao: 'Aluguel', categoriaId: undefined, contaFixaId: 'aluguel' }] });
+      render(<Lancamentos />);
+      const item = within(screen.getByRole('list', { name: 'Histórico' })).getByRole('listitem');
+      expect(within(item).getByText('Conta fixa')).toBeInTheDocument();
+      expect(within(item).queryByText('Outros')).not.toBeInTheDocument();
+    });
+
     it('salvar com a sugestão grava a categoria sugerida', async () => {
       semear({ ajuste: AJUSTE, lancamentos: [onibusAnterior] });
       render(<Lancamentos />);
@@ -282,6 +307,14 @@ describe('Lançamentos', () => {
       semear({ ajuste: AJUSTE, lancamentos: [l('a', 'Lanche', 'comida'), l('b', 'Chaveiro'), l('c', 'Antigo', 'apagada')] });
       render(<Lancamentos />);
       expect(within(historico()).getAllByRole('listitem')).toHaveLength(2);
+    });
+
+    it('Outros não inclui pagamentos de conta fixa (a mesma conta do Início e de Ajustes)', () => {
+      busca = new URLSearchParams('categoria=outros');
+      semear({ ajuste: AJUSTE, lancamentos: [l('b', 'Chaveiro'), { ...l('c', 'Aluguel'), contaFixaId: 'aluguel' }] });
+      render(<Lancamentos />);
+      expect(within(historico()).getAllByRole('listitem')).toHaveLength(1);
+      expect(within(historico()).getByText('Chaveiro')).toBeInTheDocument();
     });
 
     it('categoria que não existe: mostra tudo, sem filtro', () => {

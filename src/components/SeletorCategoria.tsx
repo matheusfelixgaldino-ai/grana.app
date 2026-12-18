@@ -39,6 +39,8 @@ export function SeletorCategoria({ categorias, valor, sugerida, onChange }: Prop
               value={c.id}
               checked={valor === c.id}
               onChange={() => onChange(c.id)}
+              // Tocar na opção já marcada (a sugerida, ou "Outros") não dispara change, mas é uma escolha.
+              onClick={() => onChange(c.id)}
               className="sr-only"
             />
             <IconeCategoria categoria={c} tamanho="sm" />

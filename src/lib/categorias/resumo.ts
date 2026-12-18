@@ -1,7 +1,7 @@
 import { mesDe, type DataISO } from '@/lib/datas';
 import type { Lancamento } from '@/lib/folego/tipos';
 import type { Categoria } from './catalogo';
-import { categoriaDe } from './regras';
+import { categoriaDe, ehGastoVariavel } from './regras';
 
 export interface ItemResumo {
   categoria: Categoria;
@@ -21,7 +21,7 @@ export function ondeMaisGastei(lancamentos: Lancamento[], categorias: Categoria[
   const totais = new Map<string, { categoria: Categoria; total: number }>();
   let soma = 0;
   for (const l of lancamentos) {
-    if (l.tipo !== 'gasto' || l.contaFixaId || l.data > hoje || mesDe(l.data) !== mes) continue;
+    if (!ehGastoVariavel(l) || l.data > hoje || mesDe(l.data) !== mes) continue;
     const categoria = categoriaDe(l, categorias);
     const item = totais.get(categoria.id) ?? { categoria, total: 0 };
     item.total += l.valor;

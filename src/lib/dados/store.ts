@@ -6,7 +6,7 @@ import { hojeLocal, type DataISO } from '@/lib/datas';
 import { gerarDemo } from './demo';
 import type { AjusteSaldo, ContaFixa, Lancamento } from '@/lib/folego/tipos';
 import { CATEGORIAS_INICIAIS, ID_OUTROS, type Categoria } from '@/lib/categorias/catalogo';
-import { normalizarNome } from '@/lib/categorias/regras';
+import { nomeLivre, normalizarNome } from '@/lib/categorias/regras';
 import type { NovoLancamento as LinhaCSV } from '@/lib/csv';
 
 export type NovoLancamentoStore = Omit<Lancamento, 'id' | 'criadoEm'>;
@@ -39,7 +39,7 @@ interface EstadoGrana {
   editarCategoria(id: string, dados: Omit<Categoria, 'id'>): void;
   /** Remove só a categoria: os gastos dela passam a contar como "Outros". "Outros" não sai. */
   removerCategoria(id: string): void;
-  /** Desfaz uma remoção: devolve a categoria na posição em que estava. */
+  /** Desfaz uma remoção: devolve a categoria na posição em que estava (com nome livre, se o dela foi reusado). */
   restaurarCategoria(c: Categoria, posicao: number): void;
   carregarDemo(): void;
   /** Apaga tudo do aparelho e volta à primeira tela. */
@@ -127,7 +127,7 @@ export const useGrana = create<EstadoGrana>()(
         set((s) => {
           if (s.categorias.some((x) => x.id === c.id)) return s;
           const categorias = [...s.categorias];
-          categorias.splice(Math.min(Math.max(posicao, 0), categorias.length), 0, c);
+          categorias.splice(Math.min(Math.max(posicao, 0), categorias.length), 0, { ...c, nome: nomeLivre(c.nome, s.categorias) });
           return { categorias };
         }),
       carregarDemo: () => set({ ...gerarDemo(hojeLocal(), new Date()), demo: true }),

@@ -66,8 +66,9 @@ export function DesfazerProvider({ children }: { children: ReactNode }) {
         id: seq.current,
         mensagem: `${quantidade} itens removidos`,
         desfazer: () => {
-          anterior.desfazer();
+          // Da mais nova para a mais antiga: cada uma volta à lista como estava quando saiu.
           desfazer();
+          anterior.desfazer();
         },
         quantidade,
         focar,
@@ -108,7 +109,7 @@ export function DesfazerProvider({ children }: { children: ReactNode }) {
             onBlur={() => setPausado(false)}
             className="pointer-events-auto flex w-full max-w-[448px] items-center justify-between gap-3 rounded-[14px] bg-texto py-2 pl-4 pr-2 text-fundo shadow-[0_-8px_32px_rgba(42,20,51,0.12)]"
           >
-            <span className="min-w-0 truncate">{oferta.mensagem}</span>
+            <span className="min-w-0 py-1 leading-snug [overflow-wrap:anywhere]">{oferta.mensagem}</span>
             <button
               ref={botao}
               type="button"

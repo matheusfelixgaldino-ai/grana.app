@@ -6,7 +6,7 @@ import { IconeCategoria } from '@/components/IconeCategoria';
 import { useDesfazer } from '@/components/Desfazer';
 import { botaoFantasma, botaoSecundario, cartao, tituloSecao } from '@/components/estilos';
 import { ID_OUTROS } from '@/lib/categorias/catalogo';
-import { categoriaDe } from '@/lib/categorias/regras';
+import { categoriaDe, ehGastoVariavel, nomeDeOutros } from '@/lib/categorias/regras';
 import { useGrana } from '@/lib/dados/store';
 
 const gastos = (n: number) => (n === 0 ? 'Nenhum gasto' : n === 1 ? '1 gasto' : `${n} gastos`);
@@ -21,7 +21,7 @@ export function SecaoCategorias() {
 
   const contagem = new Map<string, number>();
   for (const l of lancamentos) {
-    if (l.tipo !== 'gasto' || l.contaFixaId) continue;
+    if (!ehGastoVariavel(l)) continue;
     const id = categoriaDe(l, categorias).id;
     contagem.set(id, (contagem.get(id) ?? 0) + 1);
   }
@@ -44,8 +44,10 @@ export function SecaoCategorias() {
     const categoria = categorias[posicao];
     const n = contagem.get(id) ?? 0;
     removerCategoria(id);
-    setAberto(null);
-    const outros = categorias.find((c) => c.id === ID_OUTROS)?.nome ?? 'Outros';
+    // O formulário some com o botão focado: o foco vai para o "Editar" vizinho, para a pessoa não perder o lugar.
+    // Pelo teclado, o aviso (DesfazerProvider, efeito do pai) puxa o foco para "Desfazer" logo em seguida.
+    fechar((categorias[posicao + 1] ?? categorias[posicao - 1]).id);
+    const outros = nomeDeOutros(categorias);
     const resto = n === 0 ? '' : n === 1 ? ` 1 gasto agora conta como ${outros}.` : ` ${n} gastos agora contam como ${outros}.`;
     oferecerDesfazer(`${categoria.nome} excluída.${resto}`, () => restaurarCategoria(categoria, posicao));
   }

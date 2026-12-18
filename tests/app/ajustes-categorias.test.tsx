@@ -103,6 +103,32 @@ describe('Ajustes › Categorias', () => {
     expect(useGrana.getState().categorias.findIndex((c) => c.id === 'lazer')).toBe(3);
   });
 
+  it('excluir com ponteiro leva o foco ao "Editar" vizinho, não ao <body>', async () => {
+    render(<Ajustes />);
+    await userEvent.click(within(secao()).getByRole('button', { name: 'Editar Lazer' }));
+    await userEvent.click(within(secao()).getByRole('button', { name: 'Excluir categoria' }));
+    expect(within(secao()).getByRole('button', { name: 'Editar Saúde' })).toHaveFocus();
+  });
+
+  it('excluir pelo teclado leva o foco ao Desfazer', async () => {
+    render(<Ajustes />);
+    await userEvent.click(within(secao()).getByRole('button', { name: 'Editar Lazer' }));
+    within(secao()).getByRole('button', { name: 'Excluir categoria' }).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Desfazer' })).toHaveFocus();
+  });
+
+  it('excluir duas e desfazer devolve as duas na ordem original', async () => {
+    render(<Ajustes />);
+    const ordem = useGrana.getState().categorias.map((c) => c.id);
+    for (const nome of ['Lazer', 'Saúde']) {
+      await userEvent.click(within(secao()).getByRole('button', { name: `Editar ${nome}` }));
+      await userEvent.click(within(secao()).getByRole('button', { name: 'Excluir categoria' }));
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
+    expect(useGrana.getState().categorias.map((c) => c.id)).toEqual(ordem);
+  });
+
   it('excluir uma categoria com 1 gasto usa o singular', async () => {
     render(<Ajustes />);
     await userEvent.click(within(secao()).getByRole('button', { name: 'Editar Comida' }));

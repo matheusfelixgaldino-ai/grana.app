@@ -170,5 +170,26 @@ describe('importarCSV › categoria (v2)', () => {
     const r = importarCSV(exportarCSV(ls, CATEGORIAS_INICIAIS), [], CATEGORIAS_INICIAIS);
     expect(r.validas.map((v) => v.categoria)).toEqual(['Transporte', 'Comida']);
   });
+
+  it('"Outros" no arquivo é a categoria fixa, mesmo renomeada no aparelho', () => {
+    const renomeada = CATEGORIAS_INICIAIS.map((c) => (c.id === 'outros' ? { ...c, nome: 'Diversos' } : c));
+    const r = importarCSV(`${CAB}2026-12-08;gasto;Chaveiro;5,00;Outros\n2026-12-08;gasto;Cola;2,00;diversos\n`, [], renomeada);
+    expect(r.categoriasNovas).toEqual([]);
+    expect(r.validas.map((v) => v.categoria)).toEqual([undefined, undefined]);
+  });
+
+  it('uma categoria comum que a pessoa chamou de "Outros" tem prioridade', () => {
+    const categorias = [
+      ...CATEGORIAS_INICIAIS.map((c) => (c.id === 'outros' ? { ...c, nome: 'Diversos' } : c)),
+      { id: 'minha', nome: 'Outros', icone: 'etiqueta' as const, cor: 'azul' as const },
+    ];
+    const r = importarCSV(`${CAB}2026-12-08;gasto;Chaveiro;5,00;outros\n`, [], categorias);
+    expect(r.validas[0].categoria).toBe('Outros');
+  });
+
+  it('pagamento de conta fixa sai com a categoria vazia', () => {
+    const aluguel = { ...lanc('2026-12-05', 'gasto', 80000, 'Aluguel'), contaFixaId: 'aluguel' };
+    expect(exportarCSV([aluguel], CATEGORIAS_INICIAIS)).toContain('2026-12-05;gasto;Aluguel;800,00;\r\n');
+  });
 });
 

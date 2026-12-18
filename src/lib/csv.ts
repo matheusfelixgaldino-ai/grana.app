@@ -2,7 +2,7 @@ import Papa from 'papaparse';
 import type { Lancamento } from '@/lib/folego/tipos';
 import { parseValorBRL } from '@/lib/dinheiro';
 import { CATEGORIAS_INICIAIS, ID_OUTROS, LIMITE_NOME, type Categoria } from '@/lib/categorias/catalogo';
-import { categoriaDe, normalizarNome } from '@/lib/categorias/regras';
+import { categoriaDe, ehGastoVariavel, normalizarNome } from '@/lib/categorias/regras';
 
 /**
  * Linha válida do CSV: o que vira lançamento ao importar (sem vínculo com conta fixa).
@@ -33,14 +33,14 @@ function valorCSV(centavos: number): string {
   return `${Math.floor(centavos / 100)},${String(centavos % 100).padStart(2, '0')}`;
 }
 
-/** Formato v2: BOM UTF-8, `;`, AAAA-MM-DD, valor 1234,56, categoria pelo nome (vazia em entradas), CRLF. */
+/** Formato v2: BOM UTF-8, `;`, AAAA-MM-DD, valor 1234,56, categoria pelo nome (vazia em entradas e contas fixas), CRLF. */
 export function exportarCSV(lancamentos: Lancamento[], categorias: Categoria[] = CATEGORIAS_INICIAIS): string {
   const linhas = lancamentos.map((l) => [
     l.data,
     l.tipo,
     l.descricao,
     valorCSV(l.valor),
-    l.tipo === 'gasto' ? categoriaDe(l, categorias).nome : '',
+    ehGastoVariavel(l) ? categoriaDe(l, categorias).nome : '',
   ]);
   const corpo = linhas.length
     ? Papa.unparse(linhas, { delimiter: ';', newline: '\r\n', quotes: false }) + '\r\n'
@@ -105,6 +105,8 @@ export function importarCSV(
     if (!k) return undefined;
     const existente = conhecidas.get(k);
     if (existente) return existente.id === ID_OUTROS ? undefined : existente.nome;
+    // "Outros" é a categoria fixa mesmo que a pessoa a tenha renomeado neste aparelho.
+    if (k === ID_OUTROS) return undefined;
     if (novas.has(k)) return novas.get(k);
     if (novas.size >= LIMITE_CATEGORIAS_NOVAS) {
       foraDoLimite.add(k);

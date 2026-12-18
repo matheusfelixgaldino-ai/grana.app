@@ -8,6 +8,30 @@ export function normalizarNome(nome: string): string {
   return nome.trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
+/**
+ * Gasto que tem categoria: o do dia a dia. Pagamento de conta fixa não tem (fora do escopo da Fase 3) e
+ * fica fora do resumo, das contagens, do filtro e da sugestão; todos usam esta mesma regra.
+ */
+export function ehGastoVariavel(l: Lancamento): boolean {
+  return l.tipo === 'gasto' && !l.contaFixaId;
+}
+
+/** Nome atual da categoria fixa ("Outros", se a pessoa não renomeou). */
+export function nomeDeOutros(categorias: Categoria[]): string {
+  return (categorias.find((c) => c.id === ID_OUTROS) ?? OUTROS_PADRAO).nome;
+}
+
+/** O próprio nome ou, se outra categoria já o usa, o primeiro livre: "Lazer 2", "Lazer 3"… */
+export function nomeLivre(nome: string, categorias: Categoria[]): string {
+  const usados = new Set(categorias.map((c) => normalizarNome(c.nome)));
+  let livre = nome;
+  for (let n = 2; usados.has(normalizarNome(livre)); n++) {
+    const sufixo = ` ${n}`;
+    livre = nome.slice(0, LIMITE_NOME - sufixo.length).trimEnd() + sufixo;
+  }
+  return livre;
+}
+
 /** Categoria em que um gasto conta. Sem categoria, ou com uma que foi excluída, conta como Outros. */
 export function categoriaDe(l: Lancamento, categorias: Categoria[]): Categoria {
   const outros = categorias.find((c) => c.id === ID_OUTROS) ?? OUTROS_PADRAO;
@@ -27,14 +51,20 @@ export function validarNome(nome: string, categorias: Categoria[], ignorarId?: s
   return null;
 }
 
+/** `a` foi registrado depois de `b`, ou junto (importação: mesmo criadoEm) com data igual ou mais recente. */
+function maisNovo(a: Lancamento, b: Lancamento): boolean {
+  const diferenca = Date.parse(a.criadoEm) - Date.parse(b.criadoEm);
+  return diferenca !== 0 ? diferenca > 0 : a.data >= b.data;
+}
+
 /** Categoria do último gasto com a mesma descrição, se ela ainda existir. */
 export function sugerirCategoria(descricao: string, lancamentos: Lancamento[], categorias: Categoria[]): string | null {
   const alvo = normalizarNome(descricao);
   if (!alvo) return null;
   let ultimo: Lancamento | null = null;
   for (const l of lancamentos) {
-    if (l.tipo !== 'gasto' || normalizarNome(l.descricao) !== alvo) continue;
-    if (!ultimo || Date.parse(l.criadoEm) > Date.parse(ultimo.criadoEm)) ultimo = l;
+    if (!ehGastoVariavel(l) || normalizarNome(l.descricao) !== alvo) continue;
+    if (!ultimo || maisNovo(l, ultimo)) ultimo = l;
   }
   const id = ultimo?.categoriaId;
   return id && categorias.some((c) => c.id === id) ? id : null;

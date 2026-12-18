@@ -10,7 +10,7 @@ import { IconeCategoria } from '@/components/IconeCategoria';
 import { ResumoLancamento } from '@/components/ResumoLancamento';
 import { SeletorCategoria } from '@/components/SeletorCategoria';
 import { ID_OUTROS } from '@/lib/categorias/catalogo';
-import { categoriaDe, sugerirCategoria } from '@/lib/categorias/regras';
+import { categoriaDe, ehGastoVariavel, sugerirCategoria } from '@/lib/categorias/regras';
 import { botaoFantasma, botaoPrimario, cartao, colunaTela, gradeTela, tituloSecao, tituloTela, paddingInferiorMain } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { useHidratado } from '@/lib/dados/useHidratado';
@@ -45,7 +45,7 @@ function Conteudo() {
   const idFiltro = useSearchParams()?.get('categoria');
   const filtro = categorias.find((c) => c.id === idFiltro) ?? null;
   const visiveis = filtro
-    ? lancamentos.filter((l) => l.tipo === 'gasto' && categoriaDe(l, categorias).id === filtro.id)
+    ? lancamentos.filter((l) => ehGastoVariavel(l) && categoriaDe(l, categorias).id === filtro.id)
     : lancamentos;
   const [tipo, setTipo] = useState<Lancamento['tipo']>('gasto');
   const [valor, setValor] = useState('');

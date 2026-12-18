@@ -145,6 +145,26 @@ test.describe('toast de desfazer', () => {
   });
 });
 
+test.describe('aviso de exclusão de categoria aparece inteiro', () => {
+  for (const largura of ['celular', 'notebook', 'desktop'] as const)
+    test(largura, async ({ page }) => {
+      await semear(page, demoComCategoriaLonga());
+      await abrir(page, '/ajustes', { largura });
+      await page.getByRole('button', { name: `Editar ${CATEGORIA_LONGA}` }).click();
+      await page.getByRole('button', { name: 'Excluir categoria' }).click();
+      const aviso = page.getByRole('status', { name: 'Aviso' });
+      const texto = aviso.getByText(/excluída/);
+      await expect(texto).toBeVisible();
+      const corte = await texto.evaluate((e) => [e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight]);
+      expect(Math.max(...corte)).toBeLessThanOrEqual(0);
+      if (largura === 'celular') {
+        const t = await caixaDe(aviso.locator('> div'));
+        const nav = await caixaDe(page.getByRole('navigation', { name: 'Principal' }));
+        expect(t.y + t.height).toBeLessThanOrEqual(nav.y);
+      }
+    });
+});
+
 test.describe('telas de coluna única no desktop', () => {
   test('primeiro saldo: até 560px, centrado na área de conteúdo', async ({ page }) => {
     await abrir(page, '/', { largura: 'desktop' });

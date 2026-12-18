@@ -167,6 +167,14 @@ describe('useGrana', () => {
       expect(useGrana.getState().lancamentos).toEqual(antes);
     });
 
+    it('restaurar uma categoria cujo nome foi reusado devolve com um nome livre', () => {
+      const lazer = useGrana.getState().categorias.find((c) => c.id === 'lazer')!;
+      useGrana.getState().removerCategoria('lazer');
+      useGrana.getState().adicionarCategoria({ nome: 'lazer', icone: 'musica', cor: 'azul' });
+      useGrana.getState().restaurarCategoria(lazer, 3);
+      expect(useGrana.getState().categorias.find((c) => c.id === 'lazer')!.nome).toBe('Lazer 2');
+    });
+
     it('restaurarCategoria devolve a categoria na mesma posição e não duplica', () => {
       const lazer = CATEGORIAS_INICIAIS.find((c) => c.id === 'lazer')!;
       useGrana.getState().removerCategoria('lazer');
