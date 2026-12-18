@@ -39,9 +39,9 @@ jobs:
         run: npm run tipos
       - name: Testes
         run: npm test
-      - name: Letra do drive (issue 2)
+      - name: Caixa do caminho no Windows (issue 2)
         if: ${{ !cancelled() }}
-        run: node scripts/verificar-letra-do-drive.mjs
+        run: node scripts/verificar-caixa-do-caminho.mjs
       - name: Build
         if: ${{ !cancelled() }}
         run: npm run build
