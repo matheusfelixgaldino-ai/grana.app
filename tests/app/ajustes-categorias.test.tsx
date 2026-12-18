@@ -94,7 +94,7 @@ describe('Ajustes › Categorias', () => {
     await userEvent.click(within(secao()).getByRole('button', { name: 'Editar Lazer' }));
     await userEvent.click(within(secao()).getByRole('button', { name: 'Excluir categoria' }));
 
-    expect(screen.getByText('Lazer excluída. 2 gastos agora contam como Outros.')).toBeInTheDocument();
+    expect(screen.getByText('Lazer excluída. 2 gastos foram para Outros.')).toBeInTheDocument();
     expect(within(linha('Outros')).getByText('3 gastos')).toBeInTheDocument();
     expect(useGrana.getState().lancamentos).toEqual(antes);
 
@@ -133,7 +133,19 @@ describe('Ajustes › Categorias', () => {
     render(<Ajustes />);
     await userEvent.click(within(secao()).getByRole('button', { name: 'Editar Comida' }));
     await userEvent.click(within(secao()).getByRole('button', { name: 'Excluir categoria' }));
-    expect(screen.getByText('Comida excluída. 1 gasto agora conta como Outros.')).toBeInTheDocument();
+    expect(screen.getByText('Comida excluída. 1 gasto foi para Outros.')).toBeInTheDocument();
+  });
+
+  it('com Outros renomeada, os textos usam o nome atual', () => {
+    semear({ categorias: useGrana.getState().categorias.map((c) => (c.id === 'outros' ? { ...c, nome: 'Diversos' } : c)) });
+    render(<Ajustes />);
+    expect(within(secao()).getByText('Com elas, o Início mostra onde o dinheiro mais foi. Gasto sem categoria conta como Diversos.')).toBeInTheDocument();
+  });
+
+  it('"Excluir categoria" não usa coral (The Quiet Brand Rule)', async () => {
+    render(<Ajustes />);
+    await userEvent.click(within(secao()).getByRole('button', { name: 'Editar Lazer' }));
+    expect(within(secao()).getByRole('button', { name: 'Excluir categoria' }).className).not.toContain('apertado');
   });
 
   it('Outros pode ser editada, mas não excluída', async () => {

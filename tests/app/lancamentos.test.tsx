@@ -43,7 +43,7 @@ describe('Lançamentos', () => {
     expect(screen.getByRole('radio', { name: 'Gasto' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Entrada' })).not.toBeChecked();
     expect(screen.getByLabelText('Data')).toHaveValue('2026-12-08');
-    expect(screen.getByText('Nenhum lançamento ainda.')).toBeInTheDocument();
+    expect(screen.getByText('Nenhum lançamento ainda. Registre o primeiro gasto no formulário e ele aparece aqui.')).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -239,6 +239,13 @@ describe('Lançamentos', () => {
       expect(within(grupo()).getByRole('radio', { name: 'Outros' })).toBeChecked();
     });
 
+    it('remover um lançamento de descrição longa encurta a descrição, não o "removido"', async () => {
+      semear({ ajuste: AJUSTE, lancamentos: [{ ...onibusAnterior, descricao: 'Supermercado'.repeat(7).slice(0, 80) }] });
+      render(<Lancamentos />);
+      await userEvent.click(screen.getByRole('button', { name: /^Remover / }));
+      expect(screen.getByText('"SupermercadoSupermercadoSupermercadoSup…" removido')).toBeInTheDocument();
+    });
+
     it('pagamento de conta fixa aparece como "Conta fixa", não como Outros', () => {
       semear({ ajuste: AJUSTE, lancamentos: [{ ...onibusAnterior, descricao: 'Aluguel', categoriaId: undefined, contaFixaId: 'aluguel' }] });
       render(<Lancamentos />);
@@ -298,7 +305,7 @@ describe('Lançamentos', () => {
       render(<Lancamentos />);
       expect(within(historico()).getAllByRole('listitem')).toHaveLength(1);
       expect(within(historico()).getByText('Lanche')).toBeInTheDocument();
-      expect(screen.getByText('Mostrando só Comida')).toBeInTheDocument();
+      expect(screen.getByText('Gastos em Comida, de todos os meses')).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Ver todos os lançamentos' })).toHaveAttribute('href', '/lancamentos');
     });
 
@@ -317,19 +324,36 @@ describe('Lançamentos', () => {
       expect(within(historico()).getByText('Chaveiro')).toBeInTheDocument();
     });
 
+    it('salvar um gasto de outra categoria avisa onde ele foi parar', async () => {
+      busca = new URLSearchParams('categoria=comida');
+      render(<Lancamentos />);
+      await userEvent.type(screen.getByLabelText('Valor'), '5');
+      await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+      expect(screen.getByText('Salvo em Outros. O histórico está mostrando só Comida.')).toBeInTheDocument();
+    });
+
+    it('salvar uma entrada com o filtro ativo também avisa', async () => {
+      busca = new URLSearchParams('categoria=comida');
+      render(<Lancamentos />);
+      await userEvent.click(screen.getByRole('radio', { name: 'Entrada' }));
+      await userEvent.type(screen.getByLabelText('Valor'), '5');
+      await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+      expect(screen.getByText('Entrada salva. O histórico está mostrando só Comida.')).toBeInTheDocument();
+    });
+
     it('categoria que não existe: mostra tudo, sem filtro', () => {
       busca = new URLSearchParams('categoria=nada');
       semear({ ajuste: AJUSTE, lancamentos: [l('a', 'Lanche', 'comida'), l('b', 'Ônibus', 'transporte')] });
       render(<Lancamentos />);
       expect(within(historico()).getAllByRole('listitem')).toHaveLength(2);
-      expect(screen.queryByText(/Mostrando só/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/de todos os meses/)).not.toBeInTheDocument();
     });
 
     it('categoria sem gastos: explica e oferece ver todos', () => {
       busca = new URLSearchParams('categoria=saude');
       semear({ ajuste: AJUSTE, lancamentos: [l('a', 'Lanche', 'comida')] });
       render(<Lancamentos />);
-      expect(screen.getByText('Nenhum gasto em Saúde ainda.')).toBeInTheDocument();
+      expect(screen.getByText('Nenhum gasto em Saúde ainda. Quando você registrar um, ele aparece aqui.')).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Ver todos os lançamentos' })).toBeInTheDocument();
     });
   });

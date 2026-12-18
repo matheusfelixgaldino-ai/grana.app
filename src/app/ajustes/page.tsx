@@ -7,6 +7,7 @@ import { SecaoCategorias } from '@/components/SecaoCategorias';
 import { useDesfazer } from '@/components/Desfazer';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { botaoPrimario, botaoSecundario, cartao, colunaTela, gradeTela, tituloSecao, tituloTela, paddingInferiorMain } from '@/components/estilos';
+import { encurtar } from '@/lib/texto';
 import { useGrana } from '@/lib/dados/store';
 import { useHidratado } from '@/lib/dados/useHidratado';
 import { mesDe } from '@/lib/datas';
@@ -126,7 +127,7 @@ function SecaoContas() {
                   aria-label={`Remover ${c.descricao}`}
                   onClick={() => {
                     removerConta(c.id);
-                    oferecerDesfazer(`"${c.descricao}" removida`, () => restaurarConta(c));
+                    oferecerDesfazer(`"${encurtar(c.descricao)}" removida`, () => restaurarConta(c));
                   }}
                   className="-mr-2 min-h-12 rounded-[10px] px-2 text-[0.8125rem] font-semibold text-texto-suave hover:text-texto"
                 >

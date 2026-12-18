@@ -20,12 +20,15 @@ export function OndeMaisGastei({ itens, limite = 3 }: { itens: ItemResumo[]; lim
 
   return (
     <section aria-labelledby="onde-mais-foi" className="flex flex-col gap-3">
-      <h2 id="onde-mais-foi" className={tituloSecao}>
-        Onde mais foi este mês
-      </h2>
+      <div className="flex flex-col gap-1">
+        <h2 id="onde-mais-foi" className={tituloSecao}>
+          Onde mais foi este mês
+        </h2>
+        {itens.length > 0 && <p className="text-[0.8125rem] text-texto-suave">Sem contar as contas fixas.</p>}
+      </div>
       {itens.length === 0 ? (
         <p className="max-w-[60ch] text-texto-suave">
-          Ainda não tem gasto este mês. Quando tiver, aparece aqui onde o dinheiro mais foi.
+          Nenhum gasto do dia a dia este mês ainda. Quando você registrar um, aparece aqui onde o dinheiro mais foi.
         </p>
       ) : (
         <>

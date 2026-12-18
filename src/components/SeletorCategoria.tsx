@@ -24,9 +24,20 @@ export function SeletorCategoria({ categorias, valor, sugerida, onChange }: Prop
 
   return (
     <div role="radiogroup" aria-labelledby={idRotulo} className="flex flex-col gap-2">
-      <span id={idRotulo} className="text-[0.8125rem] font-semibold leading-[1.3]">
-        Categoria
-      </span>
+      {/* A sugestão mora na linha do rótulo, que já existe: aparece e some sem mover o formulário nem reservar vão. */}
+      <div className="flex flex-wrap justify-between gap-x-3 text-[0.8125rem] leading-[1.3]">
+        <span id={idRotulo} className="font-semibold">
+          Categoria
+        </span>
+        <p aria-live="polite" className="text-texto-suave">
+          {nomeSugerida && (
+            <>
+              <span aria-hidden="true">Sugerida: {nomeSugerida}</span>
+              <span className="sr-only">Categoria sugerida: {nomeSugerida}</span>
+            </>
+          )}
+        </p>
+      </div>
       <div className="flex flex-wrap gap-2">
         {categorias.map((c) => (
           <label
@@ -51,9 +62,6 @@ export function SeletorCategoria({ categorias, valor, sugerida, onChange }: Prop
           </label>
         ))}
       </div>
-      <p aria-live="polite" className="min-h-[1.125rem] text-[0.8125rem] leading-[1.3] text-texto-suave">
-        {nomeSugerida && `Categoria sugerida: ${nomeSugerida}`}
-      </p>
     </div>
   );
 }

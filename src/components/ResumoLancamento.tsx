@@ -29,10 +29,18 @@ export function ResumoLancamento({ lancamento: l, categorias }: { lancamento: La
       )}
       <div className="flex min-w-0 flex-col">
         <span className="font-semibold [overflow-wrap:anywhere]">{l.descricao}</span>
-        <span className="text-[0.8125rem] text-texto-suave [overflow-wrap:anywhere]">
-          <span>{categoria ? categoria.nome : entrada ? 'Entrada' : 'Conta fixa'}</span>
-          <span aria-hidden="true"> · </span>
-          <span>{formatarDataCurta(l.data)}</span>
+        {/* Dois blocos: se não cabem juntos, a data desce inteira. O "·" abre o bloco da data e, no começo
+            de uma linha, cai na margem negativa, fora da área visível: nunca fica solto. */}
+        <span data-meta className="block overflow-hidden text-[0.8125rem] text-texto-suave">
+          <span className="-ml-3 flex flex-wrap">
+            <span className="pl-3 [overflow-wrap:anywhere]">{categoria ? categoria.nome : entrada ? 'Entrada' : 'Conta fixa'}</span>
+            <span className="flex whitespace-nowrap">
+              <span aria-hidden="true" className="w-3 text-center">
+                ·
+              </span>
+              <span>{formatarDataCurta(l.data)}</span>
+            </span>
+          </span>
         </span>
       </div>
     </div>

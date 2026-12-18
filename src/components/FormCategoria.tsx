@@ -107,7 +107,7 @@ export function FormCategoria({ categoria, categorias, podeExcluir, onSalvar, on
             Cancelar
           </button>
           {podeExcluir && onExcluir && (
-            <button type="button" onClick={onExcluir} className={`${botaoFantasma} -mr-2 text-apertado-ink`}>
+            <button type="button" onClick={onExcluir} className={"-mr-2 min-h-12 rounded-[10px] px-2 font-semibold text-texto-suave underline-offset-4 hover:text-texto hover:underline"}>
               Excluir categoria
             </button>
           )}

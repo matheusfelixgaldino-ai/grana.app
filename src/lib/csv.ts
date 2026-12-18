@@ -26,7 +26,7 @@ export const LIMITE_CATEGORIAS_NOVAS = 20;
 const COLUNAS = ['data', 'tipo', 'descricao', 'valor'] as const;
 const COLUNA_CATEGORIA = 'categoria';
 const BOM = '﻿';
-const ERRO_CABECALHO = 'Cabeçalho esperado: data;tipo;descricao;valor (e, se quiser, categoria)';
+const ERRO_CABECALHO = 'Cabeçalho esperado: data;tipo;descricao;valor (a coluna categoria é opcional)';
 
 /** Centavos → "1234,56" (sem separador de milhar). */
 function valorCSV(centavos: number): string {

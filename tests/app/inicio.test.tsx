@@ -230,6 +230,11 @@ describe('Início em tela larga (coluna da direita)', () => {
       expect(itens[0].querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     });
 
+    it('diz que as contas fixas não entram na conta', () => {
+      render(<Inicio />);
+      expect(within(secao()).getByText('Sem contar as contas fixas.')).toBeInTheDocument();
+    });
+
     it('cada categoria leva ao histórico filtrado', () => {
       semear({ ajuste: AJUSTE, lancamentos: mes });
       render(<Inicio />);
@@ -255,7 +260,7 @@ describe('Início em tela larga (coluna da direita)', () => {
     it('sem gastos no mês: explica o que vai aparecer', () => {
       semear({ ajuste: AJUSTE, lancamentos: [g('comida', 5000, '2026-11-20')] });
       render(<Inicio />);
-      expect(within(secao()).getByText('Ainda não tem gasto este mês. Quando tiver, aparece aqui onde o dinheiro mais foi.')).toBeInTheDocument();
+      expect(within(secao()).getByText('Nenhum gasto do dia a dia este mês ainda. Quando você registrar um, aparece aqui onde o dinheiro mais foi.')).toBeInTheDocument();
       expect(within(secao()).queryByRole('list')).not.toBeInTheDocument();
     });
 

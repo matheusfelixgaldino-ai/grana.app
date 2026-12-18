@@ -314,3 +314,97 @@ test.describe('Ajustes › Categorias', () => {
       }
     });
 });
+
+test.describe('linha de lançamento: "Categoria · data"', () => {
+  for (const [rota, lista] of [['/lancamentos', 'Histórico'], ['/', 'Últimos lançamentos']] as const)
+    test(`1024 em ${rota}: a data não quebra no meio e não sobra "·" solto`, async ({ page }) => {
+      await semear(page, demoComCategoriaLonga());
+      await abrir(page, rota, { largura: 'notebook' });
+      await expect(page.getByRole('heading', { name: lista })).toBeVisible();
+      const soltos = await page.getByText('·', { exact: true }).evaluateAll((pontos) =>
+        pontos.flatMap((ponto) => {
+          const data = ponto.nextElementSibling!.getBoundingClientRect();
+          const categoria = ponto.parentElement!.previousElementSibling!.getBoundingClientRect();
+          const caixa = ponto.closest('[data-meta]')!.getBoundingClientRect();
+          const p = ponto.getBoundingClientRect();
+          const mesmaLinha = data.top < categoria.bottom - 4;
+          // Na mesma linha o ponto aparece; se a data desceu, ele fica fora da área visível. A data tem uma linha só.
+          const certo = data.height < 24 && (mesmaLinha ? p.left >= caixa.left : p.right <= caixa.left + 0.5);
+          return certo ? [] : [ponto.parentElement!.parentElement!.textContent];
+        }),
+      );
+      expect(await page.getByText('·', { exact: true }).count()).toBeGreaterThan(0);
+      expect(soltos).toEqual([]);
+    });
+});
+
+for (const largura of ['celular', 'notebook'] as const)
+  test(`${largura}: a sugestão aparece sem mover o formulário nem deixar vão`, async ({ page }) => {
+    await semear(page, estadoDemo());
+    await abrir(page, '/lancamentos', { largura });
+    const grupo = page.getByRole('radiogroup', { name: 'Categoria' });
+    const rotuloData = page.getByText('Data', { exact: true });
+    const antes = await caixaDe(rotuloData);
+    const ultima = await caixaDe(grupo.locator('label').last());
+    expect(antes.y - (ultima.y + ultima.height)).toBeLessThanOrEqual(24);
+    await page.getByLabel('Descrição').fill('Ônibus');
+    await expect(page.getByText('Sugerida: Transporte', { exact: true })).toBeVisible();
+    expect((await caixaDe(rotuloData)).y).toBe(antes.y);
+  });
+
+test.describe('foco do teclado visível', () => {
+  for (const largura of ['celular', 'notebook', 'desktop'] as const)
+    test(`${largura}: o anel da navegação cabe na janela`, async ({ page }) => {
+      await semear(page, estadoDemo());
+      await abrir(page, '/', { largura });
+      await page.keyboard.press('Tab');
+      for (const nome of ['Início', 'Lançamentos', 'Ajustes']) {
+        await page.keyboard.press('Tab');
+        const link = page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: nome });
+        await expect(link).toBeFocused();
+        const fora = await link.evaluate((e) => {
+          const s = getComputedStyle(e);
+          const anel = parseFloat(s.outlineWidth) + parseFloat(s.outlineOffset);
+          const b = e.getBoundingClientRect();
+          return Math.max(anel - b.left, b.bottom + anel - innerHeight, b.right + anel - innerWidth, anel - b.top);
+        });
+        expect(fora).toBeLessThanOrEqual(0);
+      }
+    });
+
+  for (const rota of ['/', '/ajustes'])
+    test(`celular em ${rota}: o foco não fica atrás da barra inferior`, async ({ page }) => {
+      await semear(page, estadoDemo());
+      await abrir(page, rota, { largura: 'celular' });
+      const cobertos: string[] = [];
+      for (let i = 0; i < 24; i++) {
+        await page.keyboard.press('Tab');
+        const coberto = await page.evaluate(() => {
+          const e = document.activeElement!;
+          if (!e.closest('main')) return null;
+          const barra = document.querySelector('nav')!.getBoundingClientRect();
+          return e.getBoundingClientRect().bottom > barra.top ? (e.getAttribute('aria-label') ?? e.textContent) : null;
+        });
+        if (coberto) cobertos.push(coberto);
+      }
+      expect(cobertos).toEqual([]);
+    });
+});
+
+test('cada tela tem o próprio título de página', async ({ page }) => {
+  await semear(page, estadoDemo());
+  for (const [rota, titulo] of [['/', 'grana.app'], ['/lancamentos', 'Lançamentos | grana.app'], ['/ajustes', 'Ajustes | grana.app']]) {
+    await abrir(page, rota, { largura: 'celular' });
+    await expect(page).toHaveTitle(titulo);
+  }
+});
+
+test('notebook: filtro com nome de 24 caracteres cabe, com o link alinhado ao título', async ({ page }) => {
+  await semear(page, demoComCategoriaLonga());
+  await abrir(page, '/lancamentos?categoria=longa', { largura: 'notebook' });
+  await semScrollHorizontal(page);
+  const titulo = await caixaDe(page.getByRole('heading', { name: 'Histórico' }));
+  const link = page.getByRole('link', { name: 'Ver todos os lançamentos' });
+  const texto = (await caixaDe(link)).x + (await link.evaluate((e) => parseFloat(getComputedStyle(e).paddingLeft)));
+  expect(Math.abs(texto - titulo.x)).toBeLessThanOrEqual(1);
+});

@@ -4,6 +4,7 @@ import { useId, useState, type ChangeEvent } from 'react';
 import { CircleAlert, Download, Upload } from 'lucide-react';
 import { botaoSecundario, cartao, tituloSecao } from '@/components/estilos';
 import { decodificarCSV, exportarCSV, importarCSV, LIMITE_CATEGORIAS_NOVAS, type ResultadoImportacao } from '@/lib/csv';
+import { nomeDeOutros } from '@/lib/categorias/regras';
 import { useGrana } from '@/lib/dados/store';
 import { hojeLocal } from '@/lib/datas';
 
@@ -61,7 +62,7 @@ export function SecaoCSV() {
       </h2>
       <p className="text-texto-suave">
         Seus dados ficam só neste aparelho. Exporte para guardar uma cópia ou abrir numa planilha; importe um CSV com as
-        colunas data, tipo, descricao e valor, e, se quiser, categoria.
+        colunas data, tipo, descricao e valor. A coluna categoria é opcional.
       </p>
       <div className={`${cartao} flex flex-col gap-4`}>
         <button type="button" onClick={exportar} className={`${botaoSecundario} gap-2`}>
@@ -89,7 +90,7 @@ export function SecaoCSV() {
           {estado.fase === 'importado' && (
             <p className="font-semibold text-folgado-ink">{plural(estado.quantos, 'lançamento importado', 'lançamentos importados')}</p>
           )}
-          {estado.fase === 'revisando' && <Resumo r={estado.resultado} />}
+          {estado.fase === 'revisando' && <Resumo r={estado.resultado} outros={nomeDeOutros(categorias)} />}
         </div>
 
         {estado.fase === 'revisando' && estado.resultado.validas.length > 0 && (
@@ -111,7 +112,7 @@ export function SecaoCSV() {
   );
 }
 
-function Resumo({ r }: { r: ResultadoImportacao }) {
+function Resumo({ r, outros }: { r: ResultadoImportacao; outros: string }) {
   return (
     <div className="flex flex-col gap-3">
       <p className="font-semibold">
@@ -125,7 +126,8 @@ function Resumo({ r }: { r: ResultadoImportacao }) {
       )}
       {r.categoriasForaDoLimite > 0 && (
         <p className="text-texto-suave">
-          {plural(r.categoriasForaDoLimite, 'categoria nova', 'categorias novas')} além do limite de {LIMITE_CATEGORIAS_NOVAS} entram em Outros.
+          {plural(r.categoriasForaDoLimite, 'categoria passou', 'categorias passaram')} do limite de {LIMITE_CATEGORIAS_NOVAS}. Os gastos{' '}
+          {r.categoriasForaDoLimite === 1 ? 'dela' : 'delas'} vão para {outros}.
         </p>
       )}
       {r.erros.length > 0 && (

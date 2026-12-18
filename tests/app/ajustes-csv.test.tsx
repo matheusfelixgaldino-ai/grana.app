@@ -59,7 +59,15 @@ describe('Ajustes › Seus dados (CSV)', () => {
     const linhas = Array.from({ length: 22 }, (_, i) => `2026-12-07;gasto;Item ${i};1,00;Nova ${i}`).join('\n');
     await userEvent.upload(screen.getByLabelText('Importar CSV'), arquivo(`data;tipo;descricao;valor;categoria\n${linhas}\n`));
     expect(await screen.findByText(/Cria 20 categorias novas/)).toBeInTheDocument();
-    expect(screen.getByText('2 categorias novas além do limite de 20 entram em Outros.')).toBeInTheDocument();
+    expect(screen.getByText('2 categorias passaram do limite de 20. Os gastos delas vão para Outros.')).toBeInTheDocument();
+  });
+
+  it('importar v2: uma só categoria além do limite usa o singular e o nome atual de Outros', async () => {
+    semear({ ajuste: AJUSTE, categorias: useGrana.getState().categorias.map((c) => (c.id === 'outros' ? { ...c, nome: 'Diversos' } : c)) });
+    render(<Ajustes />);
+    const linhas = Array.from({ length: 21 }, (_, i) => `2026-12-07;gasto;Item ${i};1,00;Nova ${i}`).join('\n');
+    await userEvent.upload(screen.getByLabelText('Importar CSV'), arquivo(`data;tipo;descricao;valor;categoria\n${linhas}\n`));
+    expect(await screen.findByText('1 categoria passou do limite de 20. Os gastos dela vão para Diversos.')).toBeInTheDocument();
   });
 
   it('exportar: o arquivo tem a coluna categoria', async () => {

@@ -139,6 +139,12 @@
 
 /* Em base: um componente pode trocar o anel pelo próprio (o campo usa a borda da caixa). */
 @layer base {
+  /* A barra inferior é fixa abaixo de 1024px: sem isto, o item focado pelo Tab podia parar atrás dela. */
+  @media (width < 64rem) {
+    html {
+      scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+    }
+  }
   :focus-visible {
     outline: 3px solid var(--foco);
     outline-offset: 2px;

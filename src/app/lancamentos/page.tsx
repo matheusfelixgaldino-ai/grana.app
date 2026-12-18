@@ -17,6 +17,7 @@ import { useHidratado } from '@/lib/dados/useHidratado';
 import { maisRecentes } from '@/lib/dados/ordenar';
 import { useHoje } from '@/lib/dados/useHoje';
 import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
+import { encurtar } from '@/lib/texto';
 import type { Lancamento } from '@/lib/folego/tipos';
 
 function Carregando() {
@@ -83,12 +84,18 @@ function Conteudo() {
     setValor('');
     setDescricao('');
     setEscolha(null);
-    setAviso('Lançamento salvo');
+    const foraDoFiltro = filtro && (tipo === 'entrada' || categoriaId !== filtro.id);
+    const nome = categorias.find((c) => c.id === categoriaId)?.nome;
+    setAviso(
+      foraDoFiltro
+        ? `${tipo === 'entrada' ? 'Entrada salva' : `Salvo em ${nome}`}. O histórico está mostrando só ${filtro.nome}.`
+        : 'Lançamento salvo',
+    );
   }
 
   function remover(l: Lancamento) {
     removerLancamento(l.id);
-    oferecerDesfazer(`"${l.descricao}" removido`, () => restaurarLancamento(l));
+    oferecerDesfazer(`"${encurtar(l.descricao)}" removido`, () => restaurarLancamento(l));
   }
 
   return (
@@ -134,15 +141,19 @@ function Conteudo() {
           <div className="flex flex-wrap items-center justify-between gap-x-3">
             <p className="flex items-center gap-2 font-semibold">
               <IconeCategoria categoria={filtro} tamanho="sm" />
-              <span className="[overflow-wrap:anywhere]">Mostrando só {filtro.nome}</span>
+              <span className="[overflow-wrap:anywhere]">Gastos em {filtro.nome}, de todos os meses</span>
             </p>
-            <Link href="/lancamentos" className={`${botaoFantasma} -mr-2`}>
+            <Link href="/lancamentos" className={`${botaoFantasma} -mx-2`}>
               Ver todos os lançamentos
             </Link>
           </div>
         )}
         {visiveis.length === 0 ? (
-          <p className="text-texto-suave">{filtro ? `Nenhum gasto em ${filtro.nome} ainda.` : 'Nenhum lançamento ainda.'}</p>
+          <p className="max-w-[60ch] text-texto-suave">
+            {filtro
+              ? `Nenhum gasto em ${filtro.nome} ainda. Quando você registrar um, ele aparece aqui.`
+              : 'Nenhum lançamento ainda. Registre o primeiro gasto no formulário e ele aparece aqui.'}
+          </p>
         ) : (
           <ul aria-labelledby="historico" className={`${cartao} flex flex-col divide-y divide-linha py-2`}>
             {maisRecentes(visiveis).map((l) => (

@@ -71,12 +71,12 @@ describe('importarCSV', () => {
 
   it('cabeçalho errado vira um erro só, na linha 1', () => {
     expect(importarCSV('foo;bar\n1;2\n', []).erros).toEqual([
-      { linha: 1, mensagem: 'Cabeçalho esperado: data;tipo;descricao;valor (e, se quiser, categoria)' },
+      { linha: 1, mensagem: 'Cabeçalho esperado: data;tipo;descricao;valor (a coluna categoria é opcional)' },
     ]);
   });
 
   it('arquivo vazio vira erro de cabeçalho', () => {
-    expect(importarCSV('', []).erros).toEqual([{ linha: 1, mensagem: 'Cabeçalho esperado: data;tipo;descricao;valor (e, se quiser, categoria)' }]);
+    expect(importarCSV('', []).erros).toEqual([{ linha: 1, mensagem: 'Cabeçalho esperado: data;tipo;descricao;valor (a coluna categoria é opcional)' }]);
   });
 
   it('não duplica ao reimportar', () => {

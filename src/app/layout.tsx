@@ -21,7 +21,7 @@ const figtree = Figtree({
 });
 
 export const metadata: Metadata = {
-  title: "grana.app",
+  title: { default: "grana.app", template: "%s | grana.app" },
   description: "Quanto você pode gastar hoje, e quantos dias de fôlego isso compra.",
 };
 

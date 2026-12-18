@@ -48,7 +48,7 @@ export function SecaoCategorias() {
     // Pelo teclado, o aviso (DesfazerProvider, efeito do pai) puxa o foco para "Desfazer" logo em seguida.
     fechar((categorias[posicao + 1] ?? categorias[posicao - 1]).id);
     const outros = nomeDeOutros(categorias);
-    const resto = n === 0 ? '' : n === 1 ? ` 1 gasto agora conta como ${outros}.` : ` ${n} gastos agora contam como ${outros}.`;
+    const resto = n === 0 ? '' : n === 1 ? ` 1 gasto foi para ${outros}.` : ` ${n} gastos foram para ${outros}.`;
     oferecerDesfazer(`${categoria.nome} excluída.${resto}`, () => restaurarCategoria(categoria, posicao));
   }
 
@@ -58,7 +58,7 @@ export function SecaoCategorias() {
         Categorias
       </h2>
       <p className="max-w-[60ch] text-texto-suave">
-        Elas mostram no Início onde o dinheiro mais foi. Gasto sem categoria conta como Outros.
+        Com elas, o Início mostra onde o dinheiro mais foi. Gasto sem categoria conta como {nomeDeOutros(categorias)}.
       </p>
       <ul className={`${cartao} flex flex-col divide-y divide-linha py-2`}>
         {categorias.map((c) =>
