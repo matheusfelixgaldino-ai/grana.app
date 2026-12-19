@@ -1,6 +1,76 @@
 # flaky: Vitest failed to find the current suite
 
-**Status:** reincidiu com `test.cache: false`; agora também `fsModuleCache: false` · gatilho atual desconhecido · critério do dono do produto para o CI: 20 execuções seguidas verdes · **Aberta em:** 2026-12-08, durante a Fase 1
+**Status:** resolvida em 18/12/2026 para `npm test` · **Aberta em:** 2026-12-08, durante a Fase 1
+
+## Causa e correção (18/12/2026)
+
+**Causa:** a letra do drive. Quando o Vitest é iniciado por um caminho com `c:\` minúsculo, o Node carrega **duas cópias** dele. O Node guarda módulos por URL, e `file:///c:/dev/...` e `file:///C:/dev/...` são URLs diferentes para o mesmo arquivo. O runner registra a suíte numa cópia, e o `afterEach` de `tests/setup.ts` procura na outra: "failed to find the current suite".
+
+O segundo caminho entra por dois lugares:
+
+1. O avaliador de módulos do Vitest, que monta o caminho a partir da raiz do projeto, que aparece com `C:`, e não da pasta de onde ele mesmo foi carregado.
+2. `@testing-library/jest-dom/vitest`, que o Node carrega por `C:` e que importa `vitest` por conta própria. Por isso corrigir só a linha do Vitest não basta: num teste em memória, 103 de 257 testes continuaram falhando com `Invalid Chai property`.
+
+**Por que parecia intermitente:** não é. Com `c:` falha sempre; com `C:` passa sempre. O que mudava era a caixa da pasta herdada pelo shell:
+
+| Shell | Pasta que o Node recebe |
+|---|---|
+| Prompt de Comando | a que foi digitada ou herdada; `cd /d c:\...` mantém `c:` |
+| PowerShell | sempre `C:` |
+| Git Bash depois de um `cd` | `C:` |
+| Git Bash sem `cd`, aberto pelo VS Code | herda `c:` |
+
+Isso explica as "janelas" (a pasta do terminal voltava para `c:` entre comandos) e por que o PowerShell sempre passava. Nos registros das sessões antigas, os comandos do Git Bash com `cd` no próprio comando não falharam nenhuma vez em 6, e os do PowerShell, nenhuma em 13. Os do Git Bash sem `cd` falharam 46 vezes em 147. A leitura mais provável para as 101 que passaram é que a sessão já estava em `C:`, por causa de um `cd` anterior; os registros não guardam a caixa da pasta, então isso é inferência.
+
+**Correção:** `npm test` inicia o Vitest por `scripts/vitest.mjs`, que usa os caminhos na caixa real do disco. Não muda isolamento, pool nem configuração dos testes. Ele cobre também o nome da pasta em outra caixa (`C:\DEV`), que duplicava o React pelo mesmo motivo.
+
+**Limite:** `npx vitest` direto, com a pasta em `c:`, continua falhando. Use `npm test -- <arquivo>`.
+
+**Verificação:** `node scripts/verificar-caixa-do-caminho.mjs` roda `npm test` com a pasta escrita em quatro caixas, e o CI a executa no Windows. As quatro passam depois da correção. Antes dela, a letra do drive em minúscula falhou aqui e no CI; o nome da pasta em outra caixa falhou aqui (esse caso entrou na verificação depois da primeira execução do CI).
+
+### Medições
+
+Suíte completa, com `node scripts/repetir-testes.mjs N`. Cada célula é falhas/execuções.
+
+| Cenário | Pasta no Node | Antes | Depois |
+|---|---|---|---|
+| Prompt de Comando, `cd /d c:\...` | `c:` | **10/10** | 0/20 |
+| Git Bash herdando `c:` | `c:` | **10/10** | 0/20 |
+| Prompt de Comando, `cd /d C:\...` | `C:` | 0/10 | 0/10 |
+| Git Bash, `cd /c/dev/grana.app` | `C:` | 0/10 | 0/10 |
+| Git Bash herdando `C:` | `C:` | 0/10 | 0/10 |
+| PowerShell, `Set-Location c:\...` | `C:` | 0/10 | 0/10 |
+| PowerShell, `Set-Location C:\...` | `C:` | 0/10 | 0/10 |
+| PowerShell herdando `c:` | `C:` | 0/10 | 0/10 |
+| Em `c:`, criando um teste e editando outro antes de cada execução | `c:` | não medido | 0/20 |
+
+No GitHub Actions, com o caminho normal, a suíte já passava 20 de 20 no Linux e no Windows **antes** da correção. A verificação da caixa do caminho reproduziu a falha no Windows do CI (`d:\` falhou, `D:\` passou), o que descarta algo específico desta máquina, como antivírus ou VS Code.
+
+### Hipóteses testadas
+
+| Hipótese | Resultado |
+|---|---|
+| Letra do drive em caixa diferente | **Confirmada** |
+| Diferença de versão do Node, `PATH` ou `npx` entre os shells | Descartada: são os mesmos |
+| `npm test` × `npx vitest run` | Descartada: os dois falham em `c:` e passam em `C:` |
+| Cache de resultados e cache de módulos | Descartada como causa: a falha não depende deles |
+| Arquivos recém-criados, antivírus, indexador, `next dev` | Descartada: a falha só segue a caixa do caminho |
+
+A hipótese 1 da lista original estava certa e foi descartada por engano em dezembro: o teste da época trocava a pasta com `cd c:/...` no Git Bash, que converte para `C:` e nunca testou a minúscula.
+
+### No Vitest
+
+É um bug conhecido e aberto: [vitest-dev/vitest#10692](https://github.com/vitest-dev/vitest/issues/10692) e [#11872](https://github.com/vitest-dev/vitest/issues/11872). Quando sair a correção, dá para testar a volta de `npm test` para `vitest run` com a verificação acima.
+
+### Em aberto
+
+`cache: false` e `fsModuleCache: false`, em `vitest.config.ts`, foram ligados por uma causa errada. Reverter é decisão do dono do produto.
+
+---
+
+# Histórico da investigação (até 17/12/2026)
+
+Mantido como registro. As conclusões abaixo foram substituídas pela seção acima.
 
 ## Sintoma
 

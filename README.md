@@ -1,5 +1,7 @@
 # grana.app
 
+[![CI](https://github.com/matheusfelixgaldino-ai/grana.app/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/matheusfelixgaldino-ai/grana.app/actions/workflows/ci.yml)
+
 **Quanto você pode gastar hoje, e quantos dias de fôlego isso compra.**
 
 O grana.app não começa por categorias nem por gráficos de gasto. Ele começa pelo tempo: quanto sobra por dia até o fim do mês. Foi feito para quem tem entre 18 e 28 anos, ganha pouco ou de forma irregular e prefere não abrir o app do banco: uma resposta rápida, sem planilha e sem bronca.
@@ -103,6 +105,18 @@ npm run test:e2e
 ```
 
 `npm test` roda os testes de unidade e de componente (Vitest). `npm run test:e2e` gera o build e roda no Chromium os testes de navegação por breakpoint, de layout, de zoom e fonte grande, e o axe em todas as telas.
+
+Para rodar só uma parte dos testes, passe o caminho depois de `--`: `npm test -- tests/lib`. No Windows, prefira `npm test` a `npx vitest`: com a pasta aberta como `c:\` (minúscula, comum no terminal do VS Code), `npx vitest` falha com "failed to find the current suite" ([issue #2](docs/issues/flaky-vitest-current-suite.md)).
+
+Outras verificações, as mesmas do CI (Linux e Windows):
+
+```
+npm run lint
+npm run tipos
+npm run test:repetir
+```
+
+`npm run test:repetir` roda a suíte 20 vezes seguidas e conta as falhas; `npm run test:repetir -- 5` roda 5.
 
 Para regerar os prints de revisão (390, 1024 e 1440px, claro e escuro):
 
