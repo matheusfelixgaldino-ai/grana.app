@@ -62,9 +62,21 @@ A hipótese 1 da lista original estava certa e foi descartada por engano em deze
 
 É um bug conhecido e aberto: [vitest-dev/vitest#10692](https://github.com/vitest-dev/vitest/issues/10692) e [#11872](https://github.com/vitest-dev/vitest/issues/11872). Quando sair a correção, dá para testar a volta de `npm test` para `vitest run` com a verificação acima.
 
-### Em aberto
+### Caches religados (19/12/2026)
 
-`cache: false` e `fsModuleCache: false`, em `vitest.config.ts`, foram ligados por uma causa errada. Reverter é decisão do dono do produto.
+`cache: false` e `fsModuleCache: false` foram ligados em `vitest.config.ts` por uma causa errada e saíram: o Vitest voltou ao padrão, com os dois caches ligados. Medição da suíte completa, 20 execuções por linha, nesta ordem:
+
+| Caches | Pasta | Falhas | Tempo médio | Mediana |
+|---|---|---|---|---|
+| Desligados | `c:` | 0/20 | 29,4 s | 28,4 s |
+| Ligados | `c:` | 0/20 | 27,4 s | 27,3 s |
+| Ligados | `C:` | 0/20 | 27,4 s | 27,5 s |
+| Desligados | `C:` | 0/20 | 27,8 s | 27,9 s |
+| Ligados, criando um teste e editando outro antes de cada execução | `c:` | 0/20 | 31,3 s | 30,0 s |
+
+O ganho de tempo é pequeno: de 0,4 a 1,1 s na mediana, em cerca de 28 s. O primeiro bloco inclui uma execução inicial de 41,6 s, que puxa a média dele para cima. O Vitest mostra o porquê: metade do tempo é montar o jsdom, e transformar os arquivos, que é o que o cache de módulos evita, são só 2%.
+
+A última linha usa a receita que, em 09/12, parecia provar que o cache de resultados era a causa. Com o caminho corrigido, ela não falha.
 
 ---
 
