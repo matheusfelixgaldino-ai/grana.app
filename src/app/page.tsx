@@ -137,7 +137,7 @@ function Folego() {
 
       {/* Coluna de apoio: listas para consulta, sem ação primária, visualmente abaixo do número. */}
       <div className="mt-8 flex flex-col gap-8 lg:mt-0">
-        <OndeMaisGastei itens={ondeMaisGastei(lancamentos, categorias, hoje)} />
+        <OndeMaisGastei itens={ondeMaisGastei(lancamentos, categorias, hoje)} hoje={hoje} />
         <section aria-labelledby="vence-este-mes" className="flex flex-col gap-3">
           <h2 id="vence-este-mes" className={tituloSecao}>
             Ainda vence este mês
