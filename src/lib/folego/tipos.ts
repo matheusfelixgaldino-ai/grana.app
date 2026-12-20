@@ -13,6 +13,8 @@ export interface Lancamento {
   criadoEm: string;
   /** Presente quando o gasto é o pagamento de uma conta fixa. */
   contaFixaId?: string;
+  /** Presente quando o gasto é o valor guardado para uma meta de economia (Fase 5). */
+  metaId?: string;
   /** Só em gastos. Sem ela, ou com uma categoria excluída, o gasto conta como "Outros". */
   categoriaId?: string;
 }
