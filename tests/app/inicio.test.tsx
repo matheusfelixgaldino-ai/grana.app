@@ -3,7 +3,7 @@ import { renderNoApp as render } from '../helpers/render';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
-import Inicio from '@/app/page';
+import Inicio from '@/app/(app)/page';
 import { AvisoDemo } from '@/components/AvisoDemo';
 import { useGrana } from '@/lib/dados/store';
 import { AJUSTE, ALUGUEL, congelarHoje, gastos, semear } from '../helpers/dados';
