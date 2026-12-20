@@ -1,0 +1,4 @@
+# Ferramenta local de desenvolvimento (cenários forçados no localStorage). Nunca vai para a Vercel,
+# nem num deploy feito pela CLI a partir desta pasta (issue #5). O deploy pelo GitHub já não a leva,
+# porque ela também está no .gitignore.
+public/_seed.html
