@@ -13,9 +13,5 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['tests/setup.ts'],
     include: ['tests/**/*.test.{ts,tsx}'],
-    // Os dois caches foram desligados por uma hipótese que se mostrou errada: a causa da issue #2 era a letra do
-    // drive. Religar é uma decisão em aberto. Ver docs/issues/flaky-vitest-current-suite.md.
-    cache: false,
-    fsModuleCache: false,
   },
 });
