@@ -1,0 +1,80 @@
+/* Só da apresentação (/sobre). Tokens do DESIGN.md; nenhum valor novo de cor fora deles. */
+
+.sobre {
+  /* Faixa de fechamento: a berinjela como campo de cor, não como botão. */
+  --campo: #4A1D5E;          /* berinjela */
+  --campo-texto: #FFFFFF;    /* surface (12,9:1) */
+  --campo-suave: #E6DEEE;    /* line (9,9:1 sobre berinjela) */
+  --campo-acao: #FFFFFF;     /* surface */
+  --campo-acao-texto: #4A1D5E;
+  --campo-acao-hover: #EEE8FA; /* lavanda-tint */
+  --campo-secundaria: #351343; /* berinjela-deep */
+}
+@media (prefers-color-scheme: dark) {
+  .sobre {
+    --campo: #351343;          /* berinjela-deep */
+    --campo-texto: #F4EEF8;    /* night-text */
+    --campo-suave: #D6C7F6;    /* lavanda-night-hover */
+    --campo-acao: #C4B0F0;     /* lavanda-night */
+    --campo-acao-texto: #160B1C;
+    --campo-acao-hover: #D6C7F6;
+    --campo-secundaria: #4A1D5E;
+  }
+}
+
+.sobre ::selection {
+  background: var(--secundario-fundo);
+  color: var(--texto);
+}
+.sobre .campo ::selection {
+  background: var(--campo-acao);
+  color: var(--campo-acao-texto);
+}
+.sobre .campo :focus-visible {
+  outline-color: var(--campo-texto);
+}
+
+/* A frase da conta cresce com a tela; as lacunas herdam o tamanho dela. */
+.frase-conta {
+  font-size: clamp(1.25rem, 1rem + 1.6vw, 2rem);
+  line-height: 1.75;
+  text-wrap: balance;
+}
+.lacuna:focus-within {
+  border-color: var(--foco);
+  box-shadow: 0 0 0 2px var(--foco), 0 0 0 5px var(--secundario-fundo);
+}
+.lacuna input {
+  font: inherit;
+  font-weight: 600;
+  width: auto;
+}
+
+/* O número cruza com o novo valor em 200ms (DESIGN.md › Número do dia), sem contagem de dígitos. */
+.numero-entra {
+  animation: numero-entra 200ms ease-out;
+}
+@keyframes numero-entra {
+  from { opacity: 0; }
+}
+
+/* Capturas do app: a moldura é o próprio canto do celular, sem sombra (The Flat-At-Rest Rule). */
+.captura {
+  border-radius: 22px; /* rounded.lg */
+  border: 1px solid var(--linha);
+  overflow: hidden;
+  background: var(--superficie);
+}
+.captura img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .numero-entra { animation: none; }
+}
+/* O anel fica na pílula inteira, não só no texto digitado. */
+.lacuna input:focus-visible {
+  outline: none;
+}
