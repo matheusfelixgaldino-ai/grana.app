@@ -74,6 +74,9 @@ function PrimeiroSaldo() {
         <button type="button" onClick={carregarDemo} className={botaoFantasma}>
           Ver com dados de exemplo
         </button>
+        <Link href="/sobre" className="inline-flex min-h-12 items-center px-2 text-sm text-texto-suave underline underline-offset-4 hover:text-texto">
+          O que é o grana.app?
+        </Link>
       </div>
     </main>
   );
