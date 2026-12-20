@@ -1,6 +1,6 @@
 # Fase 4: orçamentos por categoria (design)
 
-**Status:** proposta, aguardando a parada A (dono do produto).
+**Status:** aprovado em 20/12/2026: opção A; o R$ por dia não muda; "Indo rápido" com 50% e 15 pontos; coral só em "Passou do orçamento". As fases 4 e 5 vão juntas (ver "Fase 5: metas de economia" no fim).
 
 ## Intenção
 
@@ -16,7 +16,7 @@ A Fase 3 mostra onde o dinheiro mais foi. Esta fase deixa a pessoa dizer **quant
 
 - Sobra que passa para o mês seguinte, orçamento semanal, orçamento total do mês e histórico de orçamentos.
 - Notificações.
-- Orçamento no CSV: o arquivo guarda lançamentos. Quem troca de aparelho refaz os orçamentos.
+- Orçamento no CSV: o arquivo guarda lançamentos. Quem troca de aparelho refaz os orçamentos (issue #14).
 - Guardar dinheiro (Fase 5, metas).
 
 ## Antimetas (falha mesmo se funcionar)
@@ -238,3 +238,30 @@ Só Comida tem orçamento, calculado para ficar sem aviso em qualquer dia do mê
 
 - **PRODUCT.md:** orçamento em Capabilities, opcional e fora da fórmula do R$ por dia.
 - **DESIGN.md:** componente "Orçamento", e a regra de que cor de estado e selo são só da régua.
+
+# Fase 5: metas de economia
+
+Decisão do dono do produto (20/12/2026): a contribuição mensal funciona como uma conta fixa ("Guardar para Viagem: R$ 100,00 por mês") e sai antes da divisão do R$ por dia, reaproveitando o modelo atual. Quem não usa não vê nada novo no Início. As outras decisões abaixo são minhas e entram na seção "Decisões" do PR.
+
+## Cálculo
+
+`disponível = saldo − contas fixas pendentes − metas pendentes no mês`
+
+- **Pendente:** uma meta é pendente no mês enquanto não tem um "guardado" registrado nem foi pulada nesse mês. Não tem dia: vale para o mês inteiro, como uma conta já vencida.
+- **Guardar:** registra um gasto com `metaId`, data de hoje e descrição "Guardar para Viagem". O valor sai do saldo, porque o dinheiro foi para outro lugar (a caixinha, a poupança), e a meta deixa de ser pendente.
+- **Fora do ritmo e das categorias:** esse gasto fica de fora do ritmo da régua, do "Onde mais foi", dos orçamentos e da sugestão de categoria, como o pagamento de conta fixa. Uma regra só, `ehGastoVariavel`, cobre os dois.
+- **Já guardado antes do saldo:** "Já guardei este mês" registra o guardado antes do saldo informado, como "Já paguei este mês" nas contas. Não sai do saldo de novo.
+- **Meta criada no meio do mês:** a contribuição inteira já conta neste mês, como uma conta fixa nova.
+- **Conferência:** o cálculo continua coerente. Guardar reduz o saldo e o pendente na mesma medida, e o número do dia não muda ao marcar.
+
+## Decisões de interface (minhas)
+
+- **Pular este mês:** para quem tem renda irregular, a meta não pode virar dívida. "Pular este mês" tira a contribuição do cálculo deste mês, sem culpa e com Desfazer. No mês seguinte ela volta.
+- **Valor-alvo opcional** ("Juntar R$ 3.000,00"): a meta mostra quanto já foi guardado, somando todos os meses, com uma barra neutra de progresso. Sem alvo, mostra só o total guardado.
+- **Mudar a contribuição** vale na hora e não mexe no que já foi guardado.
+- **Excluir uma meta** mantém no histórico o que já foi guardado, com Desfazer.
+- **Ajustes:** nova seção "Metas de economia", depois de "Contas fixas", com criar, editar, excluir e o progresso.
+- **Início:** só para quem tem meta. Ela aparece em "Ainda vence este mês", ao lado das contas, com "Marcar como guardado" e "Pular este mês". Sem meta, o Início fica igual ao de hoje.
+- **Histórico:** o guardado aparece com o ícone de cofrinho, neutro, e "Meta · data".
+- **CSV:** o guardado sai como gasto comum, sem categoria, como o pagamento de conta fixa (mesma limitação, issue #14). As metas em si não vão no arquivo.
+- **Demo:** sem metas. Ele continua mostrando o app como ele é para quem acabou de chegar.
