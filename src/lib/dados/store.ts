@@ -36,7 +36,10 @@ interface EstadoGrana {
   marcarContaPaga(contaId: string, hoje: DataISO): void;
   /** Cria a categoria e devolve o id. */
   adicionarCategoria(c: Omit<Categoria, 'id'>): string;
-  editarCategoria(id: string, dados: Omit<Categoria, 'id'>): void;
+  /** Troca o que vier em `dados`; o que não vier (o orçamento, por exemplo) fica como está. */
+  editarCategoria(id: string, dados: Partial<Omit<Categoria, 'id'>>): void;
+  /** Orçamento por mês em centavos, ou null para tirar. Zero ou negativo não muda nada. */
+  definirOrcamento(categoriaId: string, valor: number | null): void;
   /** Remove só a categoria: os gastos dela passam a contar como "Outros". "Outros" não sai. */
   removerCategoria(id: string): void;
   /** Desfaz uma remoção: devolve a categoria na posição em que estava (com nome livre, se o dela foi reusado). */
@@ -49,6 +52,9 @@ interface EstadoGrana {
 type DadosPersistidos = Pick<EstadoGrana, 'ajuste' | 'contas' | 'lancamentos' | 'demo' | 'categorias'>;
 
 const agora = () => new Date().toISOString();
+/** Sem chaves com undefined: "sem orçamento" é a ausência da propriedade, também no que é gravado. */
+const semVazios = (c: Categoria): Categoria =>
+  Object.fromEntries(Object.entries(c).filter(([, v]) => v !== undefined)) as unknown as Categoria;
 const novo = (l: NovoLancamentoStore, criadoEm = agora()): Lancamento => ({ ...l, id: crypto.randomUUID(), criadoEm });
 /** Instante logo antes do saldo informado: o que já estava refletido no valor digitado. */
 const antesDoAjuste = (ajuste: AjusteSaldo | null) =>
@@ -120,7 +126,11 @@ export const useGrana = create<EstadoGrana>()(
         return id;
       },
       editarCategoria: (id, dados) =>
-        set((s) => ({ categorias: s.categorias.map((c) => (c.id === id ? { ...dados, id } : c)) })),
+        set((s) => ({ categorias: s.categorias.map((c) => (c.id === id ? semVazios({ ...c, ...dados, id }) : c)) })),
+      definirOrcamento: (categoriaId, valor) => {
+        if (valor !== null && !(valor > 0)) return;
+        get().editarCategoria(categoriaId, { orcamento: valor ?? undefined });
+      },
       removerCategoria: (id) =>
         set((s) => (id === ID_OUTROS ? s : { categorias: s.categorias.filter((c) => c.id !== id) })),
       restaurarCategoria: (c, posicao) =>

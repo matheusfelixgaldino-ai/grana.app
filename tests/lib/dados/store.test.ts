@@ -229,3 +229,45 @@ describe('useGrana', () => {
     });
   });
 });
+
+describe('orçamento por categoria', () => {
+  it('definirOrcamento grava, troca e tira, sem mexer nos lançamentos', () => {
+    useGrana.getState().adicionarLancamento({ tipo: 'gasto', valor: 1890, data: '2026-12-08', descricao: 'Lanche', categoriaId: 'comida' });
+    const lancamentos = useGrana.getState().lancamentos;
+    const comida = () => useGrana.getState().categorias.find((c) => c.id === 'comida')!;
+    useGrana.getState().definirOrcamento('comida', 20000);
+    expect(comida().orcamento).toBe(20000);
+    useGrana.getState().definirOrcamento('comida', 25000);
+    expect(comida().orcamento).toBe(25000);
+    useGrana.getState().definirOrcamento('comida', null);
+    expect('orcamento' in comida()).toBe(false);
+    expect(useGrana.getState().lancamentos).toBe(lancamentos);
+  });
+
+  it('zero ou negativo não vira orçamento', () => {
+    useGrana.getState().definirOrcamento('comida', 0);
+    useGrana.getState().definirOrcamento('mercado', -100);
+    expect(useGrana.getState().categorias).toEqual(CATEGORIAS_INICIAIS);
+  });
+
+  it('excluir a categoria e desfazer devolve o orçamento', () => {
+    useGrana.getState().definirOrcamento('lazer', 8000);
+    const lazer = useGrana.getState().categorias.find((c) => c.id === 'lazer')!;
+    useGrana.getState().removerCategoria('lazer');
+    useGrana.getState().restaurarCategoria(lazer, 3);
+    expect(useGrana.getState().categorias.find((c) => c.id === 'lazer')?.orcamento).toBe(8000);
+  });
+
+  it('editar nome, ícone ou cor mantém o orçamento', () => {
+    useGrana.getState().definirOrcamento('comida', 20000);
+    useGrana.getState().editarCategoria('comida', { nome: 'Rango', icone: 'cafe', cor: 'ambar' });
+    expect(useGrana.getState().categorias.find((c) => c.id === 'comida')).toMatchObject({ nome: 'Rango', orcamento: 20000 });
+  });
+
+  it('dados gravados antes da Fase 4 (sem orçamento) reidratam sem erro', async () => {
+    localStorage.setItem('grana:v1', JSON.stringify({ state: { ...VAZIO, categorias: CATEGORIAS_INICIAIS }, version: 2 }));
+    await useGrana.persist.rehydrate();
+    expect(useGrana.getState().categorias).toEqual(CATEGORIAS_INICIAIS);
+    expect(leituraFalhou()).toBe(false);
+  });
+});
