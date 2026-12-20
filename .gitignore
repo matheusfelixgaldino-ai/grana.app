@@ -20,3 +20,6 @@ public/_seed.html
 test-results/
 playwright-report/
 blob-report/
+
+# worktrees de agentes (outros branches em paralelo)
+.claude/worktrees/
