@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { ArrowRightFromLine, ChevronsRight } from 'lucide-react';
 import { IconeCategoria } from '@/components/IconeCategoria';
 import { botaoFantasma, cartao, tituloSecao } from '@/components/estilos';
 import type { ItemResumo } from '@/lib/categorias/resumo';
@@ -10,30 +9,20 @@ import type { DataISO } from '@/lib/datas';
 import { formatarBRL } from '@/lib/dinheiro';
 import { resumirOrcamento, type ResumoOrcamento } from '@/lib/orcamento/calculo';
 import { fraseInicio } from '@/lib/orcamento/textos';
+import { FraseOrcamento } from './FraseOrcamento';
 
 const porcento = (parte: number) => `${Math.round(parte * 100)}% dos gastos`;
 
-/**
- * Segunda linha de cada categoria: a parte dos gastos ou, com orçamento, a frase dele (Fase 4). Só texto, sem barra.
- * "Indo rápido" é neutro; só "Passou do orçamento" usa coral, na frase e no ícone, nunca em selo ou fundo.
- */
+/** Segunda linha de cada categoria: a parte dos gastos ou, com orçamento, a frase dele (Fase 4). Só texto, sem barra. */
 function Detalhe({ parte, orcamento }: { parte: number; orcamento: ResumoOrcamento | null }) {
   if (!orcamento) return <span className="text-[0.8125rem] text-texto-suave">{porcento(parte)}</span>;
-  const Icone = orcamento.estado === 'passou' ? ArrowRightFromLine : orcamento.estado === 'indo-rapido' ? ChevronsRight : null;
-  const cor = orcamento.estado === 'passou' ? 'font-semibold text-apertado-ink' : 'text-texto-suave';
   return (
-    <span className={`flex items-start gap-1 text-[0.8125rem] ${cor}`}>
-      {Icone && <Icone size={14} strokeWidth={2} aria-hidden="true" className="mt-0.5 shrink-0" />}
+    <FraseOrcamento estado={orcamento.estado} className="text-[0.8125rem]">
       {fraseInicio(orcamento)}
-    </span>
+    </FraseOrcamento>
   );
 }
 
-/**
- * A segunda pergunta do Início (Fase 3, opção B1): onde o dinheiro mais foi neste mês.
- * Secundária ao número do dia: Figtree, sem display, sem barras (que ecoariam a régua).
- * As 3 maiores; "Ver todas as categorias" abre o resto no lugar. Cada linha leva ao histórico filtrado.
- */
 export function OndeMaisGastei({ itens, hoje, limite = 3 }: { itens: ItemResumo[]; hoje: DataISO; limite?: number }) {
   const [todas, setTodas] = useState(false);
   const comOrcamento = itens.map((i) => ({

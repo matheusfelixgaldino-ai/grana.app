@@ -1,5 +1,8 @@
+import type { Categoria } from '@/lib/categorias/catalogo';
+import { fimDoMesAnterior, nomeDoMes, type DataISO } from '@/lib/datas';
 import { formatarBRL, valorFalado } from '@/lib/dinheiro';
-import type { ResumoOrcamento } from './calculo';
+import type { Lancamento } from '@/lib/folego/tipos';
+import { gastoNoMes, type ResumoOrcamento } from './calculo';
 
 /**
  * Frases do orçamento (spec da Fase 4 › Textos). Nunca usam as palavras da régua (folgado, no limite,
@@ -36,4 +39,11 @@ export function fraseDetalhe(r: ResumoOrcamento, disponivel: number): string {
 /** aria-valuetext da barra: os dois números e o tempo, em frase. */
 export function textoMedidor(r: ResumoOrcamento): string {
   return `${valorFalado(r.gasto)} de ${valorFalado(r.orcamento)}. Já passaram ${r.dia} dos ${r.diasNoMes} dias do mês.`;
+}
+
+/** Referência para quem não sabe quanto pôr: "Em novembro foram R$ 182,40 em Comida." Só se houve gasto. */
+export function referenciaMesAnterior(lancamentos: Lancamento[], categorias: Categoria[], c: Categoria, hoje: DataISO): string | undefined {
+  const mesPassado = fimDoMesAnterior(hoje);
+  const gasto = gastoNoMes(lancamentos, categorias, c.id, mesPassado);
+  return gasto > 0 ? `Em ${nomeDoMes(mesPassado)} foram ${formatarBRL(gasto)} em ${c.nome}.` : undefined;
 }
