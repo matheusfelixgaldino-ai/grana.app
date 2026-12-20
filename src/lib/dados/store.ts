@@ -122,7 +122,7 @@ export const useGrana = create<EstadoGrana>()(
       },
       adicionarCategoria: (c) => {
         const id = crypto.randomUUID();
-        set((s) => ({ categorias: [...s.categorias, { ...c, id }] }));
+        set((s) => ({ categorias: [...s.categorias, semVazios({ ...c, id })] }));
         return id;
       },
       editarCategoria: (id, dados) =>

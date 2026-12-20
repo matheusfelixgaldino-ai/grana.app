@@ -5,9 +5,13 @@ import { FormCategoria } from '@/components/FormCategoria';
 import { IconeCategoria } from '@/components/IconeCategoria';
 import { useDesfazer } from '@/components/Desfazer';
 import { botaoFantasma, botaoSecundario, cartao, tituloSecao } from '@/components/estilos';
-import { ID_OUTROS } from '@/lib/categorias/catalogo';
+import { ID_OUTROS, type Categoria } from '@/lib/categorias/catalogo';
 import { categoriaDe, ehGastoVariavel, nomeDeOutros } from '@/lib/categorias/regras';
 import { useGrana } from '@/lib/dados/store';
+import { useHoje } from '@/lib/dados/useHoje';
+import { fimDoMesAnterior, nomeDoMes } from '@/lib/datas';
+import { formatarBRL } from '@/lib/dinheiro';
+import { gastoNoMes } from '@/lib/orcamento/calculo';
 
 const gastos = (n: number) => (n === 0 ? 'Nenhum gasto' : n === 1 ? '1 gasto' : `${n} gastos`);
 
@@ -15,6 +19,13 @@ const gastos = (n: number) => (n === 0 ? 'Nenhum gasto' : n === 1 ? '1 gasto' : 
 export function SecaoCategorias() {
   const { categorias, lancamentos, adicionarCategoria, editarCategoria, removerCategoria, restaurarCategoria } = useGrana();
   const oferecerDesfazer = useDesfazer();
+  const hoje = useHoje();
+  const mesPassado = fimDoMesAnterior(hoje);
+  /** "Em novembro foram R$ 182,40 em Comida.", só se houve gasto. */
+  const dica = (c: Categoria) => {
+    const gasto = gastoNoMes(lancamentos, categorias, c.id, mesPassado);
+    return gasto > 0 ? `Em ${nomeDoMes(mesPassado)} foram ${formatarBRL(gasto)} em ${c.nome}.` : undefined;
+  };
   /** Id em edição, 'nova' para criar, ou null. */
   const [aberto, setAberto] = useState<string | null>(null);
   const botoes = useRef(new Map<string, HTMLButtonElement | null>());
@@ -68,6 +79,7 @@ export function SecaoCategorias() {
                 categoria={c}
                 categorias={categorias}
                 podeExcluir={c.id !== ID_OUTROS}
+                dicaOrcamento={dica(c)}
                 onSalvar={(dados) => {
                   editarCategoria(c.id, dados);
                   fechar(c.id);
@@ -81,7 +93,10 @@ export function SecaoCategorias() {
               <IconeCategoria categoria={c} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="font-semibold [overflow-wrap:anywhere]">{c.nome}</span>
-                <span className="text-[0.8125rem] text-texto-suave">{gastos(contagem.get(c.id) ?? 0)}</span>
+                <span className="text-[0.8125rem] text-texto-suave">
+                  {gastos(contagem.get(c.id) ?? 0)}
+                  {c.orcamento && ` · ${formatarBRL(c.orcamento)} por mês`}
+                </span>
               </span>
               <button
                 type="button"
