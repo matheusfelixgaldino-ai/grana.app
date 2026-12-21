@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { pastasDeRotaSoltas } from '../helpers/rotas';
 
 /**
  * O app (com navegação, aviso de demo e portão dos dados) vive em src/app/(app); a apresentação,
@@ -11,7 +12,11 @@ describe('rotas de src/app', () => {
     const pastas = readdirSync(join(process.cwd(), 'src/app'), { withFileTypes: true })
       .filter((d) => d.isDirectory())
       .map((d) => d.name);
-    expect(pastas.filter((p) => !/^\(.+\)$/.test(p))).toEqual([]);
+    expect(pastasDeRotaSoltas(pastas)).toEqual([]);
     expect(pastas).toEqual(expect.arrayContaining(['(app)', '(site)']));
+  });
+
+  it('grupos e pastas privadas (_x) não são rotas; o resto é', () => {
+    expect(pastasDeRotaSoltas(['(app)', '(site)', '_componentes', 'metas', '@modal'])).toEqual(['metas', '@modal']);
   });
 });
