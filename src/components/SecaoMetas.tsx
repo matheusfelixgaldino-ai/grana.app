@@ -115,7 +115,7 @@ export function SecaoMetas() {
                 {m.alvo ? (
                   <div className="mt-1">
                     <p className="valor text-[0.8125rem] font-semibold">
-                      {formatarBRL(guardado)} de {formatarBRL(m.alvo)}
+                      {formatarBRL(guardado)} <span className="whitespace-nowrap">de {formatarBRL(m.alvo)}</span>
                     </p>
                     <BarraMeta meta={{ ...m, alvo: m.alvo }} guardado={guardado} />
                   </div>

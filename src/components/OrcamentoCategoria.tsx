@@ -88,8 +88,9 @@ export function OrcamentoCategoria({ categoria, cabecalho }: { categoria: Catego
     const disponivel = ajuste ? calcularFolego({ ajuste, contas, metas, lancamentos, hoje }).disponivel : Number.MAX_SAFE_INTEGER;
     corpo = (
       <>
+        {/* "de R$ 200,00" fica junto: com fonte grande, quebra antes do "de", nunca depois. */}
         <p className="valor font-semibold">
-          {formatarBRL(gasto)} de {formatarBRL(orcamento)}
+          {formatarBRL(gasto)} <span className="whitespace-nowrap">de {formatarBRL(orcamento)}</span>
         </p>
         <BarraOrcamento resumo={r} rotulo={`Orçamento de ${categoria.nome}`} hoje={hoje} />
         <p className="max-w-[60ch]">

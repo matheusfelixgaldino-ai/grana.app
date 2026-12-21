@@ -383,7 +383,7 @@ describe('Lançamentos', () => {
       semear({ ajuste: AJUSTE, lancamentos: [gasto('a', 1000), gasto('b', 9999, 'comida', '2026-11-20')], categorias: comOrcamento({ comida: 5000 }) });
       const { container } = render(<Lancamentos />);
       const c = cartaoOrcamento();
-      expect(within(c).getByText(/^R\$\s10,00 de R\$\s50,00$/)).toBeInTheDocument();
+      expect(within(c).getByText((_, el) => el?.tagName === 'P' && /^R\$\s10,00 de R\$\s50,00$/.test(el.textContent ?? ''))).toBeInTheDocument();
       expect(within(c).getByRole('meter', { name: 'Orçamento de Comida' })).toBeInTheDocument();
       expect(within(c).getByText(/^Sobram R\$\s40,00 para 24 dias\.$/)).toBeInTheDocument();
       expect(within(c).getByRole('button', { name: 'Mudar orçamento' })).toBeInTheDocument();
