@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { abrir, estadoDemo, semear, type Tema } from './apoio';
+import { abrir, coletarErros, estadoDemo, HOJE, semear, type Tema } from './apoio';
 
 const LARGURAS = [
   { nome: '390', tamanho: { width: 390, height: 844 } },
@@ -10,7 +10,8 @@ const LARGURAS = [
 const TEMAS: Tema[] = ['light', 'dark'];
 
 const rolagemHorizontal = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-const numero = (page: Page) => page.locator('output');
+/** O anúncio do leitor de tela (status) traz a frase completa do número, meio segundo depois de digitar. */
+const numero = (page: Page) => page.getByRole('status');
 
 for (const { nome, tamanho } of LARGURAS)
   for (const tema of TEMAS)
@@ -39,11 +40,11 @@ test('a conta responde ao que a pessoa digita', async ({ page }) => {
   await page.getByLabel('Quanto você tem hoje, em reais').fill('1.700');
   await page.getByLabel('Contas que ainda vencem este mês, em reais (opcional)').fill('');
   await expect(numero(page)).toContainText('Você pode gastar hoje 100 reais por dia');
-  await expect(numero(page)).toContainText('divididos pelos 17 dias até 31/12');
+  await expect(page.getByText('São R$ 1.700,00 divididos pelos 17 dias até 31/12, contando hoje.')).toBeVisible();
   await page.getByLabel('Contas que ainda vencem este mês, em reais (opcional)').fill('2.000');
   await expect(numero(page)).toContainText('Faltam 300 reais para fechar o mês');
   await page.getByLabel('Quanto você tem hoje, em reais').fill('abc');
-  await expect(page.getByText('Digite um valor, por exemplo 12,50')).toBeVisible();
+  await expect(page.getByText('Digite quanto você tem, por exemplo 1.200,00.')).toBeVisible();
   await expect(page.getByLabel('Quanto você tem hoje, em reais')).toHaveAttribute('aria-invalid', 'true');
 });
 
@@ -88,6 +89,9 @@ test.describe('fonte do navegador a 200%', () => {
       await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
       await abrir(page, '/sobre', { largura });
       expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('32px');
+      // O pior caso: um valor longo nas duas lacunas (o campo cresce com o texto).
+      await page.getByLabel('Quanto você tem hoje, em reais').fill('1.000.000,00');
+      await page.getByLabel('Contas que ainda vencem este mês, em reais (opcional)').fill('1.000.000,00');
       expect(await rolagemHorizontal(page)).toBeLessThanOrEqual(0);
     });
 });
@@ -111,4 +115,60 @@ test('pelo teclado: as lacunas vêm primeiro, depois as ações, com o foco vis�
   await expect(page.getByRole('link', { name: 'Abrir o app' }).first()).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Ver com dados de exemplo' }).first()).toBeFocused();
+});
+
+test.describe('sem erro no console nem de hidratação', () => {
+  for (const largura of ['celular', 'desktop'] as const)
+    test(`/sobre em ${largura}`, async ({ page }) => {
+      const erros = coletarErros(page);
+      await abrir(page, '/sobre', { largura });
+      await expect(numero(page)).toContainText('Você pode gastar hoje');
+      expect(erros).toEqual([]);
+    });
+
+  test('/ com os dados de exemplo', async ({ page }) => {
+    const erros = coletarErros(page);
+    await semear(page, estadoDemo());
+    await abrir(page, '/', { largura: 'celular' });
+    await expect(page.getByRole('heading', { level: 1, name: 'Seu fôlego' })).toBeVisible();
+    expect(erros).toEqual([]);
+  });
+
+  test('/?exemplo sem dados', async ({ page }) => {
+    const erros = coletarErros(page);
+    await abrir(page, '/?exemplo', { largura: 'celular' });
+    await expect(page.getByRole('heading', { level: 1, name: 'Seu fôlego' })).toBeVisible();
+    expect(erros).toEqual([]);
+  });
+});
+
+test('"Ver com dados de exemplo" não apaga quem só registrou gastos, sem saldo', async ({ page }) => {
+  const umGasto = { id: 'g1', tipo: 'gasto' as const, valor: 1_500, data: HOJE, descricao: 'Pão', criadoEm: '2026-12-15T09:00:00-03:00' };
+  await semear(page, { ajuste: null, contas: [], lancamentos: [umGasto] });
+  await abrir(page, '/?exemplo', { largura: 'celular' });
+  await expect(page.getByRole('heading', { level: 1, name: 'Quanto você tem hoje?' })).toBeVisible();
+  await expect(page.getByText('Você está vendo dados de exemplo')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/$/);
+  // A primeira tela também não oferece trocar pelos dados de exemplo.
+  await expect(page.getByRole('button', { name: 'Ver com dados de exemplo' })).toHaveCount(0);
+  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Lançamentos' }).click();
+  await expect(page.getByText('Pão')).toBeVisible();
+});
+
+test('página que não existe: 404 em português com caminho para o Início', async ({ page }) => {
+  const resposta = await page.goto('/nao-existe');
+  expect(resposta?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1, name: 'Esta página não existe' })).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  await page.getByRole('link', { name: 'Ir para o Início' }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test('exemplos da régua: mês fixo, data e dias coerentes para o leitor de tela', async ({ page }) => {
+  await abrir(page, '/sobre', { largura: 'celular' });
+  const reguas = page.getByRole('meter', { name: 'Régua de fôlego' });
+  await expect(reguas).toHaveCount(3);
+  await expect(reguas.nth(2)).toHaveAttribute('aria-valuetext', 'Seu dinheiro cobre 16 de 20 dias. Apertado: faltam 4 dias.');
+  await expect(page.getByText('Exemplos num dia 12 de dezembro: 20 dias até 31/12, contando hoje.')).toBeVisible();
 });
