@@ -12,6 +12,7 @@ import { SeloEstado } from '@/components/SeloEstado';
 import { UltimosLancamentos } from '@/components/UltimosLancamentos';
 import { botaoFantasma, botaoPrimario, cartao, colunaTela, gradeTela, paddingInferiorMain, tituloSecao, tituloTela } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
+import { temDadosProprios } from '@/lib/landing/exemplo';
 import { useHidratado } from '@/lib/dados/useHidratado';
 import { ultimoDiaDoMes } from '@/lib/datas';
 import { useHoje } from '@/lib/dados/useHoje';
@@ -45,6 +46,7 @@ export default function Inicio() {
 function PrimeiroSaldo() {
   const definirSaldo = useGrana((s) => s.definirSaldo);
   const carregarDemo = useGrana((s) => s.carregarDemo);
+  const temDados = useGrana(temDadosProprios);
   const [texto, setTexto] = useState('');
   const [erro, setErro] = useState<string | null>(null);
 
@@ -70,10 +72,15 @@ function PrimeiroSaldo() {
         </button>
       </form>
       <div className="flex flex-col items-center gap-1 text-center">
-        <p className="text-sm text-texto-suave">Quer ver como funciona antes?</p>
-        <button type="button" onClick={carregarDemo} className={botaoFantasma}>
-          Ver com dados de exemplo
-        </button>
+        {/* O exemplo troca tudo: quem já registrou algo sem informar o saldo não vê essa opção. */}
+        {!temDados && (
+          <>
+            <p className="text-sm text-texto-suave">Quer ver como funciona antes?</p>
+            <button type="button" onClick={carregarDemo} className={botaoFantasma}>
+              Ver com dados de exemplo
+            </button>
+          </>
+        )}
         <Link href="/sobre" className="inline-flex min-h-12 items-center px-2 text-sm text-texto-suave underline underline-offset-4 hover:text-texto">
           O que é o grana.app?
         </Link>
