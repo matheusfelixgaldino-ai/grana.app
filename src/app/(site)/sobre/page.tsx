@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Captura } from '@/components/sobre/Captura';
 import { ContaDoDia } from '@/components/sobre/ContaDoDia';
-import { ExemplosRegua } from '@/components/sobre/ExemplosRegua';
+import { ExemplosRegua, LEGENDA_EXEMPLOS } from '@/components/sobre/ExemplosRegua';
 import { botaoPrimario, botaoSecundario } from '@/components/estilos';
 import { ROTA_EXEMPLO } from '@/lib/landing/exemplo';
 import './sobre.css';
@@ -109,8 +109,7 @@ export default function Sobre() {
           </div>
           <ExemplosRegua />
           <p className="max-w-[60ch] text-texto-suave">
-            Exemplos com 20 dias pela frente. Apertado não é bronca: é um aviso com tempo de ajustar, e sempre vem com um
-            próximo passo.
+            {LEGENDA_EXEMPLOS} Apertado não é bronca: é um aviso com tempo de ajustar, e sempre vem com um próximo passo.
           </p>
         </section>
 

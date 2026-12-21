@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { estadoFolego } from '@/lib/folego/calculo';
-import { DIAS_EXEMPLO, lerSimulacao, resumoExemplo, simularDia } from '@/lib/landing/simulacao';
+import { DIAS_EXEMPLO, FIM_EXEMPLO, HOJE_EXEMPLO, lerSimulacao, resumoExemplo, simularDia } from '@/lib/landing/simulacao';
 
 describe('lerSimulacao', () => {
   it('lê saldo e contas em BRL', () => {
@@ -46,5 +46,14 @@ describe('resumoExemplo', () => {
     expect(resumoExemplo('folgado').diasSobra).toBe(6);
     expect(resumoExemplo('no-limite')).toMatchObject({ diasSobra: 0, diasFaltando: 0 });
     expect(resumoExemplo('apertado').diasFaltando).toBe(4);
+  });
+});
+
+describe('mês dos exemplos', () => {
+  it('é fixo: 12/12 a 31/12, 20 dias contando hoje, e a régua fala desses 20 dias', () => {
+    expect(HOJE_EXEMPLO).toBe('2026-12-12');
+    expect(FIM_EXEMPLO).toBe('2026-12-31');
+    expect(DIAS_EXEMPLO).toBe(20);
+    expect(resumoExemplo('apertado').diasRestantes).toBe(20);
   });
 });

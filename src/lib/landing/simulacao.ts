@@ -1,5 +1,5 @@
 import { calcularFolego } from '@/lib/folego/calculo';
-import type { DataISO } from '@/lib/datas';
+import { diasRestantesNoMes, ultimoDiaDoMes, type DataISO } from '@/lib/datas';
 import { parseValorBRL } from '@/lib/dinheiro';
 import type { Estado, ResumoFolego } from '@/lib/folego/tipos';
 
@@ -31,8 +31,13 @@ export function simularDia(e: { saldo: number; contas: number; hoje: DataISO }):
 /** Cobertura de cada exemplo da régua: acima de 110%, exatamente 100% e abaixo de 90% (limiares em CONFIG_FOLEGO). */
 const COBERTURA_EXEMPLO: Record<Estado, number> = { folgado: 1.3, 'no-limite': 1, apertado: 0.8 };
 
-/** Os exemplos são sempre de um mês com 20 dias pela frente, para não depender de que dia é hoje. */
-export const DIAS_EXEMPLO = 20;
+/**
+ * Os exemplos são de um dia fixo, 12 de dezembro, com 20 dias até 31/12 contando hoje: a data mostrada
+ * na régua e os dias do texto do leitor de tela batem, e nada depende do dia de quem lê.
+ */
+export const HOJE_EXEMPLO: DataISO = '2026-12-12';
+export const FIM_EXEMPLO: DataISO = ultimoDiaDoMes(HOJE_EXEMPLO);
+export const DIAS_EXEMPLO = diasRestantesNoMes(HOJE_EXEMPLO);
 
 /**
  * Resumo ilustrativo para mostrar a régua num estado. Só os campos que a régua lê fazem sentido;
