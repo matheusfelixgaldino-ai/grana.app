@@ -296,7 +296,8 @@ describe('metas de economia (Fase 5)', () => {
   });
 
   it('marcarMetaGuardada tira do saldo e do pendente, sem mudar o disponível', () => {
-    useGrana.getState().definirSaldo(150000);
+    // Saldo informado antes: com definirSaldo, o guardado poderia cair no mesmo milissegundo e não sair do saldo.
+    useGrana.setState({ ajuste: { valor: 150000, definidoEm: '2026-12-01T10:00:00-03:00' } });
     useGrana.getState().adicionarMeta({ nome: 'Viagem', valorMensal: 10000 });
     const antes = calcularFolego({ ...useGrana.getState(), ajuste: useGrana.getState().ajuste!, hoje: HOJE });
     useGrana.getState().marcarMetaGuardada(meta().id, HOJE);
