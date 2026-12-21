@@ -256,6 +256,15 @@ describe('Lançamentos', () => {
       expect(within(item).queryByText('Outros')).not.toBeInTheDocument();
     });
 
+    it('dinheiro guardado para uma meta aparece como "Meta", com o cofrinho, fora das categorias', () => {
+      semear({ ajuste: AJUSTE, lancamentos: [{ ...onibusAnterior, descricao: 'Guardar para Viagem', categoriaId: undefined, metaId: 'viagem' }] });
+      render(<Lancamentos />);
+      const item = within(screen.getByRole('list', { name: 'Histórico' })).getByRole('listitem');
+      expect(within(item).getByText('Meta')).toBeInTheDocument();
+      expect(within(item).queryByText('Outros')).not.toBeInTheDocument();
+      expect(item.querySelector('svg.lucide-piggy-bank')).not.toBeNull();
+    });
+
     it('salvar com a sugestão grava a categoria sugerida', async () => {
       semear({ ajuste: AJUSTE, lancamentos: [onibusAnterior] });
       render(<Lancamentos />);

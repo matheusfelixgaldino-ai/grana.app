@@ -23,7 +23,7 @@ const emReais = (centavos: number) => (centavos / 100).toLocaleString('pt-BR', {
  * `cabecalho` recebe esse botão (ou null) e desenha a linha do filtro, que fica logo abaixo do cartão.
  */
 export function OrcamentoCategoria({ categoria, cabecalho }: { categoria: Categoria; cabecalho: (definir: ReactNode) => ReactNode }) {
-  const { lancamentos, categorias, contas, ajuste, definirOrcamento } = useGrana();
+  const { lancamentos, categorias, contas, metas, ajuste, definirOrcamento } = useGrana();
   const oferecerDesfazer = useDesfazer();
   const hoje = useHoje();
   const [editando, setEditando] = useState(false);
@@ -85,7 +85,7 @@ export function OrcamentoCategoria({ categoria, cabecalho }: { categoria: Catego
   if (orcamento && !editando) {
     const gasto = gastoNoMes(lancamentos, categorias, categoria.id, hoje);
     const r = resumirOrcamento(orcamento, gasto, hoje);
-    const disponivel = ajuste ? calcularFolego({ ajuste, contas, lancamentos, hoje }).disponivel : Number.MAX_SAFE_INTEGER;
+    const disponivel = ajuste ? calcularFolego({ ajuste, contas, metas, lancamentos, hoje }).disponivel : Number.MAX_SAFE_INTEGER;
     corpo = (
       <>
         <p className="valor font-semibold">

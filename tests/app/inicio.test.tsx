@@ -7,7 +7,7 @@ import Inicio from '@/app/page';
 import { AvisoDemo } from '@/components/AvisoDemo';
 import { useGrana } from '@/lib/dados/store';
 import { AJUSTE, ALUGUEL, congelarHoje, gastos, semear } from '../helpers/dados';
-import type { Lancamento } from '@/lib/folego/tipos';
+import type { Lancamento, Meta } from '@/lib/folego/tipos';
 import { CATEGORIAS_INICIAIS } from '@/lib/categorias/catalogo';
 
 beforeEach(congelarHoje);
@@ -337,6 +337,78 @@ describe('Início em tela larga (coluna da direita)', () => {
         expect(segundo.container.querySelector('.numero-heroi')?.textContent).toBe(numero);
         expect(screen.getAllByRole('meter')).toHaveLength(1);
       });
+    });
+  });
+
+  describe('metas de economia (Fase 5)', () => {
+    const VIAGEM: Meta = { id: 'viagem', nome: 'Viagem', valorMensal: 10000 };
+    const vence = () => screen.getByRole('region', { name: 'Ainda vence este mês' });
+    const numero = (c: HTMLElement) => c.querySelector('.numero-heroi')?.textContent;
+
+    it('a meta pendente aparece em "Ainda vence este mês" e sai antes do R$ por dia', async () => {
+      semear({ ajuste: AJUSTE, contas: [ALUGUEL], lancamentos: gastos(210000, 10) });
+      const sem = render(<Inicio />);
+      const semMeta = numero(sem.container);
+      sem.unmount();
+      semear({ ajuste: AJUSTE, contas: [ALUGUEL], metas: [VIAGEM], lancamentos: gastos(210000, 10) });
+      const { container } = render(<Inicio />);
+      expect(numero(container)).not.toBe(semMeta);
+      const linha = within(vence()).getByText('Guardar para Viagem').closest('li')!;
+      expect(within(linha).getByText('R$ 100,00')).toBeInTheDocument();
+      expect(within(linha).getByText('meta de economia')).toBeInTheDocument();
+      expect(within(linha).getByRole('button', { name: 'Marcar como guardado: Guardar para Viagem' })).toBeInTheDocument();
+      expect(within(linha).getByRole('button', { name: 'Pular este mês: Guardar para Viagem' })).toBeInTheDocument();
+      expect(await axe(container)).toHaveNoViolations();
+    });
+
+    it('"Marcar como guardado" tira da lista sem mudar o número do dia', async () => {
+      semear({ ajuste: AJUSTE, contas: [ALUGUEL], metas: [VIAGEM], lancamentos: gastos(210000, 10) });
+      const { container } = render(<Inicio />);
+      const antes = numero(container);
+      await userEvent.click(screen.getByRole('button', { name: /^Marcar como guardado/ }));
+      expect(within(vence()).queryByText('Guardar para Viagem')).toBeNull();
+      expect(numero(container)).toBe(antes);
+      expect(useGrana.getState().lancamentos.at(-1)).toMatchObject({ metaId: 'viagem', valor: 10000, data: '2026-12-08', descricao: 'Guardar para Viagem' });
+    });
+
+    it('"Pular este mês" tira da lista, devolve o valor ao R$ por dia e oferece Desfazer', async () => {
+      semear({ ajuste: AJUSTE, contas: [ALUGUEL], metas: [VIAGEM], lancamentos: gastos(210000, 10) });
+      const { container } = render(<Inicio />);
+      const antes = numero(container);
+      await userEvent.click(screen.getByRole('button', { name: /^Pular este mês/ }));
+      expect(within(vence()).queryByText('Guardar para Viagem')).toBeNull();
+      expect(numero(container)).not.toBe(antes);
+      expect(screen.getByText('Viagem fica para o mês que vem.')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
+      expect(within(vence()).getByText('Guardar para Viagem')).toBeInTheDocument();
+      expect(numero(container)).toBe(antes);
+    });
+
+    it('só metas, sem contas fixas: mostra a meta, sem o convite das contas', () => {
+      semear({ ajuste: AJUSTE, metas: [VIAGEM], lancamentos: gastos(210000, 10) });
+      render(<Inicio />);
+      expect(within(vence()).getByText('Guardar para Viagem')).toBeInTheDocument();
+      expect(within(vence()).queryByText(/Você ainda não tem contas fixas/)).toBeNull();
+    });
+
+    it('tudo pago e guardado: diz isso', async () => {
+      semear({ ajuste: AJUSTE, contas: [ALUGUEL], metas: [VIAGEM], lancamentos: gastos(210000, 10) });
+      render(<Inicio />);
+      await userEvent.click(screen.getByRole('button', { name: /^Marcar como paga/ }));
+      await userEvent.click(screen.getByRole('button', { name: /^Marcar como guardado/ }));
+      expect(within(vence()).getByText('Tudo pago e guardado este mês.')).toBeInTheDocument();
+    });
+
+    it('contas e metas passam do saldo: a frase fala das duas', () => {
+      semear({ ajuste: { ...AJUSTE, valor: 95000 }, contas: [ALUGUEL], metas: [VIAGEM] });
+      render(<Inicio />);
+      expect(screen.getByText('As contas e metas do mês já passam do seu saldo.')).toBeInTheDocument();
+    });
+
+    it('sem metas, "Ainda vence este mês" continua como antes', () => {
+      semear({ ajuste: AJUSTE, contas: [ALUGUEL], lancamentos: gastos(210000, 10) });
+      render(<Inicio />);
+      expect(within(vence()).queryByText(/Guardar para|meta/)).toBeNull();
     });
   });
 });
