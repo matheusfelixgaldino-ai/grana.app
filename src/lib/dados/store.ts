@@ -2,9 +2,10 @@
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { hojeLocal, type DataISO } from '@/lib/datas';
+import { hojeLocal, mesDe, type DataISO } from '@/lib/datas';
 import { gerarDemo } from './demo';
-import type { AjusteSaldo, ContaFixa, Lancamento } from '@/lib/folego/tipos';
+import type { AjusteSaldo, ContaFixa, Lancamento, Meta } from '@/lib/folego/tipos';
+import { descricaoGuardar } from '@/lib/metas/calculo';
 import { CATEGORIAS_INICIAIS, ID_OUTROS, type Categoria } from '@/lib/categorias/catalogo';
 import { nomeLivre, normalizarNome } from '@/lib/categorias/regras';
 import type { NovoLancamento as LinhaCSV } from '@/lib/csv';
@@ -14,6 +15,8 @@ export type NovoLancamentoStore = Omit<Lancamento, 'id' | 'criadoEm'>;
 interface EstadoGrana {
   ajuste: AjusteSaldo | null;
   contas: ContaFixa[];
+  /** Metas de economia (Fase 5). Estados gravados antes delas não têm a chave: valem como []. */
+  metas: Meta[];
   lancamentos: Lancamento[];
   /** Dados de exemplo carregados ("ver com dados de exemplo"). */
   demo: boolean;
@@ -34,6 +37,18 @@ interface EstadoGrana {
   removerConta(id: string): void;
   restaurarConta(c: ContaFixa): void;
   marcarContaPaga(contaId: string, hoje: DataISO): void;
+  /** `guardadaEm`: já guardou este mês, antes do saldo informado (não sai do saldo de novo). Valor ≤ 0 não cria. */
+  adicionarMeta(m: Omit<Meta, 'id' | 'pulados'>, opcoes?: { guardadaEm?: DataISO }): void;
+  /** Vale na hora e não mexe no que já foi guardado. `alvo: undefined` tira o alvo. */
+  editarMeta(id: string, dados: Partial<Omit<Meta, 'id' | 'pulados'>>): void;
+  /** Remove só a meta: o que já foi guardado continua no histórico. */
+  removerMeta(id: string): void;
+  restaurarMeta(m: Meta, posicao: number): void;
+  /** Registra o guardado do mês: um gasto com `metaId`, fora do ritmo e das categorias. */
+  marcarMetaGuardada(metaId: string, hoje: DataISO): void;
+  /** Tira a contribuição do cálculo deste mês; no mês seguinte ela volta. */
+  pularMeta(metaId: string, hoje: DataISO): void;
+  desfazerPulo(metaId: string, hoje: DataISO): void;
   /** Cria a categoria e devolve o id. */
   adicionarCategoria(c: Omit<Categoria, 'id'>): string;
   /** Troca o que vier em `dados`; o que não vier (o orçamento, por exemplo) fica como está. */
@@ -49,12 +64,15 @@ interface EstadoGrana {
   apagarTudo(): void;
 }
 
-type DadosPersistidos = Pick<EstadoGrana, 'ajuste' | 'contas' | 'lancamentos' | 'demo' | 'categorias'>;
+type DadosPersistidos = Pick<EstadoGrana, 'ajuste' | 'contas' | 'metas' | 'lancamentos' | 'demo' | 'categorias'>;
 
 const agora = () => new Date().toISOString();
 /** Sem chaves com undefined: "sem orçamento" é a ausência da propriedade, também no que é gravado. */
 const semVazios = (c: Categoria): Categoria =>
   Object.fromEntries(Object.entries(c).filter(([, v]) => v !== undefined)) as unknown as Categoria;
+const metaSemVazios = (m: Meta): Meta =>
+  Object.fromEntries(Object.entries(m).filter(([, v]) => v !== undefined && !(Array.isArray(v) && v.length === 0))) as unknown as Meta;
+const positivoOuAusente = (v: number | undefined) => v === undefined || v > 0;
 const novo = (l: NovoLancamentoStore, criadoEm = agora()): Lancamento => ({ ...l, id: crypto.randomUUID(), criadoEm });
 /** Instante logo antes do saldo informado: o que já estava refletido no valor digitado. */
 const antesDoAjuste = (ajuste: AjusteSaldo | null) =>
@@ -75,6 +93,7 @@ export const useGrana = create<EstadoGrana>()(
     (set, get) => ({
       ajuste: null,
       contas: [],
+      metas: [],
       lancamentos: [],
       demo: false,
       categorias: CATEGORIAS_INICIAIS,
@@ -120,6 +139,43 @@ export const useGrana = create<EstadoGrana>()(
           contaFixaId: conta.id,
         });
       },
+      adicionarMeta: (m, opcoes) =>
+        set((s) => {
+          if (!(m.valorMensal > 0) || !positivoOuAusente(m.alvo)) return s;
+          const meta = metaSemVazios({ ...m, id: crypto.randomUUID() });
+          const guardado = opcoes?.guardadaEm
+            ? [novo({ tipo: 'gasto', valor: meta.valorMensal, data: opcoes.guardadaEm, descricao: descricaoGuardar(meta.nome), metaId: meta.id }, antesDoAjuste(s.ajuste))]
+            : [];
+          return { metas: [...s.metas, meta], lancamentos: [...s.lancamentos, ...guardado] };
+        }),
+      editarMeta: (id, dados) =>
+        set((s) => {
+          if (('valorMensal' in dados && !(dados.valorMensal! > 0)) || !positivoOuAusente(dados.alvo)) return s;
+          return { metas: s.metas.map((m) => (m.id === id ? metaSemVazios({ ...m, ...dados, id }) : m)) };
+        }),
+      removerMeta: (id) => set((s) => ({ metas: s.metas.filter((m) => m.id !== id) })),
+      restaurarMeta: (m, posicao) =>
+        set((s) => {
+          if (s.metas.some((x) => x.id === m.id)) return s;
+          const metas = [...s.metas];
+          metas.splice(Math.min(Math.max(posicao, 0), metas.length), 0, m);
+          return { metas };
+        }),
+      marcarMetaGuardada: (metaId, hoje) => {
+        const meta = get().metas.find((m) => m.id === metaId);
+        if (!meta) return;
+        get().adicionarLancamento({ tipo: 'gasto', valor: meta.valorMensal, data: hoje, descricao: descricaoGuardar(meta.nome), metaId });
+      },
+      pularMeta: (metaId, hoje) =>
+        set((s) => ({
+          metas: s.metas.map((m) =>
+            m.id !== metaId || m.pulados?.includes(mesDe(hoje)) ? m : { ...m, pulados: [...(m.pulados ?? []), mesDe(hoje)] },
+          ),
+        })),
+      desfazerPulo: (metaId, hoje) =>
+        set((s) => ({
+          metas: s.metas.map((m) => (m.id !== metaId ? m : metaSemVazios({ ...m, pulados: m.pulados?.filter((p) => p !== mesDe(hoje)) }))),
+        })),
       adicionarCategoria: (c) => {
         const id = crypto.randomUUID();
         set((s) => ({ categorias: [...s.categorias, semVazios({ ...c, id })] }));
@@ -140,13 +196,13 @@ export const useGrana = create<EstadoGrana>()(
           categorias.splice(Math.min(Math.max(posicao, 0), categorias.length), 0, { ...c, nome: nomeLivre(c.nome, s.categorias) });
           return { categorias };
         }),
-      carregarDemo: () => set({ ...gerarDemo(hojeLocal(), new Date()), demo: true }),
-      apagarTudo: () => set({ ajuste: null, contas: [], lancamentos: [], demo: false, categorias: CATEGORIAS_INICIAIS }),
+      carregarDemo: () => set({ ...gerarDemo(hojeLocal(), new Date()), metas: [], demo: true }),
+      apagarTudo: () => set({ ajuste: null, contas: [], metas: [], lancamentos: [], demo: false, categorias: CATEGORIAS_INICIAIS }),
     }),
     {
       name: 'grana:v1',
       version: 2,
-      partialize: ({ ajuste, contas, lancamentos, demo, categorias }) => ({ ajuste, contas, lancamentos, demo, categorias }),
+      partialize: ({ ajuste, contas, metas, lancamentos, demo, categorias }) => ({ ajuste, contas, metas, lancamentos, demo, categorias }),
       /** v1 → v2: ganha as categorias iniciais; os gastos antigos ficam sem categoria ("Outros"). */
       migrate: (persistido, versao) => {
         const estado = (persistido ?? {}) as DadosPersistidos;
