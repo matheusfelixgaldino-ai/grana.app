@@ -159,10 +159,43 @@
 - [ ] **Step 5:** `npm test` e `npm run test:e2e`. Esperado: tudo passando. Commit `feat(orcamento): barra contra o tempo e edição no detalhe da categoria`.
 - [ ] **Step 6:** acrescentar aos prints a tela `orcamento` (`/lancamentos?categoria=comida`), gerar `docs/prints/fase-4/depois` e os três estados em 390 e 1440, passar `design:design-critique` e **parar para a revisão do dono**.
 
-### Task 6: Qualidade, documentos e PR
+## Fase 5: metas de economia (mesmo branch e mesmo PR; spec › "Fase 5")
+
+Sem paradas com prints (decisão do dono em 20/12): a revisão é pela prévia da Vercel, e toda decisão vai para a seção "Decisões" do PR. A Task 5 também não para.
+
+### Task 7: Modelo e cálculo das metas
+
+**Files:** Create `src/lib/metas/calculo.ts`; Modify `src/lib/folego/tipos.ts`, `src/lib/folego/calculo.ts`; Test `tests/lib/metas/calculo.test.ts`, `tests/lib/folego/calculo.test.ts`.
+
+**Interfaces — Produces:**
+- `Meta { id; nome; valorMensal; alvo?; pulados?: string[] /* 'AAAA-MM' */ }`
+- `metasPendentes(metas, lancamentos, hoje): Meta[]`, `totalGuardado(metaId, lancamentos): number`, `guardadaNoMes(meta, lancamentos, hoje): boolean`, `puladaNoMes(meta, hoje): boolean`, `descricaoGuardar(nome) = "Guardar para <nome>"`
+- `calcularFolego({ ..., metas? })` → `ResumoFolego.metasPendentes`; `disponivel = saldo − contas pendentes − metas pendentes`
+
+- [ ] Testes que falham: meta sem guardado no mês é pendente o mês todo; guardado (gasto com `metaId`) no mês ou mês pulado tiram do pendente; no mês seguinte volta; guardar hoje não muda `disponivel` nem `cotaDoDia` (saldo e pendente caem juntos); gasto com `metaId` fica fora do ritmo e do gasto de hoje; sem `metas`, o resultado é o de antes.
+- [ ] Implementar e ver passar. Commit `feat(metas): metas pendentes saem antes do R$ por dia`.
+
+### Task 8: Store
+
+**Files:** Modify `src/lib/dados/store.ts`; Test `tests/lib/dados/store.test.ts`.
+
+- [ ] Testes: `adicionarMeta(m, { guardadaEm? })` (o guardado de "Já guardei este mês" entra antes do saldo e não sai dele de novo); `editarMeta`; `removerMeta`/`restaurarMeta(meta, posicao)` mantêm os guardados; `marcarMetaGuardada(id, hoje)`; `pularMeta(id, hoje)`/`desfazerPulo(id, hoje)`; `carregarDemo` e `apagarTudo` deixam `metas: []`; estado gravado sem `metas` continua abrindo (versão 2, sem migração).
+- [ ] Commit `feat(metas): metas no armazenamento`.
+
+### Task 9: Interface
+
+**Files:** Create `src/components/SecaoMetas.tsx`, `src/components/FormMeta.tsx`; Modify `src/app/ajustes/page.tsx`, `src/app/page.tsx`, `src/components/ResumoLancamento.tsx`, `src/components/OrcamentoCategoria.tsx`; Test `tests/app/ajustes-metas.test.tsx`, `tests/app/inicio.test.tsx`, `tests/components/ResumoLancamento.test.tsx` (ou o teste que já cobre a linha), `e2e/metas.spec.ts`.
+
+- [ ] Ajustes › "Metas de economia" (depois de Contas fixas): texto curto, lista com progresso (barra neutra quando há alvo), "Criar meta" abre o formulário no lugar; editar, excluir com Desfazer.
+- [ ] Início: sem meta, nada muda (teste de igualdade das seções); com meta pendente, a linha entra em "Ainda vence este mês" com "Marcar como guardado" e "Pular este mês" (Desfazer); a frase "As contas do mês já passam do seu saldo." vira "As contas e metas do mês…" quando há meta pendente.
+- [ ] Histórico: cofrinho neutro e "Meta · data".
+- [ ] e2e: 390 e 1440, fonte a 200%, axe claro/escuro com meta.
+- [ ] Commit `feat(metas): metas em Ajustes, no Início e no histórico`.
+
+### Task 6: Qualidade, documentos e PR (fases 4 e 5)
 
 - [ ] **Step 1:** atualizar PRODUCT.md, DESIGN.md, README (status) e o roadmap, conforme o spec.
 - [ ] **Step 2:** `impeccable` (audit, depois polish) e `design:accessibility-review`; corrigir os achados com teste.
 - [ ] **Step 3:** `superpowers:requesting-code-review`, respondido com `superpowers:receiving-code-review`.
-- [ ] **Step 4:** `npm run lint`, `npm run tipos`, `npm test` e `npm run test:e2e`. Esperado: tudo passando. `git diff main -- src/lib/folego` vazio.
+- [ ] **Step 4:** `npm run lint`, `npm run tipos`, `npm test` e `npm run test:e2e`. Esperado: tudo passando. `git diff main -- src/lib/folego` só com as metas (Fase 5).
 - [ ] **Step 5:** PR `fase-4` → `main` com prints e decisões. O merge é do dono.

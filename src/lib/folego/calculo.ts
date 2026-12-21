@@ -1,6 +1,10 @@
 import { diasEntre, diasRestantesNoMes, hojeLocal, mesDe, somarDias, type DataISO } from '@/lib/datas';
 import { CONFIG_FOLEGO, type ConfigFolego } from './config';
-import type { AjusteSaldo, ContaFixa, Estado, Lancamento, ResumoFolego } from './tipos';
+import { metasPendentes } from '@/lib/metas/calculo';
+import type { AjusteSaldo, ContaFixa, Estado, Lancamento, Meta, ResumoFolego } from './tipos';
+
+/** Gasto do dia a dia: nem pagamento de conta fixa, nem dinheiro guardado para uma meta. */
+const variavel = (l: Lancamento) => l.tipo === 'gasto' && !l.contaFixaId && !l.metaId;
 
 /** Saldo informado + entradas − gastos registrados depois dele. */
 export function saldoAtual(ajuste: AjusteSaldo, lancamentos: Lancamento[]): number {
@@ -35,7 +39,7 @@ export function diasDeDados(
 }
 
 /**
- * Gastos variáveis (sem conta fixa) na janela que termina hoje, divididos pelos dias com dados
+ * Gastos variáveis (sem conta fixa nem meta) na janela que termina hoje, divididos pelos dias com dados
  * (no máximo a janela). Dividir sempre por 30 faria quem começou ontem parecer folgado.
  */
 export function ritmoDiario(
@@ -46,7 +50,7 @@ export function ritmoDiario(
 ): number {
   const inicio = somarDias(hoje, -(janelaDias - 1));
   const total = lancamentos
-    .filter((l) => l.tipo === 'gasto' && !l.contaFixaId && l.data >= inicio && l.data <= hoje)
+    .filter((l) => variavel(l) && l.data >= inicio && l.data <= hoje)
     .reduce((s, l) => s + l.valor, 0);
   return total / dias;
 }
@@ -57,7 +61,7 @@ export function ritmoDiario(
  */
 export function gastoDeHoje(lancamentos: Lancamento[], hoje: DataISO): number {
   return lancamentos
-    .filter((l) => l.tipo === 'gasto' && !l.contaFixaId && l.data === hoje)
+    .filter((l) => variavel(l) && l.data === hoje)
     .reduce((s, l) => s + l.valor, 0);
 }
 
@@ -68,12 +72,13 @@ export function estadoFolego(cobertura: number, config: ConfigFolego = CONFIG_FO
 }
 
 export function calcularFolego(
-  e: { ajuste: AjusteSaldo; contas: ContaFixa[]; lancamentos: Lancamento[]; hoje: DataISO },
+  e: { ajuste: AjusteSaldo; contas: ContaFixa[]; lancamentos: Lancamento[]; hoje: DataISO; metas?: Meta[] },
   config: ConfigFolego = CONFIG_FOLEGO,
 ): ResumoFolego {
   const saldo = saldoAtual(e.ajuste, e.lancamentos);
   const pendentes = contasPendentes(e.contas, e.lancamentos, e.hoje).reduce((s, c) => s + c.valor, 0);
-  const disponivel = saldo - pendentes;
+  const metas = metasPendentes(e.metas ?? [], e.lancamentos, e.hoje).reduce((s, m) => s + m.valorMensal, 0);
+  const disponivel = saldo - pendentes - metas;
   const diasRestantes = diasRestantesNoMes(e.hoje);
   const dias = diasDeDados(e.ajuste, e.lancamentos, e.hoje, config.janelaRitmoDias);
   const ritmo = ritmoDiario(e.lancamentos, e.hoje, config.janelaRitmoDias, dias);
@@ -90,6 +95,7 @@ export function calcularFolego(
   return {
     saldo,
     contasPendentes: pendentes,
+    metasPendentes: metas,
     disponivel,
     diasRestantes,
     cotaDoDia,

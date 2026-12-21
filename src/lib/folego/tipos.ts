@@ -27,6 +27,21 @@ export interface ContaFixa {
   diaVencimento: number;
 }
 
+/**
+ * Meta de economia (Fase 5): a contribuição do mês funciona como uma conta fixa sem dia, pendente até ser
+ * guardada (um gasto com `metaId`) ou pulada naquele mês.
+ */
+export interface Meta {
+  id: string;
+  nome: string;
+  /** Centavos por mês, sempre positivo. */
+  valorMensal: number;
+  /** Quanto quer juntar no total, em centavos. Ausente = sem alvo. */
+  alvo?: number;
+  /** Meses ('AAAA-MM') em que a pessoa pulou a contribuição. */
+  pulados?: string[];
+}
+
 export interface AjusteSaldo {
   valor: number;
   /** Instante ISO em que o saldo foi informado. */
@@ -36,6 +51,8 @@ export interface AjusteSaldo {
 export interface ResumoFolego {
   saldo: number;
   contasPendentes: number;
+  /** Contribuições de metas ainda não guardadas nem puladas neste mês. */
+  metasPendentes: number;
   disponivel: number;
   diasRestantes: number;
   /**
