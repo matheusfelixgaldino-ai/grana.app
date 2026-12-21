@@ -35,46 +35,46 @@
 }
 
 /* A frase da conta cresce com a tela; as lacunas herdam o tamanho dela. */
-.frase-conta {
+.sobre .frase-conta {
   font-size: clamp(1.25rem, 1rem + 1.6vw, 2rem);
   line-height: 1.75;
   text-wrap: balance;
 }
-.lacuna:focus-within {
+.sobre .lacuna:focus-within {
   border-color: var(--foco);
   box-shadow: 0 0 0 2px var(--foco), 0 0 0 5px var(--secundario-fundo);
 }
-.lacuna input {
+.sobre .lacuna input {
   font: inherit;
   font-weight: 600;
   width: auto;
 }
 
 /* O número cruza com o novo valor em 200ms (DESIGN.md › Número do dia), sem contagem de dígitos. */
-.numero-entra {
-  animation: numero-entra 200ms ease-out;
+.sobre .numero-entra {
+  animation: sobre-numero-entra 200ms ease-out;
 }
-@keyframes numero-entra {
+@keyframes sobre-numero-entra {
   from { opacity: 0; }
 }
 
 /* Capturas do app: a moldura é o próprio canto do celular, sem sombra (The Flat-At-Rest Rule). */
-.captura {
+.sobre .captura {
   border-radius: 22px; /* rounded.lg */
   border: 1px solid var(--linha);
   overflow: hidden;
   background: var(--superficie);
 }
-.captura img {
+.sobre .captura img {
   display: block;
   width: 100%;
   height: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .numero-entra { animation: none; }
+  .sobre .numero-entra { animation: none; }
 }
 /* O anel fica na pílula inteira, não só no texto digitado. */
-.lacuna input:focus-visible {
+.sobre .lacuna input:focus-visible {
   outline: none;
 }
