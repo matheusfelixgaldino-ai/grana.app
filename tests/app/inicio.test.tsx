@@ -384,6 +384,17 @@ describe('Início em tela larga (coluna da direita)', () => {
       expect(numero(container)).toBe(antes);
     });
 
+    it('pelo teclado, o foco não se perde quando a linha marcada sai da lista', async () => {
+      semear({ ajuste: AJUSTE, contas: [ALUGUEL], metas: [VIAGEM], lancamentos: gastos(210000, 10) });
+      render(<Inicio />);
+      screen.getByRole('button', { name: /^Marcar como paga/ }).focus();
+      await userEvent.keyboard('{Enter}');
+      expect(screen.getByRole('heading', { name: 'Ainda vence este mês' })).toHaveFocus();
+      screen.getByRole('button', { name: /^Marcar como guardado/ }).focus();
+      await userEvent.keyboard('{Enter}');
+      expect(screen.getByRole('heading', { name: 'Ainda vence este mês' })).toHaveFocus();
+    });
+
     it('só metas, sem contas fixas: mostra a meta, sem o convite das contas', () => {
       semear({ ajuste: AJUSTE, metas: [VIAGEM], lancamentos: gastos(210000, 10) });
       render(<Inicio />);

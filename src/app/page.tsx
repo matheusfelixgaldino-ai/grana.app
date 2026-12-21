@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Sprout, TriangleAlert } from 'lucide-react';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { useDesfazer } from '@/components/Desfazer';
@@ -90,6 +90,12 @@ function Folego() {
   // Metas (Fase 5): só aparecem para quem tem; sem meta, a seção é a mesma de antes.
   const metasDoMes = metasPendentes(metas, lancamentos, hoje);
   const temMetas = metas.length > 0;
+  // A linha marcada sai da lista com o botão focado: o foco vai para o título da seção, e não se perde.
+  const tituloVence = useRef<HTMLHeadingElement>(null);
+  const tirarDaLista = (marcar: () => void) => {
+    marcar();
+    tituloVence.current?.focus();
+  };
 
   return (
     <main className={`${gradeTela} ${paddingInferiorMain}`}>
@@ -145,7 +151,7 @@ function Folego() {
       <div className="mt-8 flex flex-col gap-8 lg:mt-0">
         <OndeMaisGastei itens={ondeMaisGastei(lancamentos, categorias, hoje)} hoje={hoje} />
         <section aria-labelledby="vence-este-mes" className="flex flex-col gap-3">
-          <h2 id="vence-este-mes" className={tituloSecao}>
+          <h2 id="vence-este-mes" ref={tituloVence} tabIndex={-1} className={`${tituloSecao} focus:outline-none`}>
             Ainda vence este mês
           </h2>
           {contas.length === 0 && !temMetas ? (
@@ -171,7 +177,7 @@ function Folego() {
                   </div>
                   <div className="ml-auto flex flex-col items-end">
                     <span className="valor font-semibold">{formatarBRL(c.valor)}</span>
-                    <button type="button" onClick={() => marcarContaPaga(c.id, hoje)} className={`${botaoFantasma} -mr-2 text-[0.8125rem]`}>
+                    <button type="button" onClick={() => tirarDaLista(() => marcarContaPaga(c.id, hoje))} className={`${botaoFantasma} -mr-2 text-[0.8125rem]`}>
                       Marcar como paga<span className="sr-only">: {c.descricao}</span>
                     </button>
                   </div>
@@ -192,14 +198,14 @@ function Folego() {
                       <button
                         type="button"
                         onClick={() => {
-                          pularMeta(m.id, hoje);
+                          tirarDaLista(() => pularMeta(m.id, hoje));
                           oferecerDesfazer(`${m.nome} fica para o mês que vem.`, () => desfazerPulo(m.id, hoje));
                         }}
                         className="inline-flex min-h-12 items-center rounded-[10px] px-2 text-[0.8125rem] font-semibold text-texto-suave hover:text-texto"
                       >
                         Pular este mês<span className="sr-only">: {nome}</span>
                       </button>
-                      <button type="button" onClick={() => marcarMetaGuardada(m.id, hoje)} className={`${botaoFantasma} text-[0.8125rem]`}>
+                      <button type="button" onClick={() => tirarDaLista(() => marcarMetaGuardada(m.id, hoje))} className={`${botaoFantasma} text-[0.8125rem]`}>
                         Marcar como guardado<span className="sr-only">: {nome}</span>
                       </button>
                     </div>
