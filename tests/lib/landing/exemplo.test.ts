@@ -36,6 +36,10 @@ describe('temDadosProprios', () => {
     expect(temDadosProprios({ ...vazio, categorias: CATEGORIAS_INICIAIS.slice(1) })).toBe(true);
     expect(temDadosProprios({ ...vazio, categorias: CATEGORIAS_INICIAIS.map((c) => (c.id === 'lazer' ? { ...c, nome: 'Rolê' } : c)) })).toBe(true);
   });
+  it('uma meta de economia sozinha também conta (Fase 5)', () => {
+    expect(temDadosProprios({ ...vazio, metas: [] })).toBe(false);
+    expect(temDadosProprios({ ...vazio, metas: [{ id: 'm', nome: 'Viagem', valorMensal: 10000 }] })).toBe(true);
+  });
   it('os dados de exemplo não são dados da pessoa', () => {
     expect(temDadosProprios({ ...vazio, lancamentos: [gasto], demo: true })).toBe(false);
   });

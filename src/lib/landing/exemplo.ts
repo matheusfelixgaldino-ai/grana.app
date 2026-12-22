@@ -22,13 +22,15 @@ export interface DadosDoAparelho {
   lancamentos: Lancamento[];
   categorias: Categoria[];
   demo: boolean;
+  /** Metas de economia (Fase 5). Opcional para valer antes e depois de o store ganhar a chave. */
+  metas?: readonly unknown[];
 }
 
 const mesmasCategorias = (c: Categoria[]) => JSON.stringify(c) === JSON.stringify(CATEGORIAS_INICIAIS);
 
 /**
  * true quando há algo que a pessoa fez e que os dados de exemplo apagariam: saldo, lançamentos,
- * contas fixas ou categorias diferentes das iniciais (comparadas pelo conteúdo). Lançamentos e
+ * contas fixas, metas ou categorias diferentes das iniciais (comparadas pelo conteúdo). Lançamentos e
  * Ajustes funcionam sem saldo, então o saldo sozinho não basta. Os próprios dados de exemplo não contam.
  */
 export function temDadosProprios(e: DadosDoAparelho): boolean {
@@ -37,6 +39,7 @@ export function temDadosProprios(e: DadosDoAparelho): boolean {
     e.ajuste !== null ||
     e.lancamentos.length > 0 ||
     e.contas.length > 0 ||
+    (e.metas?.length ?? 0) > 0 ||
     !mesmasCategorias(e.categorias)
   );
 }
