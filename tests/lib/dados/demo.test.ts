@@ -3,6 +3,8 @@ import { gerarDemo } from '@/lib/dados/demo';
 import { calcularFolego } from '@/lib/folego/calculo';
 import { CATEGORIAS_INICIAIS } from '@/lib/categorias/catalogo';
 import { ondeMaisGastei } from '@/lib/categorias/resumo';
+import { gastoNoMes, resumirOrcamento } from '@/lib/orcamento/calculo';
+import { hojeLocal } from '@/lib/datas';
 
 const AGORA = '2026-12-08T12:00:00-03:00';
 
@@ -55,7 +57,8 @@ describe('gerarDemo', () => {
 
   it('traz as categorias iniciais, e todo gasto variável tem uma delas', () => {
     const demo = gerarDemo('2026-12-15', new Date('2026-12-15T12:00:00-03:00'));
-    expect(demo.categorias).toEqual(CATEGORIAS_INICIAIS);
+    // O orçamento de Comida tem teste próprio, abaixo.
+    expect(demo.categorias.map((c) => ({ ...c, orcamento: undefined }))).toEqual(CATEGORIAS_INICIAIS);
     const ids = new Set(CATEGORIAS_INICIAIS.map((c) => c.id));
     const variaveis = demo.lancamentos.filter((l) => l.tipo === 'gasto' && !l.contaFixaId);
     for (const l of variaveis) expect(ids.has(l.categoriaId!), l.descricao).toBe(true);
@@ -70,3 +73,24 @@ describe('gerarDemo', () => {
   });
 });
 
+
+describe('gerarDemo: orçamento', () => {
+  const dias = (inicio: string, n: number) =>
+    Array.from({ length: n }, (_, i) => {
+      const d = new Date(`${inicio}T12:00:00-03:00`);
+      d.setDate(d.getDate() + i);
+      return d;
+    });
+
+  it('só Comida tem orçamento, e ele fica sem aviso em qualquer dia do mês', () => {
+    for (const agora of [...dias('2026-12-01', 31), ...dias('2027-02-01', 28)]) {
+      const hoje = hojeLocal(agora);
+      const demo = gerarDemo(hoje, agora);
+      expect(demo.categorias.filter((c) => c.orcamento).map((c) => c.id)).toEqual(['comida']);
+      const comida = demo.categorias.find((c) => c.id === 'comida')!;
+      expect(comida.orcamento! % 1000).toBe(0);
+      const r = resumirOrcamento(comida.orcamento!, gastoNoMes(demo.lancamentos, demo.categorias, 'comida', hoje), hoje);
+      expect(r.estado).toBe('sem-aviso');
+    }
+  });
+});

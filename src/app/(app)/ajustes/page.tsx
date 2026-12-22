@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { Campo } from '@/components/Campo';
 import { SecaoCSV } from '@/components/SecaoCSV';
 import { SecaoCategorias } from '@/components/SecaoCategorias';
+import { SecaoMetas } from '@/components/SecaoMetas';
 import { useDesfazer } from '@/components/Desfazer';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { botaoPrimario, botaoSecundario, cartao, colunaTela, gradeTela, tituloSecao, tituloTela, paddingInferiorMain } from '@/components/estilos';
@@ -30,6 +31,7 @@ export default function Ajustes() {
         <h1 className={tituloTela}>Ajustes</h1>
         <SecaoSaldo />
         <SecaoContas />
+        <SecaoMetas />
       </div>
       <div className="mt-10 flex flex-col gap-10 lg:mt-0">
         <SecaoCategorias />

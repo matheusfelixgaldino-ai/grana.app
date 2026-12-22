@@ -9,11 +9,11 @@ export function normalizarNome(nome: string): string {
 }
 
 /**
- * Gasto que tem categoria: o do dia a dia. Pagamento de conta fixa não tem (fora do escopo da Fase 3) e
- * fica fora do resumo, das contagens, do filtro e da sugestão; todos usam esta mesma regra.
+ * Gasto que tem categoria: o do dia a dia. Pagamento de conta fixa e valor guardado para uma meta não têm, e
+ * ficam fora do resumo, dos orçamentos, das contagens, do filtro e da sugestão; todos usam esta mesma regra.
  */
 export function ehGastoVariavel(l: Lancamento): boolean {
-  return l.tipo === 'gasto' && !l.contaFixaId;
+  return l.tipo === 'gasto' && !l.contaFixaId && !l.metaId;
 }
 
 /** Nome atual da categoria fixa ("Outros", se a pessoa não renomeou). */

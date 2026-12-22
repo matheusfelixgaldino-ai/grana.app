@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Campo } from '@/components/Campo';
+import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
+import { parseValorBRL } from '@/lib/dinheiro';
 import { IconeCategoria } from '@/components/IconeCategoria';
 import { botaoFantasma, botaoPrimario } from '@/components/estilos';
 import { ICONES, TONS, type Categoria, type ChaveCor, type ChaveIcone } from '@/lib/categorias/catalogo';
@@ -17,19 +19,26 @@ interface Props {
   categoria?: Categoria;
   categorias: Categoria[];
   podeExcluir: boolean;
+  /** Referência para quem não sabe quanto pôr: o gasto do mês anterior, em frase. */
+  dicaOrcamento?: string;
   onSalvar(dados: Omit<Categoria, 'id'>): void;
   onCancelar(): void;
   onExcluir?(): void;
 }
 
 /** Criar ou editar categoria, dentro da própria seção de Ajustes (sem diálogo). */
-export function FormCategoria({ categoria, categorias, podeExcluir, onSalvar, onCancelar, onExcluir }: Props) {
+export function FormCategoria({ categoria, categorias, podeExcluir, dicaOrcamento, onSalvar, onCancelar, onExcluir }: Props) {
   const id = useId();
   const [nome, setNome] = useState(categoria?.nome ?? '');
   const [icone, setIcone] = useState<ChaveIcone>(categoria?.icone ?? 'etiqueta');
   const [cor, setCor] = useState<ChaveCor>(categoria?.cor ?? 'ardosia');
   const [erro, setErro] = useState<string | null>(null);
+  const [orcamento, setOrcamento] = useState(
+    categoria?.orcamento ? (categoria.orcamento / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '',
+  );
+  const [erroOrcamento, setErroOrcamento] = useState<string | null>(null);
   const campo = useRef<HTMLInputElement>(null);
+  const campoOrcamento = useRef<HTMLInputElement>(null);
 
   useEffect(() => campo.current?.focus(), []);
 
@@ -41,7 +50,14 @@ export function FormCategoria({ categoria, categorias, podeExcluir, onSalvar, on
       campo.current?.focus();
       return;
     }
-    onSalvar({ nome: nome.trim(), icone, cor });
+    // Vazio é "sem orçamento"; só um valor digitado e inválido impede salvar.
+    const centavos = orcamento.trim() ? parseValorBRL(orcamento) : undefined;
+    if (centavos === null) {
+      setErroOrcamento(ERRO_VALOR);
+      campoOrcamento.current?.focus();
+      return;
+    }
+    onSalvar({ nome: nome.trim(), icone, cor, orcamento: centavos });
   }
 
   const previa: Categoria = { id: 'previa', nome: nome.trim() || 'Nova categoria', icone, cor };
@@ -63,6 +79,19 @@ export function FormCategoria({ categoria, categorias, podeExcluir, onSalvar, on
         onChange={(e) => {
           setNome(e.target.value);
           setErro(null);
+        }}
+      />
+
+      <CampoValor
+        ref={campoOrcamento}
+        id={`${id}-orcamento`}
+        label="Orçamento por mês (opcional)"
+        valor={orcamento}
+        erro={erroOrcamento}
+        dica={dicaOrcamento}
+        onChange={(texto) => {
+          setOrcamento(texto);
+          setErroOrcamento(null);
         }}
       />
 

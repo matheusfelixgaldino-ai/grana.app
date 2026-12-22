@@ -267,6 +267,8 @@ Cinco tons só para o ícone de categoria (Fase 3): **âmbar**, **oliva**, **azu
 
 **The Quiet Brand Rule.** A berinjela é a única cor de ação. Menta, lavanda e coral nunca aparecem em botões: eles descrevem estado, não pedem clique.
 
+**The Ruler Owns State Rule.** Selo, cor de estado (menta, lavanda, coral como estado) e o cartão "Seu fôlego está curto" são só da régua de fôlego. Orçamento e meta nunca têm selo, fundo colorido ou barra colorida: as barras deles são neutras, e a gravidade vai no texto e no ícone. A única exceção é "Passou do orçamento", com texto e ícone em coral (`-ink`), nunca na barra.
+
 **The Category Rule.** Categoria nunca é identificada só pela cor nem só pelo ícone: aparece sempre ícone + nome. A cor pinta só o ícone e o fundo dele, nunca o nome nem o valor. Os tons ficam a pelo menos 30° das matizes de coral (8°), menta (161°), lavanda (258°) e berinjela (282°), para nunca parecerem estado nem ação. Ícones são SVG da Lucide, nunca emoji.
 
 ## Typography
@@ -418,6 +420,17 @@ Um único `<nav aria-label="Principal">`, com os mesmos destinos, na mesma ordem
 - **Onde mais foi este mês (Início):** lista em cartão com as 3 maiores categorias do mês. Cada linha mostra ícone, nome, valor (Figtree semibold, `tnum`) e "N% dos gastos" em `ink-muted`, e leva ao histórico filtrado ("Gastos em Comida, de todos os meses"). Abaixo do título, "Sem contar as contas fixas." diz sobre o que é a porcentagem. Não tem barra (que ecoaria a régua) nem número em display. "Ver todas as categorias" abre o resto no lugar (`aria-expanded`). No celular, vem depois de "Registrar gasto"; no desktop, é a primeira seção da coluna da direita.
 - **Gerenciar (Ajustes):** lista com "Editar"; o formulário abre no lugar da linha (sem diálogo), com prévia, grade de 24 ícones (44px, com nome acessível) e os 5 tons com o nome escrito. Excluir usa o toast de Desfazer: "Lazer excluída. 12 gastos foram para Outros." "Excluir categoria" é texto em `ink-muted`, como "Remover", nunca coral (The Quiet Brand Rule). O foco vai para o "Editar" vizinho ou, pelo teclado, para "Desfazer".
 - **Texto do toast:** quebra a linha, nunca vira reticências. Uma descrição escrita pela pessoa é encurtada no próprio nome (40 caracteres), para "removido" continuar visível.
+
+### Orçamento (Fase 4)
+- **Frase no Início:** a segunda linha da categoria em "Onde mais foi este mês" vira "de R$ 200,00", "Indo rápido: já foi 84% de R$ 200,00" (`chevrons-right`, `ink-muted`) ou "Passou R$ 8,30 do orçamento de R$ 90,00" (`arrow-right-from-line`, coral `-ink`, semibold). Só texto, sem barra. Categoria com aviso entra na lista mesmo fora das 3 maiores.
+- **Cartão no histórico filtrado:** título "Comida em dezembro" (`h3`), "R$ 142,40 de R$ 200,00", a barra e a frase, com "Mudar orçamento" (fantasma). Sem orçamento, só "Definir orçamento", ao lado de "Ver todos os lançamentos". O campo abre no lugar, com foco, e a referência do mês anterior como dica; salvar ou cancelar devolve o foco ao botão. "Tirar orçamento" tem Desfazer.
+- **Barra do orçamento:** medidor com marca de referência, 6px de altura e cantos de 2px. Trilho `linha`, preenchimento `texto-suave`, traço de hoje em `texto` com 2px, passando 4px acima e abaixo da barra, com contorno de 2px na cor do cartão (sobre o preenchimento o traço sozinho teria 2,57:1). "hoje" acima do traço e "01/12 … 31/12" abaixo, ocultos do leitor de tela; o `aria-valuetext` diz "142 reais e 40 centavos de 200 reais. Já passaram 19 dos 31 dias do mês." Acima de 100%, a barra fica cheia.
+- **Palavras proibidas no orçamento:** folgado, no limite, apertado, fôlego, cobertura e "limite".
+
+### Meta de economia (Fase 5)
+- **Ajustes:** seção "Metas de economia" depois de Contas fixas. Cada meta mostra o nome, "R$ 100,00 por mês · falta guardar este mês" (ou "guardado" / "pulado este mês") e o progresso: com alvo, "R$ 450,00 de R$ 3.000,00" e uma barra neutra como a do orçamento, sem traço; sem alvo, "R$ 450,00 guardados até agora" ou "Nada guardado ainda" em `ink-muted`. "Nova meta" abre o formulário no lugar (nome, quanto guardar por mês, quanto quer juntar, "Já guardei este mês"). "Excluir meta" é texto em `ink-muted`, com Desfazer.
+- **Início:** só com meta pendente. A linha "Guardar para Viagem · meta de economia" entra em "Ainda vence este mês", depois das contas, com "Pular este mês" (texto em `ink-muted`) e "Marcar como guardado" (fantasma).
+- **Histórico:** cofrinho (`piggy-bank`) em `ink-muted` sobre `paper` e "Meta · data", como a conta fixa.
 
 ## Do's and Don'ts
 

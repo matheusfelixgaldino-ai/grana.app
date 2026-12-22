@@ -5,18 +5,44 @@ import { useState } from 'react';
 import { IconeCategoria } from '@/components/IconeCategoria';
 import { botaoFantasma, cartao, tituloSecao } from '@/components/estilos';
 import type { ItemResumo } from '@/lib/categorias/resumo';
+import type { DataISO } from '@/lib/datas';
 import { formatarBRL } from '@/lib/dinheiro';
+import { resumirOrcamento, type ResumoOrcamento } from '@/lib/orcamento/calculo';
+import { fraseInicio } from '@/lib/orcamento/textos';
+import { FraseOrcamento } from './FraseOrcamento';
 
 const porcento = (parte: number) => `${Math.round(parte * 100)}% dos gastos`;
 
-/**
- * A segunda pergunta do Início (Fase 3, opção B1): onde o dinheiro mais foi neste mês.
- * Secundária ao número do dia: Figtree, sem display, sem barras (que ecoariam a régua).
- * As 3 maiores; "Ver todas as categorias" abre o resto no lugar. Cada linha leva ao histórico filtrado.
- */
-export function OndeMaisGastei({ itens, limite = 3 }: { itens: ItemResumo[]; limite?: number }) {
+/** Segunda linha de cada categoria: a parte dos gastos ou, com orçamento, a frase dele (Fase 4). Só texto, sem barra. */
+function Detalhe({ parte, orcamento }: { parte: number; orcamento: ResumoOrcamento | null }) {
+  if (!orcamento) return <span className="text-[0.8125rem] text-texto-suave">{porcento(parte)}</span>;
+  return (
+    <FraseOrcamento estado={orcamento.estado} className="text-[0.8125rem]">
+      {fraseInicio(orcamento)}
+    </FraseOrcamento>
+  );
+}
+
+export function OndeMaisGastei({
+  itens,
+  hoje,
+  limite = 3,
+  temMetas = false,
+}: {
+  itens: ItemResumo[];
+  hoje: DataISO;
+  limite?: number;
+  /** Quem tem meta também guarda dinheiro, que fica fora desta lista: a legenda diz isso. */
+  temMetas?: boolean;
+}) {
   const [todas, setTodas] = useState(false);
-  const visiveis = todas ? itens : itens.slice(0, limite);
+  const comOrcamento = itens.map((i) => ({
+    ...i,
+    orcamento: i.categoria.orcamento ? resumirOrcamento(i.categoria.orcamento, i.total, hoje) : null,
+  }));
+  // As maiores, mais toda categoria com aviso de orçamento: um aviso nunca fica escondido em "Ver todas".
+  const resumida = comOrcamento.filter((i, n) => n < limite || (i.orcamento && i.orcamento.estado !== 'sem-aviso'));
+  const visiveis = todas ? comOrcamento : resumida;
 
   return (
     <section aria-labelledby="onde-mais-foi" className="flex flex-col gap-3">
@@ -24,7 +50,9 @@ export function OndeMaisGastei({ itens, limite = 3 }: { itens: ItemResumo[]; lim
         <h2 id="onde-mais-foi" className={tituloSecao}>
           Onde mais foi este mês
         </h2>
-        {itens.length > 0 && <p className="text-[0.8125rem] text-texto-suave">Sem contar as contas fixas.</p>}
+        {itens.length > 0 && (
+          <p className="text-[0.8125rem] text-texto-suave">{temMetas ? 'Sem contar contas fixas e metas.' : 'Sem contar as contas fixas.'}</p>
+        )}
       </div>
       {itens.length === 0 ? (
         <p className="max-w-[60ch] text-texto-suave">
@@ -33,10 +61,10 @@ export function OndeMaisGastei({ itens, limite = 3 }: { itens: ItemResumo[]; lim
       ) : (
         <>
           <ul id="onde-mais-foi-lista" className={`${cartao} flex flex-col divide-y divide-linha py-2`}>
-            {visiveis.map(({ categoria, total, parte }) => (
+            {visiveis.map(({ categoria, total, parte, orcamento }) => (
               <li key={categoria.id}>
                 <Link
-                  href={`/lancamentos?categoria=${encodeURIComponent(categoria.id)}`}
+                  href={`/lancamentos?categoria=${encodeURIComponent(categoria.id)}#historico`}
                   className="-mx-3 my-1 flex min-h-11 items-center gap-3 rounded-[14px] px-3 py-2 transition-colors duration-150 hover:bg-fundo motion-reduce:transition-none"
                 >
                   <IconeCategoria categoria={categoria} />
@@ -45,13 +73,13 @@ export function OndeMaisGastei({ itens, limite = 3 }: { itens: ItemResumo[]; lim
                       <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{categoria.nome}</span>
                       <span className="valor ml-auto font-semibold">{formatarBRL(total)}</span>
                     </span>
-                    <span className="text-[0.8125rem] text-texto-suave">{porcento(parte)}</span>
+                    <Detalhe parte={parte} orcamento={orcamento} />
                   </span>
                 </Link>
               </li>
             ))}
           </ul>
-          {itens.length > limite && (
+          {itens.length > resumida.length && (
             <button
               type="button"
               aria-expanded={todas}
@@ -59,7 +87,7 @@ export function OndeMaisGastei({ itens, limite = 3 }: { itens: ItemResumo[]; lim
               onClick={() => setTodas((t) => !t)}
               className={`${botaoFantasma} -ml-2 self-start`}
             >
-              {todas ? `Mostrar só as ${limite} maiores` : 'Ver todas as categorias'}
+              {!todas ? 'Ver todas as categorias' : resumida.length > limite ? 'Mostrar menos' : `Mostrar só as ${limite} maiores`}
             </button>
           )}
         </>

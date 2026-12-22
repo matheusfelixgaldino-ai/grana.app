@@ -45,6 +45,16 @@ export function mesDe(data: DataISO): string {
   return data.slice(0, 7);
 }
 
+/** Último dia do mês anterior ao de `data`. */
+export function fimDoMesAnterior(data: DataISO): DataISO {
+  return somarDias(`${mesDe(data)}-01`, -1);
+}
+
+/** Nome do mês em minúsculas: "dezembro". */
+export function nomeDoMes(data: DataISO): string {
+  return paraData(data).toLocaleDateString('pt-BR', { month: 'long' });
+}
+
 /** 'DD/MM' */
 export function formatarDataCurta(data: DataISO): string {
   const [, m, d] = data.split('-');

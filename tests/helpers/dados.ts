@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 import { useGrana } from '@/lib/dados/store';
 import { somarDias } from '@/lib/datas';
-import type { AjusteSaldo, ContaFixa, Lancamento } from '@/lib/folego/tipos';
+import type { AjusteSaldo, ContaFixa, Lancamento, Meta } from '@/lib/folego/tipos';
 import { CATEGORIAS_INICIAIS, type Categoria } from '@/lib/categorias/catalogo';
 
 export const HOJE = '2026-12-08';
@@ -24,9 +24,9 @@ export function gastos(total: number, n: number): Lancamento[] {
 }
 
 export function semear(
-  estado: Partial<{ ajuste: AjusteSaldo | null; contas: ContaFixa[]; lancamentos: Lancamento[]; categorias: Categoria[] }> = {},
+  estado: Partial<{ ajuste: AjusteSaldo | null; contas: ContaFixa[]; metas: Meta[]; lancamentos: Lancamento[]; categorias: Categoria[] }> = {},
 ) {
-  useGrana.setState({ ajuste: null, contas: [], lancamentos: [], categorias: CATEGORIAS_INICIAIS, ...estado });
+  useGrana.setState({ ajuste: null, contas: [], metas: [], lancamentos: [], categorias: CATEGORIAS_INICIAIS, ...estado });
 }
 
 /** Congela só o relógio (Date) em 08/12/2026 12:00 de Brasília; timers reais para o user-event. */

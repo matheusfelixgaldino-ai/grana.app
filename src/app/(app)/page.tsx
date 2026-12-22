@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Sprout, TriangleAlert } from 'lucide-react';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
+import { useDesfazer } from '@/components/Desfazer';
 import { NumeroDoDia } from '@/components/NumeroDoDia';
 import { OndeMaisGastei } from '@/components/OndeMaisGastei';
 import { ondeMaisGastei } from '@/lib/categorias/resumo';
@@ -17,16 +18,25 @@ import { useHidratado } from '@/lib/dados/useHidratado';
 import { ultimoDiaDoMes } from '@/lib/datas';
 import { useHoje } from '@/lib/dados/useHoje';
 import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
-import { calcularFolego, contasPendentes } from '@/lib/folego/calculo';
+import { calcularFolego, contasPendentes, metasLevamOResto } from '@/lib/folego/calculo';
+import { descricaoGuardar, metasPendentes, puladaNoMes } from '@/lib/metas/calculo';
 import type { ResumoFolego } from '@/lib/folego/tipos';
 
 const dias = (n: number) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
 
 function fraseContexto(r: ResumoFolego): string {
+  if (metasLevamOResto(r)) return 'Suas metas levam o que sobra do mês. Se precisar desse dinheiro, dá para pular uma este mês.';
   if (r.disponivel <= 0) return 'As contas do mês já passam do seu saldo.';
   if (r.diasFaltando > 0) return `No ritmo atual, o dinheiro acaba ${dias(r.diasFaltando)} antes do fim do mês.`;
   if (r.diasSobra > 0) return `No ritmo atual, ${r.diasSobra === 1 ? 'sobra' : 'sobram'} ${dias(r.diasSobra)} no fim do mês.`;
   return 'No ritmo atual, o dinheiro chega certinho ao fim do mês.';
+}
+
+/** "Ainda vence este mês" sem nada pendente. Meta pulada não foi guardada: a frase não diz que foi. */
+function fraseTudoEmDia(temContas: boolean, temMetas: boolean, algumaPulada: boolean): string {
+  if (!temMetas) return 'Tudo pago este mês. Nenhuma conta fixa vence até o fim do mês.';
+  if (!temContas) return algumaPulada ? 'Nada mais para guardar este mês.' : 'Tudo guardado este mês.';
+  return algumaPulada ? 'Tudo pago, e nada mais para guardar este mês.' : 'Tudo pago e guardado este mês.';
 }
 
 export default function Inicio() {
@@ -90,10 +100,20 @@ function PrimeiroSaldo() {
 }
 
 function Folego() {
-  const { ajuste, contas, lancamentos, categorias, marcarContaPaga } = useGrana();
+  const { ajuste, contas, metas, lancamentos, categorias, marcarContaPaga, marcarMetaGuardada, pularMeta, desfazerPulo } = useGrana();
+  const oferecerDesfazer = useDesfazer();
   const hoje = useHoje();
-  const r = calcularFolego({ ajuste: ajuste!, contas, lancamentos, hoje });
+  const r = calcularFolego({ ajuste: ajuste!, contas, metas, lancamentos, hoje });
   const pendentes = contasPendentes(contas, lancamentos, hoje);
+  // Metas (Fase 5): só aparecem para quem tem; sem meta, a seção é a mesma de antes.
+  const metasDoMes = metasPendentes(metas, lancamentos, hoje);
+  const temMetas = metas.length > 0;
+  // A linha marcada sai da lista com o botão focado: o foco vai para o título da seção, e não se perde.
+  const tituloVence = useRef<HTMLHeadingElement>(null);
+  const tirarDaLista = (marcar: () => void) => {
+    marcar();
+    tituloVence.current?.focus();
+  };
 
   return (
     <main className={`${gradeTela} ${paddingInferiorMain}`}>
@@ -147,12 +167,12 @@ function Folego() {
 
       {/* Coluna de apoio: listas para consulta, sem ação primária, visualmente abaixo do número. */}
       <div className="mt-8 flex flex-col gap-8 lg:mt-0">
-        <OndeMaisGastei itens={ondeMaisGastei(lancamentos, categorias, hoje)} />
+        <OndeMaisGastei itens={ondeMaisGastei(lancamentos, categorias, hoje)} hoje={hoje} temMetas={temMetas} />
         <section aria-labelledby="vence-este-mes" className="flex flex-col gap-3">
-          <h2 id="vence-este-mes" className={tituloSecao}>
+          <h2 id="vence-este-mes" ref={tituloVence} tabIndex={-1} className={`${tituloSecao} focus:outline-none`}>
             Ainda vence este mês
           </h2>
-          {contas.length === 0 ? (
+          {contas.length === 0 && !temMetas ? (
             <div className="flex flex-col items-start gap-1">
               <p className="max-w-[60ch] text-texto-suave">
                 Você ainda não tem contas fixas. Aluguel, internet e assinaturas entram aqui e saem do cálculo antes da divisão por dia.
@@ -161,8 +181,10 @@ function Folego() {
                 Adicionar conta fixa
               </Link>
             </div>
-          ) : pendentes.length === 0 ? (
-            <p className="max-w-[60ch] text-texto-suave">Tudo pago este mês. Nenhuma conta fixa vence até o fim do mês.</p>
+          ) : pendentes.length === 0 && metasDoMes.length === 0 ? (
+            <p className="max-w-[60ch] text-texto-suave">
+              {fraseTudoEmDia(contas.length > 0, temMetas, metas.some((m) => puladaNoMes(m, hoje)))}
+            </p>
           ) : (
             <ul className={`${cartao} flex flex-col divide-y divide-linha py-2`}>
               {pendentes.map((c) => (
@@ -173,12 +195,41 @@ function Folego() {
                   </div>
                   <div className="ml-auto flex flex-col items-end">
                     <span className="valor font-semibold">{formatarBRL(c.valor)}</span>
-                    <button type="button" onClick={() => marcarContaPaga(c.id, hoje)} className={`${botaoFantasma} -mr-2 text-[0.8125rem]`}>
+                    <button type="button" onClick={() => tirarDaLista(() => marcarContaPaga(c.id, hoje))} className={`${botaoFantasma} -mr-2 text-[0.8125rem]`}>
                       Marcar como paga<span className="sr-only">: {c.descricao}</span>
                     </button>
                   </div>
                 </li>
               ))}
+              {metasDoMes.map((m) => {
+                const nome = descricaoGuardar(m.nome);
+                return (
+                  <li key={m.id} className="flex flex-col gap-1 py-3">
+                    <div className="flex flex-wrap items-start justify-between gap-x-3">
+                      <div className="flex min-w-0 flex-col">
+                        <span className="font-semibold [overflow-wrap:anywhere]">{nome}</span>
+                        <span className="text-[0.8125rem] text-texto-suave">meta de economia</span>
+                      </div>
+                      <span className="valor ml-auto font-semibold">{formatarBRL(m.valorMensal)}</span>
+                    </div>
+                    <div className="-mx-2 flex flex-wrap items-center justify-end gap-x-4">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          tirarDaLista(() => pularMeta(m.id, hoje));
+                          oferecerDesfazer(`${m.nome} fica para o mês que vem.`, () => desfazerPulo(m.id, hoje));
+                        }}
+                        className="inline-flex min-h-12 items-center rounded-[10px] px-2 text-[0.8125rem] font-semibold text-texto-suave hover:text-texto"
+                      >
+                        Pular este mês<span className="sr-only">: {nome}</span>
+                      </button>
+                      <button type="button" onClick={() => tirarDaLista(() => marcarMetaGuardada(m.id, hoje))} className={`${botaoFantasma} text-[0.8125rem]`}>
+                        Marcar como guardado<span className="sr-only">: {nome}</span>
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>
