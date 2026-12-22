@@ -31,6 +31,16 @@ function fraseContexto(r: ResumoFolego): string {
   return 'No ritmo atual, o dinheiro chega certinho ao fim do mês.';
 }
 
+/** Aviso antes de guardar uma contribuição maior do que sobra depois das contas (sobra pode ser zero ou negativa). */
+function textoAvisoGuardar(valor: number, sobra: number): string {
+  const guardar = `Guardar ${formatarBRL(valor)} agora`;
+  if (sobra > 0) {
+    return `Depois das contas, ${sobra === 100 ? 'sobra' : 'sobram'} ${formatarBRL(sobra)}. ${guardar} deixa faltando ${formatarBRL(valor - sobra)} para fechar o mês.`;
+  }
+  if (sobra === 0) return `Depois das contas, não sobra nada. ${guardar} deixa faltando ${formatarBRL(valor)} para fechar o mês.`;
+  return `As contas já passam do seu saldo em ${formatarBRL(-sobra)}. ${guardar} aumenta o que falta para ${formatarBRL(valor - sobra)}.`;
+}
+
 /** "Ainda vence este mês" sem nada pendente. Meta pulada não foi guardada: a frase não diz que foi. */
 function fraseTudoEmDia(temContas: boolean, temMetas: boolean, algumaPulada: boolean): string {
   if (!temMetas) return 'Tudo pago este mês. Nenhuma conta fixa vence até o fim do mês.';
@@ -117,15 +127,16 @@ function Folego() {
       // O leitor de tela lê o aviso; a rolagem mostra também os dois botões, acima da barra de navegação.
       avisoGuardar.current?.focus({ preventScroll: true });
       avisoGuardar.current?.parentElement?.scrollIntoView?.({ block: 'nearest' }); // ausente no jsdom
-    }
-    else if (focoPendente.current) {
+    } else if (focoPendente.current) {
       botoesGuardar.current.get(focoPendente.current)?.focus();
       focoPendente.current = null;
     }
   }, [confirmando]);
+  /** O aviso só vale enquanto a condição vale: se o dinheiro mudar e a meta passar a caber, ele some. */
+  const avisoAberto = (m: Meta) => confirmando === m.id && m.valorMensal > sobraDepoisDasContas;
 
   function guardar(m: Meta) {
-    if (m.valorMensal > sobraDepoisDasContas && confirmando !== m.id) {
+    if (m.valorMensal > sobraDepoisDasContas && !avisoAberto(m)) {
       setConfirmando(m.id);
       return;
     }
@@ -245,6 +256,7 @@ function Folego() {
                       <button
                         type="button"
                         onClick={() => {
+                          setConfirmando(null);
                           tirarDaLista(() => pularMeta(m.id, hoje));
                           oferecerDesfazer(`${m.nome} fica para o mês que vem.`, () => desfazerPulo(m.id, hoje));
                         }}
@@ -252,7 +264,7 @@ function Folego() {
                       >
                         Pular este mês<span className="sr-only">: {nome}</span>
                       </button>
-                      {confirmando !== m.id && (
+                      {!avisoAberto(m) && (
                         <button
                           type="button"
                           ref={(b) => {
@@ -265,13 +277,15 @@ function Folego() {
                         </button>
                       )}
                     </div>
-                    {confirmando === m.id && (
-                      <div className="flex flex-col gap-1 pt-1">
+                    {avisoAberto(m) && (
+                      <div
+                        className="flex flex-col gap-1 pt-1"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Escape') naoAgora(m);
+                        }}
+                      >
                         <p ref={avisoGuardar} tabIndex={-1} className="max-w-[60ch] text-[0.875rem] focus:outline-none">
-                          {sobraDepoisDasContas > 0
-                            ? `Depois das contas, sobram ${formatarBRL(sobraDepoisDasContas)}.`
-                            : 'As contas já passam do seu saldo.'}{' '}
-                          Guardar {formatarBRL(m.valorMensal)} agora deixa faltando {formatarBRL(m.valorMensal - sobraDepoisDasContas)} para fechar o mês.
+                          {textoAvisoGuardar(m.valorMensal, sobraDepoisDasContas)}
                         </p>
                         <div className="-mx-2 flex flex-wrap items-center justify-end gap-x-4">
                           <button

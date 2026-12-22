@@ -387,12 +387,69 @@ describe('Início em tela larga (coluna da direita)', () => {
         expect(marcar()).toBeInTheDocument();
       });
 
+      it('Pular com o aviso aberto e depois Desfazer: a linha volta sem o aviso', async () => {
+        montar();
+        await userEvent.click(marcar());
+        await userEvent.click(screen.getByRole('button', { name: 'Pular este mês: Guardar para Viagem' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
+        expect(screen.queryByText(AVISO)).toBeNull();
+        expect(marcar()).toBeInTheDocument();
+      });
+
+      it('Escape fecha o aviso e devolve o foco', async () => {
+        montar();
+        await userEvent.click(marcar());
+        await userEvent.keyboard('{Escape}');
+        expect(screen.queryByText(AVISO)).toBeNull();
+        expect(marcar()).toHaveFocus();
+      });
+
+      it('aviso aberto e o dinheiro muda (entrada): se a meta passa a caber, o aviso some e guardar é direto', async () => {
+        montar();
+        await userEvent.click(marcar());
+        act(() => useGrana.getState().adicionarLancamento({ tipo: 'entrada', valor: 5000, data: '2026-12-08', descricao: 'Pix' }));
+        expect(screen.queryByText(/deixa faltando/)).toBeNull();
+        await userEvent.click(marcar());
+        expect(useGrana.getState().lancamentos.filter((l) => l.metaId)).toHaveLength(1);
+        expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull();
+      });
+
+      it('depois de guardar, o foco vai para o título da seção', async () => {
+        montar();
+        await userEvent.click(marcar());
+        await userEvent.click(screen.getByRole('button', { name: 'Guardar mesmo assim: Guardar para Viagem' }));
+        expect(screen.getByRole('heading', { name: 'Ainda vence este mês' })).toHaveFocus();
+      });
+
+      it('sem sobra depois das contas, ou contas acima do saldo: o aviso diz isso', async () => {
+        semear({ ajuste: { ...AJUSTE, valor: 5000 }, contas: [LUZ], metas: [CARA] });
+        const { unmount } = render(<Inicio />);
+        await userEvent.click(marcar());
+        expect(screen.getByText('Depois das contas, não sobra nada. Guardar R$ 80,00 agora deixa faltando R$ 80,00 para fechar o mês.')).toBeInTheDocument();
+        unmount();
+        semear({ ajuste: { ...AJUSTE, valor: 3000 }, contas: [LUZ], metas: [CARA] });
+        render(<Inicio />);
+        await userEvent.click(marcar());
+        expect(screen.getByText('As contas já passam do seu saldo em R$ 20,00. Guardar R$ 80,00 agora aumenta o que falta para R$ 100,00.')).toBeInTheDocument();
+      });
+
+      it('contribuição igual ao que sobra: guarda direto, sem aviso', async () => {
+        semear({ ajuste: { ...AJUSTE, valor: 10000 }, contas: [LUZ], metas: [{ ...VIAGEM, valorMensal: 5000 }, { id: 'reserva', nome: 'Reserva', valorMensal: 1000 }] });
+        render(<Inicio />);
+        await userEvent.click(marcar());
+        expect(screen.queryByText(/deixa faltando/)).toBeNull();
+        // A outra meta pendente não muda a conta: Reserva (R$ 10,00) agora passa do que sobra (nada).
+        await userEvent.click(screen.getByRole('button', { name: 'Marcar como guardado: Guardar para Reserva' }));
+        expect(screen.getByText('Depois das contas, não sobra nada. Guardar R$ 10,00 agora deixa faltando R$ 10,00 para fechar o mês.')).toBeInTheDocument();
+      });
+
       it('meta que cabe no que sobra é guardada direto, sem aviso', async () => {
         semear({ ajuste: { ...AJUSTE, valor: 10000 }, contas: [LUZ], metas: [{ ...VIAGEM, valorMensal: 5000 }] });
         render(<Inicio />);
         await userEvent.click(marcar());
         expect(screen.queryByText(/deixa faltando/)).toBeNull();
         expect(useGrana.getState().lancamentos).toMatchObject([{ metaId: 'viagem', valor: 5000 }]);
+        expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull();
       });
     });
 
