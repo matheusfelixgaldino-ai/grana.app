@@ -2,7 +2,7 @@ import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import Ajustes from '@/app/ajustes/page';
+import Ajustes from '@/app/(app)/ajustes/page';
 import { useGrana } from '@/lib/dados/store';
 import { DEMORA_LIBERAR_DOWNLOAD_MS } from '@/components/SecaoCSV';
 import { AJUSTE, congelarHoje, semear } from '../helpers/dados';

@@ -17,7 +17,8 @@ export type Tema = 'light' | 'dark';
 export const AGORA = new Date('2026-12-15T12:00:00-03:00');
 export const HOJE = '2026-12-15';
 
-export type Estado = Omit<DadosDemo, 'categorias'> & { demo?: boolean; categorias?: Categoria[] };
+/** Estado gravado no navegador; `ajuste: null` = a pessoa ainda não informou o saldo. */
+export type Estado = Omit<DadosDemo, 'categorias' | 'ajuste'> & { ajuste: DadosDemo['ajuste'] | null; demo?: boolean; categorias?: Categoria[] };
 
 export function estadoDemo(): Estado {
   return { ...gerarDemo(HOJE, AGORA), demo: true };
@@ -39,4 +40,17 @@ export async function abrir(page: Page, rota: string, { largura, tema = 'light' 
   await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' });
   await page.goto(rota);
   await expect(page.locator('main:not([aria-busy])')).toBeVisible();
+}
+
+/**
+ * Junta os erros do console e as exceções da página a partir de agora (chame antes de abrir a rota).
+ * Erro de hidratação do React aparece aqui como `console.error`.
+ */
+export function coletarErros(page: Page): string[] {
+  const erros: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') erros.push(`console: ${m.text()}`);
+  });
+  page.on('pageerror', (e) => erros.push(`pageerror: ${e.message}`));
+  return erros;
 }

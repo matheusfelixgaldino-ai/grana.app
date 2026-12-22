@@ -1,0 +1,1 @@
+Tela inicial do grana.app com dados de exemplo: quanto você pode gastar hoje e a régua de fôlego até o fim do mês.

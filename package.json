@@ -14,7 +14,9 @@
     "test": "node scripts/vitest.mjs run",
     "test:repetir": "node scripts/repetir-testes.mjs",
     "test:e2e": "playwright test",
-    "prints": "playwright test e2e/prints.spec.ts"
+    "prints": "playwright test e2e/prints.spec.ts",
+    "prints:sobre": "playwright test e2e/sobre-prints.spec.ts",
+    "capturas:sobre": "playwright test e2e/capturas-sobre.spec.ts"
   },
   "dependencies": {
     "lucide-react": "^1.89.0",

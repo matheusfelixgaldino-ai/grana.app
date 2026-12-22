@@ -3,7 +3,7 @@ import { renderNoApp as render } from '../helpers/render';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
-import Lancamentos from '@/app/lancamentos/page';
+import Lancamentos from '@/app/(app)/lancamentos/page';
 import { useGrana } from '@/lib/dados/store';
 import { AJUSTE, congelarHoje, semear } from '../helpers/dados';
 import type { Lancamento } from '@/lib/folego/tipos';

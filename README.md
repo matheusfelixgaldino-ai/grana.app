@@ -127,3 +127,23 @@ Para regerar os prints de revisão (390, 1024 e 1440px, claro e escuro):
 ```
 npx cross-env PRINTS_DIR=docs/prints/fase-2/depois npm run prints
 ```
+
+## Apresentação (`/sobre`)
+
+A página `/sobre` apresenta o grana.app para quem ainda não usa: a conta do R$ por dia feita na própria página, capturas reais do app com os dados de exemplo e os três estados da régua. "Abrir o app" leva a `/`; "Ver com dados de exemplo" leva a `/?exemplo`, que carrega o demo só se ainda não houver dados neste navegador. A apresentação fica no grupo de rotas `src/app/(site)` e não mostra a navegação do app; as telas do app ficam em `src/app/(app)` (toda rota nova do app entra nesse grupo).
+
+Para rodar os testes e2e com outro checkout usando a porta 3200, troque a porta:
+
+```
+npx cross-env PORTA_E2E=3300 npm run test:e2e
+```
+
+Para regerar as capturas do app usadas na apresentação (`public/sobre/`) e a imagem de compartilhamento (`src/app/(site)/sobre/opengraph-image.png`), e depois os prints da página:
+
+```
+npx cross-env CAPTURAS=1 npm run capturas:sobre
+npx rimraf .next/cache/images
+npx cross-env PRINTS_DIR=docs/prints/landing/provisorio npm run prints:sobre
+```
+
+O `rimraf` limpa o cache de imagens otimizadas, para os prints não mostrarem a captura antiga.
