@@ -345,6 +345,57 @@ describe('Início em tela larga (coluna da direita)', () => {
     const vence = () => screen.getByRole('region', { name: 'Ainda vence este mês' });
     const numero = (c: HTMLElement) => c.querySelector('.numero-heroi')?.textContent;
 
+    describe('guardar mais do que sobra depois das contas (saldo R$ 100, contas R$ 50, meta R$ 80)', () => {
+      const LUZ = { id: 'luz', descricao: 'Luz', valor: 5000, diaVencimento: 28 };
+      const CARA: Meta = { ...VIAGEM, valorMensal: 8000 };
+      const AVISO = 'Depois das contas, sobram R$ 50,00. Guardar R$ 80,00 agora deixa faltando R$ 30,00 para fechar o mês.';
+      const montar = () => {
+        semear({ ajuste: { ...AJUSTE, valor: 10000 }, contas: [LUZ], metas: [CARA] });
+        return render(<Inicio />);
+      };
+      const marcar = () => screen.getByRole('button', { name: 'Marcar como guardado: Guardar para Viagem' });
+
+      it('avisa antes de registrar, sem gravar nada, com o foco no aviso', async () => {
+        const { container } = montar();
+        expect(numero(container)).toContain('0,00');
+        await userEvent.click(marcar());
+        expect(screen.getByText(AVISO)).toHaveFocus();
+        expect(useGrana.getState().lancamentos).toHaveLength(0);
+        expect(screen.queryByText(/Faltam/)).toBeNull();
+        expect(await axe(container)).toHaveNoViolations();
+      });
+
+      it('"Agora não" fecha o aviso, não grava e devolve o foco a "Marcar como guardado"', async () => {
+        montar();
+        await userEvent.click(marcar());
+        await userEvent.click(screen.getByRole('button', { name: 'Agora não: Guardar para Viagem' }));
+        expect(screen.queryByText(AVISO)).toBeNull();
+        expect(useGrana.getState().lancamentos).toHaveLength(0);
+        expect(marcar()).toHaveFocus();
+      });
+
+      it('"Guardar mesmo assim" registra, diz quanto falta e oferece Desfazer, que volta ao R$ 0,00', async () => {
+        const { container } = montar();
+        await userEvent.click(marcar());
+        await userEvent.click(screen.getByRole('button', { name: 'Guardar mesmo assim: Guardar para Viagem' }));
+        expect(useGrana.getState().lancamentos).toMatchObject([{ metaId: 'viagem', valor: 8000 }]);
+        expect(screen.getByText('R$ 80,00 guardados para Viagem. Faltam R$ 30,00 para fechar o mês.')).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
+        expect(useGrana.getState().lancamentos).toHaveLength(0);
+        expect(numero(container)).toContain('0,00');
+        expect(screen.queryByText(/Faltam/)).toBeNull();
+        expect(marcar()).toBeInTheDocument();
+      });
+
+      it('meta que cabe no que sobra é guardada direto, sem aviso', async () => {
+        semear({ ajuste: { ...AJUSTE, valor: 10000 }, contas: [LUZ], metas: [{ ...VIAGEM, valorMensal: 5000 }] });
+        render(<Inicio />);
+        await userEvent.click(marcar());
+        expect(screen.queryByText(/deixa faltando/)).toBeNull();
+        expect(useGrana.getState().lancamentos).toMatchObject([{ metaId: 'viagem', valor: 5000 }]);
+      });
+    });
+
     it('a meta pendente aparece em "Ainda vence este mês" e sai antes do R$ por dia', async () => {
       semear({ ajuste: AJUSTE, contas: [ALUGUEL], lancamentos: gastos(210000, 10) });
       const sem = render(<Inicio />);

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Sprout, TriangleAlert } from 'lucide-react';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { useDesfazer } from '@/components/Desfazer';
@@ -19,7 +19,7 @@ import { useHoje } from '@/lib/dados/useHoje';
 import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
 import { calcularFolego, contasPendentes, metasLevamOResto } from '@/lib/folego/calculo';
 import { descricaoGuardar, metasPendentes, puladaNoMes } from '@/lib/metas/calculo';
-import type { ResumoFolego } from '@/lib/folego/tipos';
+import type { Meta, ResumoFolego } from '@/lib/folego/tipos';
 
 const dias = (n: number) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
 
@@ -90,7 +90,7 @@ function PrimeiroSaldo() {
 }
 
 function Folego() {
-  const { ajuste, contas, metas, lancamentos, categorias, marcarContaPaga, marcarMetaGuardada, pularMeta, desfazerPulo } = useGrana();
+  const { ajuste, contas, metas, lancamentos, categorias, marcarContaPaga, marcarMetaGuardada, pularMeta, desfazerPulo, removerLancamento } = useGrana();
   const oferecerDesfazer = useDesfazer();
   const hoje = useHoje();
   const r = calcularFolego({ ajuste: ajuste!, contas, metas, lancamentos, hoje });
@@ -104,6 +104,45 @@ function Folego() {
     marcar();
     tituloVence.current?.focus();
   };
+
+  // Guardar mais do que sobra depois das contas deixaria o mês no negativo: avisa antes, na própria linha.
+  const sobraDepoisDasContas = r.saldo - r.contasPendentes;
+  const [confirmando, setConfirmando] = useState<string | null>(null);
+  const avisoGuardar = useRef<HTMLParagraphElement>(null);
+  const botoesGuardar = useRef(new Map<string, HTMLButtonElement | null>());
+  /** Ao fechar o aviso com "Agora não", o foco volta a "Marcar como guardado" depois que o botão reaparece. */
+  const focoPendente = useRef<string | null>(null);
+  useEffect(() => {
+    if (confirmando) {
+      // O leitor de tela lê o aviso; a rolagem mostra também os dois botões, acima da barra de navegação.
+      avisoGuardar.current?.focus({ preventScroll: true });
+      avisoGuardar.current?.parentElement?.scrollIntoView?.({ block: 'nearest' }); // ausente no jsdom
+    }
+    else if (focoPendente.current) {
+      botoesGuardar.current.get(focoPendente.current)?.focus();
+      focoPendente.current = null;
+    }
+  }, [confirmando]);
+
+  function guardar(m: Meta) {
+    if (m.valorMensal > sobraDepoisDasContas && confirmando !== m.id) {
+      setConfirmando(m.id);
+      return;
+    }
+    const falta = m.valorMensal - sobraDepoisDasContas;
+    setConfirmando(null);
+    const id = marcarMetaGuardada(m.id, hoje);
+    tituloVence.current?.focus();
+    if (falta > 0 && id) {
+      oferecerDesfazer(`${formatarBRL(m.valorMensal)} guardados para ${m.nome}. Faltam ${formatarBRL(falta)} para fechar o mês.`, () =>
+        removerLancamento(id),
+      );
+    }
+  }
+  function naoAgora(m: Meta) {
+    focoPendente.current = m.id;
+    setConfirmando(null);
+  }
 
   return (
     <main className={`${gradeTela} ${paddingInferiorMain}`}>
@@ -213,10 +252,41 @@ function Folego() {
                       >
                         Pular este mês<span className="sr-only">: {nome}</span>
                       </button>
-                      <button type="button" onClick={() => tirarDaLista(() => marcarMetaGuardada(m.id, hoje))} className={`${botaoFantasma} text-[0.8125rem]`}>
-                        Marcar como guardado<span className="sr-only">: {nome}</span>
-                      </button>
+                      {confirmando !== m.id && (
+                        <button
+                          type="button"
+                          ref={(b) => {
+                            botoesGuardar.current.set(m.id, b);
+                          }}
+                          onClick={() => guardar(m)}
+                          className={`${botaoFantasma} text-[0.8125rem]`}
+                        >
+                          Marcar como guardado<span className="sr-only">: {nome}</span>
+                        </button>
+                      )}
                     </div>
+                    {confirmando === m.id && (
+                      <div className="flex flex-col gap-1 pt-1">
+                        <p ref={avisoGuardar} tabIndex={-1} className="max-w-[60ch] text-[0.875rem] focus:outline-none">
+                          {sobraDepoisDasContas > 0
+                            ? `Depois das contas, sobram ${formatarBRL(sobraDepoisDasContas)}.`
+                            : 'As contas já passam do seu saldo.'}{' '}
+                          Guardar {formatarBRL(m.valorMensal)} agora deixa faltando {formatarBRL(m.valorMensal - sobraDepoisDasContas)} para fechar o mês.
+                        </p>
+                        <div className="-mx-2 flex flex-wrap items-center justify-end gap-x-4">
+                          <button
+                            type="button"
+                            onClick={() => naoAgora(m)}
+                            className="inline-flex min-h-12 items-center rounded-[10px] px-2 text-[0.8125rem] font-semibold text-texto-suave hover:text-texto"
+                          >
+                            Agora não<span className="sr-only">: {nome}</span>
+                          </button>
+                          <button type="button" onClick={() => guardar(m)} className={`${botaoFantasma} text-[0.8125rem]`}>
+                            Guardar mesmo assim<span className="sr-only">: {nome}</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </li>
                 );
               })}
