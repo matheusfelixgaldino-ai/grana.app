@@ -42,6 +42,6 @@ test('captura: imagem de compartilhamento (Open Graph)', async ({ page }) => {
   await page.screenshot({ animations: 'disabled', path: 'src/app/(site)/sobre/opengraph-image.png' });
   writeFileSync(
     'src/app/(site)/sobre/opengraph-image.alt.txt',
-    'Tela inicial do grana.app com dados de exemplo: quanto você pode gastar hoje e a régua de fôlego até o fim do mês.',
+    'Tela inicial do grana.app com dados de exemplo: quanto ainda dá para gastar hoje, a régua de fôlego até o fim do mês e onde mais foi o dinheiro, com o orçamento de Comida.',
   );
 });

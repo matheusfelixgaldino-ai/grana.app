@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { abrir, type Largura, type Tema } from './apoio';
 
-/** Prints da apresentação para o PR: `npx cross-env PRINTS_DIR=docs/prints/landing/provisorio npm run prints:sobre`. */
+/** Prints da apresentação para o PR: `npx cross-env PRINTS_DIR=docs/prints/landing npm run prints:sobre`. */
 const DIR = process.env.PRINTS_DIR;
 const LARGURAS: Largura[] = ['celular', 'notebook', 'desktop'];
 const PX: Record<Largura, number> = { celular: 390, tablet: 768, notebook: 1024, desktop: 1440 };

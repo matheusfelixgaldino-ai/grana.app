@@ -145,7 +145,7 @@ Para regerar as capturas do app usadas na apresentação (`public/sobre/`) e a i
 ```
 npx cross-env CAPTURAS=1 npm run capturas:sobre
 npx rimraf .next/cache/images
-npx cross-env PRINTS_DIR=docs/prints/landing/provisorio npm run prints:sobre
+npx cross-env PRINTS_DIR=docs/prints/landing npm run prints:sobre
 ```
 
 O `rimraf` limpa o cache de imagens otimizadas, para os prints não mostrarem a captura antiga.

@@ -82,17 +82,17 @@ export default function Sobre() {
                 O gasto de hoje sai da cota de hoje e, a partir de amanhã, é dividido pelo resto do mês.
               </p>
               <p>
-                Aluguel, internet e outras contas fixas saem antes da divisão. Então o número já conta com o que ainda vai vencer.
+                Aluguel, internet e outras contas fixas saem antes da divisão, e o que você separa para uma meta também. Então o número já conta com o que ainda vai vencer.
               </p>
             </div>
             <figure className="mx-auto flex w-full max-w-[22rem] flex-col gap-3">
               <div className="captura">
                 <Captura
                   nome="inicio"
-                  alt="Início do grana.app com os dados de exemplo: ainda dá para gastar hoje R$ 14,19, dos R$ 26,09 por dia. Abaixo, a régua de fôlego no limite, o botão Registrar gasto e onde mais foi o dinheiro este mês."
+                  alt="Início do grana.app com os dados de exemplo: ainda dá para gastar hoje R$ 14,19, dos R$ 26,09 por dia. Abaixo, a régua de fôlego no limite, o botão Registrar gasto e onde mais foi o dinheiro este mês: Mercado, R$ 151,47, e Comida, R$ 135,90 de um orçamento de R$ 290,00."
                 />
               </div>
-              <figcaption className="text-center text-[0.8125rem] text-texto-suave">O Início do app, com os dados de exemplo.</figcaption>
+              <figcaption className="text-center text-[0.8125rem] text-texto-suave">O Início, com os dados de exemplo. Comida tem um orçamento de R$ 290,00 por mês.</figcaption>
             </figure>
           </div>
         </section>
