@@ -49,6 +49,8 @@ interface EstadoGrana {
   /** Tira a contribuição do cálculo deste mês; no mês seguinte ela volta. */
   pularMeta(metaId: string, hoje: DataISO): void;
   desfazerPulo(metaId: string, hoje: DataISO): void;
+  /** Mudou de ideia depois de pular: desfaz o pulo do mês e registra o guardado, num passo só. */
+  guardarMetaPulada(metaId: string, hoje: DataISO): void;
   /** Cria a categoria e devolve o id. */
   adicionarCategoria(c: Omit<Categoria, 'id'>): string;
   /** Troca o que vier em `dados`; o que não vier (o orçamento, por exemplo) fica como está. */
@@ -67,9 +69,11 @@ interface EstadoGrana {
 type DadosPersistidos = Pick<EstadoGrana, 'ajuste' | 'contas' | 'metas' | 'lancamentos' | 'demo' | 'categorias'>;
 
 const agora = () => new Date().toISOString();
-/** Sem chaves com undefined: "sem orçamento" é a ausência da propriedade, também no que é gravado. */
+/** Sem chaves com undefined: "sem orçamento" é a ausência da propriedade, também no que é gravado. Orçamento ≤ 0 também vira ausência. */
 const semVazios = (c: Categoria): Categoria =>
-  Object.fromEntries(Object.entries(c).filter(([, v]) => v !== undefined)) as unknown as Categoria;
+  Object.fromEntries(
+    Object.entries(c).filter(([k, v]) => v !== undefined && !(k === 'orcamento' && !((v as number) > 0))),
+  ) as unknown as Categoria;
 const metaSemVazios = (m: Meta): Meta =>
   Object.fromEntries(Object.entries(m).filter(([, v]) => v !== undefined && !(Array.isArray(v) && v.length === 0))) as unknown as Meta;
 const positivoOuAusente = (v: number | undefined) => v === undefined || v > 0;
@@ -176,6 +180,10 @@ export const useGrana = create<EstadoGrana>()(
         set((s) => ({
           metas: s.metas.map((m) => (m.id !== metaId ? m : metaSemVazios({ ...m, pulados: m.pulados?.filter((p) => p !== mesDe(hoje)) }))),
         })),
+      guardarMetaPulada: (metaId, hoje) => {
+        get().desfazerPulo(metaId, hoje);
+        get().marcarMetaGuardada(metaId, hoje);
+      },
       adicionarCategoria: (c) => {
         const id = crypto.randomUUID();
         set((s) => ({ categorias: [...s.categorias, semVazios({ ...c, id })] }));

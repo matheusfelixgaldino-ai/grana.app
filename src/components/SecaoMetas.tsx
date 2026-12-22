@@ -33,7 +33,7 @@ function BarraMeta({ meta, guardado }: { meta: Meta & { alvo: number }; guardado
 
 /** Ajustes › Metas de economia (Fase 5): criar, editar e excluir (com Desfazer), com o progresso de cada uma. */
 export function SecaoMetas() {
-  const { metas, lancamentos, adicionarMeta, editarMeta, removerMeta, restaurarMeta } = useGrana();
+  const { metas, lancamentos, adicionarMeta, editarMeta, removerMeta, restaurarMeta, guardarMetaPulada } = useGrana();
   const oferecerDesfazer = useDesfazer();
   const hoje = useHoje();
   /** Id em edição, 'nova' para criar, ou null. */
@@ -99,6 +99,20 @@ export function SecaoMetas() {
                     <span className="text-[0.8125rem] text-texto-suave">
                       {formatarBRL(m.valorMensal)} por mês · {situacao(m)}
                     </span>
+                    {/* Pulou e o dinheiro apareceu: a saída fica aqui, porque a meta pulada sai do Início. */}
+                    {puladaNoMes(m, hoje) && !guardadaNoMes(m, lancamentos, hoje) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          guardarMetaPulada(m.id, hoje);
+                          // O botão some; o foco fica na mesma linha.
+                          botoes.current.get(m.id)?.focus();
+                        }}
+                        className={`${botaoFantasma} -ml-2 self-start text-[0.8125rem]`}
+                      >
+                        Guardar mesmo assim<span className="sr-only">: {m.nome}</span>
+                      </button>
+                    )}
                   </span>
                   <button
                     type="button"

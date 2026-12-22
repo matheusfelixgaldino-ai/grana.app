@@ -67,3 +67,14 @@ describe('gastoNoMes', () => {
     expect(gastoNoMes(lancamentos, CATEGORIAS_INICIAIS, 'outros', '2026-12-19')).toBe(64);
   });
 });
+
+describe('resumirOrcamento: limites do calendário', () => {
+  it('29/02 de ano bissexto é o último dia: o mês inteiro passou, sem aviso por adiantamento', () => {
+    const r = resumirOrcamento(20000, 19000, '2028-02-29');
+    expect(r).toMatchObject({ dia: 29, diasNoMes: 29, diasRestantes: 1, estado: 'sem-aviso' });
+  });
+  it('dia 1: um gasto acima de 50% e 15 pontos à frente já avisa', () => {
+    expect(resumirOrcamento(20000, 10000, '2026-12-01')).toMatchObject({ dia: 1, diasRestantes: 31, estado: 'indo-rapido' });
+    expect(resumirOrcamento(20000, 9000, '2026-12-01').estado).toBe('sem-aviso');
+  });
+});

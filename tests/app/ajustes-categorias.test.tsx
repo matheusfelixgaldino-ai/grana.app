@@ -184,6 +184,10 @@ describe('Ajustes › Categorias › orçamento', () => {
     await userEvent.clear(campo());
     await salvar();
     expect('orcamento' in comida()).toBe(false);
+    // Como "Tirar orçamento" no detalhe da categoria: avisa e oferece Desfazer.
+    expect(screen.getByText('Comida ficou sem orçamento.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
+    expect(comida().orcamento).toBe(20000);
   });
 
   it('valor inválido: erro no campo, foco nele e nada gravado', async () => {

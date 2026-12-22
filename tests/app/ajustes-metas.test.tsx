@@ -130,4 +130,14 @@ describe('Ajustes › Metas de economia', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Nova meta' }));
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it('mês pulado tem saída: "Guardar mesmo assim" registra o guardado deste mês', async () => {
+    semear({ ajuste: AJUSTE, metas: [{ ...VIAGEM, pulados: ['2026-12'] }] });
+    render(<Ajustes />);
+    await userEvent.click(within(linha('Viagem')).getByRole('button', { name: 'Guardar mesmo assim: Viagem' }));
+    expect(texto(linha('Viagem'))).toMatch(/guardado este mês/);
+    expect(useGrana.getState().lancamentos).toMatchObject([{ metaId: 'viagem', data: '2026-12-08' }]);
+    expect(within(linha('Viagem')).queryByRole('button', { name: /Guardar mesmo assim/ })).toBeNull();
+    expect(within(linha('Viagem')).getByRole('button', { name: 'Editar Viagem' })).toHaveFocus();
+  });
 });

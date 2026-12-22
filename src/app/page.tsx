@@ -18,16 +18,27 @@ import { ultimoDiaDoMes } from '@/lib/datas';
 import { useHoje } from '@/lib/dados/useHoje';
 import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
 import { calcularFolego, contasPendentes } from '@/lib/folego/calculo';
-import { descricaoGuardar, metasPendentes } from '@/lib/metas/calculo';
+import { descricaoGuardar, metasPendentes, puladaNoMes } from '@/lib/metas/calculo';
 import type { ResumoFolego } from '@/lib/folego/tipos';
 
 const dias = (n: number) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
 
 function fraseContexto(r: ResumoFolego): string {
-  if (r.disponivel <= 0) return r.metasPendentes > 0 ? 'As contas e metas do mês já passam do seu saldo.' : 'As contas do mês já passam do seu saldo.';
+  if (r.disponivel <= 0) {
+    // Fala só do que ainda está pendente: com as contas pagas, quem passa do saldo são as metas.
+    if (r.metasPendentes > 0) return r.contasPendentes > 0 ? 'As contas e metas do mês já passam do seu saldo.' : 'As metas do mês já passam do seu saldo.';
+    return 'As contas do mês já passam do seu saldo.';
+  }
   if (r.diasFaltando > 0) return `No ritmo atual, o dinheiro acaba ${dias(r.diasFaltando)} antes do fim do mês.`;
   if (r.diasSobra > 0) return `No ritmo atual, ${r.diasSobra === 1 ? 'sobra' : 'sobram'} ${dias(r.diasSobra)} no fim do mês.`;
   return 'No ritmo atual, o dinheiro chega certinho ao fim do mês.';
+}
+
+/** "Ainda vence este mês" sem nada pendente. Meta pulada não foi guardada: a frase não diz que foi. */
+function fraseTudoEmDia(temContas: boolean, temMetas: boolean, algumaPulada: boolean): string {
+  if (!temMetas) return 'Tudo pago este mês. Nenhuma conta fixa vence até o fim do mês.';
+  if (!temContas) return algumaPulada ? 'Nada mais para guardar este mês.' : 'Tudo guardado este mês.';
+  return algumaPulada ? 'Tudo pago, e nada mais para guardar este mês.' : 'Tudo pago e guardado este mês.';
 }
 
 export default function Inicio() {
@@ -165,7 +176,7 @@ function Folego() {
             </div>
           ) : pendentes.length === 0 && metasDoMes.length === 0 ? (
             <p className="max-w-[60ch] text-texto-suave">
-              {temMetas ? 'Tudo pago e guardado este mês.' : 'Tudo pago este mês. Nenhuma conta fixa vence até o fim do mês.'}
+              {fraseTudoEmDia(contas.length > 0, temMetas, metas.some((m) => puladaNoMes(m, hoje)))}
             </p>
           ) : (
             <ul className={`${cartao} flex flex-col divide-y divide-linha py-2`}>

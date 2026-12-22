@@ -77,6 +77,11 @@ export function SecaoCategorias() {
                 onSalvar={(dados) => {
                   editarCategoria(c.id, dados);
                   fechar(c.id);
+                  // Apagar o campo tira o orçamento: o mesmo aviso, com Desfazer, de "Tirar orçamento" no detalhe.
+                  const anterior = c.orcamento;
+                  if (anterior && !dados.orcamento) {
+                    oferecerDesfazer(`${dados.nome ?? c.nome} ficou sem orçamento.`, () => editarCategoria(c.id, { orcamento: anterior }));
+                  }
                 }}
                 onCancelar={() => fechar(c.id)}
                 onExcluir={() => excluir(c.id)}

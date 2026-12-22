@@ -416,6 +416,37 @@ describe('Início em tela larga (coluna da direita)', () => {
       expect(screen.getByText('As contas e metas do mês já passam do seu saldo.')).toBeInTheDocument();
     });
 
+    it('só metas, sem contas: "Tudo guardado este mês." e "As metas do mês…"', async () => {
+      semear({ ajuste: AJUSTE, metas: [VIAGEM], lancamentos: gastos(210000, 10) });
+      const { unmount } = render(<Inicio />);
+      await userEvent.click(screen.getByRole('button', { name: /^Marcar como guardado/ }));
+      expect(within(vence()).getByText('Tudo guardado este mês.')).toBeInTheDocument();
+      unmount();
+      semear({ ajuste: { ...AJUSTE, valor: 5000 }, metas: [VIAGEM] });
+      render(<Inicio />);
+      expect(screen.getByText('As metas do mês já passam do seu saldo.')).toBeInTheDocument();
+    });
+
+    it('contas pagas, só a meta passa do saldo: a frase fala só das metas', () => {
+      semear({ ajuste: { ...AJUSTE, valor: 5000 }, contas: [ALUGUEL], metas: [VIAGEM], lancamentos: [{ id: 'p', tipo: 'gasto', valor: 90000, data: '2026-12-02', descricao: 'Aluguel', criadoEm: '2026-11-30T00:00:00-03:00', contaFixaId: 'aluguel' }] });
+      render(<Inicio />);
+      expect(screen.getByText('As metas do mês já passam do seu saldo.')).toBeInTheDocument();
+    });
+
+    it('meta pulada não conta como guardada: "Nada mais para guardar este mês."', async () => {
+      semear({ ajuste: AJUSTE, metas: [VIAGEM], lancamentos: gastos(210000, 10) });
+      render(<Inicio />);
+      await userEvent.click(screen.getByRole('button', { name: /^Pular este mês/ }));
+      expect(within(vence()).getByText('Nada mais para guardar este mês.')).toBeInTheDocument();
+      expect(within(vence()).queryByText(/guardado este mês/)).toBeNull();
+    });
+
+    it('contas pagas e meta pulada: "Tudo pago, e nada mais para guardar este mês."', () => {
+      semear({ ajuste: AJUSTE, contas: [ALUGUEL], metas: [{ ...VIAGEM, pulados: ['2026-12'] }], lancamentos: [{ id: 'p', tipo: 'gasto', valor: 90000, data: '2026-12-02', descricao: 'Aluguel', criadoEm: '2026-11-30T00:00:00-03:00', contaFixaId: 'aluguel' }] });
+      render(<Inicio />);
+      expect(within(vence()).getByText('Tudo pago, e nada mais para guardar este mês.')).toBeInTheDocument();
+    });
+
     it('sem metas, "Ainda vence este mês" continua como antes', () => {
       semear({ ajuste: AJUSTE, contas: [ALUGUEL], lancamentos: gastos(210000, 10) });
       render(<Inicio />);

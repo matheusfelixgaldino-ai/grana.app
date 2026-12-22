@@ -42,3 +42,7 @@ it('nenhum texto de orçamento usa as palavras da régua', () => {
   const textos = [14240, 16800, 19900, 20000, 20830].flatMap((g) => [inicio(g), detalhe(50000, g), detalhe(0, g), textoMedidor(r(g))]);
   for (const t of textos) expect(t).not.toMatch(/folgad|limite|apertad|fôlego|cobertura/i);
 });
+
+describe('frase do detalhe: usou tudo no último dia', () => {
+  it('não fala em dias que faltam', () => expect(detalhe(50000, 20000, '2026-12-31')).toBe('Você usou todo o orçamento.'));
+});

@@ -373,3 +373,27 @@ describe('metas de economia (Fase 5)', () => {
     expect(gravado.version).toBe(2);
   });
 });
+
+describe('orçamento sempre maior que zero, também ao criar ou editar a categoria', () => {
+  it('orçamento zero ou negativo vira "sem orçamento"', () => {
+    const id = useGrana.getState().adicionarCategoria({ nome: 'Pets', icone: 'etiqueta', cor: 'ardosia', orcamento: 0 });
+    const pets = () => useGrana.getState().categorias.find((c) => c.id === id)!;
+    expect('orcamento' in pets()).toBe(false);
+    useGrana.getState().editarCategoria(id, { orcamento: -50 });
+    expect('orcamento' in pets()).toBe(false);
+    useGrana.getState().editarCategoria(id, { orcamento: 5000 });
+    expect(pets().orcamento).toBe(5000);
+  });
+});
+
+describe('guardar mesmo depois de pular', () => {
+  it('guardarMetaPulada desfaz o pulo e registra o guardado do mês', () => {
+    useGrana.getState().adicionarMeta({ nome: 'Viagem', valorMensal: 10000 });
+    const id = useGrana.getState().metas[0].id;
+    useGrana.getState().pularMeta(id, '2026-12-05');
+    useGrana.getState().guardarMetaPulada(id, '2026-12-20');
+    const { metas, lancamentos } = useGrana.getState();
+    expect('pulados' in metas[0]).toBe(false);
+    expect(lancamentos).toMatchObject([{ metaId: id, data: '2026-12-20', valor: 10000 }]);
+  });
+});
