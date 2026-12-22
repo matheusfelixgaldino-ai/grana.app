@@ -47,7 +47,7 @@ export function FormMeta({ meta, onSalvar, onCancelar, onExcluir }: Props) {
     const novos = {
       nome: nome.trim() ? undefined : 'Dê um nome para a meta',
       valor: centavos === null || centavos <= 0 ? ERRO_VALOR : undefined,
-      alvo: centavosAlvo === null || centavosAlvo === 0 ? ERRO_VALOR : undefined,
+      alvo: centavosAlvo === null ? ERRO_VALOR : undefined,
     };
     setErros(novos);
     const primeiro = novos.nome ? campoNome : novos.valor ? campoValor : novos.alvo ? campoAlvo : null;

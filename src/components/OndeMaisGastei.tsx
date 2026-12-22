@@ -23,7 +23,18 @@ function Detalhe({ parte, orcamento }: { parte: number; orcamento: ResumoOrcamen
   );
 }
 
-export function OndeMaisGastei({ itens, hoje, limite = 3 }: { itens: ItemResumo[]; hoje: DataISO; limite?: number }) {
+export function OndeMaisGastei({
+  itens,
+  hoje,
+  limite = 3,
+  temMetas = false,
+}: {
+  itens: ItemResumo[];
+  hoje: DataISO;
+  limite?: number;
+  /** Quem tem meta também guarda dinheiro, que fica fora desta lista: a legenda diz isso. */
+  temMetas?: boolean;
+}) {
   const [todas, setTodas] = useState(false);
   const comOrcamento = itens.map((i) => ({
     ...i,
@@ -39,7 +50,9 @@ export function OndeMaisGastei({ itens, hoje, limite = 3 }: { itens: ItemResumo[
         <h2 id="onde-mais-foi" className={tituloSecao}>
           Onde mais foi este mês
         </h2>
-        {itens.length > 0 && <p className="text-[0.8125rem] text-texto-suave">Sem contar as contas fixas.</p>}
+        {itens.length > 0 && (
+          <p className="text-[0.8125rem] text-texto-suave">{temMetas ? 'Sem contar contas fixas e metas.' : 'Sem contar as contas fixas.'}</p>
+        )}
       </div>
       {itens.length === 0 ? (
         <p className="max-w-[60ch] text-texto-suave">

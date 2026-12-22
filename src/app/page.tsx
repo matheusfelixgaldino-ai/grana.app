@@ -17,18 +17,15 @@ import { useHidratado } from '@/lib/dados/useHidratado';
 import { ultimoDiaDoMes } from '@/lib/datas';
 import { useHoje } from '@/lib/dados/useHoje';
 import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
-import { calcularFolego, contasPendentes } from '@/lib/folego/calculo';
+import { calcularFolego, contasPendentes, metasLevamOResto } from '@/lib/folego/calculo';
 import { descricaoGuardar, metasPendentes, puladaNoMes } from '@/lib/metas/calculo';
 import type { ResumoFolego } from '@/lib/folego/tipos';
 
 const dias = (n: number) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
 
 function fraseContexto(r: ResumoFolego): string {
-  if (r.disponivel <= 0) {
-    // Fala só do que ainda está pendente: com as contas pagas, quem passa do saldo são as metas.
-    if (r.metasPendentes > 0) return r.contasPendentes > 0 ? 'As contas e metas do mês já passam do seu saldo.' : 'As metas do mês já passam do seu saldo.';
-    return 'As contas do mês já passam do seu saldo.';
-  }
+  if (metasLevamOResto(r)) return 'Suas metas levam o que sobra do mês. Se precisar desse dinheiro, dá para pular uma este mês.';
+  if (r.disponivel <= 0) return 'As contas do mês já passam do seu saldo.';
   if (r.diasFaltando > 0) return `No ritmo atual, o dinheiro acaba ${dias(r.diasFaltando)} antes do fim do mês.`;
   if (r.diasSobra > 0) return `No ritmo atual, ${r.diasSobra === 1 ? 'sobra' : 'sobram'} ${dias(r.diasSobra)} no fim do mês.`;
   return 'No ritmo atual, o dinheiro chega certinho ao fim do mês.';
@@ -160,7 +157,7 @@ function Folego() {
 
       {/* Coluna de apoio: listas para consulta, sem ação primária, visualmente abaixo do número. */}
       <div className="mt-8 flex flex-col gap-8 lg:mt-0">
-        <OndeMaisGastei itens={ondeMaisGastei(lancamentos, categorias, hoje)} hoje={hoje} />
+        <OndeMaisGastei itens={ondeMaisGastei(lancamentos, categorias, hoje)} hoje={hoje} temMetas={temMetas} />
         <section aria-labelledby="vence-este-mes" className="flex flex-col gap-3">
           <h2 id="vence-este-mes" ref={tituloVence} tabIndex={-1} className={`${tituloSecao} focus:outline-none`}>
             Ainda vence este mês

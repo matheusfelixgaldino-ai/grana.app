@@ -1,10 +1,11 @@
 import { diasEntre, diasRestantesNoMes, hojeLocal, mesDe, somarDias, type DataISO } from '@/lib/datas';
 import { CONFIG_FOLEGO, type ConfigFolego } from './config';
 import { metasPendentes } from '@/lib/metas/calculo';
+import { ehGastoVariavel } from '@/lib/categorias/regras';
 import type { AjusteSaldo, ContaFixa, Estado, Lancamento, Meta, ResumoFolego } from './tipos';
 
-/** Gasto do dia a dia: nem pagamento de conta fixa, nem dinheiro guardado para uma meta. */
-const variavel = (l: Lancamento) => l.tipo === 'gasto' && !l.contaFixaId && !l.metaId;
+/** Gasto do dia a dia: a mesma regra das categorias e dos orçamentos, para régua e resumo nunca divergirem. */
+const variavel = ehGastoVariavel;
 
 /** Saldo informado + entradas − gastos registrados depois dele. */
 export function saldoAtual(ajuste: AjusteSaldo, lancamentos: Lancamento[]): number {
@@ -78,7 +79,9 @@ export function calcularFolego(
   const saldo = saldoAtual(e.ajuste, e.lancamentos);
   const pendentes = contasPendentes(e.contas, e.lancamentos, e.hoje).reduce((s, c) => s + c.valor, 0);
   const metas = metasPendentes(e.metas ?? [], e.lancamentos, e.hoje).reduce((s, m) => s + m.valorMensal, 0);
-  const disponivel = saldo - pendentes - metas;
+  // A meta sai antes do R$ por dia, mas nunca leva mais do que sobra depois das contas:
+  // é dinheiro que a pessoa escolheu separar, não uma dívida (spec › Fase 5 › Pular este mês).
+  const disponivel = saldo - pendentes - Math.min(metas, Math.max(0, saldo - pendentes));
   const diasRestantes = diasRestantesNoMes(e.hoje);
   const dias = diasDeDados(e.ajuste, e.lancamentos, e.hoje, config.janelaRitmoDias);
   const ritmo = ritmoDiario(e.lancamentos, e.hoje, config.janelaRitmoDias, dias);
@@ -110,4 +113,9 @@ export function calcularFolego(
     diasSobra: diasCobertos === null ? 0 : Math.max(0, Math.floor(diasCobertos - diasRestantes)),
     diasFaltando: diasCobertos === null ? 0 : Math.max(0, Math.ceil(diasRestantes - diasCobertos)),
   };
+}
+
+/** As contas cabem no saldo, mas as metas pendentes levam todo o resto: o dia fica em zero, sem dívida. */
+export function metasLevamOResto(r: ResumoFolego): boolean {
+  return r.metasPendentes > 0 && r.disponivel === 0 && r.saldo - r.contasPendentes > 0;
 }

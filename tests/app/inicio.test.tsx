@@ -402,6 +402,8 @@ describe('Início em tela larga (coluna da direita)', () => {
       expect(within(vence()).queryByText(/Você ainda não tem contas fixas/)).toBeNull();
     });
 
+    const FRASE_METAS = 'Suas metas levam o que sobra do mês. Se precisar desse dinheiro, dá para pular uma este mês.';
+
     it('tudo pago e guardado: diz isso', async () => {
       semear({ ajuste: AJUSTE, contas: [ALUGUEL], metas: [VIAGEM], lancamentos: gastos(210000, 10) });
       render(<Inicio />);
@@ -410,10 +412,17 @@ describe('Início em tela larga (coluna da direita)', () => {
       expect(within(vence()).getByText('Tudo pago e guardado este mês.')).toBeInTheDocument();
     });
 
-    it('contas e metas passam do saldo: a frase fala das duas', () => {
+    it('as contas cabem, mas as metas não: sem dívida, com a saída de pular', () => {
       semear({ ajuste: { ...AJUSTE, valor: 95000 }, contas: [ALUGUEL], metas: [VIAGEM] });
       render(<Inicio />);
-      expect(screen.getByText('As contas e metas do mês já passam do seu saldo.')).toBeInTheDocument();
+      expect(screen.getByText(FRASE_METAS)).toBeInTheDocument();
+      expect(screen.queryByText(/Faltam/)).toBeNull();
+    });
+
+    it('as contas já passam do saldo: a frase fala só das contas', () => {
+      semear({ ajuste: { ...AJUSTE, valor: 80000 }, contas: [ALUGUEL], metas: [VIAGEM] });
+      render(<Inicio />);
+      expect(screen.getByText('As contas do mês já passam do seu saldo.')).toBeInTheDocument();
     });
 
     it('só metas, sem contas: "Tudo guardado este mês." e "As metas do mês…"', async () => {
@@ -424,13 +433,19 @@ describe('Início em tela larga (coluna da direita)', () => {
       unmount();
       semear({ ajuste: { ...AJUSTE, valor: 5000 }, metas: [VIAGEM] });
       render(<Inicio />);
-      expect(screen.getByText('As metas do mês já passam do seu saldo.')).toBeInTheDocument();
+      expect(screen.getByText(FRASE_METAS)).toBeInTheDocument();
     });
 
     it('contas pagas, só a meta passa do saldo: a frase fala só das metas', () => {
       semear({ ajuste: { ...AJUSTE, valor: 5000 }, contas: [ALUGUEL], metas: [VIAGEM], lancamentos: [{ id: 'p', tipo: 'gasto', valor: 90000, data: '2026-12-02', descricao: 'Aluguel', criadoEm: '2026-11-30T00:00:00-03:00', contaFixaId: 'aluguel' }] });
       render(<Inicio />);
-      expect(screen.getByText('As metas do mês já passam do seu saldo.')).toBeInTheDocument();
+      expect(screen.getByText(FRASE_METAS)).toBeInTheDocument();
+    });
+
+    it('com meta, "Onde mais foi este mês" avisa que as metas ficam de fora', () => {
+      semear({ ajuste: AJUSTE, metas: [VIAGEM], lancamentos: gastos(210000, 10) });
+      render(<Inicio />);
+      expect(screen.getByText('Sem contar contas fixas e metas.')).toBeInTheDocument();
     });
 
     it('meta pulada não conta como guardada: "Nada mais para guardar este mês."', async () => {

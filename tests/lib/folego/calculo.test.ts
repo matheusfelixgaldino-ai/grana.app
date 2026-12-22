@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { CONFIG_FOLEGO } from '@/lib/folego/config';
 import type { AjusteSaldo, ContaFixa, Lancamento, Meta } from '@/lib/folego/tipos';
-import { calcularFolego, contasPendentes, estadoFolego, ritmoDiario, saldoAtual } from '@/lib/folego/calculo';
+import { calcularFolego, contasPendentes, estadoFolego, ritmoDiario, saldoAtual, metasLevamOResto } from '@/lib/folego/calculo';
 import { somarDias } from '@/lib/datas';
 
 const HOJE = '2026-12-08'; // 24 dias restantes
@@ -277,6 +277,25 @@ describe('calcularFolego com metas de economia (Fase 5)', () => {
     expect(r.metasPendentes).toBe(10000);
     expect(r.disponivel).toBe(200000);
     expect(r.cotaDoDia).toBe(8333);
+  });
+
+  it('meta maior que o que sobra depois das contas leva só o que sobra: nunca vira dívida', () => {
+    const r = calcularFolego({ ...base, metas: [{ ...viagem, valorMensal: 300000 }] });
+    expect(r.metasPendentes).toBe(300000);
+    expect(r.disponivel).toBe(0);
+    expect(metasLevamOResto(r)).toBe(true);
+  });
+
+  it('contas já passam do saldo: a dívida é só das contas, e as metas não somam nada a ela', () => {
+    const semMeta = calcularFolego({ ...base, ajuste: { ...base.ajuste, valor: 50000 } });
+    const r = calcularFolego({ ...base, ajuste: { ...base.ajuste, valor: 50000 }, metas: [viagem] });
+    expect(semMeta.disponivel).toBeLessThan(0);
+    expect(r.disponivel).toBe(semMeta.disponivel);
+    expect(metasLevamOResto(r)).toBe(false);
+  });
+
+  it('meta que cabe no saldo: metasLevamOResto é falso', () => {
+    expect(metasLevamOResto(calcularFolego({ ...base, metas: [viagem] }))).toBe(false);
   });
 
   it('sem metas, nada muda', () => {

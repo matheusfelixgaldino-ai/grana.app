@@ -53,9 +53,9 @@ interface EstadoGrana {
   guardarMetaPulada(metaId: string, hoje: DataISO): void;
   /** Cria a categoria e devolve o id. */
   adicionarCategoria(c: Omit<Categoria, 'id'>): string;
-  /** Troca o que vier em `dados`; o que não vier (o orçamento, por exemplo) fica como está. */
+  /** Troca o que vier em `dados`; o que não vier (o orçamento, por exemplo) fica como está. Orçamento ≤ 0 em `dados` tira o orçamento. */
   editarCategoria(id: string, dados: Partial<Omit<Categoria, 'id'>>): void;
-  /** Orçamento por mês em centavos, ou null para tirar. Zero ou negativo não muda nada. */
+  /** Orçamento por mês em centavos, ou null para tirar. Zero ou negativo é ignorado (diferente de editarCategoria, que tira). */
   definirOrcamento(categoriaId: string, valor: number | null): void;
   /** Remove só a categoria: os gastos dela passam a contar como "Outros". "Outros" não sai. */
   removerCategoria(id: string): void;
