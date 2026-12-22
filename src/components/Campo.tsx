@@ -7,13 +7,17 @@ interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
   id: string;
   label: string;
   erro?: string | null;
+  /** Texto de apoio sob o campo, lido junto com ele (aria-describedby). */
+  dica?: string;
   prefixo?: ReactNode;
   ref?: Ref<HTMLInputElement>;
 }
 
 /** Campo com rótulo sempre visível e erro ligado por aria-describedby (DESIGN.md › Inputs / Fields). */
-export function Campo({ id, label, erro, prefixo, className = '', ref, ...input }: Props) {
+export function Campo({ id, label, erro, dica, prefixo, className = '', ref, ...input }: Props) {
   const idErro = `${id}-erro`;
+  const idDica = `${id}-dica`;
+  const descricao = [erro && idErro, dica && idDica].filter(Boolean).join(' ') || undefined;
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
       <label htmlFor={id} className="text-[0.8125rem] font-semibold leading-[1.3] text-texto">
@@ -29,11 +33,16 @@ export function Campo({ id, label, erro, prefixo, className = '', ref, ...input 
           id={id}
           ref={ref}
           aria-invalid={erro ? true : undefined}
-          aria-describedby={erro ? idErro : undefined}
+          aria-describedby={descricao}
           className="min-w-0 flex-1 self-stretch bg-transparent text-texto outline-none placeholder:text-texto-suave"
           {...input}
         />
       </div>
+      {dica && (
+        <p id={idDica} className="text-[0.8125rem] text-texto-suave">
+          {dica}
+        </p>
+      )}
       {erro && (
         <p id={idErro} className="flex items-center gap-1.5 text-[0.8125rem] font-semibold text-apertado-ink">
           <CircleAlert size={16} aria-hidden="true" />

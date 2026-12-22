@@ -1,5 +1,6 @@
 import { formatarBRL, valorFalado } from '@/lib/dinheiro';
 import type { ResumoFolego } from '@/lib/folego/tipos';
+import { metasLevamOResto } from '@/lib/folego/calculo';
 
 function partes(centavos: number) {
   const abs = Math.abs(centavos);
@@ -28,6 +29,11 @@ function ler(r: ResumoFolego): Leitura {
       frase: `Faltam ${valorFalado(r.disponivel)} para fechar o mês`,
       centavos: r.disponivel, negativo: true, alerta: true, porDia: false,
     };
+  }
+  if (metasLevamOResto(r)) {
+    // Meta é escolha, não dívida: zero sem coral; a frase de contexto oferece pular.
+    const rotulo = 'Depois das metas, sobra para hoje';
+    return { rotulo, frase: `${rotulo} ${valorFalado(0)}`, centavos: 0, negativo: false, alerta: false, porDia: false };
   }
   if (r.disponivel === 0) {
     const rotulo = 'Seu dinheiro do mês acabou';

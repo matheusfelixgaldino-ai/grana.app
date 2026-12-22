@@ -1,7 +1,8 @@
-import { diasRestantesNoMes, mesDe, somarDias, type DataISO } from '@/lib/datas';
+import { diasRestantesNoMes, mesDe, somarDias, ultimoDiaDoMes, type DataISO } from '@/lib/datas';
 import { calcularFolego } from '@/lib/folego/calculo';
 import type { AjusteSaldo, ContaFixa, Lancamento } from '@/lib/folego/tipos';
 import { CATEGORIAS_INICIAIS, type Categoria } from '@/lib/categorias/catalogo';
+import { gastoNoMes } from '@/lib/orcamento/calculo';
 
 /** Cobertura-alvo do modo demo: "no limite" (entre 90% e 110%), um pouco abaixo de 100%. */
 export const COBERTURA_DEMO = 0.95;
@@ -99,5 +100,16 @@ export function gerarDemo(hoje: DataISO, agora: Date): DadosDemo {
   const contas = CONTAS.map((c) => ({ ...c }));
   const base = calcularFolego({ ajuste: { valor: 0, definidoEm }, contas, lancamentos, hoje });
   const alvo = Math.round(COBERTURA_DEMO * base.ritmoDiario * diasRestantesNoMes(hoje));
-  return { ajuste: { valor: alvo - base.disponivel, definidoEm }, contas, lancamentos, categorias: CATEGORIAS_INICIAIS };
+  return { ajuste: { valor: alvo - base.disponivel, definidoEm }, contas, lancamentos, categorias: comOrcamentoEmComida(lancamentos, hoje) };
+}
+
+/**
+ * Só Comida tem orçamento no demo, e ele fica sem aviso em qualquer dia: a parte usada nunca passa a parte do mês
+ * (gasto ÷ parte do mês, arredondado para cima em R$ 10,00, com mínimo de R$ 100,00).
+ */
+function comOrcamentoEmComida(lancamentos: Lancamento[], hoje: DataISO): Categoria[] {
+  const gasto = gastoNoMes(lancamentos, CATEGORIAS_INICIAIS, 'comida', hoje);
+  const parteDoMes = Number(hoje.slice(8, 10)) / Number(ultimoDiaDoMes(hoje).slice(8, 10));
+  const orcamento = Math.max(10000, Math.ceil(gasto / parteDoMes / 1000) * 1000);
+  return CATEGORIAS_INICIAIS.map((c) => (c.id === 'comida' ? { ...c, orcamento } : c));
 }

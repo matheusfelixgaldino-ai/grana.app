@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { CONFIG_FOLEGO } from '@/lib/folego/config';
-import type { AjusteSaldo, ContaFixa, Lancamento } from '@/lib/folego/tipos';
-import { calcularFolego, contasPendentes, estadoFolego, ritmoDiario, saldoAtual } from '@/lib/folego/calculo';
+import type { AjusteSaldo, ContaFixa, Lancamento, Meta } from '@/lib/folego/tipos';
+import { calcularFolego, contasPendentes, estadoFolego, ritmoDiario, saldoAtual, metasLevamOResto } from '@/lib/folego/calculo';
 import { somarDias } from '@/lib/datas';
 
 const HOJE = '2026-12-08'; // 24 dias restantes
@@ -265,5 +265,64 @@ describe('dias de dados (ritmo nos primeiros dias)', () => {
     const r = comAjuste('2026-12-04', [gasto(HOJE, 5000)]);
     expect(r.diasDeDados).toBe(5);
     expect(r.ritmoDiario).toBe(1000);
+  });
+});
+
+describe('calcularFolego com metas de economia (Fase 5)', () => {
+  const viagem: Meta = { id: 'viagem', nome: 'Viagem', valorMensal: 10000 };
+  const depois = '2026-12-08T09:00:00-03:00';
+
+  it('meta pendente sai antes da divisão por dia, como uma conta fixa', () => {
+    const r = calcularFolego({ ...base, metas: [viagem] });
+    expect(r.metasPendentes).toBe(10000);
+    expect(r.disponivel).toBe(200000);
+    expect(r.cotaDoDia).toBe(8333);
+  });
+
+  it('meta maior que o que sobra depois das contas leva só o que sobra: nunca vira dívida', () => {
+    const r = calcularFolego({ ...base, metas: [{ ...viagem, valorMensal: 300000 }] });
+    expect(r.metasPendentes).toBe(300000);
+    expect(r.disponivel).toBe(0);
+    expect(metasLevamOResto(r)).toBe(true);
+  });
+
+  it('contas já passam do saldo: a dívida é só das contas, e as metas não somam nada a ela', () => {
+    const semMeta = calcularFolego({ ...base, ajuste: { ...base.ajuste, valor: 50000 } });
+    const r = calcularFolego({ ...base, ajuste: { ...base.ajuste, valor: 50000 }, metas: [viagem] });
+    expect(semMeta.disponivel).toBeLessThan(0);
+    expect(r.disponivel).toBe(semMeta.disponivel);
+    expect(metasLevamOResto(r)).toBe(false);
+  });
+
+  it('meta que cabe no saldo: metasLevamOResto é falso', () => {
+    expect(metasLevamOResto(calcularFolego({ ...base, metas: [viagem] }))).toBe(false);
+  });
+
+  it('sem metas, nada muda', () => {
+    const r = calcularFolego(base);
+    expect(r.metasPendentes).toBe(0);
+    expect(r.disponivel).toBe(210000);
+  });
+
+  it('guardar hoje não muda o disponível nem o número do dia: saldo e pendente caem juntos', () => {
+    const historico = gastos(210000, 10);
+    const antes = calcularFolego({ ...base, lancamentos: historico, metas: [viagem] });
+    const guardado: Lancamento = {
+      id: 'g', tipo: 'gasto', valor: 10000, data: HOJE, descricao: 'Guardar para Viagem', criadoEm: depois, metaId: 'viagem',
+    };
+    const r = calcularFolego({ ...base, lancamentos: [...historico, guardado], metas: [viagem] });
+    expect(r.saldo).toBe(antes.saldo - 10000);
+    expect(r.metasPendentes).toBe(0);
+    expect(r.disponivel).toBe(antes.disponivel);
+    expect(r.cotaDoDia).toBe(antes.cotaDoDia);
+    expect(r.restanteHoje).toBe(antes.restanteHoje);
+    expect(r.gastoHoje).toBe(antes.gastoHoje);
+    expect(r.ritmoDiario).toBe(antes.ritmoDiario);
+  });
+
+  it('mês pulado: a meta não sai do cálculo deste mês', () => {
+    const r = calcularFolego({ ...base, metas: [{ ...viagem, pulados: ['2026-12'] }] });
+    expect(r.metasPendentes).toBe(0);
+    expect(r.disponivel).toBe(210000);
   });
 });

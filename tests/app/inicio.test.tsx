@@ -7,7 +7,8 @@ import Inicio from '@/app/page';
 import { AvisoDemo } from '@/components/AvisoDemo';
 import { useGrana } from '@/lib/dados/store';
 import { AJUSTE, ALUGUEL, congelarHoje, gastos, semear } from '../helpers/dados';
-import type { Lancamento } from '@/lib/folego/tipos';
+import type { Lancamento, Meta } from '@/lib/folego/tipos';
+import { CATEGORIAS_INICIAIS } from '@/lib/categorias/catalogo';
 
 beforeEach(congelarHoje);
 afterEach(() => vi.useRealTimers());
@@ -238,7 +239,7 @@ describe('Início em tela larga (coluna da direita)', () => {
     it('cada categoria leva ao histórico filtrado', () => {
       semear({ ajuste: AJUSTE, lancamentos: mes });
       render(<Inicio />);
-      expect(within(secao()).getByRole('link', { name: /^Comida/ })).toHaveAttribute('href', '/lancamentos?categoria=comida');
+      expect(within(secao()).getByRole('link', { name: /^Comida/ })).toHaveAttribute('href', '/lancamentos?categoria=comida#historico');
     });
 
     it('"Ver todas as categorias" mostra o resto da lista no lugar', async () => {
@@ -270,6 +271,201 @@ describe('Início em tela larga (coluna da direita)', () => {
       expect(container.querySelectorAll('.numero-heroi')).toHaveLength(1);
       expect(secao().querySelector('.font-display:not(h2)')).toBeNull();
       expect(await axe(container)).toHaveNoViolations();
+    });
+
+    describe('com orçamento (Fase 4)', () => {
+      const comOrcamento = (orcamentos: Record<string, number>) =>
+        CATEGORIAS_INICIAIS.map((c) => (orcamentos[c.id] ? { ...c, orcamento: orcamentos[c.id] } : c));
+      const textos = () => within(secao()).getAllByRole('listitem').map((i) => i.textContent?.replace(/\u00a0/g, ' '));
+
+      it('sem aviso: troca a parte dos gastos pelo orçamento', () => {
+        semear({ ajuste: AJUSTE, lancamentos: mes, categorias: comOrcamento({ comida: 20000 }) });
+        render(<Inicio />);
+        expect(textos()[0]).toMatch(/^Comida.*R\$ 60,00de R\$ 200,00$/);
+        expect(textos()[0]).not.toMatch(/dos gastos/);
+      });
+
+      it('indo rápido: frase neutra com ícone; passou: frase em coral com ícone', () => {
+        semear({ ajuste: AJUSTE, lancamentos: mes, categorias: comOrcamento({ transporte: 1800, mercado: 2500 }) });
+        render(<Inicio />);
+        const frase = (texto: RegExp) => within(secao()).getByText(texto);
+        const rapido = frase(/^Indo rápido: já foi \d+% de R\$\s18,00$/);
+        const passou = frase(/^Passou R\$\s5,00 do orçamento de R\$\s25,00$/);
+        expect(rapido).not.toHaveClass('text-apertado-ink');
+        expect(passou).toHaveClass('text-apertado-ink');
+        for (const frase of [rapido, passou]) expect(frase.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+      });
+
+      it('uma categoria com aviso fora das 3 maiores aparece sem abrir "Ver todas"', async () => {
+        semear({ ajuste: AJUSTE, lancamentos: mes, categorias: comOrcamento({ lazer: 400 }) });
+        render(<Inicio />);
+        expect(textos()).toHaveLength(4);
+        expect(textos()[3]).toMatch(/^Lazer.*Passou R\$ 1,00 do orçamento de R\$ 4,00$/);
+        expect(within(secao()).queryByRole('button')).not.toBeInTheDocument();
+      });
+
+      it('com aviso fora das 3 e mais categorias escondidas, o botão diz "Mostrar menos" quando aberto', async () => {
+        semear({ ajuste: AJUSTE, lancamentos: [...mes, g('saude', 100)], categorias: comOrcamento({ saude: 100 }) });
+        render(<Inicio />);
+        // Saúde (R$ 1,00 de R$ 1,00, 100% em 26% do mês) está indo rápido: entra; Lazer fica escondida.
+        expect(textos()).toHaveLength(4);
+        await userEvent.click(within(secao()).getByRole('button', { name: 'Ver todas as categorias' }));
+        expect(textos()).toHaveLength(5);
+        expect(within(secao()).getByRole('button', { name: 'Mostrar menos' })).toHaveAttribute('aria-expanded', 'true');
+      });
+
+      it('virada do mês com o app aberto: o gasto zera e o orçamento continua', () => {
+        vi.setSystemTime(new Date('2026-12-31T12:00:00-03:00'));
+        semear({ ajuste: AJUSTE, lancamentos: mes, categorias: comOrcamento({ comida: 20000 }) });
+        render(<Inicio />);
+        expect(within(secao()).getByText(/de R\$\s200,00/)).toBeInTheDocument();
+        act(() => {
+          vi.setSystemTime(new Date('2027-01-01T08:00:00-03:00'));
+          document.dispatchEvent(new Event('visibilitychange'));
+        });
+        expect(within(secao()).queryByRole('list')).not.toBeInTheDocument();
+        expect(useGrana.getState().categorias.find((c) => c.id === 'comida')?.orcamento).toBe(20000);
+      });
+
+      it('orçamento não muda o R$ por dia nem cria outro medidor além da régua', () => {
+        semear({ ajuste: AJUSTE, lancamentos: mes });
+        const { container, unmount } = render(<Inicio />);
+        const numero = container.querySelector('.numero-heroi')?.textContent;
+        unmount();
+        semear({ ajuste: AJUSTE, lancamentos: mes, categorias: comOrcamento({ comida: 1000, mercado: 2500 }) });
+        const segundo = render(<Inicio />);
+        expect(segundo.container.querySelector('.numero-heroi')?.textContent).toBe(numero);
+        expect(screen.getAllByRole('meter')).toHaveLength(1);
+      });
+    });
+  });
+
+  describe('metas de economia (Fase 5)', () => {
+    const VIAGEM: Meta = { id: 'viagem', nome: 'Viagem', valorMensal: 10000 };
+    const vence = () => screen.getByRole('region', { name: 'Ainda vence este mês' });
+    const numero = (c: HTMLElement) => c.querySelector('.numero-heroi')?.textContent;
+
+    it('a meta pendente aparece em "Ainda vence este mês" e sai antes do R$ por dia', async () => {
+      semear({ ajuste: AJUSTE, contas: [ALUGUEL], lancamentos: gastos(210000, 10) });
+      const sem = render(<Inicio />);
+      const semMeta = numero(sem.container);
+      sem.unmount();
+      semear({ ajuste: AJUSTE, contas: [ALUGUEL], metas: [VIAGEM], lancamentos: gastos(210000, 10) });
+      const { container } = render(<Inicio />);
+      expect(numero(container)).not.toBe(semMeta);
+      const linha = within(vence()).getByText('Guardar para Viagem').closest('li')!;
+      expect(within(linha).getByText('R$ 100,00')).toBeInTheDocument();
+      expect(within(linha).getByText('meta de economia')).toBeInTheDocument();
+      expect(within(linha).getByRole('button', { name: 'Marcar como guardado: Guardar para Viagem' })).toBeInTheDocument();
+      expect(within(linha).getByRole('button', { name: 'Pular este mês: Guardar para Viagem' })).toBeInTheDocument();
+      expect(await axe(container)).toHaveNoViolations();
+    });
+
+    it('"Marcar como guardado" tira da lista sem mudar o número do dia', async () => {
+      semear({ ajuste: AJUSTE, contas: [ALUGUEL], metas: [VIAGEM], lancamentos: gastos(210000, 10) });
+      const { container } = render(<Inicio />);
+      const antes = numero(container);
+      await userEvent.click(screen.getByRole('button', { name: /^Marcar como guardado/ }));
+      expect(within(vence()).queryByText('Guardar para Viagem')).toBeNull();
+      expect(numero(container)).toBe(antes);
+      expect(useGrana.getState().lancamentos.at(-1)).toMatchObject({ metaId: 'viagem', valor: 10000, data: '2026-12-08', descricao: 'Guardar para Viagem' });
+    });
+
+    it('"Pular este mês" tira da lista, devolve o valor ao R$ por dia e oferece Desfazer', async () => {
+      semear({ ajuste: AJUSTE, contas: [ALUGUEL], metas: [VIAGEM], lancamentos: gastos(210000, 10) });
+      const { container } = render(<Inicio />);
+      const antes = numero(container);
+      await userEvent.click(screen.getByRole('button', { name: /^Pular este mês/ }));
+      expect(within(vence()).queryByText('Guardar para Viagem')).toBeNull();
+      expect(numero(container)).not.toBe(antes);
+      expect(screen.getByText('Viagem fica para o mês que vem.')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
+      expect(within(vence()).getByText('Guardar para Viagem')).toBeInTheDocument();
+      expect(numero(container)).toBe(antes);
+    });
+
+    it('pelo teclado, o foco não se perde quando a linha marcada sai da lista', async () => {
+      semear({ ajuste: AJUSTE, contas: [ALUGUEL], metas: [VIAGEM], lancamentos: gastos(210000, 10) });
+      render(<Inicio />);
+      screen.getByRole('button', { name: /^Marcar como paga/ }).focus();
+      await userEvent.keyboard('{Enter}');
+      expect(screen.getByRole('heading', { name: 'Ainda vence este mês' })).toHaveFocus();
+      screen.getByRole('button', { name: /^Marcar como guardado/ }).focus();
+      await userEvent.keyboard('{Enter}');
+      expect(screen.getByRole('heading', { name: 'Ainda vence este mês' })).toHaveFocus();
+    });
+
+    it('só metas, sem contas fixas: mostra a meta, sem o convite das contas', () => {
+      semear({ ajuste: AJUSTE, metas: [VIAGEM], lancamentos: gastos(210000, 10) });
+      render(<Inicio />);
+      expect(within(vence()).getByText('Guardar para Viagem')).toBeInTheDocument();
+      expect(within(vence()).queryByText(/Você ainda não tem contas fixas/)).toBeNull();
+    });
+
+    const FRASE_METAS = 'Suas metas levam o que sobra do mês. Se precisar desse dinheiro, dá para pular uma este mês.';
+
+    it('tudo pago e guardado: diz isso', async () => {
+      semear({ ajuste: AJUSTE, contas: [ALUGUEL], metas: [VIAGEM], lancamentos: gastos(210000, 10) });
+      render(<Inicio />);
+      await userEvent.click(screen.getByRole('button', { name: /^Marcar como paga/ }));
+      await userEvent.click(screen.getByRole('button', { name: /^Marcar como guardado/ }));
+      expect(within(vence()).getByText('Tudo pago e guardado este mês.')).toBeInTheDocument();
+    });
+
+    it('as contas cabem, mas as metas não: sem dívida, com a saída de pular', () => {
+      semear({ ajuste: { ...AJUSTE, valor: 95000 }, contas: [ALUGUEL], metas: [VIAGEM] });
+      render(<Inicio />);
+      expect(screen.getByText(FRASE_METAS)).toBeInTheDocument();
+      expect(screen.queryByText(/Faltam/)).toBeNull();
+    });
+
+    it('as contas já passam do saldo: a frase fala só das contas', () => {
+      semear({ ajuste: { ...AJUSTE, valor: 80000 }, contas: [ALUGUEL], metas: [VIAGEM] });
+      render(<Inicio />);
+      expect(screen.getByText('As contas do mês já passam do seu saldo.')).toBeInTheDocument();
+    });
+
+    it('só metas, sem contas: "Tudo guardado este mês." e "As metas do mês…"', async () => {
+      semear({ ajuste: AJUSTE, metas: [VIAGEM], lancamentos: gastos(210000, 10) });
+      const { unmount } = render(<Inicio />);
+      await userEvent.click(screen.getByRole('button', { name: /^Marcar como guardado/ }));
+      expect(within(vence()).getByText('Tudo guardado este mês.')).toBeInTheDocument();
+      unmount();
+      semear({ ajuste: { ...AJUSTE, valor: 5000 }, metas: [VIAGEM] });
+      render(<Inicio />);
+      expect(screen.getByText(FRASE_METAS)).toBeInTheDocument();
+    });
+
+    it('contas pagas, só a meta passa do saldo: a frase fala só das metas', () => {
+      semear({ ajuste: { ...AJUSTE, valor: 5000 }, contas: [ALUGUEL], metas: [VIAGEM], lancamentos: [{ id: 'p', tipo: 'gasto', valor: 90000, data: '2026-12-02', descricao: 'Aluguel', criadoEm: '2026-11-30T00:00:00-03:00', contaFixaId: 'aluguel' }] });
+      render(<Inicio />);
+      expect(screen.getByText(FRASE_METAS)).toBeInTheDocument();
+    });
+
+    it('com meta, "Onde mais foi este mês" avisa que as metas ficam de fora', () => {
+      semear({ ajuste: AJUSTE, metas: [VIAGEM], lancamentos: gastos(210000, 10) });
+      render(<Inicio />);
+      expect(screen.getByText('Sem contar contas fixas e metas.')).toBeInTheDocument();
+    });
+
+    it('meta pulada não conta como guardada: "Nada mais para guardar este mês."', async () => {
+      semear({ ajuste: AJUSTE, metas: [VIAGEM], lancamentos: gastos(210000, 10) });
+      render(<Inicio />);
+      await userEvent.click(screen.getByRole('button', { name: /^Pular este mês/ }));
+      expect(within(vence()).getByText('Nada mais para guardar este mês.')).toBeInTheDocument();
+      expect(within(vence()).queryByText(/guardado este mês/)).toBeNull();
+    });
+
+    it('contas pagas e meta pulada: "Tudo pago, e nada mais para guardar este mês."', () => {
+      semear({ ajuste: AJUSTE, contas: [ALUGUEL], metas: [{ ...VIAGEM, pulados: ['2026-12'] }], lancamentos: [{ id: 'p', tipo: 'gasto', valor: 90000, data: '2026-12-02', descricao: 'Aluguel', criadoEm: '2026-11-30T00:00:00-03:00', contaFixaId: 'aluguel' }] });
+      render(<Inicio />);
+      expect(within(vence()).getByText('Tudo pago, e nada mais para guardar este mês.')).toBeInTheDocument();
+    });
+
+    it('sem metas, "Ainda vence este mês" continua como antes', () => {
+      semear({ ajuste: AJUSTE, contas: [ALUGUEL], lancamentos: gastos(210000, 10) });
+      render(<Inicio />);
+      expect(within(vence()).queryByText(/Guardar para|meta/)).toBeNull();
     });
   });
 });

@@ -160,3 +160,68 @@ describe('Ajustes › Categorias', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe('Ajustes › Categorias › orçamento', () => {
+  const comida = () => useGrana.getState().categorias.find((c) => c.id === 'comida')!;
+  const editar = async (nome: string) => userEvent.click(within(secao()).getByRole('button', { name: `Editar ${nome}` }));
+  const campo = () => within(secao()).getByLabelText('Orçamento por mês (opcional)');
+  const salvar = () => userEvent.click(within(secao()).getByRole('button', { name: 'Salvar categoria' }));
+
+  it('dá um orçamento a Comida e mostra na linha, junto da contagem', async () => {
+    render(<Ajustes />);
+    await editar('Comida');
+    await userEvent.type(campo(), '200');
+    await salvar();
+    expect(comida().orcamento).toBe(20000);
+    expect(within(linha('Comida')).getByText(/^1 gasto · R\$\s200,00 por mês$/)).toBeInTheDocument();
+  });
+
+  it('apagar o campo tira o orçamento, sem erro', async () => {
+    useGrana.getState().definirOrcamento('comida', 20000);
+    render(<Ajustes />);
+    await editar('Comida');
+    expect(campo()).toHaveValue('200,00');
+    await userEvent.clear(campo());
+    await salvar();
+    expect('orcamento' in comida()).toBe(false);
+    // Como "Tirar orçamento" no detalhe da categoria: avisa e oferece Desfazer.
+    expect(screen.getByText('Comida ficou sem orçamento.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
+    expect(comida().orcamento).toBe(20000);
+  });
+
+  it('valor inválido: erro no campo, foco nele e nada gravado', async () => {
+    render(<Ajustes />);
+    await editar('Comida');
+    await userEvent.type(campo(), 'abc');
+    await salvar();
+    expect(campo()).toHaveFocus();
+    expect(campo()).toHaveAccessibleDescription(/Digite um valor/);
+    expect('orcamento' in comida()).toBe(false);
+  });
+
+  it('mudar só a cor mantém o orçamento', async () => {
+    useGrana.getState().definirOrcamento('comida', 20000);
+    render(<Ajustes />);
+    await editar('Comida');
+    await userEvent.click(within(within(secao()).getByRole('radiogroup', { name: 'Cor' })).getByRole('radio', { name: 'Azul' }));
+    await salvar();
+    expect(comida()).toMatchObject({ cor: 'azul', orcamento: 20000 });
+  });
+
+  it('com gasto no mês anterior, a dica dá a referência; sem gasto, não há dica', async () => {
+    semear({ ajuste: AJUSTE, lancamentos: [...LANCAMENTOS, { ...g('pizza', 'comida'), valor: 18240, data: '2026-11-20' }] });
+    render(<Ajustes />);
+    await editar('Comida');
+    expect(campo()).toHaveAccessibleDescription('Em novembro foram R$ 182,40 em Comida.'.replace(' 182', '\u00a0182'));
+    await userEvent.click(within(secao()).getByRole('button', { name: 'Cancelar' }));
+    await editar('Saúde');
+    expect(campo()).not.toHaveAccessibleDescription();
+  });
+
+  it('formulário aberto com orçamento: sem violações de acessibilidade', async () => {
+    const { container } = render(<Ajustes />);
+    await editar('Comida');
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
