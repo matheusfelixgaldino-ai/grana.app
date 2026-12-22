@@ -4,6 +4,8 @@
 
 **Quanto você pode gastar hoje, e quantos dias de fôlego isso compra.**
 
+**Abrir o app:** [grana-app-chi.vercel.app](https://grana-app-chi.vercel.app). Os dados ficam no seu navegador; nada vai para um servidor.
+
 O grana.app não começa por categorias nem por gráficos de gasto. Ele começa pelo tempo: quanto sobra por dia até o fim do mês. Foi feito para quem tem entre 18 e 28 anos, ganha pouco ou de forma irregular e prefere não abrir o app do banco: uma resposta rápida, sem planilha e sem bronca.
 
 ---
@@ -86,6 +88,8 @@ PWA mobile-first em Next.js + TypeScript (proposta inicial; ver [PRODUCT.md](PRO
 - **Fase 1 (MVP), concluída:** R$ por dia, régua de fôlego, lançamentos, contas fixas, CSV e dados de exemplo.
 - **Fase 2 (layout responsivo), concluída:** barra inferior no celular, trilho lateral em 1024px e lateral com a marca em 1440px; duas colunas a partir de 1024px, com o número do dia e a régua sempre na coluna da esquerda. Prints antes e depois em `docs/prints/fase-2/`.
 - **Fase 3 (categorias), concluída:** 8 categorias editáveis com ícone e cor; categoria escolhida numa fileira no registro, sugerida pela descrição; "Onde mais foi este mês" no Início; CSV com a coluna `categoria`. Prints antes e depois em `docs/prints/fase-3/`.
+
+Produção: [grana-app-chi.vercel.app](https://grana-app-chi.vercel.app), publicada pela Vercel a cada merge no `main`. Cada PR ganha uma prévia, com o link comentado no PR pelo robô da Vercel.
 
 Os planos de cada fase ficam em `docs/superpowers/plans/`.
 
