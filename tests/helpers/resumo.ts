@@ -5,6 +5,7 @@ export function resumo(parcial: Partial<ResumoFolego> = {}): ResumoFolego {
   return {
     saldo: 300000,
     contasPendentes: 90000,
+    metasPendentes: 0,
     disponivel: 210000,
     diasRestantes: 24,
     cotaDoDia: 8750,

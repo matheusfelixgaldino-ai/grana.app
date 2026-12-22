@@ -36,6 +36,15 @@ it('disponível zero: o dinheiro do mês acabou', () => {
   expect(screen.getByTestId('numero-valor')).toHaveClass('text-apertado-ink');
 });
 
+it('metas levam o que sobra do mês: R$ 0,00 sem coral, porque meta não é dívida', () => {
+  const { container } = render(
+    <NumeroDoDia resumo={resumo({ saldo: 20000, contasPendentes: 5000, metasPendentes: 30000, disponivel: 0, cotaDoDia: 0, restanteHoje: 0 })} />,
+  );
+  expect(container.querySelector('.sr-only')).toHaveTextContent('Depois das metas, sobra para hoje 0 reais');
+  expect(screen.getByTestId('numero-valor')).toHaveTextContent('R$0,00');
+  expect(screen.getByTestId('numero-valor')).not.toHaveClass('text-apertado-ink');
+});
+
 it('com gasto hoje: mostra o que resta e de qual R$ por dia ele sai, sem /dia', () => {
   render(<NumeroDoDia resumo={resumo({ gastoHoje: 5000, restanteHoje: 3750 })} />);
   expect(

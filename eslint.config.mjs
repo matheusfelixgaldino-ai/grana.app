@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Worktrees de agentes (outros branches em paralelo): cada um se verifica no próprio diretório.
+    ".claude/worktrees/**",
   ]),
 ]);
 

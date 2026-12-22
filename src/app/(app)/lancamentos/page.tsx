@@ -1,12 +1,13 @@
 'use client';
 
-import { Suspense, useState, type FormEvent } from 'react';
+import { Suspense, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Campo } from '@/components/Campo';
 import { useDesfazer } from '@/components/Desfazer';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { IconeCategoria } from '@/components/IconeCategoria';
+import { OrcamentoCategoria } from '@/components/OrcamentoCategoria';
 import { ResumoLancamento } from '@/components/ResumoLancamento';
 import { SeletorCategoria } from '@/components/SeletorCategoria';
 import { ID_OUTROS } from '@/lib/categorias/catalogo';
@@ -65,6 +66,14 @@ function Conteudo() {
   }
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState('');
+  // O link do Início leva a #historico, mas a seção só existe depois da hidratação: rola ao montar com o filtro.
+  const temFiltro = filtro !== null;
+  // No desktop o histórico já está à vista, na coluna da direita: só rola se o título estiver fora da tela.
+  useEffect(() => {
+    const titulo = document.getElementById('historico');
+    if (!temFiltro || window.location.hash !== '#historico' || !titulo) return;
+    if (titulo.getBoundingClientRect().top > window.innerHeight * 0.6) titulo.scrollIntoView();
+  }, [temFiltro]);
 
   function salvar(e: FormEvent) {
     e.preventDefault();
@@ -134,19 +143,27 @@ function Conteudo() {
       </div>
 
       <section aria-labelledby="historico" className="mt-8 flex flex-col gap-3 lg:mt-0">
-        <h2 id="historico" className={tituloSecao}>
+        <h2 id="historico" className={`${tituloSecao} scroll-mt-6`}>
           Histórico
         </h2>
         {filtro && (
-          <div className="flex flex-wrap items-center justify-between gap-x-3">
-            <p className="flex items-center gap-2 font-semibold">
-              <IconeCategoria categoria={filtro} tamanho="sm" />
-              <span className="[overflow-wrap:anywhere]">Gastos em {filtro.nome}, de todos os meses</span>
-            </p>
-            <Link href="/lancamentos" className={`${botaoFantasma} -mx-2`}>
-              Ver todos os lançamentos
-            </Link>
-          </div>
+          <OrcamentoCategoria
+            categoria={filtro}
+            cabecalho={(definir) => (
+              <div className="flex flex-wrap items-center justify-between gap-x-3">
+                <p className="flex items-center gap-2 font-semibold">
+                  <IconeCategoria categoria={filtro} tamanho="sm" />
+                  <span className="[overflow-wrap:anywhere]">Gastos em {filtro.nome}, de todos os meses</span>
+                </p>
+                <div className="flex flex-wrap items-center gap-x-6">
+                  <Link href="/lancamentos" className={`${botaoFantasma} -mx-2`}>
+                    Ver todos os lançamentos
+                  </Link>
+                  {definir}
+                </div>
+              </div>
+            )}
+          />
         )}
         {visiveis.length === 0 ? (
           <p className="max-w-[60ch] text-texto-suave">

@@ -7,6 +7,8 @@ import Lancamentos from '@/app/(app)/lancamentos/page';
 import { useGrana } from '@/lib/dados/store';
 import { AJUSTE, congelarHoje, semear } from '../helpers/dados';
 import type { Lancamento } from '@/lib/folego/tipos';
+import { CATEGORIAS_INICIAIS } from '@/lib/categorias/catalogo';
+import { DesfazerProvider } from '@/components/Desfazer';
 
 let busca = new URLSearchParams();
 vi.mock('next/navigation', () => ({ useSearchParams: () => busca }));
@@ -254,6 +256,15 @@ describe('Lançamentos', () => {
       expect(within(item).queryByText('Outros')).not.toBeInTheDocument();
     });
 
+    it('dinheiro guardado para uma meta aparece como "Meta", com o cofrinho, fora das categorias', () => {
+      semear({ ajuste: AJUSTE, lancamentos: [{ ...onibusAnterior, descricao: 'Guardar para Viagem', categoriaId: undefined, metaId: 'viagem' }] });
+      render(<Lancamentos />);
+      const item = within(screen.getByRole('list', { name: 'Histórico' })).getByRole('listitem');
+      expect(within(item).getByText('Meta')).toBeInTheDocument();
+      expect(within(item).queryByText('Outros')).not.toBeInTheDocument();
+      expect(item.querySelector('svg.lucide-piggy-bank')).not.toBeNull();
+    });
+
     it('salvar com a sugestão grava a categoria sugerida', async () => {
       semear({ ajuste: AJUSTE, lancamentos: [onibusAnterior] });
       render(<Lancamentos />);
@@ -357,5 +368,106 @@ describe('Lançamentos', () => {
       expect(screen.getByRole('link', { name: 'Ver todos os lançamentos' })).toBeInTheDocument();
     });
   });
-});
 
+  describe('orçamento da categoria (Fase 4)', () => {
+    const gasto = (id: string, valor: number, categoriaId = 'comida', data = '2026-12-05'): Lancamento => ({
+      id, tipo: 'gasto', valor, data, descricao: `Gasto ${id}`, criadoEm: '2026-12-05T10:00:00-03:00', categoriaId,
+    });
+    const comOrcamento = (orcamentos: Record<string, number>) =>
+      CATEGORIAS_INICIAIS.map((c) => (orcamentos[c.id] ? { ...c, orcamento: orcamentos[c.id] } : c));
+    const cartaoOrcamento = () => screen.getByRole('region', { name: 'Comida em dezembro' });
+    const comToast = () => render(<DesfazerProvider><Lancamentos /></DesfazerProvider>);
+
+    it('com orçamento: título do mês, valores, barra, frase e "Mudar orçamento"', async () => {
+      busca = new URLSearchParams('categoria=comida');
+      semear({ ajuste: AJUSTE, lancamentos: [gasto('a', 1000), gasto('b', 9999, 'comida', '2026-11-20')], categorias: comOrcamento({ comida: 5000 }) });
+      const { container } = render(<Lancamentos />);
+      const c = cartaoOrcamento();
+      expect(within(c).getByText((_, el) => el?.tagName === 'P' && /^R\$\s10,00 de R\$\s50,00$/.test(el.textContent ?? ''))).toBeInTheDocument();
+      expect(within(c).getByRole('meter', { name: 'Orçamento de Comida' })).toBeInTheDocument();
+      expect(within(c).getByText(/^Sobram R\$\s40,00 para 24 dias\.$/)).toBeInTheDocument();
+      expect(within(c).getByRole('button', { name: 'Mudar orçamento' })).toBeInTheDocument();
+      expect(await axe(container)).toHaveNoViolations();
+    });
+
+    it('passou: frase em coral com ícone, barra ainda neutra', () => {
+      busca = new URLSearchParams('categoria=comida');
+      semear({ ajuste: AJUSTE, lancamentos: [gasto('a', 6000)], categorias: comOrcamento({ comida: 5000 }) });
+      render(<Lancamentos />);
+      const frase = within(cartaoOrcamento()).getByText(/^Passou R\$\s10,00 do orçamento\. Se o mês mudou, mude o valor\.$/);
+      expect(frase).toHaveClass('text-apertado-ink');
+      expect(frase.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    it('sem orçamento: "Definir orçamento" abre o campo no lugar, com foco; salvar mostra a barra e devolve o foco', async () => {
+      busca = new URLSearchParams('categoria=comida');
+      semear({ ajuste: AJUSTE, lancamentos: [gasto('a', 1000), gasto('b', 18240, 'comida', '2026-11-20')] });
+      render(<Lancamentos />);
+      expect(screen.queryByRole('meter')).not.toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Definir orçamento' }));
+      const campo = screen.getByLabelText('Orçamento por mês');
+      expect(campo).toHaveFocus();
+      expect(screen.getByText('Em novembro foram R$ 182,40 em Comida.')).toBeInTheDocument();
+      await userEvent.type(campo, '200');
+      await userEvent.click(screen.getByRole('button', { name: 'Salvar orçamento' }));
+      expect(useGrana.getState().categorias.find((c) => c.id === 'comida')?.orcamento).toBe(20000);
+      expect(screen.getByRole('meter', { name: 'Orçamento de Comida' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Mudar orçamento' })).toHaveFocus();
+    });
+
+    it('valor inválido: erro no campo e nada salvo', async () => {
+      busca = new URLSearchParams('categoria=comida');
+      render(<Lancamentos />);
+      await userEvent.click(screen.getByRole('button', { name: 'Definir orçamento' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Salvar orçamento' }));
+      expect(screen.getByLabelText('Orçamento por mês')).toHaveAccessibleDescription(/Digite um valor/);
+      expect(useGrana.getState().categorias.find((c) => c.id === 'comida')?.orcamento).toBeUndefined();
+    });
+
+    it('cancelar devolve o foco a "Definir orçamento" sem salvar', async () => {
+      busca = new URLSearchParams('categoria=comida');
+      render(<Lancamentos />);
+      await userEvent.click(screen.getByRole('button', { name: 'Definir orçamento' }));
+      await userEvent.type(screen.getByLabelText('Orçamento por mês'), '50');
+      await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+      expect(screen.getByRole('button', { name: 'Definir orçamento' })).toHaveFocus();
+      expect(useGrana.getState().categorias.find((c) => c.id === 'comida')?.orcamento).toBeUndefined();
+    });
+
+    it('"Mudar orçamento" traz o valor atual; "Tirar orçamento" avisa e Desfazer devolve', async () => {
+      busca = new URLSearchParams('categoria=comida');
+      semear({ ajuste: AJUSTE, lancamentos: [gasto('a', 1000)], categorias: comOrcamento({ comida: 5000 }) });
+      comToast();
+      await userEvent.click(screen.getByRole('button', { name: 'Mudar orçamento' }));
+      expect(screen.getByLabelText('Orçamento por mês')).toHaveValue('50,00');
+      await userEvent.click(screen.getByRole('button', { name: 'Tirar orçamento' }));
+      expect(useGrana.getState().categorias.find((c) => c.id === 'comida')?.orcamento).toBeUndefined();
+      expect(screen.getByText('Comida ficou sem orçamento.')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Definir orçamento' })).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
+      expect(useGrana.getState().categorias.find((c) => c.id === 'comida')?.orcamento).toBe(5000);
+    });
+
+    it('sem filtro, nada de orçamento na tela', () => {
+      semear({ ajuste: AJUSTE, lancamentos: [gasto('a', 1000)], categorias: comOrcamento({ comida: 5000 }) });
+      render(<Lancamentos />);
+      expect(screen.queryByRole('meter')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /orçamento/ })).not.toBeInTheDocument();
+    });
+
+    it('um gasto novo em Comida atualiza a barra na hora', async () => {
+      busca = new URLSearchParams('categoria=comida');
+      semear({ ajuste: AJUSTE, lancamentos: [gasto('a', 1000)], categorias: comOrcamento({ comida: 5000 }) });
+      render(<Lancamentos />);
+      act(() => useGrana.getState().adicionarLancamento({ tipo: 'gasto', valor: 1500, data: '2026-12-08', descricao: 'Almoço', categoriaId: 'comida' }));
+      expect(screen.getByRole('meter')).toHaveAttribute('aria-valuenow', '2500');
+    });
+
+    it('a sobra nunca parece maior que o dinheiro do mês', () => {
+      busca = new URLSearchParams('categoria=comida');
+      semear({ ajuste: { ...AJUSTE, valor: 2000 }, lancamentos: [gasto('a', 1000)], categorias: comOrcamento({ comida: 50000 }) });
+      render(<Lancamentos />);
+      expect(within(cartaoOrcamento()).getByText(/no orçamento, mas/)).toBeInTheDocument();
+    });
+  });
+});

@@ -75,6 +75,8 @@ export interface Categoria {
   nome: string;
   icone: ChaveIcone;
   cor: ChaveCor;
+  /** Orçamento por mês, em centavos, sempre maior que zero (Fase 4). Ausente: sem orçamento. */
+  orcamento?: number;
 }
 
 /** "Outros" é fixa: recebe tudo o que não tem categoria e não pode ser excluída. */

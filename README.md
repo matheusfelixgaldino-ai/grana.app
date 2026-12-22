@@ -4,6 +4,8 @@
 
 **Quanto você pode gastar hoje, e quantos dias de fôlego isso compra.**
 
+**Abrir o app:** [grana-app-chi.vercel.app](https://grana-app-chi.vercel.app). Os dados ficam no seu navegador; nada vai para um servidor.
+
 O grana.app não começa por categorias nem por gráficos de gasto. Ele começa pelo tempo: quanto sobra por dia até o fim do mês. Foi feito para quem tem entre 18 e 28 anos, ganha pouco ou de forma irregular e prefere não abrir o app do banco: uma resposta rápida, sem planilha e sem bronca.
 
 ---
@@ -75,6 +77,7 @@ PWA mobile-first em Next.js + TypeScript (proposta inicial; ver [PRODUCT.md](PRO
   - Antes de gravar, a importação mostra quantas linhas estão prontas, quais têm erro (com o número da linha) e quantas já existem (mesma data, tipo, valor e descrição; duas compras iguais no mesmo dia continuam sendo duas). Arquivos acima de 2 MB são recusados; arquivos salvos pelo Excel em Windows-1252 também são lidos.
   - Importar não mexe no saldo: o que vem do arquivo entra como histórico (alimenta o ritmo), porque o saldo que você informou já reflete esses gastos e entradas. Se o saldo mudou, atualize em Ajustes.
   - Categoria pelo nome, sem diferenciar maiúsculas e acentos (`saude` casa com Saúde). Um nome que não existe cria a categoria; no máximo 20 por importação, e o resto entra em "Outros". A revisão mostra as categorias novas antes de gravar.
+  - Orçamentos e metas não vão no arquivo (issue #14). O dinheiro guardado para uma meta sai como gasto comum, sem categoria, como o pagamento de conta fixa.
   - Ao exportar, os pagamentos de contas fixas saem como **gastos comuns**: o CSV não guarda o vínculo com a conta fixa. Ao reimportar, não marcam a conta como paga no mês e passam a entrar no ritmo de gastos (como qualquer gasto variável).
 
 ## Ideias futuras
@@ -86,6 +89,9 @@ PWA mobile-first em Next.js + TypeScript (proposta inicial; ver [PRODUCT.md](PRO
 - **Fase 1 (MVP), concluída:** R$ por dia, régua de fôlego, lançamentos, contas fixas, CSV e dados de exemplo.
 - **Fase 2 (layout responsivo), concluída:** barra inferior no celular, trilho lateral em 1024px e lateral com a marca em 1440px; duas colunas a partir de 1024px, com o número do dia e a régua sempre na coluna da esquerda. Prints antes e depois em `docs/prints/fase-2/`.
 - **Fase 3 (categorias), concluída:** 8 categorias editáveis com ícone e cor; categoria escolhida numa fileira no registro, sugerida pela descrição; "Onde mais foi este mês" no Início; CSV com a coluna `categoria`. Prints antes e depois em `docs/prints/fase-3/`.
+- **Fases 4 e 5 (orçamentos e metas), em revisão:** orçamento opcional por categoria, comparado com quanto do mês já passou, sem mudar o R$ por dia; metas de economia que saem antes do R$ por dia como uma conta fixa, com "Marcar como guardado" e "Pular este mês". Prints em `docs/prints/fase-4/`.
+
+Produção: [grana-app-chi.vercel.app](https://grana-app-chi.vercel.app), publicada pela Vercel a cada merge no `main`. Cada PR ganha uma prévia, com o link comentado no PR pelo robô da Vercel.
 
 Os planos de cada fase ficam em `docs/superpowers/plans/`.
 

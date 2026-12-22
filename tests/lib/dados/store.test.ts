@@ -1,10 +1,11 @@
 import { beforeEach, describe, it, expect } from 'vitest';
 import { useGrana } from '@/lib/dados/store';
-import { contasPendentes, saldoAtual } from '@/lib/folego/calculo';
+import { calcularFolego, contasPendentes, saldoAtual } from '@/lib/folego/calculo';
+import { metasPendentes, totalGuardado } from '@/lib/metas/calculo';
 import { CATEGORIAS_INICIAIS } from '@/lib/categorias/catalogo';
 import { leituraFalhou } from '@/lib/dados/store';
 
-const VAZIO = { ajuste: null, contas: [], lancamentos: [], demo: false, categorias: CATEGORIAS_INICIAIS };
+const VAZIO = { ajuste: null, contas: [], metas: [], lancamentos: [], demo: false, categorias: CATEGORIAS_INICIAIS };
 
 beforeEach(() => {
   useGrana.setState(VAZIO);
@@ -227,5 +228,172 @@ describe('useGrana', () => {
       expect(useGrana.getState().lancamentos).toEqual(lancamentos);
       expect(useGrana.getState().ajuste).toEqual(ajuste);
     });
+  });
+});
+
+describe('orçamento por categoria', () => {
+  it('definirOrcamento grava, troca e tira, sem mexer nos lançamentos', () => {
+    useGrana.getState().adicionarLancamento({ tipo: 'gasto', valor: 1890, data: '2026-12-08', descricao: 'Lanche', categoriaId: 'comida' });
+    const lancamentos = useGrana.getState().lancamentos;
+    const comida = () => useGrana.getState().categorias.find((c) => c.id === 'comida')!;
+    useGrana.getState().definirOrcamento('comida', 20000);
+    expect(comida().orcamento).toBe(20000);
+    useGrana.getState().definirOrcamento('comida', 25000);
+    expect(comida().orcamento).toBe(25000);
+    useGrana.getState().definirOrcamento('comida', null);
+    expect('orcamento' in comida()).toBe(false);
+    expect(useGrana.getState().lancamentos).toBe(lancamentos);
+  });
+
+  it('zero ou negativo não vira orçamento', () => {
+    useGrana.getState().definirOrcamento('comida', 0);
+    useGrana.getState().definirOrcamento('mercado', -100);
+    expect(useGrana.getState().categorias).toEqual(CATEGORIAS_INICIAIS);
+  });
+
+  it('excluir a categoria e desfazer devolve o orçamento', () => {
+    useGrana.getState().definirOrcamento('lazer', 8000);
+    const lazer = useGrana.getState().categorias.find((c) => c.id === 'lazer')!;
+    useGrana.getState().removerCategoria('lazer');
+    useGrana.getState().restaurarCategoria(lazer, 3);
+    expect(useGrana.getState().categorias.find((c) => c.id === 'lazer')?.orcamento).toBe(8000);
+  });
+
+  it('editar nome, ícone ou cor mantém o orçamento', () => {
+    useGrana.getState().definirOrcamento('comida', 20000);
+    useGrana.getState().editarCategoria('comida', { nome: 'Rango', icone: 'cafe', cor: 'ambar' });
+    expect(useGrana.getState().categorias.find((c) => c.id === 'comida')).toMatchObject({ nome: 'Rango', orcamento: 20000 });
+  });
+
+  it('dados gravados antes da Fase 4 (sem orçamento) reidratam sem erro', async () => {
+    localStorage.setItem('grana:v1', JSON.stringify({ state: { ...VAZIO, categorias: CATEGORIAS_INICIAIS }, version: 2 }));
+    await useGrana.persist.rehydrate();
+    expect(useGrana.getState().categorias).toEqual(CATEGORIAS_INICIAIS);
+    expect(leituraFalhou()).toBe(false);
+  });
+});
+
+describe('metas de economia (Fase 5)', () => {
+  const HOJE = '2026-12-08';
+  const meta = () => useGrana.getState().metas[0];
+
+  it('adicionarMeta cria a meta, pendente no mês; sem alvo, a chave não existe', () => {
+    useGrana.getState().adicionarMeta({ nome: 'Viagem', valorMensal: 10000 });
+    expect(meta()).toMatchObject({ nome: 'Viagem', valorMensal: 10000 });
+    expect(meta().id).toBeTruthy();
+    expect('alvo' in meta()).toBe(false);
+    const { metas, lancamentos } = useGrana.getState();
+    expect(metasPendentes(metas, lancamentos, HOJE)).toHaveLength(1);
+  });
+
+  it('"Já guardei este mês": registra o guardado antes do saldo, que não muda', () => {
+    useGrana.getState().definirSaldo(150000);
+    useGrana.getState().adicionarMeta({ nome: 'Viagem', valorMensal: 10000, alvo: 300000 }, { guardadaEm: HOJE });
+    const { ajuste, metas, lancamentos } = useGrana.getState();
+    expect(saldoAtual(ajuste!, lancamentos)).toBe(150000);
+    expect(metasPendentes(metas, lancamentos, HOJE)).toEqual([]);
+    expect(lancamentos[0]).toMatchObject({ tipo: 'gasto', valor: 10000, data: HOJE, descricao: 'Guardar para Viagem', metaId: metas[0].id });
+  });
+
+  it('marcarMetaGuardada tira do saldo e do pendente, sem mudar o disponível', () => {
+    // Saldo informado antes: com definirSaldo, o guardado poderia cair no mesmo milissegundo e não sair do saldo.
+    useGrana.setState({ ajuste: { valor: 150000, definidoEm: '2026-12-01T10:00:00-03:00' } });
+    useGrana.getState().adicionarMeta({ nome: 'Viagem', valorMensal: 10000 });
+    const antes = calcularFolego({ ...useGrana.getState(), ajuste: useGrana.getState().ajuste!, hoje: HOJE });
+    useGrana.getState().marcarMetaGuardada(meta().id, HOJE);
+    const s = useGrana.getState();
+    const depois = calcularFolego({ ...s, ajuste: s.ajuste!, hoje: HOJE });
+    expect(depois.saldo).toBe(antes.saldo - 10000);
+    expect(depois.disponivel).toBe(antes.disponivel);
+    expect(totalGuardado(meta().id, s.lancamentos)).toBe(10000);
+  });
+
+  it('editarMeta muda a contribuição sem mexer no que já foi guardado; tirar o alvo apaga a chave', () => {
+    useGrana.getState().adicionarMeta({ nome: 'Viagem', valorMensal: 10000, alvo: 300000 }, { guardadaEm: HOJE });
+    const lancamentos = useGrana.getState().lancamentos;
+    useGrana.getState().editarMeta(meta().id, { nome: 'Praia', valorMensal: 15000, alvo: undefined });
+    expect(meta()).toMatchObject({ nome: 'Praia', valorMensal: 15000 });
+    expect('alvo' in meta()).toBe(false);
+    expect(useGrana.getState().lancamentos).toBe(lancamentos);
+  });
+
+  it('pularMeta tira a meta do mês; desfazerPulo devolve', () => {
+    useGrana.getState().adicionarMeta({ nome: 'Viagem', valorMensal: 10000 });
+    useGrana.getState().pularMeta(meta().id, HOJE);
+    expect(meta().pulados).toEqual(['2026-12']);
+    expect(metasPendentes(useGrana.getState().metas, [], HOJE)).toEqual([]);
+    useGrana.getState().pularMeta(meta().id, HOJE);
+    expect(meta().pulados).toEqual(['2026-12']);
+    useGrana.getState().desfazerPulo(meta().id, HOJE);
+    expect('pulados' in meta()).toBe(false);
+    expect(metasPendentes(useGrana.getState().metas, [], HOJE)).toHaveLength(1);
+  });
+
+  it('removerMeta mantém o histórico; restaurarMeta devolve na mesma posição', () => {
+    useGrana.getState().adicionarMeta({ nome: 'Viagem', valorMensal: 10000 }, { guardadaEm: HOJE });
+    useGrana.getState().adicionarMeta({ nome: 'Reserva', valorMensal: 5000 });
+    const viagem = meta();
+    useGrana.getState().removerMeta(viagem.id);
+    expect(useGrana.getState().metas.map((m) => m.nome)).toEqual(['Reserva']);
+    expect(useGrana.getState().lancamentos).toHaveLength(1);
+    useGrana.getState().restaurarMeta(viagem, 0);
+    useGrana.getState().restaurarMeta(viagem, 0);
+    expect(useGrana.getState().metas.map((m) => m.nome)).toEqual(['Viagem', 'Reserva']);
+  });
+
+  it('valores zero ou negativos não criam nem mudam meta', () => {
+    useGrana.getState().adicionarMeta({ nome: 'Viagem', valorMensal: 0 });
+    expect(useGrana.getState().metas).toEqual([]);
+    useGrana.getState().adicionarMeta({ nome: 'Viagem', valorMensal: 10000 });
+    useGrana.getState().editarMeta(meta().id, { valorMensal: -5 });
+    expect(meta().valorMensal).toBe(10000);
+  });
+
+  it('demo e apagar tudo deixam sem metas', () => {
+    useGrana.getState().adicionarMeta({ nome: 'Viagem', valorMensal: 10000 });
+    useGrana.getState().carregarDemo();
+    expect(useGrana.getState().metas).toEqual([]);
+    useGrana.getState().adicionarMeta({ nome: 'Viagem', valorMensal: 10000 });
+    useGrana.getState().apagarTudo();
+    expect(useGrana.getState().metas).toEqual([]);
+  });
+
+  it('estado gravado antes das metas (sem a chave) continua abrindo, sem metas', async () => {
+    useGrana.setState({ metas: [] });
+    localStorage.setItem('grana:v1', JSON.stringify({ state: { ajuste: null, contas: [], lancamentos: [], demo: false, categorias: CATEGORIAS_INICIAIS }, version: 2 }));
+    await useGrana.persist.rehydrate();
+    expect(useGrana.getState().metas).toEqual([]);
+    expect(useGrana.getState().categorias).toEqual(CATEGORIAS_INICIAIS);
+  });
+
+  it('as metas são gravadas no aparelho', () => {
+    useGrana.getState().adicionarMeta({ nome: 'Viagem', valorMensal: 10000 });
+    const gravado = JSON.parse(localStorage.getItem('grana:v1')!);
+    expect(gravado.state.metas).toHaveLength(1);
+    expect(gravado.version).toBe(2);
+  });
+});
+
+describe('orçamento sempre maior que zero, também ao criar ou editar a categoria', () => {
+  it('orçamento zero ou negativo vira "sem orçamento"', () => {
+    const id = useGrana.getState().adicionarCategoria({ nome: 'Pets', icone: 'etiqueta', cor: 'ardosia', orcamento: 0 });
+    const pets = () => useGrana.getState().categorias.find((c) => c.id === id)!;
+    expect('orcamento' in pets()).toBe(false);
+    useGrana.getState().editarCategoria(id, { orcamento: -50 });
+    expect('orcamento' in pets()).toBe(false);
+    useGrana.getState().editarCategoria(id, { orcamento: 5000 });
+    expect(pets().orcamento).toBe(5000);
+  });
+});
+
+describe('guardar mesmo depois de pular', () => {
+  it('guardarMetaPulada desfaz o pulo e registra o guardado do mês', () => {
+    useGrana.getState().adicionarMeta({ nome: 'Viagem', valorMensal: 10000 });
+    const id = useGrana.getState().metas[0].id;
+    useGrana.getState().pularMeta(id, '2026-12-05');
+    useGrana.getState().guardarMetaPulada(id, '2026-12-20');
+    const { metas, lancamentos } = useGrana.getState();
+    expect('pulados' in metas[0]).toBe(false);
+    expect(lancamentos).toMatchObject([{ metaId: id, data: '2026-12-20', valor: 10000 }]);
   });
 });
