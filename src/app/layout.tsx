@@ -1,10 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
-import { AvisoDemo } from "@/components/AvisoDemo";
-import { DesfazerProvider } from "@/components/Desfazer";
-import { PortaoDados } from "@/components/PortaoDados";
-import { PularParaConteudo } from "@/components/PularParaConteudo";
-import { NavBar } from "@/components/NavBar";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -36,25 +31,17 @@ export const viewport: Viewport = {
   ],
 };
 
+/**
+ * Raiz comum: só documento, fontes e tokens. A moldura do app (navegação, aviso de demo, portão
+ * dos dados) fica em (app)/layout.tsx; a apresentação em /sobre fica em (site) e não a carrega.
+ */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
       className={`${bricolage.variable} ${figtree.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-fundo text-texto font-sans">
-        <DesfazerProvider>
-          <PortaoDados>
-            {/* Ordem do Tab = ordem visual da lateral: pular → navegação → conteúdo. */}
-            <PularParaConteudo />
-            <NavBar />
-            <div id="conteudo" tabIndex={-1} className="flex flex-1 flex-col outline-none lg:pl-[6rem] xl:pl-[15.5rem]">
-              <AvisoDemo />
-              {children}
-            </div>
-          </PortaoDados>
-        </DesfazerProvider>
-      </body>
+      <body className="min-h-full flex flex-col bg-fundo text-texto font-sans">{children}</body>
     </html>
   );
 }
