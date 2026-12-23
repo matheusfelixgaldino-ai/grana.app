@@ -397,3 +397,13 @@ describe('guardar mesmo depois de pular', () => {
     expect(lancamentos).toMatchObject([{ metaId: id, data: '2026-12-20', valor: 10000 }]);
   });
 });
+
+describe('marcarMetaGuardada devolve o id do guardado (para o Desfazer)', () => {
+  it('devolve o id do lançamento criado; meta inexistente devolve undefined', () => {
+    useGrana.getState().adicionarMeta({ nome: 'Viagem', valorMensal: 10000 });
+    const metaId = useGrana.getState().metas[0].id;
+    const id = useGrana.getState().marcarMetaGuardada(metaId, '2026-12-20');
+    expect(useGrana.getState().lancamentos.map((l) => l.id)).toEqual([id]);
+    expect(useGrana.getState().marcarMetaGuardada('nao-existe', '2026-12-20')).toBeUndefined();
+  });
+});

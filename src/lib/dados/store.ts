@@ -44,8 +44,8 @@ interface EstadoGrana {
   /** Remove só a meta: o que já foi guardado continua no histórico. */
   removerMeta(id: string): void;
   restaurarMeta(m: Meta, posicao: number): void;
-  /** Registra o guardado do mês: um gasto com `metaId`, fora do ritmo e das categorias. */
-  marcarMetaGuardada(metaId: string, hoje: DataISO): void;
+  /** Registra o guardado do mês: um gasto com `metaId`, fora do ritmo e das categorias. Devolve o id (para o Desfazer). */
+  marcarMetaGuardada(metaId: string, hoje: DataISO): string | undefined;
   /** Tira a contribuição do cálculo deste mês; no mês seguinte ela volta. */
   pularMeta(metaId: string, hoje: DataISO): void;
   desfazerPulo(metaId: string, hoje: DataISO): void;
@@ -167,8 +167,10 @@ export const useGrana = create<EstadoGrana>()(
         }),
       marcarMetaGuardada: (metaId, hoje) => {
         const meta = get().metas.find((m) => m.id === metaId);
-        if (!meta) return;
-        get().adicionarLancamento({ tipo: 'gasto', valor: meta.valorMensal, data: hoje, descricao: descricaoGuardar(meta.nome), metaId });
+        if (!meta) return undefined;
+        const guardado = novo({ tipo: 'gasto', valor: meta.valorMensal, data: hoje, descricao: descricaoGuardar(meta.nome), metaId });
+        set((s) => ({ lancamentos: [...s.lancamentos, guardado] }));
+        return guardado.id;
       },
       pularMeta: (metaId, hoje) =>
         set((s) => ({
