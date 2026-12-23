@@ -5,8 +5,15 @@
 **Quanto você pode gastar hoje, e quantos dias de fôlego isso compra.**
 
 **Abrir o app:** [grana-app-chi.vercel.app](https://grana-app-chi.vercel.app). Os dados ficam no seu navegador; nada vai para um servidor.
+**Conhecer antes:** [grana-app-chi.vercel.app/sobre](https://grana-app-chi.vercel.app/sobre), com a conta do R$ por dia feita na própria página.
 
 O grana.app não começa por categorias nem por gráficos de gasto. Ele começa pelo tempo: quanto sobra por dia até o fim do mês. Foi feito para quem tem entre 18 e 28 anos, ganha pouco ou de forma irregular e prefere não abrir o app do banco: uma resposta rápida, sem planilha e sem bronca.
+
+| Início | Orçamento de uma categoria | Metas de economia | Apresentação |
+|---|---|---|---|
+| <img src="docs/prints/readme/inicio.png" width="200" alt="Início com os dados de exemplo: ainda dá para gastar hoje R$ 14,19, dos R$ 26,09 por dia, a régua de fôlego no limite e o botão Registrar gasto."> | <img src="docs/prints/readme/orcamento.png" width="200" alt="Comida em dezembro: R$ 135,90 de R$ 169,88, com a barra contra o tempo do mês e a frase Indo rápido: sobram R$ 33,98 para 17 dias."> | <img src="docs/prints/readme/metas.png" width="200" alt="Ainda vence este mês com duas contas fixas e duas metas, Guardar para Viagem e Guardar para Reserva, cada uma com Pular este mês e Marcar como guardado."> | <img src="docs/prints/readme/sobre.png" width="200" alt="Apresentação: Quanto dá para gastar hoje? Tenho R$ 1.200,00 hoje e R$ 350,00 de contas; você pode gastar hoje R$ 50,00 por dia."> |
+
+Telas com os dados de exemplo num dia 15 de dezembro, em 390px. Todas as telas em 390, 1024 e 1440px, claro e escuro: [`docs/prints/v1/`](docs/prints/v1/) e [`docs/prints/landing/`](docs/prints/landing/).
 
 ---
 
@@ -66,7 +73,7 @@ A direção visual se chama **Fôlego**: paleta berinjela, lavanda e menta; cora
 
 ## Stack
 
-PWA mobile-first em Next.js + TypeScript (proposta inicial; ver [PRODUCT.md](PRODUCT.md#stack)).
+PWA mobile-first em Next.js 16 (App Router), React 19 e TypeScript, com Tailwind 4 lendo os tokens do DESIGN.md e Zustand guardando os dados no `localStorage` do navegador. Testes com Vitest e Testing Library (unidade e componentes) e Playwright com axe (navegador). Publicado na Vercel. O porquê da escolha está no [PRODUCT.md](PRODUCT.md#stack).
 
 ## Entrada de dados (v1)
 
@@ -89,7 +96,9 @@ PWA mobile-first em Next.js + TypeScript (proposta inicial; ver [PRODUCT.md](PRO
 - **Fase 1 (MVP), concluída:** R$ por dia, régua de fôlego, lançamentos, contas fixas, CSV e dados de exemplo.
 - **Fase 2 (layout responsivo), concluída:** barra inferior no celular, trilho lateral em 1024px e lateral com a marca em 1440px; duas colunas a partir de 1024px, com o número do dia e a régua sempre na coluna da esquerda. Prints antes e depois em `docs/prints/fase-2/`.
 - **Fase 3 (categorias), concluída:** 8 categorias editáveis com ícone e cor; categoria escolhida numa fileira no registro, sugerida pela descrição; "Onde mais foi este mês" no Início; CSV com a coluna `categoria`. Prints antes e depois em `docs/prints/fase-3/`.
-- **Fases 4 e 5 (orçamentos e metas), em revisão:** orçamento opcional por categoria, comparado com quanto do mês já passou, sem mudar o R$ por dia; metas de economia que saem antes do R$ por dia como uma conta fixa, com "Marcar como guardado" e "Pular este mês". Prints em `docs/prints/fase-4/`.
+- **Fases 4 e 5 (orçamentos e metas), concluídas:** orçamento opcional por categoria, comparado com quanto do mês já passou, sem mudar o R$ por dia; metas de economia que saem antes do R$ por dia como uma conta fixa, com "Marcar como guardado" e "Pular este mês". A meta nunca leva mais do que sobra depois das contas, e guardar acima disso pede confirmação, com Desfazer. Prints em `docs/prints/fase-4/`.
+- **Apresentação (`/sobre`), concluída:** a página para quem ainda não usa, com a conta do R$ por dia, capturas reais do app e os três estados da régua. Prints em `docs/prints/landing/`.
+- **v1 fechada em 23/12/2026.** Prints de todas as telas em `docs/prints/v1/`. O que fica para depois está nas [issues abertas](https://github.com/matheusfelixgaldino-ai/grana.app/issues).
 
 Produção: [grana-app-chi.vercel.app](https://grana-app-chi.vercel.app), publicada pela Vercel a cada merge no `main`. Cada PR ganha uma prévia, com o link comentado no PR pelo robô da Vercel.
 
@@ -124,10 +133,11 @@ npm run test:repetir
 
 `npm run test:repetir` roda a suíte 20 vezes seguidas e conta as falhas; `npm run test:repetir -- 5` roda 5.
 
-Para regerar os prints de revisão (390, 1024 e 1440px, claro e escuro):
+Para regerar os prints de todas as telas (390, 1024 e 1440px, claro e escuro) e as imagens do README:
 
 ```
-npx cross-env PRINTS_DIR=docs/prints/fase-2/depois npm run prints
+npx cross-env PRINTS_DIR=docs/prints/v1 npm run prints
+npx cross-env README_PRINTS=1 npm run prints:readme
 ```
 
 ## Apresentação (`/sobre`)
