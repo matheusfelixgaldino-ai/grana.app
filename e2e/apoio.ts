@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { gerarDemo, type DadosDemo } from '../src/lib/dados/demo';
 import { CATEGORIAS_INICIAIS, type Categoria } from '../src/lib/categorias/catalogo';
+import { gastoNoMes } from '../src/lib/orcamento/calculo';
 
 /** As quatro larguras da Fase 2 (DESIGN.md › Layout). */
 export const LARGURAS = {
@@ -53,4 +54,27 @@ export function coletarErros(page: Page): string[] {
   });
   page.on('pageerror', (e) => erros.push(`pageerror: ${e.message}`));
   return erros;
+}
+
+/** O demo com o orçamento de Comida no estado pedido (o demo já vem sem aviso). */
+export function demoOrcamento(estado: 'indo-rapido' | 'passou'): Estado {
+  const demo = estadoDemo();
+  const gasto = gastoNoMes(demo.lancamentos, CATEGORIAS_INICIAIS, 'comida', HOJE);
+  const orcamento = estado === 'indo-rapido' ? Math.ceil(gasto / 0.8) : Math.floor(gasto * 0.9);
+  return { ...demo, categorias: CATEGORIAS_INICIAIS.map((c) => (c.id === 'comida' ? { ...c, orcamento } : c)) };
+}
+/** O demo com duas metas (Fase 5): o demo de verdade não tem metas. */
+export function demoMetas(): Estado {
+  const demo = estadoDemo();
+  return {
+    ...demo,
+    metas: [
+      { id: 'viagem', nome: 'Viagem', valorMensal: 15000, alvo: 300000 },
+      { id: 'reserva', nome: 'Reserva', valorMensal: 5000 },
+    ],
+    lancamentos: [
+      ...demo.lancamentos,
+      { id: 'g1', tipo: 'gasto', valor: 45000, data: '2026-11-05', descricao: 'Guardar para Viagem', criadoEm: '2026-11-05T10:00:00-03:00', metaId: 'viagem' },
+    ],
+  } as Estado;
 }
