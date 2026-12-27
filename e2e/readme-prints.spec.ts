@@ -1,5 +1,5 @@
 import { test } from '@playwright/test';
-import { abrir, demoMetas, demoOrcamento, estadoDemo, semear, type Estado } from './apoio';
+import { abrir, demoMetas, estadoDemo, semear, type Estado } from './apoio';
 
 /**
  * Imagens do README: uma tela de celular (390×844, densidade 2), tema claro, em cada destaque.
@@ -10,7 +10,7 @@ test.use({ deviceScaleFactor: 2 });
 
 const TELAS: { nome: string; rota: string; estado?: () => Estado; rolarAte?: string }[] = [
   { nome: 'inicio', rota: '/' },
-  { nome: 'orcamento', rota: '/lancamentos?categoria=comida#historico', estado: () => demoOrcamento('indo-rapido'), rolarAte: '#historico' },
+  { nome: 'orcamento', rota: '/lancamentos?categoria=comida#historico', estado: estadoDemo, rolarAte: '#historico' },
   { nome: 'metas', rota: '/', estado: demoMetas, rolarAte: '#vence-este-mes' },
   { nome: 'sobre', rota: '/sobre' },
 ];
