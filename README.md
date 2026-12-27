@@ -142,7 +142,7 @@ npx cross-env README_PRINTS=1 npm run prints:readme
 
 ## Apresentação (`/sobre`)
 
-A página `/sobre` apresenta o grana.app para quem ainda não usa: a conta do R$ por dia feita na própria página, capturas reais do app com os dados de exemplo e os três estados da régua. "Abrir o app" leva a `/`; "Ver com dados de exemplo" leva a `/?exemplo`, que carrega o demo só se ainda não houver dados neste navegador; com o exemplo já aberto, só abre o app. Ao sair do exemplo, quem lançou ou mudou algo nele escolhe entre levar isso e começar do zero. A apresentação fica no grupo de rotas `src/app/(site)` e não mostra a navegação do app; as telas do app ficam em `src/app/(app)` (toda rota nova do app entra nesse grupo).
+A página `/sobre` apresenta o grana.app para quem ainda não usa: a conta do R$ por dia feita na própria página, capturas reais do app com os dados de exemplo e os três estados da régua. "Abrir o app" leva a `/`; "Ver com dados de exemplo" leva a `/?exemplo`, que carrega o demo só se ainda não houver dados neste navegador. Com o exemplo já aberto, recarrega o exemplo com a data de hoje se a pessoa não lançou nem mudou nada nele; se lançou ou mudou, só abre o app. Ao sair do exemplo, quem lançou ou mudou algo nele escolhe entre levar isso e começar do zero. A apresentação fica no grupo de rotas `src/app/(site)` e não mostra a navegação do app; as telas do app ficam em `src/app/(app)` (toda rota nova do app entra nesse grupo).
 
 Para rodar os testes e2e com outro checkout usando a porta 3200, troque a porta:
 
