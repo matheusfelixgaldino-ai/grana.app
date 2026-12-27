@@ -4,14 +4,14 @@
 
 **Quanto você pode gastar hoje, e quantos dias de fôlego isso compra.**
 
-**Abrir o app:** [grana-app-chi.vercel.app](https://grana-app-chi.vercel.app). Os dados ficam no seu navegador; nada vai para um servidor.
-**Conhecer antes:** [grana-app-chi.vercel.app/sobre](https://grana-app-chi.vercel.app/sobre), com a conta do R$ por dia feita na própria página.
+- **Abrir o app:** [grana-app-chi.vercel.app](https://grana-app-chi.vercel.app). Os dados ficam no seu navegador; nada vai para um servidor.
+- **Conhecer antes:** [grana-app-chi.vercel.app/sobre](https://grana-app-chi.vercel.app/sobre), com a conta do R$ por dia feita na própria página.
 
 O grana.app não começa por categorias nem por gráficos de gasto. Ele começa pelo tempo: quanto sobra por dia até o fim do mês. Foi feito para quem tem entre 18 e 28 anos, ganha pouco ou de forma irregular e prefere não abrir o app do banco: uma resposta rápida, sem planilha e sem bronca.
 
 | Início | Orçamento de uma categoria | Metas de economia | Apresentação |
 |---|---|---|---|
-| <img src="docs/prints/readme/inicio.png" width="200" alt="Início com os dados de exemplo: ainda dá para gastar hoje R$ 14,19, dos R$ 26,09 por dia, a régua de fôlego no limite e o botão Registrar gasto."> | <img src="docs/prints/readme/orcamento.png" width="200" alt="Comida em dezembro: R$ 135,90 de R$ 169,88, com a barra contra o tempo do mês e a frase Indo rápido: sobram R$ 33,98 para 17 dias."> | <img src="docs/prints/readme/metas.png" width="200" alt="Ainda vence este mês com duas contas fixas e duas metas, Guardar para Viagem e Guardar para Reserva, cada uma com Pular este mês e Marcar como guardado."> | <img src="docs/prints/readme/sobre.png" width="200" alt="Apresentação: Quanto dá para gastar hoje? Tenho R$ 1.200,00 hoje e R$ 350,00 de contas; você pode gastar hoje R$ 50,00 por dia."> |
+| <img src="docs/prints/readme/inicio.png" width="200" alt="Início com os dados de exemplo: ainda dá para gastar hoje R$ 14,19, dos R$ 26,09 por dia, a régua de fôlego no limite e o botão Registrar gasto."> | <img src="docs/prints/readme/orcamento.png" width="200" alt="Comida em dezembro: R$ 135,90 de R$ 290,00, com a barra contra o tempo do mês e a frase Sobram R$ 154,10 para 17 dias."> | <img src="docs/prints/readme/metas.png" width="200" alt="Ainda vence este mês com duas contas fixas e duas metas, Guardar para Viagem e Guardar para Reserva, cada uma com Pular este mês e Marcar como guardado."> | <img src="docs/prints/readme/sobre.png" width="200" alt="Apresentação: Quanto dá para gastar hoje? Tenho R$ 1.200,00 hoje e R$ 350,00 de contas; você pode gastar hoje R$ 50,00 por dia."> |
 
 Telas com os dados de exemplo num dia 15 de dezembro, em 390px. Todas as telas em 390, 1024 e 1440px, claro e escuro: [`docs/prints/v1/`](docs/prints/v1/) e [`docs/prints/landing/`](docs/prints/landing/).
 
@@ -142,7 +142,7 @@ npx cross-env README_PRINTS=1 npm run prints:readme
 
 ## Apresentação (`/sobre`)
 
-A página `/sobre` apresenta o grana.app para quem ainda não usa: a conta do R$ por dia feita na própria página, capturas reais do app com os dados de exemplo e os três estados da régua. "Abrir o app" leva a `/`; "Ver com dados de exemplo" leva a `/?exemplo`, que carrega o demo só se ainda não houver dados neste navegador. A apresentação fica no grupo de rotas `src/app/(site)` e não mostra a navegação do app; as telas do app ficam em `src/app/(app)` (toda rota nova do app entra nesse grupo).
+A página `/sobre` apresenta o grana.app para quem ainda não usa: a conta do R$ por dia feita na própria página, capturas reais do app com os dados de exemplo e os três estados da régua. "Abrir o app" leva a `/`; "Ver com dados de exemplo" leva a `/?exemplo`, que carrega o demo só se ainda não houver dados neste navegador. Com o exemplo já aberto, recarrega o exemplo com a data de hoje se a pessoa não lançou nem mudou nada nele; se lançou ou mudou, só abre o app. Ao sair do exemplo, quem lançou ou mudou algo nele escolhe entre levar isso e começar do zero. A apresentação fica no grupo de rotas `src/app/(site)` e não mostra a navegação do app; as telas do app ficam em `src/app/(app)` (toda rota nova do app entra nesse grupo).
 
 Para rodar os testes e2e com outro checkout usando a porta 3200, troque a porta:
 

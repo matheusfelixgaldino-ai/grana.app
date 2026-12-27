@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useGrana } from '@/lib/dados/store';
 
 /** Tempo do aviso na tela. Pausa enquanto o ponteiro ou o foco estão nele (WCAG 2.2.1). */
 export const DURACAO_DESFAZER_MS = 6000;
@@ -9,8 +10,10 @@ interface Oferta {
   id: number;
   mensagem: string;
   desfazer(): void;
-  /** Quantas remoções este aviso junta (remoções seguidas viram um aviso só). */
+  /** Quantas ações este aviso junta (ações seguidas viram um aviso só, com um Desfazer para todas). */
   quantidade: number;
+  /** Todas as ações juntadas são remoções: só aí o aviso diz "N itens removidos". */
+  soRemocoes: boolean;
   /** A remoção veio do teclado: o botão removido sumiu, então o foco vai para o Desfazer. */
   focar: boolean;
 }
@@ -24,9 +27,18 @@ function devolverFoco(aviso: HTMLElement | null) {
   titulo.focus();
 }
 
-const Contexto = createContext<((mensagem: string, desfazer: () => void) => void) | null>(null);
+/** `'remocao'` quando a ação tira algo da lista; o padrão é uma ação de outro tipo (pular, guardar, tirar orçamento). */
+export type TipoAcao = 'remocao' | 'outra';
+type Oferecer = (mensagem: string, desfazer: () => void, tipo?: TipoAcao) => void;
+const Contexto = createContext<Oferecer | null>(null);
 
-/** Remove na hora e oferece "Desfazer" por alguns segundos, no lugar de um diálogo de confirmação. */
+/** Texto do aviso que junta ações: "removidos" só se todas forem remoções; senão, neutro, dizendo que o Desfazer vale para todas. */
+export function mensagemAgrupada(quantidade: number, soRemocoes: boolean): string {
+  if (soRemocoes) return `${quantidade} itens removidos`;
+  return quantidade === 2 ? '2 alterações. Desfazer volta as duas.' : `${quantidade} alterações. Desfazer volta todas.`;
+}
+
+/** Faz na hora e oferece "Desfazer" por alguns segundos, no lugar de um diálogo de confirmação. */
 export function useDesfazer() {
   const oferecer = useContext(Contexto);
   if (!oferecer) throw new Error('useDesfazer precisa de <DesfazerProvider>');
@@ -53,24 +65,27 @@ export function DesfazerProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const oferecer = useCallback((mensagem: string, desfazer: () => void) => {
+  const oferecer = useCallback<Oferecer>((mensagem, desfazer, tipo = 'outra') => {
     seq.current += 1;
     setPausado(false);
     const focar = viaTeclado.current;
-    // Remoção com o aviso ainda na tela: agrupa ("2 itens removidos") e o Desfazer devolve todas.
+    // Ação com o aviso ainda na tela: agrupa num aviso só, e o Desfazer devolve todas (ninguém perde a chance de desfazer).
     // Um aviso só evita empilhar caixas sobre o conteúdo em 390px e mantém uma única região de status.
     setOferta((anterior) => {
-      if (!anterior) return { id: seq.current, mensagem, desfazer, quantidade: 1, focar };
+      const remocao = tipo === 'remocao';
+      if (!anterior) return { id: seq.current, mensagem, desfazer, quantidade: 1, soRemocoes: remocao, focar };
       const quantidade = anterior.quantidade + 1;
+      const soRemocoes = anterior.soRemocoes && remocao;
       return {
         id: seq.current,
-        mensagem: `${quantidade} itens removidos`,
+        mensagem: mensagemAgrupada(quantidade, soRemocoes),
         desfazer: () => {
           // Da mais nova para a mais antiga: cada uma volta à lista como estava quando saiu.
           desfazer();
           anterior.desfazer();
         },
         quantidade,
+        soRemocoes,
         focar,
       };
     });
@@ -84,6 +99,15 @@ export function DesfazerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (oferta?.focar) botao.current?.focus();
   }, [oferta]);
+
+  // Saiu do exemplo: o que o aviso desfaria era do exemplo (ou de antes da escolha). Desfazer agora traria
+  // dados do exemplo para os dados reais, então o aviso fecha (issue #3).
+  useEffect(
+    () => useGrana.subscribe((agora, antes) => {
+      if (antes.demo && !agora.demo) fechar();
+    }),
+    [fechar],
+  );
 
   useEffect(() => {
     if (!oferta || pausado) return;

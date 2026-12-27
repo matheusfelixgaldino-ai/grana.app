@@ -24,6 +24,15 @@ const CENARIOS: { nome: string; rota: string; demo: boolean; preparar?: (page: P
       await page.getByRole('button', { name: 'Excluir categoria' }).click();
     },
   },
+  {
+    nome: 'escolha ao sair do exemplo', rota: '/lancamentos', demo: true,
+    preparar: async (page) => {
+      await page.getByLabel('Valor').fill('15,00');
+      await page.getByLabel('Descrição').fill('Pão');
+      await page.getByRole('button', { name: 'Salvar' }).click();
+      await page.getByRole('button', { name: 'Começar com meus dados' }).click();
+    },
+  },
 ];
 const TEMAS: Tema[] = ['light', 'dark'];
 

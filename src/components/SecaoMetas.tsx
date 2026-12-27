@@ -58,7 +58,7 @@ export function SecaoMetas() {
     removerMeta(meta.id);
     // Pelo teclado, o aviso puxa o foco para "Desfazer"; senão, ele vai para a vizinha ou para "Nova meta".
     fechar((metas[posicao + 1] ?? metas[posicao - 1])?.id ?? 'nova');
-    oferecerDesfazer(`${meta.nome} excluída. O que você guardou continua no histórico.`, () => restaurarMeta(meta, posicao));
+    oferecerDesfazer(`${meta.nome} excluída. O que você guardou continua no histórico.`, () => restaurarMeta(meta, posicao), 'remocao');
   }
 
   const situacao = (m: Meta) =>

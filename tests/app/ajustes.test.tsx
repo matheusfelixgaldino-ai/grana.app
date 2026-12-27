@@ -31,6 +31,26 @@ describe('Ajustes', () => {
     expect(useGrana.getState().ajuste?.valor).toBe(150000);
   });
 
+  it('no exemplo, avisa antes que informar o saldo sai do exemplo, e sai levando só o que é da pessoa (#3)', async () => {
+    useGrana.getState().carregarDemo();
+    useGrana.getState().adicionarLancamento({ tipo: 'gasto', valor: 1500, data: '2026-12-08', descricao: 'Pão' });
+    const { container } = render(<Ajustes />);
+    expect(screen.getByText('Saldo do exemplo')).toBeInTheDocument();
+    const botao = screen.getByRole('button', { name: 'Atualizar saldo' });
+    expect(botao).toHaveAccessibleDescription('Informar o seu saldo encerra o exemplo. O que você lançou ou mudou nele fica; o resto sai.');
+    expect(await axe(container)).toHaveNoViolations();
+    await userEvent.type(screen.getByLabelText('Novo saldo'), '800,00');
+    await userEvent.click(botao);
+    const s = useGrana.getState();
+    expect(s).toMatchObject({ demo: false, contas: [] });
+    expect(s.ajuste?.valor).toBe(80000);
+    expect(s.lancamentos.map((l) => l.descricao)).toEqual(['Pão']);
+    expect(screen.queryByText(/encerra o exemplo/)).not.toBeInTheDocument();
+    // A faixa some: quem usa leitor de tela fica sabendo que o exemplo acabou.
+    expect(screen.getByText('Você saiu do exemplo. O que era seu continua aqui.').closest('[role="status"]')).not.toBeNull();
+    expect(screen.getByText('Saldo atual')).toBeInTheDocument();
+  });
+
   it('adiciona conta fixa e lista', async () => {
     render(<Ajustes />);
     const secao = screen.getByRole('region', { name: 'Contas fixas' });

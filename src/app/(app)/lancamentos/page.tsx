@@ -104,7 +104,7 @@ function Conteudo() {
 
   function remover(l: Lancamento) {
     removerLancamento(l.id);
-    oferecerDesfazer(`"${encurtar(l.descricao)}" removido`, () => restaurarLancamento(l));
+    oferecerDesfazer(`"${encurtar(l.descricao)}" removido`, () => restaurarLancamento(l), 'remocao');
   }
 
   return (

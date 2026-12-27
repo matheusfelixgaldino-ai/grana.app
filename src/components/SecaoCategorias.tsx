@@ -54,7 +54,7 @@ export function SecaoCategorias() {
     fechar((categorias[posicao + 1] ?? categorias[posicao - 1]).id);
     const outros = nomeDeOutros(categorias);
     const resto = n === 0 ? '' : n === 1 ? ` 1 gasto foi para ${outros}.` : ` ${n} gastos foram para ${outros}.`;
-    oferecerDesfazer(`${categoria.nome} excluída.${resto}`, () => restaurarCategoria(categoria, posicao));
+    oferecerDesfazer(`${categoria.nome} excluída.${resto}`, () => restaurarCategoria(categoria, posicao), 'remocao');
   }
 
   return (

@@ -45,6 +45,23 @@ it('metas levam o que sobra do mês: R$ 0,00 sem coral, porque meta não é dív
   expect(screen.getByTestId('numero-valor')).not.toHaveClass('text-apertado-ink');
 });
 
+it('cota que arredonda para zero, sem gasto hoje: mostra o que sobra, sem dizer que acabou (issue #4)', async () => {
+  // R$ 0,20 para 23 dias: a cota é menos de 1 centavo por dia.
+  const { container } = render(<NumeroDoDia resumo={resumo({ disponivel: 20, cotaDoDia: 0, restanteHoje: 0, gastoHoje: 0, diasRestantes: 23 })} />);
+  expect(container.querySelector('.sr-only')).toHaveTextContent('Sobra até o fim do mês 20 centavos, menos de 1 centavo por dia');
+  expect(screen.getByTestId('numero-valor')).toHaveTextContent('R$0,20');
+  expect(screen.getByText('menos de R$ 0,01 por dia')).toBeInTheDocument();
+  expect(screen.getByTestId('numero-valor')).not.toHaveClass('text-apertado-ink');
+  expect(container).not.toHaveTextContent(/usou a cota|acabou/);
+  expect(screen.queryByText('/dia')).toBeNull();
+  expect(await axe(container)).toHaveNoViolations();
+});
+
+it('cota zero com gasto hoje continua "Você já usou a cota de hoje"', () => {
+  const { container } = render(<NumeroDoDia resumo={resumo({ disponivel: 500, cotaDoDia: 21, restanteHoje: 0, gastoHoje: 21 })} />);
+  expect(container.querySelector('.sr-only')).toHaveTextContent('Você já usou a cota de hoje');
+});
+
 it('com gasto hoje: mostra o que resta e de qual R$ por dia ele sai, sem /dia', () => {
   render(<NumeroDoDia resumo={resumo({ gastoHoje: 5000, restanteHoje: 3750 })} />);
   expect(
