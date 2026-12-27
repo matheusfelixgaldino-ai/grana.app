@@ -392,6 +392,7 @@ Um único `<nav aria-label="Principal">`, com os mesmos destinos, na mesma ordem
 | Sem gasto hoje | "Você pode gastar hoje" | cota do dia, com "/dia" |
 | Já gastou hoje, ainda há cota | "Ainda dá para gastar hoje" | o que resta, sem "/dia", e abaixo a linha "dos R$ 26,09 por dia" |
 | Cota usada exatamente | "Você já usou a cota de hoje" | R$ 0,00 em coral |
+| Sobra menos de 1 centavo por dia, sem gasto hoje | "Sobra até o fim do mês" | o que sobra (ex.: R$ 0,20), sem coral, e abaixo "menos de R$ 0,01 por dia" |
 | Passou da cota | "Você passou da cota de hoje em" | "−" + quanto passou, em coral |
 | Contas maiores que o saldo | "Faltam para fechar o mês" | "−" + total que falta, em coral |
 

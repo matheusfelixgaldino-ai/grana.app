@@ -46,6 +46,17 @@ function ler(r: ResumoFolego): Leitura {
       centavos: r.restanteHoje, negativo: true, alerta: true, porDia: false,
     };
   }
+  if (r.restanteHoje === 0 && r.gastoHoje === 0) {
+    // Cota que arredonda para zero (menos de 1 centavo por dia), sem gasto hoje: ainda sobra algum dinheiro.
+    // Mostra o que sobra até o fim do mês, sem dizer que a cota foi usada nem que o dinheiro acabou (issue #4).
+    const rotulo = 'Sobra até o fim do mês';
+    return {
+      rotulo,
+      frase: `${rotulo} ${valorFalado(r.disponivel)}, menos de ${valorFalado(1)} por dia`,
+      centavos: r.disponivel, negativo: false, alerta: false, porDia: false,
+      origem: `menos de ${formatarBRL(1)} por dia`,
+    };
+  }
   if (r.restanteHoje === 0) {
     const rotulo = 'Você já usou a cota de hoje';
     return { rotulo, frase: rotulo, centavos: 0, negativo: false, alerta: true, porDia: false };
