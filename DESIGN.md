@@ -384,6 +384,13 @@ Um único `<nav aria-label="Principal">`, com os mesmos destinos, na mesma ordem
 - **Zoom e fonte do usuário:** larguras da navegação e breakpoints são em `rem`, então trilho e lateral crescem junto com o tamanho de fonte do navegador e o rótulo "Lançamentos" nunca corta nem quebra. Testado com zoom de 125%, 150% e 200% e com fonte padrão nesses mesmos níveis (`e2e/zoom.spec.ts`).
 - **Compensação:** abaixo de 1024px, o `main` reserva `7rem + safe area` embaixo para a barra; a partir de 1024px, o conteúdo ganha recuo à esquerda igual à largura do trilho ou da lateral.
 
+### Faixa de dados de exemplo
+Fica no topo de `#conteudo` enquanto o app mostra o exemplo: fundo `lavanda-tint`, texto `berinjela` em `label`, ícone de frasco e "Começar com meus dados" sublinhado (alvo de 44px).
+- **Sem nada da pessoa:** "Começar com meus dados" apaga o exemplo e volta à primeira tela.
+- **Botões, não links:** as três saídas mudam os dados, então são `<button>` que navegam para `/` (Ctrl+clique num link abriria outra aba e apagaria os dados nesta). A faixa some com o foco nela; o foco vai para `#conteudo`. Sair do exemplo fecha o aviso de Desfazer que estiver na tela, para ele não trazer nada do exemplo de volta.
+- **Com algo da pessoa** (lançamento, CSV, conta fixa, meta, categoria, orçamento): a escolha abre na própria faixa, sem modal. O foco vai para "O que é seu neste exemplo: …". As ações são "Levar o que é meu" (pílula `berinjela`, a única ação primária), "Começar do zero" (pílula contornada) e "Continuar no exemplo" (sublinhado, devolve o foco). O que é do exemplo sai nos dois caminhos, e o saldo do exemplo nunca vai junto.
+- **Saldo em Ajustes:** no exemplo, o rótulo vira "Saldo do exemplo" e uma linha acima de "Atualizar saldo" avisa que informar o saldo encerra o exemplo, levando o que é da pessoa. Depois, uma região `role="status"` diz "Você saiu do exemplo. O que era seu continua aqui."
+
 ### Número do dia (assinatura)
 É quanto ainda dá para gastar hoje (cota do dia − gastos de hoje; fórmula no PRODUCT.md). A estrutura é um rótulo acima, em `body` e `ink-muted`, o valor em `hero-number` (`berinjela` no claro, `night-text` no escuro) e, só quando ainda não houve gasto hoje, "/dia" em `label`.
 

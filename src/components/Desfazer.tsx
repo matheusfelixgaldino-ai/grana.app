@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useGrana } from '@/lib/dados/store';
 
 /** Tempo do aviso na tela. Pausa enquanto o ponteiro ou o foco estão nele (WCAG 2.2.1). */
 export const DURACAO_DESFAZER_MS = 6000;
@@ -98,6 +99,15 @@ export function DesfazerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (oferta?.focar) botao.current?.focus();
   }, [oferta]);
+
+  // Saiu do exemplo: o que o aviso desfaria era do exemplo (ou de antes da escolha). Desfazer agora traria
+  // dados do exemplo para os dados reais, então o aviso fecha (issue #3).
+  useEffect(
+    () => useGrana.subscribe((agora, antes) => {
+      if (antes.demo && !agora.demo) fechar();
+    }),
+    [fechar],
+  );
 
   useEffect(() => {
     if (!oferta || pausado) return;

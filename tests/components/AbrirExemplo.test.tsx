@@ -39,6 +39,17 @@ describe('AbrirExemplo', () => {
     expect(window.location.search).toBe('');
   });
 
+  it('com o exemplo já aberto, só abre o app: não recarrega nem apaga o que a pessoa lançou nele', async () => {
+    useGrana.getState().carregarDemo();
+    useGrana.getState().adicionarLancamento({ tipo: 'gasto', valor: 1_500, data: '2026-12-01', descricao: 'Pão' });
+    const antes = useGrana.getState().lancamentos;
+    window.history.replaceState(null, '', '/?exemplo');
+    await act(async () => { render(<AbrirExemplo />); });
+    expect(useGrana.getState().demo).toBe(true);
+    expect(useGrana.getState().lancamentos).toBe(antes);
+    expect(window.location.search).toBe('');
+  });
+
   it('montado antes de ler o armazenamento, espera a leitura para decidir', async () => {
     hidratacao.pronto = false;
     window.history.replaceState(null, '', '/?exemplo');

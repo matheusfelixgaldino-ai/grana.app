@@ -29,12 +29,13 @@ export interface DadosDoAparelho {
 const mesmasCategorias = (c: Categoria[]) => JSON.stringify(c) === JSON.stringify(CATEGORIAS_INICIAIS);
 
 /**
- * true quando há algo que a pessoa fez e que os dados de exemplo apagariam: saldo, lançamentos,
- * contas fixas, metas ou categorias diferentes das iniciais (comparadas pelo conteúdo). Lançamentos e
- * Ajustes funcionam sem saldo, então o saldo sozinho não basta. Os próprios dados de exemplo não contam.
+ * true quando carregar os dados de exemplo apagaria algo: saldo, lançamentos, contas fixas, metas ou
+ * categorias diferentes das iniciais (comparadas pelo conteúdo). Lançamentos e Ajustes funcionam sem saldo,
+ * então o saldo sozinho não basta. Com o exemplo já aberto, também é true: recarregá-lo apagaria o que a
+ * pessoa lançou nele (issue #3), e o app só precisa abrir.
  */
 export function temDadosProprios(e: DadosDoAparelho): boolean {
-  if (e.demo) return false;
+  if (e.demo) return true;
   return (
     e.ajuste !== null ||
     e.lancamentos.length > 0 ||

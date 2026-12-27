@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { hojeLocal, mesDe, type DataISO } from '@/lib/datas';
 import { gerarDemo } from './demo';
+import { dadosDaPessoa, type OrigemExemplo } from './exemplo';
 import type { AjusteSaldo, ContaFixa, Lancamento, Meta } from '@/lib/folego/tipos';
 import { descricaoGuardar } from '@/lib/metas/calculo';
 import { CATEGORIAS_INICIAIS, ID_OUTROS, type Categoria } from '@/lib/categorias/catalogo';
@@ -20,7 +21,10 @@ interface EstadoGrana {
   lancamentos: Lancamento[];
   /** Dados de exemplo carregados ("ver com dados de exemplo"). */
   demo: boolean;
+  /** Como o exemplo foi carregado, para separar depois o que é da pessoa (issue #3). null fora do exemplo. */
+  origemExemplo: OrigemExemplo | null;
   categorias: Categoria[];
+  /** No exemplo, informar o saldo é começar com os próprios dados: sai do exemplo levando o que é da pessoa. */
   definirSaldo(valor: number): void;
   adicionarLancamento(l: NovoLancamentoStore): void;
   adicionarLancamentos(ls: NovoLancamentoStore[]): void;
@@ -62,11 +66,13 @@ interface EstadoGrana {
   /** Desfaz uma remoção: devolve a categoria na posição em que estava (com nome livre, se o dela foi reusado). */
   restaurarCategoria(c: Categoria, posicao: number): void;
   carregarDemo(): void;
+  /** Sai do exemplo: `levar` fica só com o que é da pessoa (sem nada do exemplo); senão, apaga tudo. */
+  sairDoExemplo(levar: boolean): void;
   /** Apaga tudo do aparelho e volta à primeira tela. */
   apagarTudo(): void;
 }
 
-type DadosPersistidos = Pick<EstadoGrana, 'ajuste' | 'contas' | 'metas' | 'lancamentos' | 'demo' | 'categorias'>;
+type DadosPersistidos = Pick<EstadoGrana, 'ajuste' | 'contas' | 'metas' | 'lancamentos' | 'demo' | 'categorias' | 'origemExemplo'>;
 
 const agora = () => new Date().toISOString();
 /** Sem chaves com undefined: "sem orçamento" é a ausência da propriedade, também no que é gravado. Orçamento ≤ 0 também vira ausência. */
@@ -100,8 +106,13 @@ export const useGrana = create<EstadoGrana>()(
       metas: [],
       lancamentos: [],
       demo: false,
+      origemExemplo: null,
       categorias: CATEGORIAS_INICIAIS,
-      definirSaldo: (valor) => set({ ajuste: { valor, definidoEm: agora() } }),
+      definirSaldo: (valor) =>
+        set((s) => {
+          const ajuste = { valor, definidoEm: agora() };
+          return s.demo ? { ...dadosDaPessoa(s), ajuste, demo: false, origemExemplo: null } : { ajuste };
+        }),
       adicionarLancamento: (l) => set((s) => ({ lancamentos: [...s.lancamentos, novo(l)] })),
       adicionarLancamentos: (ls) => set((s) => ({ lancamentos: [...s.lancamentos, ...ls.map((l) => novo(l))] })),
       importarLancamentos: (ls, categoriasNovas = []) =>
@@ -206,13 +217,19 @@ export const useGrana = create<EstadoGrana>()(
           categorias.splice(Math.min(Math.max(posicao, 0), categorias.length), 0, { ...c, nome: nomeLivre(c.nome, s.categorias) });
           return { categorias };
         }),
-      carregarDemo: () => set({ ...gerarDemo(hojeLocal(), new Date()), metas: [], demo: true }),
-      apagarTudo: () => set({ ajuste: null, contas: [], metas: [], lancamentos: [], demo: false, categorias: CATEGORIAS_INICIAIS }),
+      carregarDemo: () => {
+        const demo = gerarDemo(hojeLocal(), new Date());
+        set({ ...demo, metas: [], demo: true, origemExemplo: { ajuste: demo.ajuste, categorias: demo.categorias } });
+      },
+      sairDoExemplo: (levar) =>
+        levar ? set((s) => ({ ...dadosDaPessoa(s), demo: false, origemExemplo: null })) : get().apagarTudo(),
+      apagarTudo: () =>
+        set({ ajuste: null, contas: [], metas: [], lancamentos: [], demo: false, origemExemplo: null, categorias: CATEGORIAS_INICIAIS }),
     }),
     {
       name: 'grana:v1',
       version: 2,
-      partialize: ({ ajuste, contas, metas, lancamentos, demo, categorias }) => ({ ajuste, contas, metas, lancamentos, demo, categorias }),
+      partialize: ({ ajuste, contas, metas, lancamentos, demo, categorias, origemExemplo }) => ({ ajuste, contas, metas, lancamentos, demo, categorias, origemExemplo }),
       /** v1 → v2: ganha as categorias iniciais; os gastos antigos ficam sem categoria ("Outros"). */
       migrate: (persistido, versao) => {
         const estado = (persistido ?? {}) as DadosPersistidos;

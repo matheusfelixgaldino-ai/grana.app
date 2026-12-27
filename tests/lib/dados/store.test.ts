@@ -407,3 +407,48 @@ describe('marcarMetaGuardada devolve o id do guardado (para o Desfazer)', () => 
     expect(useGrana.getState().marcarMetaGuardada('nao-existe', '2026-12-20')).toBeUndefined();
   });
 });
+
+describe('sair do exemplo (issue #3)', () => {
+  const meuGasto = { tipo: 'gasto' as const, valor: 1500, data: '2026-12-15', descricao: 'Pão' };
+
+  it('carregarDemo guarda a origem do exemplo (saldo e categorias) e persiste', () => {
+    useGrana.getState().carregarDemo();
+    const s = useGrana.getState();
+    expect(s.origemExemplo).toEqual({ ajuste: s.ajuste, categorias: s.categorias });
+    expect(JSON.parse(localStorage.getItem('grana:v1')!).state.origemExemplo).toBeTruthy();
+  });
+
+  it('sairDoExemplo(levar): fica só o que é da pessoa, sem saldo e sem o modo de exemplo', () => {
+    useGrana.getState().carregarDemo();
+    useGrana.getState().adicionarLancamento(meuGasto);
+    useGrana.getState().sairDoExemplo(true);
+    const s = useGrana.getState();
+    expect(s).toMatchObject({ demo: false, origemExemplo: null, ajuste: null, contas: [] });
+    expect(s.lancamentos.map((l) => l.descricao)).toEqual(['Pão']);
+  });
+
+  it('sairDoExemplo(começar do zero): apaga tudo', () => {
+    useGrana.getState().carregarDemo();
+    useGrana.getState().adicionarLancamento(meuGasto);
+    useGrana.getState().sairDoExemplo(false);
+    expect(useGrana.getState()).toMatchObject({ ...VAZIO, origemExemplo: null });
+  });
+
+  it('definirSaldo durante o exemplo sai dele: fica o que é da pessoa com o saldo novo', () => {
+    useGrana.getState().carregarDemo();
+    useGrana.getState().adicionarLancamento(meuGasto);
+    useGrana.getState().definirSaldo(80000);
+    const s = useGrana.getState();
+    expect(s).toMatchObject({ demo: false, origemExemplo: null, contas: [] });
+    expect(s.ajuste?.valor).toBe(80000);
+    expect(s.lancamentos.map((l) => l.descricao)).toEqual(['Pão']);
+    // O gasto registrado antes do saldo novo já está refletido nele: não sai de novo.
+    expect(Date.parse(s.lancamentos[0].criadoEm)).toBeLessThanOrEqual(Date.parse(s.ajuste!.definidoEm));
+  });
+
+  it('apagarTudo também esquece a origem do exemplo', () => {
+    useGrana.getState().carregarDemo();
+    useGrana.getState().apagarTudo();
+    expect(useGrana.getState().origemExemplo).toBeNull();
+  });
+});

@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { DesfazerProvider, useDesfazer } from '@/components/Desfazer';
+import { useGrana } from '@/lib/dados/store';
 
 /** Um botão por ação, para oferecer o Desfazer como as telas oferecem. */
 function Acoes({ acoes }: { acoes: { rotulo: string; mensagem: string; desfazer: () => void; remocao?: boolean }[] }) {
@@ -70,5 +71,35 @@ describe('Desfazer: ações seguidas viram um aviso só (issue #18)', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'A' }));
     expect(aviso()).toHaveTextContent('Comida ficou sem orçamento.');
+  });
+});
+
+describe('Desfazer ao sair do exemplo (issue #3)', () => {
+  it.each([true, false])('sair do exemplo (levar = %s) fecha o aviso: o Desfazer não traz nada do exemplo para os dados reais', async (levar) => {
+    useGrana.getState().apagarTudo();
+    useGrana.getState().carregarDemo();
+    const desfazer = vi.fn();
+    render(
+      <DesfazerProvider>
+        <Acoes acoes={[{ rotulo: 'A', mensagem: '"Ônibus" removido', desfazer, remocao: true }]} />
+      </DesfazerProvider>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'A' }));
+    expect(screen.getByRole('button', { name: 'Desfazer' })).toBeInTheDocument();
+    act(() => useGrana.getState().sairDoExemplo(levar));
+    expect(screen.queryByRole('button', { name: 'Desfazer' })).not.toBeInTheDocument();
+    expect(desfazer).not.toHaveBeenCalled();
+  });
+
+  it('fora do exemplo, mudar os dados não fecha o aviso', async () => {
+    useGrana.getState().apagarTudo();
+    render(
+      <DesfazerProvider>
+        <Acoes acoes={[{ rotulo: 'A', mensagem: 'Feito', desfazer: vi.fn() }]} />
+      </DesfazerProvider>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'A' }));
+    act(() => useGrana.getState().definirSaldo(1000));
+    expect(screen.getByRole('button', { name: 'Desfazer' })).toBeInTheDocument();
   });
 });

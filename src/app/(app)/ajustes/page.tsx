@@ -42,14 +42,16 @@ export default function Ajustes() {
 }
 
 function SecaoSaldo() {
-  const { ajuste, lancamentos, definirSaldo } = useGrana();
+  const { ajuste, lancamentos, definirSaldo, demo } = useGrana();
   const [texto, setTexto] = useState('');
   const [erro, setErro] = useState<string | null>(null);
+  const [saiuDoExemplo, setSaiuDoExemplo] = useState(false);
 
   function enviar(e: FormEvent) {
     e.preventDefault();
     const centavos = parseValorBRL(texto);
     if (centavos === null) return setErro(ERRO_VALOR);
+    setSaiuDoExemplo(demo);
     definirSaldo(centavos);
     setTexto('');
   }
@@ -61,15 +63,25 @@ function SecaoSaldo() {
       </h2>
       <form onSubmit={enviar} noValidate className={`${cartao} flex flex-col gap-5`}>
         {ajuste && (
-          <p className="flex items-baseline justify-between">
-            <span className="text-texto-suave">Saldo atual</span>
+          <p className="flex flex-wrap items-baseline justify-between gap-x-4">
+            <span className="text-texto-suave">{demo ? 'Saldo do exemplo' : 'Saldo atual'}</span>
             <span className="valor text-[1.25rem] font-semibold">{formatarBRL(saldoAtual(ajuste, lancamentos))}</span>
           </p>
         )}
         <CampoValor id="novo-saldo" label="Novo saldo" valor={texto} erro={erro} onChange={(t) => { setTexto(t); setErro(null); }} />
-        <button type="submit" className={botaoSecundario}>
+        {/* Informar o saldo no exemplo é começar de verdade: a faixa de exemplo não fica sobre dados reais (#3). */}
+        {demo && (
+          <p id="saldo-sai-do-exemplo" className="text-sm text-texto-suave">
+            Informar o seu saldo encerra o exemplo. O que você lançou ou mudou nele fica; o resto sai.
+          </p>
+        )}
+        <button type="submit" aria-describedby={demo ? 'saldo-sai-do-exemplo' : undefined} className={botaoSecundario}>
           Atualizar saldo
         </button>
+        {/* A faixa de exemplo some sem aviso: a região fica sempre na página para o leitor de tela anunciar a saída. */}
+        <p role="status" className="text-sm text-texto-suave empty:hidden">
+          {saiuDoExemplo ? 'Você saiu do exemplo. O que era seu continua aqui.' : ''}
+        </p>
       </form>
     </section>
   );

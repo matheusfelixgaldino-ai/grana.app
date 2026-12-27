@@ -10,6 +10,8 @@ import { AJUSTE, ALUGUEL, congelarHoje, gastos, semear } from '../helpers/dados'
 import type { Lancamento, Meta } from '@/lib/folego/tipos';
 import { CATEGORIAS_INICIAIS } from '@/lib/categorias/catalogo';
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
 beforeEach(congelarHoje);
 afterEach(() => vi.useRealTimers());
 
@@ -31,7 +33,7 @@ describe('Início', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Seu fôlego' })).toBeInTheDocument();
     expect(screen.getByText('No limite')).toBeInTheDocument();
     expect(screen.getByText('Você está vendo dados de exemplo')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('link', { name: 'Começar com meus dados' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Começar com meus dados' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Quanto você tem hoje?' })).toBeInTheDocument();
     expect(useGrana.getState().lancamentos).toEqual([]);
     expect(screen.queryByText('Você está vendo dados de exemplo')).not.toBeInTheDocument();
