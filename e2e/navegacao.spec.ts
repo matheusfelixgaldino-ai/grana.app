@@ -15,7 +15,16 @@ for (const largura of ['celular', 'tablet'] as const)
     expect(Math.abs(b.x + b.width / 2 - v.width / 2)).toBeLessThanOrEqual(1);
     expect(b.y + b.height).toBe(v.height - 12);
     for (const a of await nav(page).getByRole('link').all()) expect((await caixa(page, a)).height).toBe(54);
-    await expect(page.getByText('grana', { exact: true })).toBeHidden();
+    // A marca e os botões de tema ficam numa linha de 44px no topo, que rola com a página.
+    const marca = await caixa(page, page.getByText('grana', { exact: true }));
+    const tema = await caixa(page, page.getByRole('group', { name: 'Tema' }));
+    const main = await caixa(page, page.getByRole('main'));
+    expect(tema.height).toBe(44);
+    expect(main.y).toBe(tema.y + 44);
+    expect(marca.x).toBe(main.x + 16);
+    expect(tema.x + tema.width).toBe(main.x + main.width - 16);
+    await page.evaluate(() => window.scrollTo(0, 100));
+    expect((await caixa(page, page.getByRole('group', { name: 'Tema' }))).y).toBe(tema.y - 100);
   });
 
 for (const largura of ['notebook', 'desktop'] as const)
@@ -26,6 +35,11 @@ for (const largura of ['notebook', 'desktop'] as const)
     expect(Math.abs(b.x + b.width / 2 - v.width / 2)).toBeLessThanOrEqual(1);
     const marca = await caixa(page, page.getByText('grana', { exact: true }));
     expect(marca.x + marca.width).toBeLessThan(b.x);
+    // O tema fica à direita, alinhado à borda do conteúdo e à altura da pílula.
+    const tema = await caixa(page, page.getByRole('group', { name: 'Tema' }));
+    expect(tema.x).toBeGreaterThan(b.x + b.width);
+    expect(Math.abs(tema.x + tema.width - (v.width - marca.x))).toBeLessThanOrEqual(1);
+    expect(Math.abs(tema.y + tema.height / 2 - (b.y + b.height / 2))).toBeLessThanOrEqual(1);
     const main = await caixa(page, page.getByRole('main'));
     expect(main.y).toBeGreaterThanOrEqual(b.y + b.height);
     // Sem trilho nem lateral, o conteúdo fica centrado na janela.

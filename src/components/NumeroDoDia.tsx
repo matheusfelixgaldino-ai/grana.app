@@ -1,7 +1,8 @@
-import type { CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import { formatarBRL, valorFalado } from '@/lib/dinheiro';
 import type { ResumoFolego } from '@/lib/folego/tipos';
 import { metasLevamOResto } from '@/lib/folego/calculo';
+import { useNumeroRolando } from '@/lib/movimento/numero';
 
 function partes(centavos: number) {
   const abs = Math.abs(centavos);
@@ -89,35 +90,43 @@ export function larguraEmEm(inteiro: string, negativo: boolean): number {
   return Number((LARG.moeda + (negativo ? LARG.menos : 0) + digitos * LARG.digito + pontos * LARG.ponto + LARG.centavos).toFixed(3));
 }
 
+const FONTE_BLOCO = 'numero-bloco font-display whitespace-nowrap transition-colors duration-200';
+
+/** O número no cartão principal do Início, que rola até o valor (DESIGN.md › Movimento). */
+function NumeroNoBloco({ leitura: l }: { leitura: Leitura }) {
+  const { inteiro, cent } = partes(l.centavos);
+  const cor = l.alerta ? 'text-bloco-apertado' : 'text-bloco-numero';
+  const medidas = { '--larg': larguraEmEm(inteiro, l.negativo), '--sobra': l.porDia ? '2.5rem' : '0rem' } as CSSProperties;
+  const caixa = useRef<HTMLSpanElement>(null);
+  const valor = useRef<HTMLSpanElement>(null);
+  useNumeroRolando(caixa, valor, l.centavos, cor, FONTE_BLOCO);
+  return (
+    <div className="text-bloco-texto-suave">
+      <p className="sr-only">{l.frase}</p>
+      <div aria-hidden="true">
+        <span className="block">{l.rotulo}</span>
+        <span ref={caixa} className="numero-caixa relative mt-1.5 mb-2.5 flex items-end gap-1.5" style={medidas}>
+          <span ref={valor} data-testid="numero-valor" className={`${FONTE_BLOCO} flex ${cor}`}>
+            <span className="numero-bloco-rs">{l.negativo && '−'}R$</span>
+            {inteiro}
+            <span className="numero-bloco-cent">,{cent}</span>
+          </span>
+          {l.porDia && <span className="pb-1 text-[0.8125rem] font-semibold">/dia</span>}
+        </span>
+        {l.origem && <span className="block">{l.origem}</span>}
+      </div>
+    </div>
+  );
+}
+
 /**
  * O número herói: quanto ainda dá para gastar hoje (cota do dia − gasto de hoje),
  * ou o total que falta quando as contas passam do saldo.
  */
 export function NumeroDoDia({ resumo, noBloco = false }: { resumo: ResumoFolego; noBloco?: boolean }) {
   const l = ler(resumo);
+  if (noBloco) return <NumeroNoBloco leitura={l} />;
   const { inteiro, cent } = partes(l.centavos);
-
-  if (noBloco) {
-    const cor = l.alerta ? 'text-bloco-apertado' : 'text-bloco-numero';
-    const medidas = { '--larg': larguraEmEm(inteiro, l.negativo), '--sobra': l.porDia ? '2.5rem' : '0rem' } as CSSProperties;
-    return (
-      <div className="text-bloco-texto-suave">
-        <p className="sr-only">{l.frase}</p>
-        <div aria-hidden="true">
-          <span className="block">{l.rotulo}</span>
-          <span className="numero-caixa mt-1.5 mb-2.5 flex items-end gap-1.5" style={medidas}>
-            <span data-testid="numero-valor" className={`numero-bloco flex font-display whitespace-nowrap ${cor}`}>
-              <span className="numero-bloco-rs">{l.negativo && '−'}R$</span>
-              {inteiro}
-              <span className="numero-bloco-cent">,{cent}</span>
-            </span>
-            {l.porDia && <span className="pb-1 text-[0.8125rem] font-semibold">/dia</span>}
-          </span>
-          {l.origem && <span className="block">{l.origem}</span>}
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div>

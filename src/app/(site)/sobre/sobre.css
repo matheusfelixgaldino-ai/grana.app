@@ -11,7 +11,7 @@
   --campo-secundaria: #4A22C4; /* violeta-deep */
 }
 @media (prefers-color-scheme: dark) {
-  .sobre {
+  :root:not([data-tema="claro"]) .sobre {
     --campo: #4A22C4;          /* violeta-deep */
     --campo-texto: #F5F1FC;    /* night-text (8,14:1) */
     --campo-suave: #C9B8FF;    /* violeta-night-ink (5,09:1; o violeta-night-hover ficaria em 4,41) */
@@ -20,6 +20,16 @@
     --campo-acao-hover: #BDA8FF; /* violeta-night-hover */
     --campo-secundaria: #5B2BE0; /* violeta */
   }
+}
+/* Escuro escolhido à mão. Repete o bloco acima: tests/lib/cores.test.ts falha se os dois divergirem. */
+:root[data-tema="escuro"] .sobre {
+  --campo: #4A22C4;          /* violeta-deep */
+  --campo-texto: #F5F1FC;    /* night-text (8,14:1) */
+  --campo-suave: #C9B8FF;    /* violeta-night-ink (5,09:1; o violeta-night-hover ficaria em 4,41) */
+  --campo-acao: #A98DFF;     /* violeta-night */
+  --campo-acao-texto: #140A26; /* night-ink */
+  --campo-acao-hover: #BDA8FF; /* violeta-night-hover */
+  --campo-secundaria: #5B2BE0; /* violeta */
 }
 
 .sobre ::selection {
@@ -66,7 +76,6 @@
   background: var(--superficie);
 }
 .sobre .captura img {
-  display: block;
   width: 100%;
   height: auto;
 }

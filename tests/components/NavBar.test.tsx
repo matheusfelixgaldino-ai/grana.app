@@ -22,8 +22,9 @@ it('destinos na ordem Início, Lançamentos, Ajustes', () => {
   expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual(['Início', 'Lançamentos', 'Ajustes']);
 });
 
-it('marca "grana" existe só para o cabeçalho (≥ 1024px)', () => {
+it('marca "grana" e botões de tema em todas as larguras, depois da navegação no Tab', () => {
   render(<NavBar />);
-  const marca = screen.getByText('grana');
-  expect(marca).toHaveClass('hidden', 'lg:block');
+  expect(screen.getByText('grana')).not.toHaveClass('hidden');
+  const tema = screen.getByRole('group', { name: 'Tema' });
+  expect(screen.getByRole('navigation').compareDocumentPosition(tema) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });

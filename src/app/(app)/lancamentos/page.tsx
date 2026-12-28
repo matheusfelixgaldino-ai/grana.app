@@ -12,7 +12,7 @@ import { ResumoLancamento } from '@/components/ResumoLancamento';
 import { SeletorCategoria } from '@/components/SeletorCategoria';
 import { ID_OUTROS } from '@/lib/categorias/catalogo';
 import { categoriaDe, ehGastoVariavel, sugerirCategoria } from '@/lib/categorias/regras';
-import { botaoFantasma, botaoPrimario, cartao, colunaTela, gradeTela, tituloSecao, tituloTela, paddingInferiorMain } from '@/components/estilos';
+import { botaoFantasma, botaoPrimario, cartao, colunaTela, gradeTela, opcaoRadio, tituloSecao, tituloTela, paddingInferiorMain } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { useHidratado } from '@/lib/dados/useHidratado';
 import { maisRecentes } from '@/lib/dados/ordenar';
@@ -20,6 +20,7 @@ import { useHoje } from '@/lib/dados/useHoje';
 import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
 import { encurtar } from '@/lib/texto';
 import type { Lancamento } from '@/lib/folego/tipos';
+import { anotarRegistro, esquecerRegistro } from '@/lib/movimento/inicio';
 
 function Carregando() {
   return (
@@ -90,6 +91,7 @@ function Conteudo() {
       descricao: descricao.trim() || (tipo === 'gasto' ? 'Gasto' : 'Entrada'),
       ...(tipo === 'gasto' && { categoriaId }),
     });
+    anotarRegistro(useGrana.getState().lancamentos.at(-1)!.id);
     setValor('');
     setDescricao('');
     setEscolha(null);
@@ -104,6 +106,7 @@ function Conteudo() {
 
   function remover(l: Lancamento) {
     removerLancamento(l.id);
+    esquecerRegistro(l.id);
     oferecerDesfazer(`"${encurtar(l.descricao)}" removido`, () => restaurarLancamento(l), 'remocao');
   }
 
@@ -119,7 +122,7 @@ function Conteudo() {
               {(['gasto', 'entrada'] as const).map((t) => (
                 <label
                   key={t}
-                  className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full py-1 text-center leading-tight border border-linha-forte font-semibold has-[:checked]:border-acao has-[:checked]:bg-secundario-fundo has-[:checked]:text-secundario-texto has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-foco"
+                  className={opcaoRadio}
                 >
                   <input type="radio" name="tipo" value={t} checked={tipo === t} onChange={() => setTipo(t)} className="sr-only" />
                   {t === 'gasto' ? 'Gasto' : 'Entrada'}

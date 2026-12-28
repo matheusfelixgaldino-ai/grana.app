@@ -279,6 +279,8 @@ Cada cor de estado tem três papéis, que não podem ser trocados entre si: **pr
 - **Linha forte** (`line-strong`): bordas de campos e marcas de fim da régua (4,0:1 na superfície, 3,6:1 no papel).
 
 ### Tema escuro
+- **Quem escolhe:** sem escolha, o app segue o aparelho e acompanha se ele mudar. A pessoa pode fixar claro ou escuro no cabeçalho, e voltar a seguir o aparelho em Ajustes › Tema. A escolha fica no navegador, na chave `grana:tema`, separada dos dados: apagar ou importar dados não muda o tema. Com o armazenamento bloqueado, vale até fechar a página.
+- **Como se aplica:** `data-tema` no `<html>`, posto por um script no `<head>` antes da primeira pintura, em todas as rotas. Os tokens escuros valem com o aparelho no escuro e sem `data-tema="claro"`, ou com `data-tema="escuro"`; `dark:`, `color-scheme`, a cor da barra do navegador e as capturas de `/sobre` seguem a mesma regra. Os tokens ficam em dois blocos iguais em `globals.css` e em `sobre.css`, e um teste falha se eles divergirem. Não use `light-dark()`, nem `prefers-color-scheme` sozinho.
 - **Neutros**: `night` (fundo), `night-surface` (cartões), `night-raised` (folhas, menus e fundo secundário), `night-line` (trilho e divisores), `night-line-strong` (bordas de campo, 3,8:1 na superfície e 4,2:1 no fundo), `night-text` (16,0:1 na superfície) e `night-muted` (8,1:1 na superfície).
 - **Ação**: `violeta-night` (6,7:1 na superfície, 7,4:1 no fundo), com `violeta-night-hover` no hover e texto `night-ink` por cima (7,2:1 e 9,3:1). Sobre o fundo secundário (`night-raised`), o texto é `violeta-night-ink` (8,4:1). O número herói usa `night-text`.
 - **Estados**: `menta-night`, `ambar-night` e `coral-night` funcionam ao mesmo tempo como preenchimento e como tinta (≥ 8,3:1 sobre `night-surface`, ≥ 6,4:1 sobre o trilho). As tonalidades `*-night-tint` são os fundos de selo, com texto de estado ≥ 6,6:1.
@@ -373,9 +375,9 @@ Mobile-first: cada faixa só acrescenta regras à anterior, e abaixo de 768px tu
 
 | Faixa | Largura | Navegação | Conteúdo |
 |---|---|---|---|
-| base | < 768px (referência: 390) | pílula flutuante | uma coluna; Início com margem de 16px, demais telas com 24px |
-| `md` | ≥ 768px | pílula flutuante (máx. 560px) | uma coluna; Início até 592px, demais telas até 560px |
-| `lg` | ≥ 1024px | cabeçalho: marca à esquerda, pílula centralizada | Início em 12 colunas, máx. 1200px; demais telas em 30rem + o resto, 48px entre elas |
+| base | < 768px (referência: 390) | linha do topo com marca e tema; pílula flutuante | uma coluna; Início com margem de 16px, demais telas com 24px |
+| `md` | ≥ 768px | linha do topo; pílula flutuante (máx. 560px) | uma coluna; Início até 592px, demais telas até 560px |
+| `lg` | ≥ 1024px | cabeçalho: marca à esquerda, pílula centralizada, tema à direita | Início em 12 colunas, máx. 1200px; demais telas em 30rem + o resto, 48px entre elas |
 | `xl` | ≥ 1440px (`--breakpoint-xl: 90rem`) | igual a `lg` | Início igual a `lg`; demais telas em 35rem + o resto, 80px entre elas, máx. 68rem |
 
 O layout troca só por CSS, nunca por `matchMedia` em JavaScript: não há diferença entre servidor e cliente nem duas versões da mesma tela.
@@ -445,14 +447,17 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 Um único `<nav aria-label="Principal">`, com os mesmos destinos, na mesma ordem e com os mesmos ícones em todas as larguras. Ele muda de forma só por CSS, e nunca aparecem duas navegações ao mesmo tempo.
 
 - **Pílula flutuante (< 1024px):** a 12px da borda de baixo (mais a safe area) e 16px dos lados, no máximo 560px, cantos de 26px, 5px de respiro interno e fundo `surface`. Itens de 54px de altura, com ícone de 18px sobre o rótulo `label`. Sombra no claro, borda de 1px em `night-line` no escuro.
-- **Cabeçalho (≥ 1024px):** no topo da página, abaixo da faixa de exemplo, e rola com ela. A marca "grana" (Bricolage 750, 22px, na cor da ação) fica à esquerda, e a pílula, centralizada: fundo `surface`, 5px de respiro, cantos de 999px, itens de 44px de altura mínima com ícone de 18px e rótulo ao lado. Sem avatar nem botão de ação.
+- **Cabeçalho (≥ 1024px):** no topo da página, abaixo da faixa de exemplo, e rola com ela. A marca "grana" (Bricolage 750, 22px, na cor da ação) fica à esquerda, os botões de tema, à direita, e a pílula, centralizada na página: fundo `surface`, 5px de respiro, cantos de 999px, itens de 44px de altura mínima com ícone de 18px e rótulo ao lado. Sem avatar nem botão de ação.
+- **Linha do topo (< 1024px):** a mesma marca à esquerda e os botões de tema à direita, numa linha de 44px nas três telas, 6px abaixo da borda ou da faixa de exemplo. Rola com a página. O espaço acima do título é menor (8px no Início, 16px nas outras telas) para compensar: no apertado, "Registrar gasto" continua inteiro acima da pílula em 390 × 844 e 360 × 740.
+- **Botões de tema:** sol e lua (`role="group"`, "Tema"; "Tema claro" e "Tema escuro" com `aria-pressed`), 44 × 44px, ícone de 18px, 4px entre eles. O tema em uso tem fundo `violeta-tint` e ícone na cor da ação; o outro, `ink-muted`. A cor vem do CSS do tema, então o marcado já aparece certo na primeira pintura. A partir de 1024px ficam numa pílula igual à da navegação (`surface`, 5px de respiro); abaixo, sem fundo nem respiro. Tocar no tema em uso o fixa. O anel de foco é interno, como o da navegação. São 44px também com fonte grande, para a pílula continuar no centro.
 - **States:** o inativo usa `ink-muted`; o ativo, a cor da ação sobre `violeta-tint` (6,1:1; no escuro, `violeta-night` sobre `night-raised`, 5,6:1), com `aria-current="page"`.
-- **Ordem e teclado:** a ordem no DOM é link "Pular para o conteúdo" → faixa de exemplo → navegação → `#conteudo` (`main`). O link de pular só aparece com foco, numa pílula `violeta` no canto superior esquerdo, e leva o foco a `#conteudo`. O anel de foco dos destinos é interno, porque por fora ele cobriria o item vizinho; abaixo de 1024px, `scroll-padding-bottom` impede que o item focado pare atrás da pílula.
+- **Ordem e teclado:** a ordem no DOM é link "Pular para o conteúdo" → faixa de exemplo → navegação → tema → `#conteudo` (`main`). O link de pular só aparece com foco, numa pílula `violeta` no canto superior esquerdo, e leva o foco a `#conteudo`. O anel de foco dos destinos é interno, porque por fora ele cobriria o item vizinho; abaixo de 1024px, `scroll-padding-bottom` impede que o item focado pare atrás da pílula.
 - **Zoom e fonte do usuário:** alturas da navegação e breakpoints são em `rem`, então crescem com o tamanho de fonte do navegador. Na pílula flutuante, o rótulo para de crescer em 6vw, para os três caberem no celular sem cortar nem quebrar. Testado com zoom de 125%, 150% e 200% e com fonte padrão nesses mesmos níveis (`e2e/zoom.spec.ts`).
 - **Compensação:** abaixo de 1024px, o `main` reserva `7rem + safe area` embaixo para a pílula. Em Lançamentos, "Salvar" sempre pode ser rolado até ficar inteiro acima dela.
 
 ### Faixa de dados de exemplo
 Fica no topo da página, acima do cabeçalho, enquanto o app mostra o exemplo: fundo `violeta-tint`, texto `violeta-ink` em `label`, ícone de frasco e "Começar com meus dados" sublinhado (alvo de 44px). O respiro é igual em cima e embaixo, mesmo quando o botão quebra para a segunda linha.
+- **Lugar guardado:** antes de ler os dados, um script mostra a faixa vazia se o exemplo está aberto, para o cabeçalho não descer quando ela aparece.
 - **Sem nada da pessoa:** "Começar com meus dados" apaga o exemplo e volta à primeira tela.
 - **Botões, não links:** as três saídas mudam os dados, então são `<button>` que navegam para `/` (Ctrl+clique num link abriria outra aba e apagaria os dados nesta). A faixa some com o foco nela; o foco vai para `#conteudo`. Sair do exemplo fecha o aviso de Desfazer que estiver na tela, para ele não trazer nada do exemplo de volta.
 - **Com algo da pessoa** (lançamento, CSV, conta fixa, meta, categoria, orçamento): a escolha abre na própria faixa, sem modal. O foco vai para "O que é seu neste exemplo: …". As ações são "Levar o que é meu" (pílula `violeta`, a única ação primária), "Começar do zero" (pílula contornada) e "Continuar no exemplo" (sublinhado, devolve o foco). O que é do exemplo sai nos dois caminhos, e o saldo do exemplo nunca vai junto.
@@ -477,7 +482,7 @@ No cartão principal, valor negativo ou zerado usa `bloco-apertado`; é o "coral
 - O "R$" fica a 0,32em, no topo, com o "−" junto dele; os centavos, a 0,45em, na linha de base.
 - **Disponível zero ou negativo:** quando as contas do mês passam do saldo, o número mostra o **total que falta** (não um valor por dia), em `bloco-apertado`, com prefixo "−", sem o "/dia" e com o rótulo "Faltam para fechar o mês". Com disponível zero, o rótulo é "Seu dinheiro do mês acabou". O significado nunca depende só da cor.
 - **Leitor de tela:** uma frase completa em texto oculto visualmente (`sr-only`), como "Você pode gastar hoje 87 reais e 40 centavos por dia" ou "Faltam 100 reais para fechar o mês", e os fragmentos visuais com `aria-hidden`. Não use `aria-label` em `<p>`, que o axe acusa como atributo proibido.
-- **Atualização:** quando o valor muda depois de um lançamento, ele cruza o novo número com um fade de 200ms. Não há contagem animada de dígitos.
+- **Atualização:** no Início, cada dígito rola do último valor mostrado até o novo (ver Movimento). Em `/sobre`, o número cruza com o novo num fade de 200ms, sem contagem animada de dígitos.
 
 ### Régua de fôlego (assinatura)
 É uma linha do tempo horizontal que vai de **hoje** (borda esquerda) até o **fim do mês** (borda direita). O preenchimento mostra até onde o dinheiro chega no ritmo de gasto atual (média dos últimos 30 dias). A largura do preenchimento é a cobertura (dias que o saldo cobre ÷ dias restantes do mês), limitada a 100% no trilho. Os limiares dos estados estão no PRODUCT.md.
@@ -489,7 +494,7 @@ No cartão principal, valor negativo ou zerado usa `bloco-apertado`; é o "coral
 - **Apertado:** o preenchimento `coral` termina antes da marca de fim. O trecho entre o fim do dinheiro e o fim do mês recebe um **hachurado diagonal** (`repeating-linear-gradient(135deg, coral 0 3px, transparent 3px 8px)` sobre `coral-tint`) e a legenda "faltam 4 dias" com ícone `triangle-alert`. O hachurado é o sinal que não depende de cor: em escala de cinza ou com daltonismo, o trecho descoberto continua visível.
 - **Contraste:** o preenchimento fica ≥ 3:1 contra o trilho e contra o fundo nos dois temas (ver Colors). O trilho vazio não carrega informação.
 - **Acessibilidade:** use `role="meter"` com `aria-valuemin="0"`, `aria-valuemax` igual aos dias restantes do mês, `aria-valuenow` igual aos dias cobertos e `aria-valuetext` em frase ("Seu dinheiro cobre 22 de 26 dias. Apertado: faltam 4 dias."). O selo de estado e a frase de contexto aparecem logo abaixo, em texto real.
-- **Movimento:** ao entrar, o preenchimento cresce da esquerda em 600ms com `cubic-bezier(0.22, 1, 0.36, 1)`; quando muda de estado, transiciona a largura em 300ms. Com `prefers-reduced-motion: reduce`, o estado final aparece direto.
+- **Movimento:** no Início, ver a seção Movimento. Em `/sobre`, o preenchimento cresce da esquerda em 600ms ao entrar e transiciona a largura em 300ms quando muda de estado. Com `prefers-reduced-motion: reduce`, o estado final aparece direto.
 
 ### Gráficos (Início)
 Desenhados em SVG no próprio componente, sem biblioteca. Vêm sempre depois da régua, que continua sendo o único gráfico com cor de estado.
@@ -508,12 +513,12 @@ Desenhados em SVG no próprio componente, sem biblioteca. Vêm sempre depois da 
 | Grade | 3 ou 4 linhas em `line`, em reais redondos; com saldo negativo, a escala desce e a linha do zero vai para `line-strong` |
 
 - **Textos:** 13px em `ink-muted`; "Saldo", "Gastos" e "hoje", em `ink`. Valores sem centavos e, a partir de R$ 10.000, "R$ 12 mil". No eixo, os dias 1, 10, 20, hoje e o último (sem o último abaixo de 1024px). O que encosta em "hoje" some. Tudo cresce com a fonte do usuário, e a altura é reservada em `rem` antes de desenhar.
-- **Dados:** o gasto do dia é o do dia a dia, o mesmo de "Onde mais foi este mês". O saldo de hoje é o da régua, e os dias anteriores desfazem o que veio depois. A linha começa no primeiro dia com dados.
+- **Dados:** o gasto do dia é o do dia a dia, o mesmo de "Onde mais foi este mês". O saldo de hoje é o da régua, e os dias anteriores desfazem o que veio depois, só do que esse saldo já conta: o registrado depois de informar o saldo ou com data até o dia em que ele foi informado. Um gasto com data futura registrado antes do saldo não entra em dia nenhum. A linha começa no primeiro dia com dados.
 - **Previsão:** usa os números da régua, para nunca a contradizer. Se o dinheiro não chega ao fim do mês, a reta para no zero, no dia em que ele acaba; se chega, vai até o último dia, já sem o que ainda vence. Não aparece sem ritmo, sem dinheiro disponível, no último dia do mês ou quando o dinheiro acaba hoje.
 - **Escolher o dia:** mouse ou toque em qualquer altura do painel; arrastar para os lados troca o dia, e a página continua rolando na vertical (`touch-action: pan-y`), sem mudar o dia escolhido. Sem o mouse, volta para hoje; no toque, fica. Só dias com dados. No teclado é um `slider` "Dia do mês", com setas, Home e End.
 - **Leitura:** dia, até 2 nomes ("e mais 3"), "Gastou" e "Saldo" em 20px, `tnum`. Os nomes ficam numa linha só, para a altura não mudar de um dia para o outro. Fica à direita do título quando o cartão tem 54rem ou mais; senão, embaixo dele.
 - **Leitor de tela:** o SVG é `aria-hidden`; o `slider` diz o dia, o gasto e o saldo ("negativo de R$ 46,90", porque o "−" pode não ser lido), e uma tabela oculta lista todos os dias.
-- **Movimento:** a faixa e o ponto mudam de lugar em 160ms, só na troca de dia, nunca ao abrir a tela; com `prefers-reduced-motion`, na hora.
+- **Movimento:** o gráfico se desenha uma vez, ao entrar na tela (ver Movimento). A faixa e o ponto mudam de lugar em 160ms, só na troca de dia; com `prefers-reduced-motion`, na hora.
 - **Sem lançamento no mês:** só o título e uma frase, sem eixo vazio.
 
 ### Categoria (Fase 3)
@@ -536,6 +541,32 @@ Desenhados em SVG no próprio componente, sem biblioteca. Vêm sempre depois da 
 - **Ajustes:** seção "Metas de economia" depois de Contas fixas. Cada meta mostra o nome, "R$ 100,00 por mês · falta guardar este mês" (ou "guardado" / "pulado este mês") e o progresso: com alvo, "R$ 450,00 de R$ 3.000,00" e uma barra neutra como a do orçamento, sem traço; sem alvo, "R$ 450,00 guardados até agora" ou "Nada guardado ainda" em `ink-muted`. "Nova meta" abre o formulário no lugar (nome, quanto guardar por mês, quanto quer juntar, "Já guardei este mês"). "Excluir meta" é texto em `ink-muted`, com Desfazer.
 - **Início:** só com meta pendente. A linha "Guardar para Viagem · meta de economia" entra em "Ainda vence este mês", depois das contas, com "Pular este mês" (texto em `ink-muted`) e "Marcar como guardado" (fantasma).
 - **Histórico:** cofrinho (`piggy-bank`) em `ink-muted` sobre `paper` e "Meta · data", como a conta fixa.
+
+### Tema (Ajustes)
+A última seção da tela: um cartão com um grupo de rádio, no estilo de Gasto/Entrada. "Igual ao aparelho" ocupa a linha de cima; "Claro" e "Escuro", a de baixo. Muda o cabeçalho na hora, e o contrário também. É o caminho para voltar a seguir o aparelho.
+
+## Movimento
+O movimento conta o que mudou: o Início se apresenta uma vez e, depois, só se mexe o que a pessoa mudou. Tudo usa CSS e as APIs do navegador, sem biblioteca, em `src/lib/movimento/`.
+
+- **Curva:** uma só, no token `--curva`: `cubic-bezier(.22, 1, .36, 1)`. A exceção é o círculo do tema.
+- **O que se anima:** `transform`, `opacity`, `clip-path`, `filter` e o traço do SVG. Nada muda de lugar no layout, e todo botão funciona durante a animação. A exceção é a luz do cartão principal, que muda o centro do gradiente e repinta só esse cartão.
+- **Entrada:** uma vez por carregamento da página, na primeira vez que o Início aparece com dados. Voltar de outra tela não repete nada. Como o Next mantém a tela montada e escondida, as animações são disparadas por efeito, e não por classe CSS, que recomeçaria a cada volta.
+
+| Elemento | Movimento | Tempo |
+|---|---|---|
+| Cartões | opacidade de 0 a 1 e subida de 14px, na ordem do DOM; a partir de 1024px, com desfoque de 8px que some | 500ms, 70ms entre um e outro |
+| Régua | cresce da esquerda | 700ms, depois de 250ms |
+| Barras das categorias | crescem da esquerda | 600ms, 90ms entre elas |
+| Linha do painel | desenha do dia 1 até hoje | 900ms |
+| Colunas do painel | sobem da base | 500ms, 20ms entre os dias |
+| Área, média, previsão e ponto | aparecem depois da linha e das colunas | 300ms |
+
+- **Ao rolar:** só as barras e o painel esperam entrar na tela, uma vez cada. Começam com 48px à vista (128px abaixo de 1024px, por causa da pílula). Se não der para detectar, já aparecem prontos.
+- **Número do dia:** cada dígito rola na vertical em 700ms, com 50ms entre eles; "R$", vírgula e pontos ficam parados. Na entrada sai do zero; depois, do último valor que o Início mostrou, guardado só em memória. O tamanho já é o final desde o começo, a cor muda em 200ms, e o rótulo e a frase mudam na hora. Se o valor mudar no meio, a rolagem continua de onde está. O texto real fica sempre no DOM com o valor final; a camada que rola sai ao terminar.
+- **Depois de registrar:** de 1 a 3 lançamentos salvos no formulário entram em "Últimos lançamentos" vindo 16px da esquerda, em 500ms. CSV, exemplo e Desfazer não animam linhas. A régua e as barras vão do tamanho anterior ao novo em 500ms.
+- **Luz do cartão principal:** só com mouse, o centro da luz segue o ponteiro com 600ms de suavização e volta para (88% 0%) ao sair. As cores não mudam.
+- **Troca de tema:** o tema novo se abre num círculo a partir do centro do botão, em 550ms com `cubic-bezier(.65, 0, .35, 1)`. Sem suporte do navegador, troca na hora.
+- **`prefers-reduced-motion: reduce`:** sem entrada, rolagem de número, luz nem círculo. Tudo aparece no estado final; só mudanças de cor e opacidade continuam.
 
 ## Do's and Don'ts
 

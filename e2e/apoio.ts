@@ -36,10 +36,11 @@ export async function semear(page: Page, estado: Estado) {
   }, valor);
 }
 
-export async function abrir(page: Page, rota: string, { largura, tema = 'light' }: { largura: Largura | { width: number; height: number }; tema?: Tema }) {
+/** `movimento`: com animações; o padrão é `prefers-reduced-motion: reduce`, que mostra tudo pronto. */
+export async function abrir(page: Page, rota: string, { largura, tema = 'light', movimento = false }: { largura: Largura | { width: number; height: number }; tema?: Tema; movimento?: boolean }) {
   await page.clock.setFixedTime(AGORA);
   await page.setViewportSize(typeof largura === 'string' ? LARGURAS[largura] : largura);
-  await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' });
+  await page.emulateMedia({ colorScheme: tema, reducedMotion: movimento ? 'no-preference' : 'reduce' });
   await page.goto(rota);
   await expect(page.locator('main:not([aria-busy])')).toBeVisible();
 }

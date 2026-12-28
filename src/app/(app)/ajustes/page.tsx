@@ -5,6 +5,7 @@ import { Campo } from '@/components/Campo';
 import { SecaoCSV } from '@/components/SecaoCSV';
 import { SecaoCategorias } from '@/components/SecaoCategorias';
 import { SecaoMetas } from '@/components/SecaoMetas';
+import { SecaoTema } from '@/components/SecaoTema';
 import { useDesfazer } from '@/components/Desfazer';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { botaoPrimario, botaoSecundario, cartao, colunaTela, gradeTela, tituloSecao, tituloTela, paddingInferiorMain } from '@/components/estilos';
@@ -36,6 +37,7 @@ export default function Ajustes() {
       <div className="mt-10 flex flex-col gap-10 lg:mt-0">
         <SecaoCategorias />
         <SecaoCSV />
+        <SecaoTema />
       </div>
     </main>
   );

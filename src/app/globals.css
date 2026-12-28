@@ -1,8 +1,23 @@
 @import "tailwindcss";
 
+/* Centro da luz do cartão principal: registrado para o navegador saber ir de um ponto ao outro. */
+@property --lx {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 88%;
+}
+@property --ly {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
 /* Tokens do DESIGN.md (frontmatter é a fonte normativa dos hex). */
 :root {
   color-scheme: light;
+
+  /* A curva de todo movimento, menos o círculo do tema (DESIGN.md › Movimento). */
+  --curva: cubic-bezier(.22,1,.36,1);
 
   --fundo: #F5F3FB;              /* paper */
   --superficie: #FFFFFF;         /* surface */
@@ -58,7 +73,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-tema="claro"]) {
     color-scheme: dark;
 
     --fundo: #0F0918;              /* night */
@@ -102,6 +117,64 @@
     --cat-magenta-tint: #3D1A33;
     --cat-ardosia-ink: #B5C1CC;
     --cat-ardosia-tint: #262C33;
+  }
+}
+/* Escuro escolhido à mão. Repete o bloco acima: tests/lib/cores.test.ts falha se os dois divergirem. */
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+
+  --fundo: #0F0918;              /* night */
+  --superficie: #1C132B;         /* night-surface */
+  --superficie-elevada: #2C2048; /* night-raised */
+  --texto: #F5F1FC;              /* night-text */
+  --texto-suave: #B5A9C9;        /* night-muted */
+  --linha: #33274A;              /* night-line */
+  --linha-forte: #7D6C98;        /* night-line-strong */
+
+  --acao: #A98DFF;               /* violeta-night */
+  --acao-hover: #BDA8FF;         /* violeta-night-hover */
+  --acao-texto: #140A26;         /* night-ink */
+  --numero: #F5F1FC;             /* night-text */
+  --foco: #A98DFF;               /* violeta-night */
+  --estimativa: #A98DFF;         /* violeta-night (7,40:1 sobre night) */
+  --secundario-fundo: #2C2048;   /* night-raised */
+  --secundario-texto: #C9B8FF;   /* violeta-night-ink */
+  --serie: #7A5FD0;              /* serie-night */
+
+  --folgado-fill: #7FDDBE;       /* menta-night */
+  --folgado-ink: #7FDDBE;
+  --folgado-tint: #143A30;       /* menta-night-tint */
+  --limite-fill: #FFC247;        /* ambar-night */
+  --limite-ink: #FFC247;
+  --limite-tint: #3D2C0C;        /* ambar-night-tint */
+  --apertado-fill: #FF9580;      /* coral-night */
+  --apertado-ink: #FF9580;
+  --apertado-tint: #45201E;      /* coral-night-tint */
+
+  --bloco: #32176A;              /* bloco-night */
+  --bloco-luz: #4A25A8;          /* bloco-luz-night */
+
+  --cat-ambar-ink: #F2C46B;
+  --cat-ambar-tint: #3A2C12;
+  --cat-oliva-ink: #C5D67A;
+  --cat-oliva-tint: #2B3115;
+  --cat-azul-ink: #8DBDF2;
+  --cat-azul-tint: #16273D;
+  --cat-magenta-ink: #F29AD3;
+  --cat-magenta-tint: #3D1A33;
+  --cat-ardosia-ink: #B5C1CC;
+  --cat-ardosia-tint: #262C33;
+}
+
+/* `dark:` segue a mesma regra dos tokens: o aparelho no escuro, sem "claro" escolhido, ou "escuro" escolhido. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-tema="claro"]) *) {
+      @slot;
+    }
+  }
+  &:where([data-tema="escuro"] *) {
+    @slot;
   }
 }
 
@@ -215,7 +288,9 @@
 
 /* Cartão principal do Início: o único degradê do app (DESIGN.md › Bloco principal). */
 .bloco-principal {
-  background: radial-gradient(circle at 88% 0%, var(--bloco-luz), var(--bloco) 62%);
+  background: radial-gradient(circle at var(--lx, 88%) var(--ly, 0%), var(--bloco-luz), var(--bloco) 62%);
+  /* Com mouse, a luz segue o ponteiro (luz.ts). */
+  transition: --lx 600ms var(--curva), --ly 600ms var(--curva);
 }
 .bloco-principal :focus-visible {
   outline-color: var(--bloco-numero);
@@ -235,6 +310,11 @@
   /* Fixo: no automático, os tamanhos menores usam um desenho mais largo que as medidas de --larg. */
   font-variation-settings: "opsz" 96;
 }
+/* Janela de cada dígito enquanto o número rola (numero.ts): corta em cima e embaixo, não dos lados. */
+.numero-janela {
+  overflow: hidden;
+  overflow: visible clip;
+}
 @media (width >= 64rem) {
   .numero-bloco { --ideal: clamp(6.5rem, 11.5vw, 9.25rem); }
 }
@@ -251,11 +331,18 @@
   letter-spacing: -0.01em;
 }
 
-/* Régua de fôlego (DESIGN.md › Régua de fôlego) */
+/* Troca de tema: o novo se abre num círculo por cima do antigo (useTema.ts), sem o fade padrão do navegador. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Régua de fôlego em /sobre (DESIGN.md › Régua de fôlego); a do Início é animada em src/lib/movimento. */
 .regua-fill {
   transform-origin: left center;
-  animation: regua-cresce 600ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: regua-cresce 600ms var(--curva);
+  transition: width 300ms var(--curva);
 }
 .regua-descoberto {
   background:

@@ -1,12 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { IconeCategoria } from '@/components/IconeCategoria';
 import { botaoFantasma, cartaoInicio, tituloSecao } from '@/components/estilos';
 import type { ItemResumo } from '@/lib/categorias/resumo';
 import type { DataISO } from '@/lib/datas';
 import { formatarBRL } from '@/lib/dinheiro';
+import { useBarras } from '@/lib/movimento/inicio';
 import { resumirOrcamento, type ResumoOrcamento } from '@/lib/orcamento/calculo';
 import { fraseInicio } from '@/lib/orcamento/textos';
 import { FraseOrcamento } from './FraseOrcamento';
@@ -46,6 +47,8 @@ export function OndeMaisGastei({
   const resumida = comOrcamento.filter((i, n) => n < limite || (i.orcamento && i.orcamento.estado !== 'sem-aviso'));
   const visiveis = todas ? comOrcamento : resumida;
   const maior = itens[0]?.total ?? 0;
+  const lista = useRef<HTMLUListElement>(null);
+  useBarras(lista, new Map(itens.map((i) => [i.categoria.id, i.total / maior])));
 
   return (
     <section aria-labelledby="onde-mais-foi" className={`${cartaoInicio} flex flex-col gap-3 ${className}`}>
@@ -63,7 +66,7 @@ export function OndeMaisGastei({
         </p>
       ) : (
         <>
-          <ul id="onde-mais-foi-lista" className="flex flex-col divide-y divide-linha">
+          <ul ref={lista} id="onde-mais-foi-lista" className="flex flex-col divide-y divide-linha">
             {visiveis.map(({ categoria, total, parte, orcamento }) => (
               <li key={categoria.id}>
                 <Link
@@ -81,6 +84,7 @@ export function OndeMaisGastei({
                     <span
                       aria-hidden="true"
                       data-parte="barra"
+                      data-barra={categoria.id}
                       className="mt-2 block h-2 min-w-1 rounded-r-[4px] bg-serie"
                       style={{ width: `${(total / maior) * 100}%` }}
                     />

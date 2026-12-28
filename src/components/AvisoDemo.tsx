@@ -5,11 +5,34 @@ import { useEffect, useRef, useState } from 'react';
 import { FlaskConical } from 'lucide-react';
 import { useGrana } from '@/lib/dados/store';
 import { useHidratado } from '@/lib/dados/useHidratado';
+import { ScriptAntesDaPintura } from '@/components/ScriptAntesDaPintura';
 import { larguraInicio } from '@/components/estilos';
+import { PARAM_EXEMPLO } from '@/lib/landing/exemplo';
 import { dadosDaPessoa, resumoDaPessoa, temAlgoDaPessoa } from '@/lib/dados/exemplo';
 
 const acao = 'inline-flex min-h-11 items-center font-semibold underline underline-offset-4';
 const pilula = 'inline-flex min-h-11 items-center justify-center rounded-full px-5 font-semibold transition-colors duration-150 motion-reduce:transition-none';
+
+/** Só lê: mostra o lugar da faixa se o exemplo está gravado ou se o endereço o pede e ainda não há nada gravado. */
+const SCRIPT_LUGAR = `(function(){try{var s=localStorage.getItem('grana:v1');if(s?JSON.parse(s).state.demo:new URLSearchParams(location.search).has('${PARAM_EXEMPLO}'))document.getElementById('lugar-da-faixa').hidden=false}catch(e){}})()`;
+
+/** Antes de ler os dados, a faixa já ocupa o seu lugar, vazia: o cabeçalho não desce quando ela aparece. */
+function LugarDaFaixa() {
+  return (
+    <>
+      <div id="lugar-da-faixa" hidden suppressHydrationWarning aria-hidden="true" className="bg-secundario-fundo">
+        <div className={`${larguraInicio} invisible flex flex-wrap items-center justify-between gap-x-4 py-1 text-sm font-semibold`}>
+          <span className="flex min-h-11 items-center gap-2">
+            <FlaskConical size={16} />
+            Você está vendo dados de exemplo
+          </span>
+          <span className="inline-flex min-h-11 items-center">Começar com meus dados</span>
+        </div>
+      </div>
+      <ScriptAntesDaPintura codigo={SCRIPT_LUGAR} />
+    </>
+  );
+}
 
 /**
  * Faixa no topo enquanto o app mostra os dados de exemplo. "Começar com meus dados" sai direto quando nada é
@@ -38,7 +61,8 @@ export function AvisoDemo() {
     foco.current = null;
   }, [perguntando]);
 
-  if (!hidratado || !demo) return null;
+  if (!hidratado) return <LugarDaFaixa />;
+  if (!demo) return null;
 
   const aberto = perguntando && resumo !== '';
   // Botões, não links: Ctrl+clique abriria outra aba e apagaria os dados nesta. A faixa some com o foco nela,

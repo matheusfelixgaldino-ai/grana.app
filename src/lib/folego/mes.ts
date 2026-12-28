@@ -29,19 +29,24 @@ export function lancamentosDoMes(lancamentos: Lancamento[], hoje: DataISO): Lanc
 
 /**
  * Do dia 1, ou do primeiro dia com dados, até hoje. O saldo de hoje é `saldo` (o de calcularFolego); o de cada
- * dia anterior desfaz tudo o que tem data posterior a ele, inclusive contas fixas e metas.
+ * dia anterior desfaz o que tem data posterior a ele, inclusive contas fixas e metas, se esse saldo já o conta:
+ * o registrado depois do saldo informado (saiu dele) ou com data até o dia em que ele foi informado (já vinha
+ * nele). Um gasto futuro registrado antes do saldo não está em dia nenhum.
  */
 export function diasDoMes(e: { ajuste: AjusteSaldo; lancamentos: Lancamento[]; hoje: DataISO; saldo: number }): DiaDoMes[] {
   const primeiro = primeiroDiaComDados(e.ajuste, e.lancamentos, e.hoje);
   const diaUm = `${mesDe(e.hoje)}-01`;
   const inicio = primeiro > diaUm ? primeiro : diaUm;
+  const definidoEm = Date.parse(e.ajuste.definidoEm);
+  const diaInformado = hojeLocal(new Date(definidoEm));
+  const noSaldo = new Set(e.lancamentos.filter((l) => Date.parse(l.criadoEm) > definidoEm || l.data <= diaInformado));
   return Array.from({ length: diasEntre(inicio, e.hoje) + 1 }, (_, i) => {
     const data = somarDias(inicio, i);
     let gasto = 0;
     let saldo = e.saldo;
     for (const l of e.lancamentos) {
       if (l.data === data && ehGastoVariavel(l)) gasto += l.valor;
-      if (data < e.hoje && l.data > data) saldo += l.tipo === 'gasto' ? l.valor : -l.valor;
+      if (data < e.hoje && l.data > data && noSaldo.has(l)) saldo += l.tipo === 'gasto' ? l.valor : -l.valor;
     }
     return { data, dia: numeroDoDia(data), gasto, saldo };
   });

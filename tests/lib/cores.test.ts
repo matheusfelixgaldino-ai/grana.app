@@ -21,6 +21,20 @@ function contraste(a: string, b: string) {
   return (x + 0.05) / (y + 0.05);
 }
 
+/** As declarações de cada bloco escuro, na ordem: o do aparelho e o escolhido à mão. */
+function blocosEscuros(arquivo: string) {
+  const texto = readFileSync(arquivo, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
+  return [/@media \(prefers-color-scheme: dark\) \{ :root:not\(\[data-tema="claro"\]\)[^{]*\{([^}]*)\}/, /\} :root\[data-tema="escuro"\][^{]*\{([^}]*)\}/].map((bloco) =>
+    texto.match(bloco)![1].split(';').map((d) => d.trim()).filter(Boolean),
+  );
+}
+
+it.each([['src/app/globals.css', 34], ['src/app/(site)/sobre/sobre.css', 7]])('%s: o escuro do aparelho e o escolhido têm os mesmos tokens', (arquivo, minimo) => {
+  const [aparelho, escolhido] = blocosEscuros(arquivo);
+  expect(aparelho.length).toBeGreaterThanOrEqual(minimo);
+  expect(escolhido).toEqual(aparelho);
+});
+
 const BLOCO = ['bloco', 'bloco-luz', 'bloco-trilho'];
 /** [mínimo, cor da frente, fundos em que ela aparece] */
 const PARES: [number, string, string[]][] = [

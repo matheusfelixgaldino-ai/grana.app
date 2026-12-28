@@ -1,6 +1,10 @@
+'use client';
+
+import { useRef } from 'react';
 import { Calendar } from 'lucide-react';
 import { formatarDataCurta, type DataISO } from '@/lib/datas';
 import type { Estado, ResumoFolego } from '@/lib/folego/tipos';
+import { useRegua } from '@/lib/movimento/inicio';
 
 const ROTULO: Record<Estado, string> = { folgado: 'Folgado', 'no-limite': 'No limite', apertado: 'Apertado' };
 const FILL: Record<Estado, string> = {
@@ -40,6 +44,13 @@ function textoMeter(r: ResumoFolego, estado: Estado, cobertos: number): string {
   return `Seu dinheiro cobre os ${total} dias. ${ROTULO[estado]}.`;
 }
 
+/** O preenchimento no cartão principal: cresce na entrada e vai do tamanho anterior ao novo (DESIGN.md › Movimento). */
+function PreenchimentoNoBloco({ estado, parte }: { estado: Estado; parte: number }) {
+  const barra = useRef<HTMLDivElement>(null);
+  useRegua(barra, parte);
+  return <div ref={barra} data-parte="preenchimento" className={`absolute inset-y-0 left-0 rounded-full ${FILL_BLOCO[estado]}`} style={{ width: `${parte * 100}%` }} />;
+}
+
 /** Linha do tempo de hoje até o fim do mês (DESIGN.md › Régua de fôlego). `noBloco`: a versão do cartão principal do Início. */
 export function ReguaFolego({ resumo: r, fimDoMes, noBloco = false }: { resumo: ResumoFolego; fimDoMes: DataISO; noBloco?: boolean }) {
   const suave = noBloco ? 'text-bloco-texto-suave' : 'text-texto-suave';
@@ -48,7 +59,8 @@ export function ReguaFolego({ resumo: r, fimDoMes, noBloco = false }: { resumo: 
   }
   const estado = r.estado;
   const cobertos = Math.min(Math.floor(r.diasCobertos), r.diasRestantes);
-  const pct = `${Math.min(r.cobertura, 1) * 100}%`;
+  const parte = Math.min(r.cobertura, 1);
+  const pct = `${parte * 100}%`;
   const corLegenda = estado !== 'apertado' ? suave : noBloco ? 'text-bloco-apertado' : 'text-apertado-ink';
 
   return (
@@ -62,10 +74,11 @@ export function ReguaFolego({ resumo: r, fimDoMes, noBloco = false }: { resumo: 
         aria-valuetext={textoMeter(r, estado, cobertos)}
         className={`relative rounded-full ${noBloco ? 'h-[18px] bg-bloco-trilho' : 'h-4 bg-linha'}`}
       >
-        <div
-          className={`regua-fill absolute inset-y-0 left-0 rounded-full ${(noBloco ? FILL_BLOCO : FILL)[estado]}`}
-          style={{ width: pct }}
-        />
+        {noBloco ? (
+          <PreenchimentoNoBloco estado={estado} parte={parte} />
+        ) : (
+          <div className={`regua-fill absolute inset-y-0 left-0 rounded-full ${FILL[estado]}`} style={{ width: pct }} />
+        )}
         {estado === 'apertado' && (
           <div
             data-testid="regua-descoberto"

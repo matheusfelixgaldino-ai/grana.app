@@ -84,6 +84,17 @@ describe('diasDoMes', () => {
     expect(lancamentosDoMes([lanc('2026-12-15', 5000), lanc('2026-11-30', 1)], '2026-12-10')).toEqual([]);
   });
 
+  // Saldo de R$ 1.000,00 informado em 10/12; R$ 100,00 em 05/12, registrado no dia; R$ 500,00 com data 28/12.
+  it.each([
+    ['registrado antes do saldo, ainda por vir: não conta em dia nenhum', '2026-12-09', '2026-12-15', { 5: 100000, 9: 100000, 12: 100000, 15: 100000 }],
+    ['registrado depois do saldo: sai só de hoje', '2026-12-11', '2026-12-15', { 5: 100000, 9: 100000, 12: 100000, 15: 50000 }],
+    ['registrado antes do saldo, com a data já passada: continua fora', '2026-12-09', '2026-12-30', { 9: 100000, 12: 100000, 20: 100000, 25: 100000, 30: 100000 }],
+  ])('gasto com data futura %s', (_nome, registrado, hoje, esperado) => {
+    const { dias, r } = montar(hoje, [lanc('2026-12-05', 10000), lanc('2026-12-28', 50000, { criadoEm: `${registrado}T12:00:00-03:00` })], 100000, { desde: '2026-12-10' });
+    expect(Object.fromEntries(Object.keys(esperado).map((d) => [d, por(dias, Number(d))[1]]))).toEqual(esperado);
+    expect(dias.at(-1)!.saldo).toBe(r.saldo);
+  });
+
   it('a soma dos gastos do mês é o total de "Onde mais foi este mês"', () => {
     for (let i = 0; i < 40; i++) {
       const hoje = somarDias('2026-12-01', i);

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { COR_DA_BARRA, SCRIPT_TEMA } from "@/lib/tema/config";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -26,8 +27,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F5F3FB" },
-    { media: "(prefers-color-scheme: dark)", color: "#0F0918" },
+    { media: "(prefers-color-scheme: light)", color: COR_DA_BARRA.claro },
+    { media: "(prefers-color-scheme: dark)", color: COR_DA_BARRA.escuro },
   ],
 };
 
@@ -39,8 +40,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
+      suppressHydrationWarning
       className={`${bricolage.variable} ${figtree.variable} h-full antialiased`}
     >
+      <head>
+        {/* Escolha de tema antes da primeira pintura; o `data-tema` que ele põe no <html> não vem do servidor. */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body className="min-h-full flex flex-col bg-fundo text-texto font-sans">{children}</body>
     </html>
   );

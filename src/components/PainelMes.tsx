@@ -6,6 +6,7 @@ import { formatarDataCurta, nomeDoMes, ultimoDiaDoMes, type DataISO } from '@/li
 import { formatarBRL } from '@/lib/dinheiro';
 import { diasDoMes, lancamentosDoMes, nomesDoDia, previsaoDoMes, type DiaDoMes, type Previsao } from '@/lib/folego/mes';
 import type { AjusteSaldo, Lancamento, ResumoFolego } from '@/lib/folego/tipos';
+import { usePainel } from '@/lib/movimento/inicio';
 import { linhasDeGrade, rotuloDeValor, rotulosDosDias } from '@/lib/grafico/escala';
 
 const comSinal = (centavos: number) => `${centavos < 0 ? '−' : ''}${formatarBRL(Math.abs(centavos))}`;
@@ -99,9 +100,9 @@ function PrevisaoTracejada({ previsao, dias, g }: { previsao: Previsao; dias: Di
   ];
   return (
     <>
-      <line data-parte="previsao" x1={de.x} y1={de.y} x2={ate.x} y2={ate.y} className="stroke-acao" strokeWidth={2} strokeDasharray="4 5" />
+      <line data-parte="previsao" data-depois x1={de.x} y1={de.y} x2={ate.x} y2={ate.y} className="stroke-acao" strokeWidth={2} strokeDasharray="4 5" />
       {g.amplo && (
-        <text x={x} y={Math.max(12 * g.k, Math.min(...alturas) - 12)} textAnchor="middle" className="stroke-superficie [paint-order:stroke]" strokeWidth={4}>
+        <text data-depois x={x} y={Math.max(12 * g.k, Math.min(...alturas) - 12)} textAnchor="middle" className="stroke-superficie [paint-order:stroke]" strokeWidth={4}>
           previsão
         </text>
       )}
@@ -139,19 +140,19 @@ function Desenho({ dias, previsao, ritmo, hoje, escolhido, g }: { dias: DiaDoMes
       <Grade linhas={g.gradeSaldo} y={ySaldo} g={g} />
       <Grade linhas={g.gradeGastos} y={yGasto} g={g} />
 
-      <path d={`${linha}L${x(ultimo.dia)} ${ySaldo(0)}L${x(primeiro.dia)} ${ySaldo(0)}z`} className="fill-acao" opacity={0.1} />
+      <path data-parte="area" data-depois d={`${linha}L${x(ultimo.dia)} ${ySaldo(0)}L${x(primeiro.dia)} ${ySaldo(0)}z`} className="fill-acao" opacity={0.1} />
       {previsao && <PrevisaoTracejada previsao={previsao} dias={dias} g={g} />}
-      <path data-parte="saldo" d={linha} fill="none" className="stroke-acao" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+      <path data-parte="saldo" pathLength={1} d={linha} fill="none" className="stroke-acao" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
 
-      {dias.map((d) => d.gasto > 0 && <path key={d.dia} data-coluna={d.dia} d={coluna(d)} className={d.dia === escolhido.dia ? 'fill-acao' : 'fill-serie'} />)}
+      {dias.map((d) => d.gasto > 0 && <path key={d.dia} data-coluna={d.dia} d={coluna(d)} className={`origin-bottom [transform-box:fill-box] ${d.dia === escolhido.dia ? 'fill-acao' : 'fill-serie'}`} />)}
       {ritmo > 0 && (
         <line
-          data-parte="media" x1={x(primeiro.dia) - passo / 2} x2={x(ultimo.dia) + passo / 2} y1={yGasto(ritmo)} y2={yGasto(ritmo)}
+          data-parte="media" data-depois x1={x(primeiro.dia) - passo / 2} x2={x(ultimo.dia) + passo / 2} y1={yGasto(ritmo)} y2={yGasto(ritmo)}
           className="stroke-texto" strokeWidth={1.5}
         />
       )}
       <circle
-        data-parte="ponto" r={6} strokeWidth={2.5} className={`fill-acao stroke-superficie ${move}`}
+        data-parte="ponto" data-depois r={6} strokeWidth={2.5} className={`fill-acao stroke-superficie ${move}`}
         style={{ transform: `translate(${x(escolhido.dia)}px, ${ySaldo(escolhido.saldo)}px)` }}
       />
       {rotulos.map((r) => (
@@ -225,6 +226,7 @@ function Graficos({ resumo, dias, lancamentos, hoje, temMetas }: { resumo: Resum
   const previsao = previsaoDoMes(resumo, hoje);
   const g = medida && geometria(medida, dias, previsao, resumo.ritmoDiario, Number(ultimoDiaDoMes(hoje).slice(8)));
   const media = textoMedia(resumo, temMetas);
+  usePainel(area, g !== null, JSON.stringify([g?.amplo, dias]));
 
   /** O dia mais próximo entre os que têm dados. */
   const escolher = (dia: number) => {
