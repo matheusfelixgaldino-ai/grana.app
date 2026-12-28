@@ -38,6 +38,15 @@ export function animar(el: Element, quadros: Keyframe[], duracao: number, espera
 }
 const deLado = (de: number) => [{ transform: `scaleX(${de})`, transformOrigin: 'left' }, { transform: 'none', transformOrigin: 'left' }];
 
+/** Se `el` ainda estiver crescendo, para a animação e devolve a fração que aparece na tela; parado, é 1. */
+function interromper(el: HTMLElement) {
+  const rodando = el.getAnimations?.() ?? [];
+  if (!rodando.length) return 1;
+  const escala = new DOMMatrix(getComputedStyle(el).transform).a;
+  rodando.forEach((a) => a.cancel());
+  return escala;
+}
+
 /** Os cartões sobem em sequência, na ordem do DOM. Uma vez por carregamento da página. */
 export function useEntrada(grade: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
@@ -63,15 +72,15 @@ export function useRegua(barra: RefObject<HTMLElement | null>, parte: number | n
     memoria.regua = parte;
     if (!barra.current || !parte || antes === parte || !podeAnimar()) return;
     if (!memoria.entrou) animar(barra.current, deLado(0), 700, 250);
-    else if (antes) animar(barra.current, deLado(antes / parte), 500);
+    else if (antes !== null) animar(barra.current, deLado((antes * interromper(barra.current)) / parte), 500);
   }, [barra, parte]);
 }
 
 /**
  * Prepara as animações paradas no primeiro quadro e as solta quando `ref` entra na tela pela primeira vez. Se não der
- * para saber quando isso acontece, tudo aparece pronto.
+ * para saber quando isso acontece, tudo aparece pronto. `chave`: os dados; se mudarem antes disso, prepara de novo.
  */
-function useAoAparecer(ref: RefObject<HTMLElement | null>, nome: string, pronto: boolean, preparar: (el: HTMLElement) => Animation[]) {
+function useAoAparecer(ref: RefObject<HTMLElement | null>, nome: string, pronto: boolean, chave: string, preparar: (el: HTMLElement) => Animation[]) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !pronto || memoria.vistos.has(nome)) return;
@@ -97,13 +106,22 @@ function useAoAparecer(ref: RefObject<HTMLElement | null>, nome: string, pronto:
       { rootMargin: `0px 0px -${telaLarga() ? 48 : 128}px 0px` },
     );
     observador.observe(el);
+    // No papel não há rolagem: o que ainda espera sai pronto.
+    const imprimir = () => {
+      if (memoria.vistos.has(nome)) return;
+      observador.disconnect();
+      memoria.vistos.add(nome);
+      animacoes.forEach((a) => a.finish());
+    };
+    window.addEventListener('beforeprint', imprimir);
     return () => {
       observador.disconnect();
+      window.removeEventListener('beforeprint', imprimir);
       if (!memoria.vistos.has(nome)) animacoes.forEach((a) => a.cancel());
     };
     // `preparar` só lê o DOM: não precisa refazer nada quando muda.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ref, nome, pronto]);
+  }, [ref, nome, pronto, chave]);
 }
 
 /** Barras das categorias: crescem ao aparecer e, depois, vão do tamanho anterior ao novo. */
@@ -115,15 +133,17 @@ export function useBarras(lista: RefObject<HTMLElement | null>, partes: Map<stri
     if (!antes || !memoria.vistos.has('barras') || !podeAnimar()) return;
     lista.current?.querySelectorAll<HTMLElement>('[data-barra]').forEach((b) => {
       const [de, para] = [antes.get(b.dataset.barra!), agora.get(b.dataset.barra!)];
-      if (de && para && de !== para) animar(b, deLado(de / para), 500);
+      // Larguras em px: a barra tem um mínimo, e a escala pela proporção passaria da borda do cartão.
+      const [largura, cheia] = [b.offsetWidth, b.parentElement!.offsetWidth];
+      if (de && para && de !== para && largura) animar(b, deLado(Math.min(cheia, de * cheia * interromper(b)) / largura), 500);
     });
   }, [lista, chave]);
-  useAoAparecer(lista, 'barras', partes.size > 0, (el) => [...el.querySelectorAll('[data-barra]')].map((b, i) => animar(b, deLado(0), 600, i * 90)));
+  useAoAparecer(lista, 'barras', partes.size > 0, chave, (el) => [...el.querySelectorAll('[data-barra]')].map((b, i) => animar(b, deLado(0), 600, i * 90)));
 }
 
 /** "Seu mês, dia a dia": a linha se desenha, as colunas sobem e, depois das duas, aparece o resto. */
-export function usePainel(area: RefObject<HTMLElement | null>, pronto: boolean) {
-  useAoAparecer(area, 'painel', pronto, (el) => {
+export function usePainel(area: RefObject<HTMLElement | null>, pronto: boolean, chave: string) {
+  useAoAparecer(area, 'painel', pronto, chave, (el) => {
     const linha = [...el.querySelectorAll('[data-parte="saldo"]')].map((l) =>
       // Um pouco além do fim: a ponta redonda da linha não aparece antes da hora.
       animar(l, [{ strokeDasharray: '1 2', strokeDashoffset: 1.02 }, { strokeDasharray: '1 2', strokeDashoffset: 0 }], 900),
@@ -140,6 +160,9 @@ export function usePainel(area: RefObject<HTMLElement | null>, pronto: boolean) 
 
 /** O formulário de Lançamentos avisa o que a pessoa registrou. CSV, exemplo e Desfazer não passam por aqui. */
 export const anotarRegistro = (id: string) => void memoria.registrados.push(id);
+
+/** Removido, ele deixa de contar; se voltar pelo Desfazer, também não anima. */
+export const esquecerRegistro = (id: string) => void (memoria.registrados = memoria.registrados.filter((r) => r !== id));
 
 /** De 1 a 3 lançamentos registrados: as linhas deles chegam da esquerda na volta ao Início. */
 export function useLinhasNovas(cartao: RefObject<HTMLElement | null>, ids: string[]) {

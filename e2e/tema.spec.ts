@@ -208,3 +208,13 @@ test.describe('transição em círculo', () => {
     expect(await fundo(page)).toBe(FUNDO.claro);
   });
 });
+
+test('tema escolhido em outra aba com /sobre aberta: vale ao entrar no app', async ({ page, context }) => {
+  await abrir(page, '/sobre', { largura: 'desktop' });
+  const outra = await context.newPage();
+  await abrir(outra, '/', { largura: 'desktop' });
+  await botao(outra, 'escuro').click();
+  await page.locator('a[href^="/?"], a[href="/"]').first().click();
+  await expect(botao(page, 'escuro')).toHaveAttribute('aria-pressed', 'true');
+  expect(await fundo(page)).toBe(FUNDO.escuro);
+});

@@ -20,12 +20,28 @@ function marcar(tema: Tema | null) {
   avisar();
 }
 
+/** A escolha não pôde ser guardada: vale só nesta página, e o que está guardado não manda mais. */
+let soNaPagina = false;
+
+/** /sobre e a 404 não têm botão de tema: ao chegar numa tela que tem, confere o que outra aba escolheu enquanto isso. */
+function conferirGuardado() {
+  if (soNaPagina) return;
+  try {
+    const t = localStorage.getItem(CHAVE_TEMA);
+    const guardado = ehTema(t) ? t : null;
+    if (guardado !== marcado()) marcar(guardado);
+  } catch {
+    // Armazenamento bloqueado: fica o que está na página.
+  }
+}
+
 function assinar(ouvinte: () => void) {
   const aparelho = window.matchMedia?.('(prefers-color-scheme: dark)');
   // Outra aba trocou o tema: esta acompanha.
   const outraAba = (e: StorageEvent) => {
     if (e.key === CHAVE_TEMA || e.key === null) marcar(ehTema(e.newValue) ? e.newValue : null);
   };
+  if (!ouvintes.size) conferirGuardado();
   ouvintes.add(ouvinte);
   aparelho?.addEventListener('change', ouvinte);
   window.addEventListener('storage', outraAba);
@@ -45,8 +61,10 @@ function salvar(tema: Tema | null) {
   try {
     if (tema) localStorage.setItem(CHAVE_TEMA, tema);
     else localStorage.removeItem(CHAVE_TEMA);
+    soNaPagina = false;
   } catch {
     // Armazenamento bloqueado: a escolha vale até fechar a página.
+    soNaPagina = true;
   }
 }
 

@@ -20,7 +20,7 @@ import { useHoje } from '@/lib/dados/useHoje';
 import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
 import { encurtar } from '@/lib/texto';
 import type { Lancamento } from '@/lib/folego/tipos';
-import { anotarRegistro } from '@/lib/movimento/inicio';
+import { anotarRegistro, esquecerRegistro } from '@/lib/movimento/inicio';
 
 function Carregando() {
   return (
@@ -106,6 +106,7 @@ function Conteudo() {
 
   function remover(l: Lancamento) {
     removerLancamento(l.id);
+    esquecerRegistro(l.id);
     oferecerDesfazer(`"${encurtar(l.descricao)}" removido`, () => restaurarLancamento(l), 'remocao');
   }
 

@@ -3,7 +3,7 @@ import { axe } from 'vitest-axe';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Inicio from '@/app/(app)/page';
 import { useGrana } from '@/lib/dados/store';
-import { anotarRegistro, esquecer } from '@/lib/movimento/inicio';
+import { anotarRegistro, esquecer, esquecerRegistro } from '@/lib/movimento/inicio';
 import type { Lancamento } from '@/lib/folego/tipos';
 import { renderNoApp as render } from '../helpers/render';
 import { AJUSTE, congelarHoje, gastos, HOJE, semear } from '../helpers/dados';
@@ -91,7 +91,29 @@ it('de 1 a 3 registros chegam da esquerda; 4, ou lançamento que não veio do fo
   expect(volta([gasto('entrada', 100)])).toEqual([]);
   expect(volta([gasto('um', 100)])).toEqual(['um']);
   expect(volta([gasto('csv', 100)], false)).toEqual([]);
+  ['r1', 'r2', 'r3', 'r4'].forEach(anotarRegistro);
+  ['r1', 'r2'].forEach(esquecerRegistro);
+  expect(volta([gasto('r3', 100), gasto('r4', 100)], false).sort()).toEqual(['r3', 'r4']);
   expect(volta(['q1', 'q2', 'q3', 'q4'].map((id) => gasto(id, 100)))).toEqual([]);
+});
+
+it('a régua também cresce quando sai do zero', () => {
+  semear({ ajuste: { ...AJUSTE, valor: 1000 }, lancamentos: [gasto('g', 5000), ...gastos(30000, 10)] });
+  render(<Inicio />);
+  alvos.length = 0;
+  registrar({ ...gasto('salario', 500000), tipo: 'entrada' });
+  expect(alvos.filter((a) => a.dataset.parte === 'preenchimento')).toHaveLength(1);
+});
+
+it('dado novo antes de o painel ser visto: todas as barras voltam a esperar juntas', () => {
+  vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} });
+  semear({ ajuste: AJUSTE, lancamentos: gastos(30000, 10) });
+  render(<Inicio />);
+  alvos.length = 0;
+  registrar({ ...gasto('m', 1000), categoriaId: 'mercado' });
+  const barras = [...document.querySelectorAll('[data-barra]')];
+  expect(barras.length).toBeGreaterThan(1);
+  expect(alvos.filter((a) => a.dataset.barra)).toEqual(barras);
 });
 
 it('com movimento reduzido, tudo aparece pronto', () => {

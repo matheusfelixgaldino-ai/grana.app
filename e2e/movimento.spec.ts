@@ -158,6 +158,48 @@ test('voltar depois de registrar: o número rola do último valor, a linha chega
   expect(await feitas(page)).toEqual([]);
 });
 
+test('a barra parte do tamanho anterior, mesmo na largura mínima, e nunca passa do cartão', async ({ page }) => {
+  const hoje = estadoDemo();
+  const comida = hoje.lancamentos.find((l) => l.categoriaId === 'comida')!;
+  await semear(page, { ...hoje, lancamentos: [{ ...comida, valor: 500 }] });
+  // Segura cada animação no primeiro quadro, o de maior escala.
+  await page.addInitScript(() => {
+    const original = Element.prototype.animate;
+    Element.prototype.animate = function (...args) {
+      const a = original.apply(this, args);
+      if ((this as HTMLElement).dataset.barra && (window as unknown as { segurar?: boolean }).segurar) a.pause();
+      return a;
+    };
+  });
+  await abrir(page, '/', { largura: 'celular', movimento: true });
+  const cartao = page.getByRole('region', { name: 'Onde mais foi este mês' });
+  await cartao.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await expect.poll(async () => page.locator('[data-barra]').evaluate((b) => b.getBoundingClientRect().width)).toBeGreaterThan(100);
+  await parado(page);
+  const cheia = await page.locator('[data-barra="comida"]').evaluate((b) => b.getBoundingClientRect().width);
+  await page.evaluate(() => { (window as unknown as { segurar: boolean }).segurar = true; });
+  await limpar(page);
+  await ir(page, 'Lançamentos');
+  await page.getByText('Mercado', { exact: true }).click();
+  await registrar(page, '600,00');
+  await ir(page, 'Início');
+  await expect(numero(page)).toBeVisible();
+  const barras = de(await feitas(page), 'barra');
+  expect(barras.map((b) => b.duracao)).toEqual([500]);
+  const agora = await page.locator('[data-barra="comida"]').evaluate((b) => [b.getBoundingClientRect().width, (b as HTMLElement).offsetWidth]);
+  expect(agora[0]).toBeCloseTo(cheia, 0);
+  expect(agora[1]).toBe(4);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('imprimir sem rolar: o painel e as barras saem prontos', async ({ page }) => {
+  await semear(page, estadoDemo());
+  await abrir(page, '/', { largura: 'celular', movimento: true });
+  await parado(page);
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
 test('mais de 3 registros, ou remover e desfazer: as linhas não chegam da esquerda', async ({ page }) => {
   await semear(page, estadoDemo());
   await abrir(page, '/', { largura: 'desktop', movimento: true });

@@ -226,7 +226,7 @@ function Graficos({ resumo, dias, lancamentos, hoje, temMetas }: { resumo: Resum
   const previsao = previsaoDoMes(resumo, hoje);
   const g = medida && geometria(medida, dias, previsao, resumo.ritmoDiario, Number(ultimoDiaDoMes(hoje).slice(8)));
   const media = textoMedia(resumo, temMetas);
-  usePainel(area, g !== null);
+  usePainel(area, g !== null, JSON.stringify([g?.amplo, dias]));
 
   /** O dia mais próximo entre os que têm dados. */
   const escolher = (dia: number) => {
