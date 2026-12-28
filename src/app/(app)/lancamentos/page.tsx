@@ -20,6 +20,7 @@ import { useHoje } from '@/lib/dados/useHoje';
 import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
 import { encurtar } from '@/lib/texto';
 import type { Lancamento } from '@/lib/folego/tipos';
+import { anotarRegistro } from '@/lib/movimento/inicio';
 
 function Carregando() {
   return (
@@ -90,6 +91,7 @@ function Conteudo() {
       descricao: descricao.trim() || (tipo === 'gasto' ? 'Gasto' : 'Entrada'),
       ...(tipo === 'gasto' && { categoriaId }),
     });
+    anotarRegistro(useGrana.getState().lancamentos.at(-1)!.id);
     setValor('');
     setDescricao('');
     setEscolha(null);

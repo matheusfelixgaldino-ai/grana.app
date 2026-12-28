@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
+import { movimentoReduzido } from '@/lib/movimento/inicio';
 import { CHAVE_TEMA, COR_DA_BARRA, ehTema, marcarTema, type Tema } from './config';
 
 /** O `data-tema` do <html> é a verdade: o script do <head> já o deixou certo, e ele vale mesmo sem armazenamento. */
@@ -10,7 +11,6 @@ const marcado = (): Tema | null => {
   return ehTema(t) ? t : null;
 };
 const doAparelho = (): Tema => (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro');
-const movimentoReduzido = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 const ouvintes = new Set<() => void>();
 const avisar = () => ouvintes.forEach((o) => o());

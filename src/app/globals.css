@@ -1,8 +1,23 @@
 @import "tailwindcss";
 
+/* Centro da luz do cartão principal: registrado para o navegador saber ir de um ponto ao outro. */
+@property --lx {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 88%;
+}
+@property --ly {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
 /* Tokens do DESIGN.md (frontmatter é a fonte normativa dos hex). */
 :root {
   color-scheme: light;
+
+  /* A curva de todo movimento, menos o círculo do tema (DESIGN.md › Movimento). */
+  --curva: cubic-bezier(.22,1,.36,1);
 
   --fundo: #F5F3FB;              /* paper */
   --superficie: #FFFFFF;         /* surface */
@@ -273,7 +288,9 @@
 
 /* Cartão principal do Início: o único degradê do app (DESIGN.md › Bloco principal). */
 .bloco-principal {
-  background: radial-gradient(circle at 88% 0%, var(--bloco-luz), var(--bloco) 62%);
+  background: radial-gradient(circle at var(--lx, 88%) var(--ly, 0%), var(--bloco-luz), var(--bloco) 62%);
+  /* Com mouse, a luz segue o ponteiro (luz.ts). */
+  transition: --lx 600ms var(--curva), --ly 600ms var(--curva);
 }
 .bloco-principal :focus-visible {
   outline-color: var(--bloco-numero);
@@ -292,6 +309,11 @@
   letter-spacing: -0.04em;
   /* Fixo: no automático, os tamanhos menores usam um desenho mais largo que as medidas de --larg. */
   font-variation-settings: "opsz" 96;
+}
+/* Janela de cada dígito enquanto o número rola (numero.ts): corta em cima e embaixo, não dos lados. */
+.numero-janela {
+  overflow: hidden;
+  overflow: visible clip;
 }
 @media (width >= 64rem) {
   .numero-bloco { --ideal: clamp(6.5rem, 11.5vw, 9.25rem); }
@@ -316,11 +338,11 @@
   mix-blend-mode: normal;
 }
 
-/* Régua de fôlego (DESIGN.md › Régua de fôlego) */
+/* Régua de fôlego em /sobre (DESIGN.md › Régua de fôlego); a do Início é animada em src/lib/movimento. */
 .regua-fill {
   transform-origin: left center;
-  animation: regua-cresce 600ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: regua-cresce 600ms var(--curva);
+  transition: width 300ms var(--curva);
 }
 .regua-descoberto {
   background:

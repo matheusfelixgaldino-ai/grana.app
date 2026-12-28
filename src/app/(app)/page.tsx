@@ -22,6 +22,8 @@ import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
 import { calcularFolego, contasPendentes, metasLevamOResto } from '@/lib/folego/calculo';
 import { descricaoGuardar, metasPendentes, puladaNoMes } from '@/lib/metas/calculo';
 import type { Meta, ResumoFolego } from '@/lib/folego/tipos';
+import { useEntrada } from '@/lib/movimento/inicio';
+import { luzDoCartao } from '@/lib/movimento/luz';
 
 const dias = (n: number) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
 
@@ -130,6 +132,8 @@ function PrimeiroSaldo() {
 function Folego() {
   const { ajuste, contas, metas, lancamentos, categorias, marcarContaPaga, marcarMetaGuardada, pularMeta, desfazerPulo, removerLancamento } = useGrana();
   const oferecerDesfazer = useDesfazer();
+  const grade = useRef<HTMLDivElement>(null);
+  useEntrada(grade);
   const hoje = useHoje();
   const r = calcularFolego({ ajuste: ajuste!, contas, metas, lancamentos, hoje });
   const pendentes = contasPendentes(contas, lancamentos, hoje);
@@ -188,8 +192,8 @@ function Folego() {
       <h1 className={`${tituloTela} mb-5 lg:text-[2rem]`}>Seu fôlego</h1>
 
       {/* 12 colunas a partir de 1024px (7 + 5, com o painel do mês inteiro entre as duas linhas); abaixo disso, uma coluna na mesma ordem (DESIGN.md › Layout). */}
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-12">
-        <div data-testid="cartao-principal" className="bloco-principal flex flex-col rounded-[26px] p-6 lg:col-span-7">
+      <div ref={grade} className="flex flex-col gap-4 lg:grid lg:grid-cols-12">
+        <div data-testid="cartao-principal" {...luzDoCartao} className="bloco-principal flex flex-col rounded-[26px] p-6 lg:col-span-7">
           <NumeroDoDia resumo={r} noBloco />
           <div className="mt-[22px]">
             <ReguaFolego resumo={r} fimDoMes={ultimoDiaDoMes(hoje)} noBloco />

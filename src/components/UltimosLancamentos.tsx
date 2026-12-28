@@ -1,3 +1,6 @@
+'use client';
+
+import { useRef } from 'react';
 import Link from 'next/link';
 import { botaoFantasma, cartaoInicio, tituloSecao } from '@/components/estilos';
 import { ResumoLancamento } from '@/components/ResumoLancamento';
@@ -6,6 +9,7 @@ import { maisRecentes } from '@/lib/dados/ordenar';
 import { formatarDataCurta, somarDias, type DataISO } from '@/lib/datas';
 import { formatarBRL } from '@/lib/dinheiro';
 import type { Lancamento } from '@/lib/folego/tipos';
+import { useLinhasNovas } from '@/lib/movimento/inicio';
 
 /** "Hoje, 27/12", "Ontem, 26/12" e, para os demais dias, só a data. */
 function tituloDoDia(data: DataISO, hoje: DataISO): string {
@@ -31,8 +35,10 @@ export function UltimosLancamentos({
 }) {
   const recentes = maisRecentes(lancamentos).slice(0, limite);
   const porDia = [...new Set(recentes.map((l) => l.data))].map((data) => ({ data, itens: recentes.filter((l) => l.data === data) }));
+  const cartao = useRef<HTMLElement>(null);
+  useLinhasNovas(cartao, recentes.map((l) => l.id));
   return (
-    <section aria-labelledby="ultimos-lancamentos" className={`${cartaoInicio} flex flex-col gap-3 ${className}`}>
+    <section ref={cartao} aria-labelledby="ultimos-lancamentos" className={`${cartaoInicio} flex flex-col gap-3 ${className}`}>
       <h2 id="ultimos-lancamentos" className={tituloSecao}>
         Últimos lançamentos
       </h2>
@@ -54,7 +60,7 @@ export function UltimosLancamentos({
               </h3>
               <ul aria-labelledby={`dia-${data}`} className="flex flex-col divide-y divide-linha">
                 {itens.map((l) => (
-                  <li key={l.id} className="flex items-center justify-between gap-3 py-3">
+                  <li key={l.id} data-lancamento={l.id} className="flex items-center justify-between gap-3 py-3">
                     <ResumoLancamento lancamento={l} categorias={categorias} agrupado />
                     <span className={`valor shrink-0 font-semibold ${l.tipo === 'entrada' ? 'text-folgado-ink' : ''}`}>
                       {l.tipo === 'gasto' ? '−' : '+'}

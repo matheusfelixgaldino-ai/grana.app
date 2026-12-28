@@ -749,24 +749,59 @@
     ],
     "motion": [
       {
-        "name": "ease-out-folego",
-        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
-        "purpose": "Crescimento da régua e transições de estado."
+        "name": "curva",
+        "value": "cubic-bezier(.22, 1, .36, 1)",
+        "purpose": "Curva única do app (token --curva)."
+      },
+      {
+        "name": "entrada",
+        "value": "500ms, 70ms entre cartões",
+        "purpose": "Cartões do Início, uma vez por carregamento."
       },
       {
         "name": "regua-entrada",
+        "value": "700ms, espera de 250ms",
+        "purpose": "Régua do Início na entrada; em /sobre, 600ms."
+      },
+      {
+        "name": "barras",
+        "value": "600ms, 90ms entre elas",
+        "purpose": "Barras das categorias ao entrar na tela."
+      },
+      {
+        "name": "painel",
+        "value": "900ms na linha, 500ms nas colunas, 300ms no resto",
+        "purpose": "\"Seu mês, dia a dia\" ao entrar na tela."
+      },
+      {
+        "name": "numero-rolagem",
+        "value": "700ms, 50ms entre dígitos",
+        "purpose": "Número do dia no Início."
+      },
+      {
+        "name": "mudanca",
+        "value": "500ms",
+        "purpose": "Régua, barras e linhas novas depois de registrar."
+      },
+      {
+        "name": "luz",
         "value": "600ms",
-        "purpose": "Preenchimento da régua ao abrir a tela."
+        "purpose": "Centro da luz do cartão principal, só com mouse."
+      },
+      {
+        "name": "tema",
+        "value": "550ms cubic-bezier(.65, 0, .35, 1)",
+        "purpose": "Círculo da troca de tema."
       },
       {
         "name": "estado",
         "value": "300ms",
-        "purpose": "Troca de largura/estado da régua."
+        "purpose": "Troca de largura da régua em /sobre."
       },
       {
         "name": "numero-fade",
         "value": "200ms",
-        "purpose": "Crossfade do número do dia ao mudar."
+        "purpose": "Fade do número em /sobre e cor do número no Início."
       },
       {
         "name": "press",
