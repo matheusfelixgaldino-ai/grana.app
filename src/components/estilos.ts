@@ -21,6 +21,9 @@ export const cartao = 'rounded-[22px] bg-superficie p-6';
 /** Cartões do Início: o título fica dentro do cartão (DESIGN.md › Cards). */
 export const cartaoInicio = 'rounded-[26px] bg-superficie p-6';
 
+/** Cartões de Lançamentos: como os do Início, com menos respiro no celular. */
+export const cartaoLancamentos = 'rounded-[26px] bg-superficie p-[20px] lg:p-6';
+
 export const tituloTela = 'font-display text-[1.75rem] font-bold leading-[1.1] tracking-[-0.02em]';
 
 export const tituloSecao = 'font-display text-[1.25rem] font-semibold leading-[1.2] tracking-[-0.01em]';
@@ -28,7 +31,7 @@ export const tituloSecao = 'font-display text-[1.25rem] font-semibold leading-[1
 /** Espaço sob o conteúdo: abaixo de 1024px a pílula de navegação flutua sobre o fim da tela; com o cabeçalho, não. */
 export const paddingInferiorMain = 'pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-16';
 
-/** Largura do Início, do cabeçalho e do aviso de exemplo: os três alinham nas bordas (e, no celular, com a pílula). */
+/** Largura do Início, de Lançamentos, do cabeçalho e do aviso de exemplo: todos alinham nas bordas (e, no celular, com a pílula). */
 export const larguraInicio = 'mx-auto w-full max-w-[592px] px-4 lg:max-w-[1200px] lg:px-8';
 
 /** Tela de coluna única (primeiro saldo, erro de armazenamento): a coluna do celular, centralizada em qualquer largura. */

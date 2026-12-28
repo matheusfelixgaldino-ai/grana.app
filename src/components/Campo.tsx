@@ -10,21 +10,23 @@ interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
   /** Texto de apoio sob o campo, lido junto com ele (aria-describedby). */
   dica?: string;
   prefixo?: ReactNode;
+  /** Rótulo à esquerda e campo à direita; se não couberem, o campo desce. */
+  emLinha?: boolean;
   ref?: Ref<HTMLInputElement>;
 }
 
 /** Campo com rótulo sempre visível e erro ligado por aria-describedby (DESIGN.md › Inputs / Fields). */
-export function Campo({ id, label, erro, dica, prefixo, className = '', ref, ...input }: Props) {
+export function Campo({ id, label, erro, dica, prefixo, emLinha = false, className = '', ref, ...input }: Props) {
   const idErro = `${id}-erro`;
   const idDica = `${id}-dica`;
   const descricao = [erro && idErro, dica && idDica].filter(Boolean).join(' ') || undefined;
   return (
-    <div className={`flex flex-col gap-1.5 ${className}`}>
+    <div className={`flex gap-1.5 ${emLinha ? 'flex-wrap items-center justify-between gap-x-4' : 'flex-col'} ${className}`}>
       <label htmlFor={id} className="text-[0.8125rem] font-semibold leading-[1.3] text-texto">
         {label}
       </label>
       <div
-        className={`flex min-h-[3.25rem] items-stretch gap-2 rounded-[14px] border bg-superficie px-4 focus-within:border-2 focus-within:border-foco focus-within:px-[15px] focus-within:shadow-[0_0_0_3px_var(--secundario-fundo)] ${
+        className={`flex min-h-[3.25rem] items-stretch gap-2 rounded-[14px] border bg-superficie px-4 focus-within:border-2 focus-within:border-foco focus-within:px-[15px] focus-within:shadow-[0_0_0_3px_var(--secundario-fundo)] ${emLinha ? 'max-w-full basis-[11.5rem]' : ''} ${
           erro ? 'border-apertado-ink' : 'border-linha-forte'
         }`}
       >
@@ -43,12 +45,17 @@ export function Campo({ id, label, erro, dica, prefixo, className = '', ref, ...
           {dica}
         </p>
       )}
-      {erro && (
-        <p id={idErro} className="flex items-center gap-1.5 text-[0.8125rem] font-semibold text-apertado-ink">
-          <CircleAlert size={16} aria-hidden="true" />
-          {erro}
-        </p>
-      )}
+      {erro && <MensagemErro id={idErro}>{erro}</MensagemErro>}
     </div>
+  );
+}
+
+/** Erro sob o campo, ligado a ele por aria-describedby. */
+export function MensagemErro({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <p id={id} className="flex items-center gap-1.5 text-[0.8125rem] font-semibold text-apertado-ink">
+      <CircleAlert size={16} aria-hidden="true" />
+      {children}
+    </p>
   );
 }
