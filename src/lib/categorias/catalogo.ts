@@ -59,7 +59,7 @@ export const ICONES = {
 
 export type ChaveIcone = keyof typeof ICONES;
 
-/** Tons de categoria, fora das faixas de coral (alerta), menta e lavanda (régua) e berinjela (marca). */
+/** Tons de categoria, fora das faixas de coral (alerta), menta (régua) e violeta (marca). O âmbar é a exceção aceita (DESIGN.md › The Category Rule). */
 export const TONS = {
   ambar: { nome: 'Âmbar' },
   oliva: { nome: 'Oliva' },

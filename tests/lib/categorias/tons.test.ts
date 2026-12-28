@@ -27,12 +27,12 @@ function matiz(hex: string) {
 
 const distancia = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
 
-/** Matizes reservadas (DESIGN.md): coral = alerta, menta e lavanda = régua, berinjela = marca. */
-const RESERVADAS = { coral: 8, menta: 161, lavanda: 258, berinjela: 282 };
-const PAPER = '#F7F3FA';
+/** Matizes reservadas (DESIGN.md): coral, menta e âmbar = estados da régua, violeta = marca. */
+const RESERVADAS = { coral: 8, menta: 160, ambar: 39, violeta: 256 };
+const PAPER = '#F5F3FB';
 const SURFACE = '#FFFFFF';
-const NIGHT = '#160B1C';
-const NIGHT_SURFACE = '#211429';
+const NIGHT = '#0F0918';
+const NIGHT_SURFACE = '#1C132B';
 
 describe('tons de categoria', () => {
   it('existe um hex para cada tom do catálogo', () => {
@@ -44,8 +44,10 @@ describe('tons de categoria', () => {
     for (const fundo of [NIGHT, NIGHT_SURFACE, t.nightTint]) expect(contraste(t.night, fundo)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(Object.entries(TONS_HEX))('%s fica a pelo menos 30° das cores de estado e da marca', (_tom, t) => {
-    for (const reservada of Object.values(RESERVADAS)) {
+  it.each(Object.entries(TONS_HEX))('%s fica a pelo menos 30° das cores de estado e da marca', (tom, t) => {
+    for (const [nome, reservada] of Object.entries(RESERVADAS)) {
+      // Exceção da Category Rule: o âmbar de categoria pinta só o ícone, sempre com o nome ao lado.
+      if (tom === 'ambar' && nome === 'ambar') continue;
       expect(distancia(matiz(t.ink), reservada)).toBeGreaterThanOrEqual(30);
     }
   });

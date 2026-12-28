@@ -30,7 +30,7 @@ const tituloGrande = 'font-display text-[clamp(1.75rem,1.4rem+1.6vw,2.5rem)] fon
 /** Os dois botões lado a lado a partir de 768px; no celular, um embaixo do outro, na largura toda. */
 const linhaBotoes = 'flex flex-col gap-3 md:flex-row md:[&>*]:w-auto md:[&>*]:px-8';
 
-/** Botões da faixa de fechamento: a mesma pílula do app, com as cores do campo berinjela. */
+/** Botões da faixa de fechamento: a mesma pílula do app, com as cores do campo violeta. */
 const baseBotao =
   'inline-flex min-h-[3.25rem] w-full items-center justify-center rounded-full px-6 py-2 text-center font-semibold leading-tight transition-[background-color,transform] duration-150 active:scale-[0.98] motion-reduce:transition-none';
 

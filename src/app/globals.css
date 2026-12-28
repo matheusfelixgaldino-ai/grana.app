@@ -4,32 +4,42 @@
 :root {
   color-scheme: light;
 
-  --fundo: #F7F3FA;              /* paper */
+  --fundo: #F5F3FB;              /* paper */
   --superficie: #FFFFFF;         /* surface */
   --superficie-elevada: #FFFFFF; /* surface */
-  --texto: #2A1433;              /* ink */
-  --texto-suave: #665872;        /* ink-muted */
-  --linha: #E6DEEE;              /* line */
-  --linha-forte: #8C7E98;        /* line-strong */
+  --texto: #1D1130;              /* ink */
+  --texto-suave: #625874;        /* ink-muted */
+  --linha: #E4DEF0;              /* line */
+  --linha-forte: #8579A0;        /* line-strong */
 
-  --acao: #4A1D5E;               /* berinjela */
-  --acao-hover: #351343;         /* berinjela-deep */
+  --acao: #5B2BE0;               /* violeta */
+  --acao-hover: #4A22C4;         /* violeta-deep */
   --acao-texto: #FFFFFF;         /* surface */
-  --numero: #4A1D5E;             /* berinjela */
-  --foco: #6A4BA8;               /* lavanda-ink */
-  --estimativa: #6A4BA8;         /* lavanda-ink: aviso de estimativa (6,01:1 sobre paper) */
-  --secundario-fundo: #EEE8FA;   /* lavanda-tint */
-  --secundario-texto: #4A1D5E;   /* berinjela */
+  --numero: #5B2BE0;             /* violeta */
+  --foco: #5B2BE0;               /* violeta */
+  --estimativa: #5B2BE0;         /* violeta: aviso de estimativa (6,66:1 sobre paper) */
+  --secundario-fundo: #EDE7FC;   /* violeta-tint */
+  --secundario-texto: #4420B0;   /* violeta-ink */
 
-  --folgado-fill: #228D6B;       /* menta */
-  --folgado-ink: #17715A;        /* menta-ink */
-  --folgado-tint: #E3F6EF;       /* menta-tint */
-  --limite-fill: #8669CB;        /* lavanda */
-  --limite-ink: #6A4BA8;         /* lavanda-ink */
-  --limite-tint: #EEE8FA;        /* lavanda-tint */
+  --folgado-fill: #178A63;       /* menta */
+  --folgado-ink: #126B4D;        /* menta-ink */
+  --folgado-tint: #DDF5EA;       /* menta-tint */
+  --limite-fill: #A87008;        /* ambar */
+  --limite-ink: #7A5200;         /* ambar-ink */
+  --limite-tint: #FDF0D0;        /* ambar-tint */
   --apertado-fill: #D4503B;      /* coral */
-  --apertado-ink: #B23A27;       /* coral-ink */
-  --apertado-tint: #FCE9E5;      /* coral-tint */
+  --apertado-ink: #B3341F;       /* coral-ink */
+  --apertado-tint: #FCE7E2;      /* coral-tint */
+
+  /* Bloco principal: reservado para a próxima etapa; nenhuma tela usa ainda. Sem valor próprio no escuro = igual nos dois temas. */
+  --bloco: #2A1159;              /* bloco */
+  --bloco-luz: #4A22B0;          /* bloco-luz */
+  --bloco-trilho: #1C0A40;       /* bloco-trilho */
+  --bloco-numero: #CFF25A;       /* bloco-numero */
+  --bloco-texto-suave: #D6CBEF;  /* bloco-suave */
+  --bloco-folgado: #7BE8BF;      /* bloco-folgado */
+  --bloco-limite: #FFC247;       /* bloco-limite */
+  --bloco-apertado: #FF9C88;     /* bloco-apertado */
 
   /* Categorias (DESIGN.md › Categorias): ink no ícone, tint no fundo dele. Fora das matizes de estado e da marca. */
   --cat-ambar-ink: #8A5A00;
@@ -48,32 +58,35 @@
   :root {
     color-scheme: dark;
 
-    --fundo: #160B1C;              /* night */
-    --superficie: #211429;         /* night-surface */
-    --superficie-elevada: #2D1D37; /* night-raised */
-    --texto: #F4EEF8;              /* night-text */
-    --texto-suave: #B9A9C6;        /* night-muted */
-    --linha: #3A2A45;              /* night-line */
-    --linha-forte: #7D6C8C;        /* night-line-strong */
+    --fundo: #0F0918;              /* night */
+    --superficie: #1C132B;         /* night-surface */
+    --superficie-elevada: #2C2048; /* night-raised */
+    --texto: #F5F1FC;              /* night-text */
+    --texto-suave: #B5A9C9;        /* night-muted */
+    --linha: #33274A;              /* night-line */
+    --linha-forte: #7D6C98;        /* night-line-strong */
 
-    --acao: #C4B0F0;               /* lavanda-night */
-    --acao-hover: #D6C7F6;         /* lavanda-night-hover */
-    --acao-texto: #160B1C;         /* night */
-    --numero: #F4EEF8;             /* night-text */
-    --foco: #C4B0F0;               /* lavanda-night */
-    --estimativa: #C4B0F0;         /* lavanda-night (9,84:1 sobre night) */
-    --secundario-fundo: #33244A;   /* lavanda-night-tint */
-    --secundario-texto: #C4B0F0;   /* lavanda-night */
+    --acao: #A98DFF;               /* violeta-night */
+    --acao-hover: #BDA8FF;         /* violeta-night-hover */
+    --acao-texto: #140A26;         /* night-ink */
+    --numero: #F5F1FC;             /* night-text */
+    --foco: #A98DFF;               /* violeta-night */
+    --estimativa: #A98DFF;         /* violeta-night (7,40:1 sobre night) */
+    --secundario-fundo: #2C2048;   /* night-raised */
+    --secundario-texto: #C9B8FF;   /* violeta-night-ink */
 
     --folgado-fill: #7FDDBE;       /* menta-night */
     --folgado-ink: #7FDDBE;
-    --folgado-tint: #173A33;       /* menta-night-tint */
-    --limite-fill: #C4B0F0;        /* lavanda-night */
-    --limite-ink: #C4B0F0;
-    --limite-tint: #33244A;        /* lavanda-night-tint */
+    --folgado-tint: #143A30;       /* menta-night-tint */
+    --limite-fill: #FFC247;        /* ambar-night */
+    --limite-ink: #FFC247;
+    --limite-tint: #3D2C0C;        /* ambar-night-tint */
     --apertado-fill: #FF9580;      /* coral-night */
     --apertado-ink: #FF9580;
     --apertado-tint: #45201E;      /* coral-night-tint */
+
+    --bloco: #32176A;              /* bloco-night */
+    --bloco-luz: #4A25A8;          /* bloco-luz-night */
 
     --cat-ambar-ink: #F2C46B;
     --cat-ambar-tint: #3A2C12;
@@ -118,6 +131,14 @@
   --color-apertado-fill: var(--apertado-fill);
   --color-apertado-ink: var(--apertado-ink);
   --color-apertado-tint: var(--apertado-tint);
+  --color-bloco: var(--bloco);
+  --color-bloco-luz: var(--bloco-luz);
+  --color-bloco-trilho: var(--bloco-trilho);
+  --color-bloco-numero: var(--bloco-numero);
+  --color-bloco-texto-suave: var(--bloco-texto-suave);
+  --color-bloco-folgado: var(--bloco-folgado);
+  --color-bloco-limite: var(--bloco-limite);
+  --color-bloco-apertado: var(--bloco-apertado);
   --color-cat-ambar-ink: var(--cat-ambar-ink);
   --color-cat-ambar-tint: var(--cat-ambar-tint);
   --color-cat-oliva-ink: var(--cat-oliva-ink);

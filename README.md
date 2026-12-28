@@ -54,7 +54,7 @@ hoje                                            31/12
 | Estado | Cobertura | O que significa | Como aparece |
 |---|---|---|---|
 | **Folgado** | ≥ 110% | No ritmo atual, o dinheiro passa do fim do mês | Ícone de vento + "Folgado" + menta |
-| **No limite** | 90% a 110% | O dinheiro chega ao fim do mês, mas com pouca ou nenhuma sobra | Ícone de medidor + "No limite" + lavanda |
+| **No limite** | 90% a 110% | O dinheiro chega ao fim do mês, mas com pouca ou nenhuma sobra | Ícone de medidor + "No limite" + âmbar |
 | **Apertado** | < 90% | O dinheiro acaba antes do fim do mês | Ícone de alerta + "Apertado" + coral + trecho hachurado |
 
 Os limiares (110% e 90%) e a janela de 30 dias ficam em constantes configuráveis, cobertas por testes.
@@ -65,7 +65,7 @@ Nenhum estado depende só da cor: cada um tem ícone, rótulo em texto e, no ape
 
 ## Design
 
-A direção visual se chama **Fôlego**: paleta berinjela, lavanda e menta; coral no lugar do vermelho; títulos e número principal em **Bricolage Grotesque** e o resto em **Figtree**. Contraste WCAG AA verificado nos temas claro e escuro.
+A direção visual se chama **Fôlego**: paleta "Fôlego Elétrico" (violeta para marca e ação; menta, âmbar e coral para os estados); coral no lugar do vermelho; títulos e número principal em **Bricolage Grotesque** e o resto em **Figtree**. Contraste WCAG AA verificado nos temas claro e escuro.
 
 - [PRODUCT.md](PRODUCT.md): usuários, propósito, mecânica dos recursos e princípios.
 - [DESIGN.md](DESIGN.md): tokens, tipografia, componentes e regras visuais.

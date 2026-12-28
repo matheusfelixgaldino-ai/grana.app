@@ -21,7 +21,7 @@ export function NavBar() {
       aria-label="Principal"
       className="fixed inset-x-0 bottom-0 z-10 border-t border-linha bg-superficie pb-[env(safe-area-inset-bottom)] lg:top-0 lg:right-auto lg:w-[6rem] lg:border-t-0 lg:border-r lg:pb-0 xl:w-[15.5rem] xl:px-4"
     >
-      <p className="hidden px-3 pt-8 pb-6 font-display text-[1.25rem] leading-none font-bold tracking-[-0.02em] text-secundario-texto xl:block">
+      <p className="hidden px-3 pt-8 pb-6 font-display text-[1.25rem] leading-none font-bold tracking-[-0.02em] text-acao xl:block">
         grana
       </p>
       <ul className="mx-auto flex min-h-[4.25rem] max-w-[480px] items-stretch justify-around lg:mx-0 lg:max-w-none lg:flex-col lg:justify-start lg:gap-2 lg:pt-6 xl:gap-1 xl:pt-0">
