@@ -11,6 +11,7 @@ const historico = (page: Page) => page.getByRole('region', { name: 'Histórico' 
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Principal' });
 const linhas = (page: Page) => historico(page).getByRole('listitem');
 async function semRolagem(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 }
 async function fonte(page: Page, z: number) {
@@ -51,6 +52,23 @@ test.describe('formulário que acompanha a rolagem', () => {
     await expect(form).toHaveCSS('position', 'sticky');
     expect(await topo(page)).toBeCloseTo(24, 0);
   });
+
+  for (const [caso, altura] of [['Entrada para Gasto', 650], ['erro no valor', 705]] as const)
+    test(`${caso} com a página rolada: deixa de caber e não sai do lugar na tela`, async ({ page }) => {
+      await semear(page, semFaixa());
+      await abrir(page, ROTA, { largura: { width: 1366, height: altura } });
+      const form = page.locator('main form');
+      if (caso === 'Entrada para Gasto') await page.getByRole('radio', { name: 'Entrada' }).check({ force: true });
+      await expect(form).toHaveCSS('position', 'sticky');
+      await page.evaluate(() => window.scrollTo(0, 600));
+      await expect.poll(async () => (await caixa(form)).y).toBeCloseTo(24, 0);
+      if (caso === 'Entrada para Gasto') await page.getByText('Gasto', { exact: true }).first().click();
+      else await page.getByRole('button', { name: 'Salvar' }).click();
+      await expect(form).not.toHaveCSS('position', 'sticky');
+      expect((await caixa(form)).y).toBeCloseTo(24, 0);
+      await expect(page.getByLabel('Valor')).toBeInViewport();
+      if (caso === 'erro no valor') await expect(page.getByText('Digite um valor, por exemplo 12,50')).toBeInViewport();
+    });
 });
 
 test('Tipo: duas metades de 48px, setas trocam e a marca desliza até a escolhida', async ({ page }) => {
