@@ -13,7 +13,7 @@ const anotar = (page: Page) =>
       const e = this as HTMLElement;
       const parte = e.dataset.depois !== undefined && !e.dataset.parte ? 'rotulo' : e.dataset.barra ? 'barra' : e.dataset.coluna ? 'coluna' : e.dataset.lancamento ? 'linha' : e.dataset.parte;
       const pai = e.parentElement;
-      w.feitas.push({ alvo: parte ?? (pai?.className.includes?.('numero-janela') ? 'digito' : e === document.documentElement ? 'tema' : 'cartao'), a });
+      w.feitas.push({ alvo: parte ?? (pai?.dataset.parte === 'rolagem' ? 'caractere' : undefined) ?? (pai?.className.includes?.('numero-janela') ? 'digito' : e === document.documentElement ? 'tema' : 'cartao'), a });
       return a;
     };
   });
@@ -236,6 +236,84 @@ test('o valor muda no meio da rolagem: termina no texto certo, sem sobra no DOM'
   await expect(numero(page)).toHaveCSS('opacity', '1');
   expect(await numero(page).evaluate((e) => [e.children.length, e.parentElement!.querySelectorAll('.numero-janela').length])).toEqual([2, 0]);
   expect(erros).toEqual([]);
+});
+
+/**
+ * Pinta os caracteres do número que rola de vermelho e azul, alternados, em modo "tela" sobre preto: onde dois se
+ * cobrem, o pixel fica magenta. Devolve quantos, em vários instantes da rolagem.
+ */
+async function cobertos(page: Page, instantes: number[]) {
+  const clip = await page.evaluate(() => {
+    const camada = document.querySelector<HTMLElement>('[data-parte="rolagem"]')!;
+    const feitas = (window as unknown as { feitas: { a: Animation }[] }).feitas.map(({ a }) => a);
+    feitas.filter((a) => !camada.contains((a.effect as KeyframeEffect).target)).forEach((a) => a.finish());
+    Object.assign(camada.style, { background: '#000', isolation: 'isolate', transition: 'none', outline: '12px solid #000' });
+    ([...camada.children] as HTMLElement[]).forEach((e, i) => Object.assign(e.style, { color: i % 2 ? '#00f' : '#f00', mixBlendMode: 'screen' }));
+    const { x, y, width, height } = camada.getBoundingClientRect();
+    return { x, y, width, height };
+  });
+  const contagens: number[] = [];
+  for (const t of instantes) {
+    await page.evaluate((t) => document.querySelectorAll('[data-parte="rolagem"] *').forEach((e) => e.getAnimations().forEach((a) => {
+      a.pause();
+      a.currentTime = Math.min(t, Number(a.effect!.getComputedTiming().endTime) - 0.01);
+    })), t);
+    const foto = (await page.screenshot({ clip })).toString('base64');
+    contagens.push(await page.evaluate(async (s) => {
+      const i = await createImageBitmap(await (await fetch(`data:image/png;base64,${s}`)).blob());
+      const c = new OffscreenCanvas(i.width, i.height).getContext('2d')!;
+      c.drawImage(i, 0, 0);
+      const { data } = c.getImageData(0, 0, i.width, i.height);
+      let n = 0;
+      for (let p = 0; p < data.length; p += 4) if (data[p] > 128 && data[p + 2] > 128) n++;
+      return n;
+    }, foto));
+  }
+  return contagens;
+}
+/** Segura as animações do número assim que são criadas. */
+const segurarNumero = (page: Page) =>
+  page.addInitScript(() => {
+    const original = Element.prototype.animate;
+    Element.prototype.animate = function (...args) {
+      const a = original.apply(this, args);
+      if (this.closest('[data-parte="rolagem"]')) a.pause();
+      return a;
+    };
+  });
+const INSTANTES = [0, 20, 40, 60, 80, 100, 120, 150, 180, 200, 230, 260, 300, 340, 390, 440, 500, 560, 640, 720, 800];
+/** Alguns pixels de borda suavizada não contam como cobrir. Sem o deslize, passam de 700. */
+const ENCOSTO = 5;
+
+for (const largura of ['celular', 'desktop'] as const)
+  test(`${largura}: os dígitos não se cobrem, nem na entrada nem na volta com muitos "1"`, async ({ page }) => {
+    await segurarNumero(page);
+    await semear(page, estadoDemo());
+    await abrir(page, '/', { largura, movimento: true });
+    await page.evaluate(() => document.fonts.ready);
+    expect(Math.max(...(await cobertos(page, INSTANTES)))).toBeLessThanOrEqual(ENCOSTO);
+    await page.evaluate(() => document.querySelectorAll('[data-parte="rolagem"] *').forEach((e) => e.getAnimations().forEach((a) => a.finish())));
+    await expect(camada(page)).toHaveCount(0);
+    // De R$ 14,19 para R$ 11,11: o "2" e o "3" passam por uma casa que termina estreita.
+    await ir(page, 'Lançamentos');
+    await registrar(page, '3,08');
+    await ir(page, 'Início');
+    await expect(numero(page)).toHaveText('R$11,11');
+    await expect(camada(page)).toHaveCount(1);
+    expect(Math.max(...(await cobertos(page, INSTANTES)))).toBeLessThanOrEqual(ENCOSTO);
+  });
+
+test('interrompido, o número novo parte de onde cada caractere estava', async ({ page }) => {
+  await segurarNumero(page);
+  await semear(page, demoMetas());
+  await abrir(page, '/', { largura: 'desktop', movimento: true });
+  const centros = () => page.evaluate(() => [...document.querySelectorAll('[data-parte="rolagem"] > *')].map((e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }));
+  await page.evaluate(() => document.querySelectorAll('[data-parte="rolagem"] *').forEach((e) => e.getAnimations().forEach((a) => { a.currentTime = 90; })));
+  const antes = await centros();
+  await page.getByRole('button', { name: /^Pular este mês/ }).nth(1).click();
+  const depois = await centros();
+  expect(depois).toHaveLength(antes.length);
+  depois.forEach((x, i) => expect(Math.abs(x - antes[i])).toBeLessThanOrEqual(1));
 });
 
 for (const largura of [{ width: 360, height: 740 }, { width: 1440, height: 900 }])
