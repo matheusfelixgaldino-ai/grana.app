@@ -5,7 +5,7 @@ import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { useDesfazer } from '@/components/Desfazer';
 import { BarraOrcamento } from '@/components/BarraOrcamento';
 import { FraseOrcamento } from '@/components/FraseOrcamento';
-import { botaoFantasma, botaoSecundario, cartao, tituloSecao } from '@/components/estilos';
+import { botaoFantasma, botaoSecundario, cartaoLancamentos, tituloSecao } from '@/components/estilos';
 import type { Categoria } from '@/lib/categorias/catalogo';
 import { useGrana } from '@/lib/dados/store';
 import { useHoje } from '@/lib/dados/useHoje';
@@ -20,9 +20,9 @@ const emReais = (centavos: number) => (centavos / 100).toLocaleString('pt-BR', {
 /**
  * Orçamento no detalhe da categoria (spec da Fase 4, opção A): é aqui que ele se vê, se cria e se muda.
  * Sem orçamento, só um botão fantasma, ao lado de "Ver todos os lançamentos": quem não usa não vê nada novo.
- * `cabecalho` recebe esse botão (ou null) e desenha a linha do filtro, que fica logo abaixo do cartão.
+ * `historico` recebe esse botão (ou null) e desenha o cartão do histórico, que vem logo abaixo do cartão do orçamento.
  */
-export function OrcamentoCategoria({ categoria, cabecalho }: { categoria: Categoria; cabecalho: (definir: ReactNode) => ReactNode }) {
+export function OrcamentoCategoria({ categoria, historico }: { categoria: Categoria; historico: (definir: ReactNode) => ReactNode }) {
   const { lancamentos, categorias, contas, metas, ajuste, definirOrcamento } = useGrana();
   const oferecerDesfazer = useDesfazer();
   const hoje = useHoje();
@@ -73,13 +73,11 @@ export function OrcamentoCategoria({ categoria, cabecalho }: { categoria: Catego
     }
   }, [editando]);
 
-  if (!orcamento && !editando) {
-    return cabecalho(
-      <button ref={abrir} type="button" onClick={abrirCampo} className={`${botaoFantasma} -mx-2`}>
-        Definir orçamento
-      </button>,
-    );
-  }
+  const definir = !orcamento && !editando && (
+    <button ref={abrir} type="button" onClick={abrirCampo} className={`${botaoFantasma} -mx-2`}>
+      Definir orçamento
+    </button>
+  );
 
   let corpo = null;
   if (orcamento && !editando) {
@@ -103,7 +101,7 @@ export function OrcamentoCategoria({ categoria, cabecalho }: { categoria: Catego
         </div>
       </>
     );
-  } else {
+  } else if (editando) {
     corpo = (
       <form onSubmit={salvar} noValidate className="flex flex-col gap-4">
         <CampoValor
@@ -137,13 +135,16 @@ export function OrcamentoCategoria({ categoria, cabecalho }: { categoria: Catego
 
   return (
     <>
-      <section aria-labelledby={idTitulo} className={`${cartao} flex flex-col gap-3`}>
-        <h3 id={idTitulo} className={`${tituloSecao} [overflow-wrap:anywhere]`}>
-          {titulo}
-        </h3>
-        {corpo}
-      </section>
-      {cabecalho(null)}
+      {/* O histórico fica sempre na mesma posição: abrir o campo não o remonta. */}
+      {corpo && (
+        <section aria-labelledby={idTitulo} className={`${cartaoLancamentos} flex flex-col gap-3`}>
+          <h2 id={idTitulo} className={`${tituloSecao} [overflow-wrap:anywhere]`}>
+            {titulo}
+          </h2>
+          {corpo}
+        </section>
+      )}
+      {historico(definir || null)}
     </>
   );
 }

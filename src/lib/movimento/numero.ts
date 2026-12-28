@@ -1,13 +1,20 @@
 'use client';
 
 import { useLayoutEffect, type RefObject } from 'react';
+import { deslocamentos, duracaoTotal, DURACAO, ENTRE_DIGITOS, lerCurva, type Caractere } from './casas';
 import { curva, memoria, podeAnimar } from './inicio';
 
 /** Posição de cada casa, da direita para a esquerda: 0 e 1 são os centavos. Fração = no meio do caminho entre dois dígitos. */
 type Casas = number[];
 const casasDe = (centavos: number): Casas => [...String(Math.abs(centavos)).padStart(3, '0')].reverse().map(Number);
+/** Onde uma rolagem parou: os dígitos e, se o número novo tiver o mesmo formato, o lugar de cada caractere. */
+interface Parada {
+  casas: Casas;
+  formato: string;
+  centros: number[];
+}
 
-let atual: { parar(): Casas } | null = null;
+let atual: { parar(): Parada } | null = null;
 
 function criar(estilo: Partial<CSSStyleDeclaration>, texto = '') {
   const e = document.createElement('span');
@@ -16,70 +23,118 @@ function criar(estilo: Partial<CSSStyleDeclaration>, texto = '') {
   return e;
 }
 
+/** Cada caractere escrito em `raiz`, na ordem, com o retângulo dele. */
+function medir(raiz: HTMLElement) {
+  const caracteres: { c: string; r: DOMRect; fonte: CSSStyleDeclaration }[] = [];
+  const textos = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+  for (let t = textos.nextNode() as Text | null; t; t = textos.nextNode() as Text | null)
+    for (let i = 0; i < t.length; i++) {
+      const trecho = document.createRange();
+      trecho.setStart(t, i);
+      trecho.setEnd(t, i + 1);
+      caracteres.push({ c: t.data[i], r: trecho.getBoundingClientRect(), fonte: getComputedStyle(t.parentElement!) });
+    }
+  return caracteres;
+}
+/** Em em: o espaçamento negativo de `.numero-bloco`, devolvido enquanto o dígito passa. */
+const FOLGA = 0.04;
+const ehDigito = (c: string) => /\d/.test(c);
+/** O centro do caractere, sem o espaço entre letras, que o navegador soma à direita. */
+const centro = ({ r, fonte }: ReturnType<typeof medir>[number]) => r.left + (r.width - (parseFloat(fonte.letterSpacing) || 0)) / 2;
+
+/** O número final com os dígitos de antes no lugar dos dele: de onde cada caractere parte. */
+function medirAntes(caixa: HTMLElement, valor: HTMLElement, de: Casas) {
+  const copia = valor.cloneNode(true) as HTMLElement;
+  Object.assign(copia.style, { position: 'absolute', left: '0', visibility: 'hidden' });
+  const textos: Text[] = [];
+  const nos = document.createTreeWalker(copia, NodeFilter.SHOW_TEXT);
+  while (nos.nextNode()) textos.push(nos.currentNode as Text);
+  let casa = 0;
+  for (const t of textos.reverse()) t.data = [...t.data].reverse().map((c) => (ehDigito(c) ? Math.round(de[casa++] ?? 0) : c)).reverse().join('');
+  caixa.append(copia);
+  const medidas = medir(copia);
+  copia.remove();
+  return medidas;
+}
+
 /**
  * Rola cada dígito de `de` até o número já escrito em `valor`. O texto de verdade fica no lugar, invisível, e uma
- * camada desenha cada caractere na posição medida dele: nada muda no layout. No fim a camada sai e sobra só o texto.
+ * camada desenha cada caractere na posição medida dele: nada muda no layout. Enquanto rola, cada caractere desliza do
+ * lugar que tinha no número anterior até o final (casas.ts). No fim a camada sai e sobra só o texto.
  */
-function rolar(caixa: HTMLElement, valor: HTMLElement, de: Casas, cores: { base: string; de: string; para: string }) {
+function rolar(caixa: HTMLElement, valor: HTMLElement, partida: Casas | Parada, cores: { base: string; de: string; para: string }) {
   const origem = caixa.getBoundingClientRect();
   const camada = criar({ position: 'absolute', inset: '0', pointerEvents: 'none' });
   camada.dataset.parte = 'rolagem';
-  const tiras: { tira: HTMLElement; altura: number; casa: number; digito: number }[] = [];
-  const caracteres: { texto: Text; i: number }[] = [];
-  const textos = document.createTreeWalker(valor, NodeFilter.SHOW_TEXT);
-  for (let t = textos.nextNode() as Text | null; t; t = textos.nextNode() as Text | null)
-    for (let i = 0; i < t.length; i++) caracteres.push({ texto: t, i });
-  let casa = caracteres.filter((c) => /\d/.test(c.texto.data[c.i])).length;
+  camada.className = `${cores.base} ${cores.de}`;
+  const parada = Array.isArray(partida) ? null : partida;
+  const de = parada ? parada.casas : (partida as Casas);
 
-  for (const { texto, i } of caracteres) {
-    const trecho = document.createRange();
-    trecho.setStart(texto, i);
-    trecho.setEnd(texto, i + 1);
-    const r = trecho.getBoundingClientRect();
-    const fonte = getComputedStyle(texto.parentElement!);
+  const caracteres = medir(valor);
+  const formato = caracteres.map(({ c }) => (ehDigito(c) ? '0' : c)).join('');
+  const antes = medirAntes(caixa, valor, de);
+  let casa = caracteres.filter(({ c }) => ehDigito(c)).length;
+  const larguras = new Map<string, number[]>();
+  const linhas: { peca: HTMLElement; tira?: HTMLElement; altura: number; casa: number; dados: Caractere }[] = [];
+  caixa.append(camada);
+
+  caracteres.forEach((este, i) => {
+    const { c, r, fonte } = este;
     const corpo = parseFloat(fonte.fontSize);
     const lugar = { position: 'absolute', left: `${r.left - origem.left}px`, fontSize: fonte.fontSize, letterSpacing: '0', whiteSpace: 'pre', lineHeight: `${r.height}px` };
-    const c = texto.data[i];
-    if (!/\d/.test(c)) {
-      camada.append(criar({ ...lugar, top: `${r.top - origem.top}px` }, c));
-      continue;
+    const inicio = (parada?.formato === formato ? parada.centros[i] : centro(antes[i]) - origem.left) - (centro(este) - origem.left);
+    if (!ehDigito(c)) {
+      const peca = criar({ ...lugar, top: `${r.top - origem.top}px` }, c);
+      camada.append(peca);
+      linhas.push({ peca, altura: 0, casa: -1, dados: { inicio } });
+      return;
     }
     // A janela mostra só a altura da linha: os dígitos que passam não invadem o rótulo nem a frase de baixo.
     const corte = Math.max(0, (r.height - corpo * 0.95) / 2);
     const janela = criar({ ...lugar, top: `${r.top - origem.top + corte}px`, width: `${r.width - (parseFloat(fonte.letterSpacing) || 0)}px`, height: `${r.height - corte * 2}px` });
     janela.className = 'numero-janela';
     const tira = criar({ display: 'block', marginTop: `${-corte}px` });
-    for (let d = 0; d < 10; d++) tira.append(criar({ display: 'flex', justifyContent: 'center', height: `${r.height}px` }, String(d)));
+    for (let d = 0; d < 10; d++) {
+      const linha = criar({ display: 'flex', justifyContent: 'center', height: `${r.height}px` });
+      linha.append(criar({}, String(d)));
+      tira.append(linha);
+    }
     janela.append(tira);
     camada.append(janela);
-    tiras.push({ tira, altura: r.height, casa: --casa, digito: Number(c) });
-  }
+    if (!larguras.has(fonte.fontSize)) larguras.set(fonte.fontSize, [...tira.children].map((l) => l.firstElementChild!.getBoundingClientRect().width));
+    const n = --casa;
+    linhas.push({ peca: janela, tira, altura: r.height, casa: n, dados: { inicio, digito: { de: de[n] ?? 0, para: Number(c), larguras: larguras.get(fonte.fontSize)!, folga: corpo * FOLGA } } });
+  });
 
-  camada.className = `${cores.base} ${cores.de}`;
-  caixa.append(camada);
   valor.style.opacity = '0';
   if (cores.de !== cores.para) {
     void getComputedStyle(camada).color; // fixa a cor de antes, para a transição partir dela
     camada.className = `${cores.base} ${cores.para}`;
   }
   const easing = curva();
-  const animacoes = tiras.map(({ tira, altura, casa: n, digito }, k) =>
-    tira.animate(
-      [{ transform: `translateY(${-(de[n] ?? 0) * altura}px)` }, { transform: `translateY(${-digito * altura}px)` }],
-      { duration: 700, delay: k * 50, easing, fill: 'both' },
+  const xs = deslocamentos(linhas.map((l) => l.dados), lerCurva(easing));
+  const digitos = linhas.filter((l) => l.tira);
+  const animacoes = digitos.map(({ tira, altura, dados }, k) =>
+    tira!.animate(
+      [{ transform: `translateY(${-dados.digito!.de * altura}px)` }, { transform: `translateY(${-dados.digito!.para * altura}px)` }],
+      { duration: DURACAO, delay: k * ENTRE_DIGITOS, easing, fill: 'both' },
     ),
   );
+  linhas.forEach(({ peca }, i) => {
+    if (xs[i].some((x) => Math.abs(x) > 0.01)) peca.animate(xs[i].map((x) => ({ transform: `translateX(${x.toFixed(2)}px)` })), { duration: duracaoTotal(digitos.length), fill: 'both' });
+  });
 
   const esta = {
     parar() {
       const casas: Casas = [];
-      for (const { tira, altura, casa: n } of tiras) casas[n] = -new DOMMatrix(getComputedStyle(tira).transform).m42 / altura;
+      for (const { tira, altura, casa: n } of digitos) casas[n] = -new DOMMatrix(getComputedStyle(tira!).transform).m42 / altura;
+      const centros = linhas.map(({ peca }, i) => centro(caracteres[i]) - origem.left + new DOMMatrix(getComputedStyle(peca).transform).m41);
       camada.remove();
       valor.style.opacity = '';
       window.removeEventListener('resize', terminar);
       document.fonts?.removeEventListener('loadingdone', terminar);
       if (atual === esta) atual = null;
-      return casas;
+      return { casas, formato, centros };
     },
   };
   const terminar = () => void (atual === esta && esta.parar());

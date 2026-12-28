@@ -286,6 +286,14 @@
   letter-spacing: 0;
 }
 
+/* Valor em destaque de Lançamentos (CampoValorDestaque.tsx): encolhe até caber ao lado do "R$". */
+.valor-destaque {
+  font-size: clamp(1rem, calc((100cqi - 4.25rem) / var(--larg)), 2.5rem);
+  line-height: 1.1;
+  letter-spacing: 0;
+  font-variation-settings: "opsz" 96;
+}
+
 /* Cartão principal do Início: o único degradê do app (DESIGN.md › Bloco principal). */
 .bloco-principal {
   background: radial-gradient(circle at var(--lx, 88%) var(--ly, 0%), var(--bloco-luz), var(--bloco) 62%);

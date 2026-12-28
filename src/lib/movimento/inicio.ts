@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type RefObject } from 'react';
 
 /**
  * Movimento do Início (DESIGN.md › Movimento). O Next mantém a tela montada e escondida ao trocar de rota, e uma
@@ -158,6 +158,19 @@ export function usePainel(area: RefObject<HTMLElement | null>, pronto: boolean, 
   });
 }
 
+const daEsquerda = (el: Element) => animar(el, [{ opacity: 0, transform: 'translateX(-16px)' }, { opacity: 1, transform: 'none' }], 500);
+
+/** Em Lançamentos, a linha recém-salva chega da esquerda, uma vez: voltar à tela não repete. */
+export function useLinhaSalva(cartao: RefObject<HTMLElement | null>, id: string | null) {
+  const mostrada = useRef(id);
+  useLayoutEffect(() => {
+    if (!id || mostrada.current === id) return;
+    mostrada.current = id;
+    const linha = [...(cartao.current?.querySelectorAll<HTMLElement>('[data-id]') ?? [])].find((l) => l.dataset.id === id);
+    if (linha && podeAnimar()) daEsquerda(linha);
+  }, [cartao, id]);
+}
+
 /** O formulário de Lançamentos avisa o que a pessoa registrou. CSV, exemplo e Desfazer não passam por aqui. */
 export const anotarRegistro = (id: string) => void memoria.registrados.push(id);
 
@@ -173,7 +186,7 @@ export function useLinhasNovas(cartao: RefObject<HTMLElement | null>, ids: strin
     // Na entrada, o cartão inteiro já aparece.
     if (!memoria.entrou || novos.length < 1 || novos.length > 3 || !podeAnimar()) return;
     cartao.current?.querySelectorAll<HTMLElement>('[data-lancamento]').forEach((l) => {
-      if (novos.includes(l.dataset.lancamento!)) animar(l, [{ opacity: 0, transform: 'translateX(-16px)' }, { opacity: 1, transform: 'none' }], 500);
+      if (novos.includes(l.dataset.lancamento!)) daEsquerda(l);
     });
   }, [cartao, chave]);
 }
