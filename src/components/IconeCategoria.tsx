@@ -10,7 +10,7 @@ const TAMANHOS = {
  * Ícone da categoria sobre o fundo do tom. Decorativo: quem usa sempre escreve o nome ao lado
  * (categoria nunca é identificada só pela cor nem só pelo ícone).
  */
-export function IconeCategoria({ categoria, tamanho = 'md', quadrado = false }: { categoria: Categoria; tamanho?: keyof typeof TAMANHOS; /** Listas do Início: quadrado de cantos de 14px. */ quadrado?: boolean }) {
+export function IconeCategoria({ categoria, tamanho = 'md', quadrado = false }: { categoria: Categoria; tamanho?: keyof typeof TAMANHOS; /** Listas de lançamentos e de categorias: quadrado de cantos de 14px. */ quadrado?: boolean }) {
   const { Icone } = ICONES[categoria.icone] ?? ICONES.etiqueta;
   const t = TAMANHOS[tamanho];
   return (

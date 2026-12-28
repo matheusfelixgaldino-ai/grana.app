@@ -8,6 +8,7 @@ import { useGrana } from '@/lib/dados/store';
 import { AJUSTE, congelarHoje, semear } from '../helpers/dados';
 import type { Lancamento } from '@/lib/folego/tipos';
 import { CATEGORIAS_INICIAIS } from '@/lib/categorias/catalogo';
+import { somarDias } from '@/lib/datas';
 import { DesfazerProvider } from '@/components/Desfazer';
 
 let busca = new URLSearchParams();
@@ -49,16 +50,17 @@ describe('Lançamentos', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('salva um gasto e lista com data, sinal e número tabular', async () => {
+  it('salva um gasto e lista no dia dele, com sinal e número tabular', async () => {
     render(<Lancamentos />);
     await userEvent.type(screen.getByLabelText('Valor'), '45,90');
     await userEvent.type(screen.getByLabelText('Descrição'), 'Mercado');
     await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
 
-    const lista = screen.getByRole('list', { name: 'Histórico' });
-    const item = within(lista).getByRole('listitem');
+    const lista = screen.getByRole('region', { name: 'Histórico' });
+    expect(within(lista).getByRole('heading', { level: 3, name: 'Hoje, 08/12' })).toBeInTheDocument();
+    const item = within(within(lista).getByRole('list', { name: 'Hoje, 08/12' })).getByRole('listitem');
     expect(within(item).getByText('Mercado')).toBeInTheDocument();
-    expect(within(item).getByText('08/12')).toBeInTheDocument();
+    expect(item).not.toHaveTextContent('08/12');
     const valor = within(item).getByText('−R$ 45,90');
     expect(valor).toHaveClass('valor');
     expect(screen.getByText('Lançamento salvo')).toHaveAttribute('role', 'status');
@@ -74,7 +76,7 @@ describe('Lançamentos', () => {
       ],
     });
     render(<Lancamentos />);
-    const itens = within(screen.getByRole('list', { name: 'Histórico' })).getAllByRole('listitem');
+    const itens = within(screen.getByRole('region', { name: 'Histórico' })).getAllByRole('listitem');
     expect(itens.map((i) => i.textContent)).toEqual([
       expect.stringContaining('Bico'),
       expect.stringContaining('Antigo'),
@@ -148,6 +150,89 @@ describe('Lançamentos', () => {
     act(() => vi.advanceTimersByTime(200));
     expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull();
     expect(useGrana.getState().lancamentos).toEqual([]);
+  });
+
+  describe('histórico por dia', () => {
+    const l = (id: string, data: string, descricao = id): Lancamento => ({ id, tipo: 'gasto', valor: 1000, data, descricao, criadoEm: `${data}T10:00:00-03:00` });
+    /** `n` lançamentos, dois por dia, de 08/12 para trás. */
+    const muitos = (n: number) => Array.from({ length: n }, (_, i) => l(`g${i}`, somarDias('2026-12-08', -Math.floor(i / 2))));
+    const historico = () => screen.getByRole('region', { name: 'Histórico' });
+    const ids = () => within(historico()).getAllByRole('listitem').map((i) => i.dataset.id);
+    const mais = () => screen.queryByRole('button', { name: 'Mostrar mais antigos' });
+
+    it('títulos: hoje, ontem, só a data e, em outro ano, a data com o ano', async () => {
+      semear({ ajuste: AJUSTE, lancamentos: [l('a', '2025-11-30'), l('b', '2026-12-07'), l('c', '2026-12-08'), l('d', '2026-12-01'), l('e', '2026-12-07')] });
+      const { container } = render(<Lancamentos />);
+      expect(within(historico()).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Hoje, 08/12', 'Ontem, 07/12', '01/12', '30/11/2025']);
+      expect(within(screen.getByRole('list', { name: 'Ontem, 07/12' })).getAllByRole('listitem')).toHaveLength(2);
+      expect(await axe(container)).toHaveNoViolations();
+    });
+
+    it('mostra 20, completa o último dia e traz mais 20 com o foco no primeiro novo, sem repetir', async () => {
+      // Dois por dia; o dia do 20º ganha um terceiro.
+      const lista = [...muitos(50), l('extra', somarDias('2026-12-08', -9))];
+      semear({ ajuste: AJUSTE, lancamentos: lista });
+      render(<Lancamentos />);
+      expect(ids()).toHaveLength(21);
+      const antes = ids();
+      await userEvent.click(mais()!);
+      expect(ids()).toHaveLength(41);
+      expect(ids().slice(0, 21)).toEqual(antes);
+      expect(document.activeElement).toBe(within(historico()).getAllByRole('listitem')[21]);
+      await userEvent.click(mais()!);
+      expect(new Set(ids()).size).toBe(51);
+      expect(ids()).toHaveLength(51);
+      expect(mais()).toBeNull();
+    });
+
+    it('com 20 ou menos, não há botão; o filtro também mostra 20 por vez', () => {
+      semear({ ajuste: AJUSTE, lancamentos: muitos(20) });
+      const { unmount } = render(<Lancamentos />);
+      expect(mais()).toBeNull();
+      unmount();
+      busca = new URLSearchParams('categoria=comida');
+      semear({ ajuste: AJUSTE, lancamentos: muitos(30).map((g) => ({ ...g, categoriaId: 'comida' })) });
+      render(<Lancamentos />);
+      expect(ids()).toHaveLength(20);
+      expect(mais()).toBeInTheDocument();
+    });
+
+    it('definir o orçamento não recolhe o histórico já aberto', async () => {
+      busca = new URLSearchParams('categoria=comida');
+      semear({ ajuste: AJUSTE, lancamentos: muitos(30).map((g) => ({ ...g, categoriaId: 'comida' })) });
+      render(<Lancamentos />);
+      await userEvent.click(mais()!);
+      await userEvent.click(screen.getByRole('button', { name: 'Definir orçamento' }));
+      expect(ids()).toHaveLength(30);
+    });
+  });
+
+  describe('movimento da linha nova', () => {
+    let alvos: (string | undefined)[];
+    beforeEach(() => {
+      alvos = [];
+      vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+      Element.prototype.animate = function (this: HTMLElement) {
+        alvos.push(this.dataset.id);
+        return {} as Animation;
+      };
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      Reflect.deleteProperty(Element.prototype, 'animate');
+    });
+
+    it('só a linha salva chega; remover e desfazer não animam', async () => {
+      semear({ ajuste: AJUSTE, lancamentos: [{ id: 'a', tipo: 'gasto', valor: 1000, data: '2026-12-08', descricao: 'Café', criadoEm: AJUSTE.definidoEm }] });
+      render(<Lancamentos />);
+      expect(alvos).toEqual([]);
+      await userEvent.type(screen.getByLabelText('Valor'), '5');
+      await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+      expect(alvos).toEqual([useGrana.getState().lancamentos.at(-1)!.id]);
+      await userEvent.click(screen.getByRole('button', { name: 'Remover Gasto' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
+      expect(alvos).toHaveLength(1);
+    });
   });
 
   describe('categoria', () => {
@@ -251,7 +336,7 @@ describe('Lançamentos', () => {
     it('pagamento de conta fixa aparece como "Conta fixa", não como Outros', () => {
       semear({ ajuste: AJUSTE, lancamentos: [{ ...onibusAnterior, descricao: 'Aluguel', categoriaId: undefined, contaFixaId: 'aluguel' }] });
       render(<Lancamentos />);
-      const item = within(screen.getByRole('list', { name: 'Histórico' })).getByRole('listitem');
+      const item = within(screen.getByRole('region', { name: 'Histórico' })).getByRole('listitem');
       expect(within(item).getByText('Conta fixa')).toBeInTheDocument();
       expect(within(item).queryByText('Outros')).not.toBeInTheDocument();
     });
@@ -259,7 +344,7 @@ describe('Lançamentos', () => {
     it('dinheiro guardado para uma meta aparece como "Meta", com o cofrinho, fora das categorias', () => {
       semear({ ajuste: AJUSTE, lancamentos: [{ ...onibusAnterior, descricao: 'Guardar para Viagem', categoriaId: undefined, metaId: 'viagem' }] });
       render(<Lancamentos />);
-      const item = within(screen.getByRole('list', { name: 'Histórico' })).getByRole('listitem');
+      const item = within(screen.getByRole('region', { name: 'Histórico' })).getByRole('listitem');
       expect(within(item).getByText('Meta')).toBeInTheDocument();
       expect(within(item).queryByText('Outros')).not.toBeInTheDocument();
       expect(item.querySelector('svg.lucide-piggy-bank')).not.toBeNull();
@@ -283,16 +368,16 @@ describe('Lançamentos', () => {
       render(<Lancamentos />);
       await userEvent.click(within(grupo()).getByRole('radio', { name: 'Transporte' }));
       await registrar('Uber');
-      const item = within(screen.getByRole('list', { name: 'Histórico' })).getByRole('listitem');
+      const item = within(screen.getByRole('region', { name: 'Histórico' })).getByRole('listitem');
       expect(within(item).getByText('Transporte')).toBeInTheDocument();
-      expect(within(item).getByText('08/12')).toBeInTheDocument();
+      expect(within(item).queryByText('08/12')).not.toBeInTheDocument();
       expect(item.querySelector('[aria-hidden="true"].size-10')).toHaveClass('bg-cat-azul-tint');
     });
 
     it('gasto de categoria excluída aparece como Outros no histórico', () => {
       semear({ ajuste: AJUSTE, lancamentos: [{ ...onibusAnterior, categoriaId: 'apagada' }] });
       render(<Lancamentos />);
-      const item = within(screen.getByRole('list', { name: 'Histórico' })).getByRole('listitem');
+      const item = within(screen.getByRole('region', { name: 'Histórico' })).getByRole('listitem');
       expect(within(item).getByText('Outros')).toBeInTheDocument();
     });
 
@@ -308,7 +393,7 @@ describe('Lançamentos', () => {
     const l = (id: string, descricao: string, categoriaId?: string, tipo: Lancamento['tipo'] = 'gasto'): Lancamento => ({
       id, tipo, valor: 1000, data: '2026-12-05', descricao, criadoEm: '2026-12-05T10:00:00-03:00', categoriaId,
     });
-    const historico = () => screen.getByRole('list', { name: 'Histórico' });
+    const historico = () => screen.getByRole('region', { name: 'Histórico' });
 
     it('mostra só os gastos da categoria e diz qual é o filtro', () => {
       busca = new URLSearchParams('categoria=comida');

@@ -93,11 +93,14 @@ for (const largura of ['notebook', 'desktop'] as const) {
     await semear(page, estadoDemo());
     await abrir(page, '/lancamentos', { largura });
     const form = await caixaDe(page.locator('main form'));
-    const historico = await caixaDe(page.getByRole('heading', { name: 'Histórico' }));
+    const historico = await caixaDe(page.getByRole('region', { name: 'Histórico' }));
     const h1 = await caixaDe(page.getByRole('heading', { level: 1 }));
-    expect(form.x + form.width).toBeLessThanOrEqual(historico.x);
+    // A grade do Início: 5 e 7 colunas de 12, 16px entre os blocos, os dois cartões na mesma altura.
+    expect(historico.x - (form.x + form.width)).toBeCloseTo(16, 0);
+    expect((form.width + 16) / (historico.width + 16)).toBeCloseTo(5 / 7, 2);
+    expect(form.width + 16 + historico.width).toBeCloseTo(Math.min(1200, page.viewportSize()!.width) - 64, 0);
     expect(Math.abs(form.x - h1.x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(historico.y - h1.y)).toBeLessThanOrEqual(16);
+    expect(historico.y).toBe(form.y);
     await semScrollHorizontal(page);
   });
 
@@ -257,9 +260,9 @@ test.describe('categoria no registro e no histórico', () => {
         expect(c.height).toBeGreaterThanOrEqual(44);
         expect(c.x + c.width).toBeLessThanOrEqual(form.x + form.width);
       }
-      const noHistorico = page.getByRole('list', { name: 'Histórico' }).getByText(CATEGORIA_LONGA);
+      const noHistorico = page.getByRole('region', { name: 'Histórico' }).getByText(CATEGORIA_LONGA);
       await expect(noHistorico).toBeVisible();
-      const lista = await caixaDe(page.getByRole('list', { name: 'Histórico' }));
+      const lista = await caixaDe(page.getByRole('region', { name: 'Histórico' }).getByRole('list').first());
       const t = await caixaDe(noHistorico);
       expect(t.x + t.width).toBeLessThanOrEqual(lista.x + lista.width);
     });
@@ -334,27 +337,17 @@ test.describe('Ajustes › Categorias', () => {
     });
 });
 
-test.describe('linha de lançamento: "Categoria · data"', () => {
-  // No Início a data fica no título do dia (tests/app/inicio.test.tsx), então só o histórico tem "·".
-  for (const [rota, lista] of [['/lancamentos', 'Histórico']] as const)
-    test(`1024 em ${rota}: a data não quebra no meio e não sobra "·" solto`, async ({ page }) => {
+test.describe('linha de lançamento: a data fica no título do dia', () => {
+  for (const [rota, cartao] of [['/lancamentos', 'Histórico'], ['/', 'Últimos lançamentos']] as const)
+    test(`1024 em ${rota}: sem data nem "·" na linha, e o valor não quebra`, async ({ page }) => {
       await semear(page, demoComCategoriaLonga());
       await abrir(page, rota, { largura: 'notebook' });
-      await expect(page.getByRole('heading', { name: lista })).toBeVisible();
-      const soltos = await page.getByText('·', { exact: true }).evaluateAll((pontos) =>
-        pontos.flatMap((ponto) => {
-          const data = ponto.nextElementSibling!.getBoundingClientRect();
-          const categoria = ponto.parentElement!.previousElementSibling!.getBoundingClientRect();
-          const caixa = ponto.closest('[data-meta]')!.getBoundingClientRect();
-          const p = ponto.getBoundingClientRect();
-          const mesmaLinha = data.top < categoria.bottom - 4;
-          // Na mesma linha o ponto aparece; se a data desceu, ele fica fora da área visível. A data tem uma linha só.
-          const certo = data.height < 24 && (mesmaLinha ? p.left >= caixa.left : p.right <= caixa.left + 0.5);
-          return certo ? [] : [ponto.parentElement!.parentElement!.textContent];
-        }),
-      );
-      expect(await page.getByText('·', { exact: true }).count()).toBeGreaterThan(0);
-      expect(soltos).toEqual([]);
+      const regiao = page.getByRole('region', { name: cartao });
+      await expect(regiao.getByRole('heading', { level: 3 }).first()).toHaveText('Hoje, 15/12');
+      const linhas = regiao.getByRole('listitem');
+      expect(await linhas.count()).toBeGreaterThan(0);
+      for (const texto of await linhas.allInnerTexts()) expect(texto).not.toMatch(/·|\d\d\/\d\d/);
+      for (const valor of await regiao.locator('li .valor').all()) expect((await caixaDe(valor)).height).toBeLessThan(30);
     });
 });
 
@@ -363,13 +356,13 @@ for (const largura of ['celular', 'notebook'] as const)
     await semear(page, estadoDemo());
     await abrir(page, '/lancamentos', { largura });
     const grupo = page.getByRole('radiogroup', { name: 'Categoria' });
-    const rotuloData = page.getByText('Data', { exact: true });
-    const antes = await caixaDe(rotuloData);
+    const campoData = page.getByLabel('Data');
+    const antes = await caixaDe(campoData);
     const ultima = await caixaDe(grupo.locator('label').last());
     expect(antes.y - (ultima.y + ultima.height)).toBeLessThanOrEqual(24);
     await page.getByLabel('Descrição').fill('Ônibus');
     await expect(page.getByText('Sugerida: Transporte', { exact: true })).toBeVisible();
-    expect((await caixaDe(rotuloData)).y).toBe(antes.y);
+    expect((await caixaDe(campoData)).y).toBe(antes.y);
   });
 
 test.describe('foco do teclado visível', () => {
