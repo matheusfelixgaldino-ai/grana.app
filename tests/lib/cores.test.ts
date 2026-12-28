@@ -55,3 +55,19 @@ describe.each(Object.entries(TEMAS))('contraste no tema %s', (_tema, t) => {
     },
   );
 });
+
+/** A faixa de fechamento de /sobre tem hex próprios (sobre.css). */
+const [faixaClara, faixaEscura] = readFileSync('src/app/(site)/sobre/sobre.css', 'utf8').split('@media (prefers-color-scheme: dark)');
+const FAIXA = { claro: tokens(faixaClara), escuro: tokens(faixaEscura) };
+
+describe.each(Object.entries(FAIXA))('contraste da faixa de /sobre no tema %s', (_tema, t) => {
+  it.each([
+    ['campo-texto', 'campo'],
+    ['campo-texto', 'campo-secundaria'],
+    ['campo-suave', 'campo'],
+    ['campo-acao-texto', 'campo-acao'],
+    ['campo-acao-texto', 'campo-acao-hover'],
+  ])('%s sobre %s tem 4.5:1 ou mais', (cor, fundo) => {
+    expect(contraste(t[cor], t[fundo])).toBeGreaterThanOrEqual(4.5);
+  });
+});

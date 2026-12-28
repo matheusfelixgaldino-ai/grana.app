@@ -239,7 +239,7 @@ A densidade é baixa na tela principal (um número, uma régua, uma ação) e m�
 
 ## Colors
 
-A paleta se chama **"Fôlego Elétrico"**: um violeta vivo só para marca e ação, três cores de estado (menta, âmbar e coral) e neutros arroxeados em vez de cinzas puros. O roxo nunca descreve estado, e cor de estado nunca pede clique. As razões abaixo são conferidas por `tests/lib/cores.test.ts`, que lê os tokens de `globals.css`.
+A paleta se chama **"Fôlego Elétrico"**: um violeta vivo só para marca e ação, três cores de estado (menta, âmbar e coral) e neutros arroxeados em vez de cinzas puros. O roxo nunca descreve estado, e cor de estado nunca pede clique. Os mínimos (4,5:1 para texto; 3:1 para régua, bordas de campo e foco) são conferidos por `tests/lib/cores.test.ts`, que lê os tokens de `globals.css` e a faixa de `sobre.css`.
 
 Cada cor de estado tem três papéis, que não podem ser trocados entre si: **preenchimento** (a barra da régua e os ícones, ≥ 3:1 contra o fundo e contra o trilho), **tinta** (texto colorido, ≥ 4,5:1 sobre o fundo e sobre a tonalidade) e **tonalidade** (fundo de selo e de aviso, nunca usado sozinho para transmitir informação).
 
