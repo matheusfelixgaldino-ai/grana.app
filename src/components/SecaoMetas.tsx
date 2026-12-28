@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { CartaoSecao } from '@/components/CartaoSecao';
 import { FormMeta } from '@/components/FormMeta';
 import { useDesfazer } from '@/components/Desfazer';
-import { botaoFantasma, botaoSecundario, cartao, tituloSecao } from '@/components/estilos';
+import { botaoFantasma, botaoSecundario, formNovo, listaSecao } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { useHoje } from '@/lib/dados/useHoje';
 import { formatarBRL, valorFalado } from '@/lib/dinheiro';
@@ -65,19 +66,17 @@ export function SecaoMetas() {
     guardadaNoMes(m, lancamentos, hoje) ? 'guardado este mês' : puladaNoMes(m, hoje) ? 'pulado este mês' : 'falta guardar este mês';
 
   return (
-    <section aria-labelledby="secao-metas" className="flex flex-col gap-3">
-      <h2 id="secao-metas" className={tituloSecao}>
-        Metas de economia
-      </h2>
-      <p className="max-w-[60ch] text-texto-suave">
-        Separe um valor todo mês para algo seu. Ele sai do cálculo antes do R$ por dia, como uma conta fixa.
-      </p>
+    <CartaoSecao
+      id="secao-metas"
+      titulo="Metas de economia"
+      apoio="Separe um valor todo mês para algo seu. Ele sai do cálculo antes do R$ por dia, como uma conta fixa."
+    >
       {metas.length > 0 && (
-        <ul className={`${cartao} flex flex-col divide-y divide-linha py-2`}>
+        <ul className={listaSecao}>
           {metas.map((m) => {
             if (aberto === m.id) {
               return (
-                <li key={m.id}>
+                <li key={m.id} className="py-4">
                   <FormMeta
                     meta={m}
                     onSalvar={({ nome, valorMensal, alvo }) => {
@@ -144,7 +143,7 @@ export function SecaoMetas() {
         </ul>
       )}
       {aberto === 'nova' ? (
-        <div className={cartao}>
+        <div className={metas.length > 0 ? formNovo : ''}>
           <FormMeta
             onSalvar={({ nome, valorMensal, alvo, jaGuardou }) => {
               adicionarMeta({ nome, valorMensal, ...(alvo !== undefined && { alvo }) }, { guardadaEm: jaGuardou ? hoje : undefined });
@@ -165,6 +164,6 @@ export function SecaoMetas() {
           Nova meta
         </button>
       )}
-    </section>
+    </CartaoSecao>
   );
 }

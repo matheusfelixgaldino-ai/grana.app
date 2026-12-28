@@ -1,13 +1,18 @@
 import { formatarDataCurta, somarDias, type DataISO } from '@/lib/datas';
 import type { Lancamento } from '@/lib/folego/tipos';
 
+/** "03/11" e, fora do ano de hoje, "30/11/2025". */
+export function dataComAno(data: DataISO, hoje: DataISO): string {
+  const ano = data.slice(0, 4);
+  return ano === hoje.slice(0, 4) ? formatarDataCurta(data) : `${formatarDataCurta(data)}/${ano}`;
+}
+
 /** "Hoje, 27/12", "Ontem, 26/12" e, para os demais dias, só a data. `comAno`: fora do ano de hoje, "30/11/2025". */
 export function tituloDoDia(data: DataISO, hoje: DataISO, comAno = false): string {
   const curta = formatarDataCurta(data);
   if (data === hoje) return `Hoje, ${curta}`;
   if (data === somarDias(hoje, -1)) return `Ontem, ${curta}`;
-  const ano = data.slice(0, 4);
-  return comAno && ano !== hoje.slice(0, 4) ? `${curta}/${ano}` : curta;
+  return comAno ? dataComAno(data, hoje) : curta;
 }
 
 /** Junta por dia, na ordem em que os dias aparecem. */

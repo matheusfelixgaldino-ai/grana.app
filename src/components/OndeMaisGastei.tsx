@@ -73,7 +73,7 @@ export function OndeMaisGastei({
                   href={`/lancamentos?categoria=${encodeURIComponent(categoria.id)}#historico`}
                   className="-mx-3 my-1 flex min-h-11 items-center gap-3 rounded-[14px] px-3 py-2 transition-colors duration-150 hover:bg-fundo motion-reduce:transition-none"
                 >
-                  <IconeCategoria categoria={categoria} quadrado />
+                  <IconeCategoria categoria={categoria} />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                       <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{categoria.nome}</span>

@@ -122,7 +122,8 @@ export function DesfazerProvider({ children }: { children: ReactNode }) {
         ref={aviso}
         role="status"
         aria-label="Aviso"
-        className="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-20 flex justify-center px-4 lg:bottom-8"
+        // A partir de 1024px, na borda direita do conteúdo: no centro, cobriria o formulário de Lançamentos.
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-20 flex justify-center px-4 lg:bottom-8 lg:mx-auto lg:max-w-[1200px] lg:justify-end lg:px-8"
       >
         {oferta && (
           <div

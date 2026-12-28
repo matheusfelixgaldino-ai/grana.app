@@ -54,6 +54,7 @@ describe('Ajustes', () => {
   it('adiciona conta fixa e lista', async () => {
     render(<Ajustes />);
     const secao = screen.getByRole('region', { name: 'Contas fixas' });
+    await userEvent.click(within(secao).getByRole('button', { name: 'Nova conta' }));
     await userEvent.type(within(secao).getByLabelText('Descrição'), 'Internet');
     await userEvent.type(within(secao).getByLabelText('Valor'), '99,90');
     await userEvent.type(within(secao).getByLabelText('Dia do vencimento'), '15');
@@ -67,6 +68,7 @@ describe('Ajustes', () => {
   it('conta que já venceu este mês: "Já paguei este mês" registra o pagamento sem tirar do saldo', async () => {
     render(<Ajustes />);
     const secao = screen.getByRole('region', { name: 'Contas fixas' });
+    await userEvent.click(within(secao).getByRole('button', { name: 'Nova conta' }));
     await userEvent.type(within(secao).getByLabelText('Dia do vencimento'), '15');
     expect(within(secao).queryByRole('checkbox', { name: 'Já paguei este mês' })).not.toBeInTheDocument();
     await userEvent.type(within(secao).getByLabelText('Descrição'), 'Aluguel');
@@ -84,6 +86,7 @@ describe('Ajustes', () => {
   it.each(['0', '32'])('dia do vencimento %s é inválido', async (dia) => {
     render(<Ajustes />);
     const secao = screen.getByRole('region', { name: 'Contas fixas' });
+    await userEvent.click(within(secao).getByRole('button', { name: 'Nova conta' }));
     await userEvent.type(within(secao).getByLabelText('Descrição'), 'X');
     await userEvent.type(within(secao).getByLabelText('Valor'), '10');
     await userEvent.type(within(secao).getByLabelText('Dia do vencimento'), dia);
@@ -100,5 +103,48 @@ describe('Ajustes', () => {
     expect(screen.getByRole('status', { name: 'Aviso' })).toHaveTextContent('"Aluguel" removida');
     await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
     expect(useGrana.getState().contas).toEqual([ALUGUEL]);
+  });
+
+  it('"Nova conta" abre no lugar com foco no primeiro campo; cancelar e salvar devolvem o foco ao botão', async () => {
+    const { container } = render(<Ajustes />);
+    const secao = within(screen.getByRole('region', { name: 'Contas fixas' }));
+    const botao = () => secao.getByRole('button', { name: 'Nova conta' });
+    expect(secao.queryByLabelText('Descrição')).not.toBeInTheDocument();
+
+    await userEvent.click(botao());
+    expect(secao.queryByRole('button', { name: 'Nova conta' })).not.toBeInTheDocument();
+    expect(secao.getByLabelText('Descrição')).toHaveFocus();
+    expect(await axe(container)).toHaveNoViolations();
+    await userEvent.type(secao.getByLabelText('Descrição'), 'Água');
+    await userEvent.click(secao.getByRole('button', { name: 'Cancelar' }));
+    expect(botao()).toHaveFocus();
+    expect(useGrana.getState().contas).toEqual([]);
+
+    // Reaberto, começa vazio.
+    await userEvent.click(botao());
+    expect(secao.getByLabelText('Descrição')).toHaveValue('');
+    await userEvent.type(secao.getByLabelText('Descrição'), 'Água');
+    await userEvent.type(secao.getByLabelText('Valor'), '80');
+    await userEvent.type(secao.getByLabelText('Dia do vencimento'), '12{Enter}');
+    expect(secao.getByRole('listitem')).toHaveTextContent('Águadia 12R$ 80,00');
+    expect(botao()).toHaveFocus();
+  });
+
+  it('conta com erro: o foco vai para o primeiro campo inválido e o formulário continua aberto', async () => {
+    render(<Ajustes />);
+    const secao = within(screen.getByRole('region', { name: 'Contas fixas' }));
+    await userEvent.click(secao.getByRole('button', { name: 'Nova conta' }));
+    await userEvent.type(secao.getByLabelText('Descrição'), 'Água');
+    await userEvent.click(secao.getByRole('button', { name: 'Adicionar conta' }));
+    expect(secao.getByLabelText('Valor')).toHaveFocus();
+    expect(secao.getByLabelText('Valor')).toHaveAccessibleDescription('Digite um valor, por exemplo 12,50');
+  });
+
+  it('saldo negativo aparece com o sinal, sem cor de alerta, e é lido como negativo', () => {
+    semear({ ajuste: { ...AJUSTE, valor: -8000 } });
+    render(<Ajustes />);
+    const valor = screen.getByText('R$ 80,00');
+    expect(valor).toHaveTextContent('negativo de −R$ 80,00');
+    expect(valor.className).not.toMatch(/apertado/);
   });
 });

@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Trash2 } from 'lucide-react';
 import { botaoFantasma, cartaoLancamentos, tituloSecao } from '@/components/estilos';
 import { ResumoLancamento } from '@/components/ResumoLancamento';
+import { ValorComRemover } from '@/components/ValorComRemover';
 import type { Categoria } from '@/lib/categorias/catalogo';
 import { maisRecentes } from '@/lib/dados/ordenar';
 import { agruparPorDia, primeirosDias, tituloDoDia } from '@/lib/dados/porDia';
@@ -72,21 +72,10 @@ export function Historico({
                 <div className="min-w-0 flex-[1_1_7.5rem]">
                   <ResumoLancamento lancamento={l} categorias={categorias} />
                 </div>
-                {/* O ícone, e não a área de toque, alinha com a borda do conteúdo do cartão. */}
-                <div className="-mr-[15px] ml-auto flex flex-wrap items-center justify-end">
-                  <span className={`valor font-semibold whitespace-nowrap ${l.tipo === 'entrada' ? 'text-folgado-ink' : ''}`}>
-                    {l.tipo === 'gasto' ? '−' : '+'}
-                    {formatarBRL(l.valor)}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label={`Remover ${l.descricao}`}
-                    onClick={() => onRemover(l)}
-                    className="flex size-[48px] shrink-0 items-center justify-center rounded-full text-texto-suave -outline-offset-3 transition-colors duration-150 hover:text-texto"
-                  >
-                    <Trash2 size={18} aria-hidden="true" />
-                  </button>
-                </div>
+                <ValorComRemover nome={l.descricao} onRemover={() => onRemover(l)} className={l.tipo === 'entrada' ? 'text-folgado-ink' : ''}>
+                  {l.tipo === 'gasto' ? '−' : '+'}
+                  {formatarBRL(l.valor)}
+                </ValorComRemover>
               </li>
             ))}
           </ul>

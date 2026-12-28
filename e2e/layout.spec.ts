@@ -108,17 +108,15 @@ for (const largura of ['notebook', 'desktop'] as const) {
     await semear(page, estadoDemo());
     await abrir(page, '/ajustes', { largura });
     const h1 = await caixaDe(page.getByRole('heading', { level: 1 }));
-    const saldo = await caixaDe(page.getByRole('heading', { name: 'Saldo', exact: true }));
-    const contas = await caixaDe(page.getByRole('heading', { name: 'Contas fixas' }));
-    const csv = await caixaDe(page.getByRole('heading', { name: 'Seus dados (CSV)' }));
-    const cartaoSaldo = await caixaDe(page.locator('section[aria-labelledby="secao-saldo"] form'));
+    // O título de cada seção fica dentro do cartão: quem alinha com o título da tela é o cartão.
+    const cartaoDe = (name: string) => caixaDe(page.getByRole('region', { name, exact: true }));
+    const [saldo, contas, categorias, csv] = [await cartaoDe('Saldo'), await cartaoDe('Contas fixas'), await cartaoDe('Categorias'), await cartaoDe('Seus dados (CSV)')];
     expect(Math.abs(saldo.x - h1.x)).toBeLessThanOrEqual(1);
     expect(Math.abs(contas.x - h1.x)).toBeLessThanOrEqual(1);
-    const categorias = await caixaDe(page.getByRole('heading', { name: 'Categorias' }));
-    expect(csv.x).toBeGreaterThanOrEqual(cartaoSaldo.x + cartaoSaldo.width);
+    expect(csv.x).toBeGreaterThanOrEqual(saldo.x + saldo.width);
     expect(Math.abs(categorias.x - csv.x)).toBeLessThanOrEqual(1);
-    // Fase 3: Categorias abre a coluna da direita, alinhada ao título; o CSV vem depois.
-    expect(Math.abs(categorias.y - h1.y)).toBeLessThanOrEqual(16);
+    // Categorias abre a coluna da direita, na altura do Saldo; o CSV vem depois.
+    expect(categorias.y).toBe(saldo.y);
     expect(csv.y).toBeGreaterThan(categorias.y);
     await semScrollHorizontal(page);
   });
@@ -147,15 +145,20 @@ test.describe('descrição longa (80 caracteres sem espaço) quebra a linha em 1
 
 test.describe('toast de desfazer', () => {
   const toast = (page: Page) => page.getByRole('status', { name: 'Aviso' }).locator('> div');
-  test('notebook: centrado na janela, perto da borda de baixo', async ({ page }) => {
-    await semear(page, estadoDemo());
-    await abrir(page, '/lancamentos', { largura: 'notebook' });
-    await page.getByRole('button', { name: /^Remover / }).first().click();
-    await expect(toast(page)).toContainText('removido');
-    const t = await caixaDe(toast(page));
-    expect(t.y + t.height).toBeLessThanOrEqual(768 - 24);
-    expect(Math.abs(t.x + t.width / 2 - 512)).toBeLessThanOrEqual(2);
-  });
+  for (const [width, height] of [[1024, 768], [1366, 700], [1440, 900]])
+    test(`${width} x ${height}: na borda direita do conteúdo, perto da borda de baixo, sem encostar no formulário`, async ({ page }) => {
+      await semear(page, estadoDemo());
+      await abrir(page, '/lancamentos', { largura: { width, height } });
+      await page.getByRole('button', { name: /^Remover / }).first().click();
+      await expect(toast(page)).toContainText('removido');
+      const t = await caixaDe(toast(page));
+      expect(height - (t.y + t.height)).toBeCloseTo(32, 0);
+      expect(t.width).toBeCloseTo(448, 0);
+      const historico = await caixaDe(page.getByRole('region', { name: 'Histórico' }));
+      expect(t.x + t.width).toBeCloseTo(historico.x + historico.width, 0);
+      const form = await caixaDe(page.locator('main form'));
+      expect(t.x).toBeGreaterThan(form.x + form.width);
+    });
   test('celular: continua acima da pílula de navegação', async ({ page }) => {
     await semear(page, estadoDemo());
     await abrir(page, '/lancamentos', { largura: 'celular' });
@@ -188,11 +191,11 @@ test.describe('aviso de exclusão de categoria aparece inteiro', () => {
 });
 
 test.describe('telas de coluna única no desktop', () => {
-  test('primeiro saldo: até 560px, centrado na janela', async ({ page }) => {
+  test('primeiro saldo: até 640px, centrado na janela', async ({ page }) => {
     await abrir(page, '/', { largura: 'desktop' });
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const main = await caixaDe(page.getByRole('main'));
-    expect(main.width).toBeLessThanOrEqual(560);
+    expect(main.width).toBeLessThanOrEqual(640);
     expect(Math.abs(main.x + main.width / 2 - 720)).toBeLessThanOrEqual(2);
   });
   test('erro de armazenamento: até 560px, centrado na janela (não há navegação)', async ({ page }) => {

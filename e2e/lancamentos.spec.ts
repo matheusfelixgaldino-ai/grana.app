@@ -90,6 +90,19 @@ test('Tipo: duas metades de 48px, setas trocam e a marca desliza até a escolhid
   await expect(opcoes.nth(1)).toHaveCSS('outline-width', '3px');
 });
 
+test('voltar à tela em outro dia: a data acompanha, e o aviso conta a partir do novo hoje', async ({ page }) => {
+  await semear(page, semFaixa());
+  await abrir(page, ROTA, { largura: 'notebook' });
+  await nav(page).getByRole('link', { name: 'Ajustes' }).click();
+  await page.clock.setFixedTime(new Date('2026-12-16T09:00:00-03:00'));
+  await nav(page).getByRole('link', { name: 'Lançamentos' }).click();
+  await expect(page.getByLabel('Data')).toHaveValue('2026-12-16');
+  await page.getByLabel('Data').fill('2026-12-15');
+  await page.getByLabel('Valor').fill('10');
+  await salvar(page).click();
+  await expect(page.getByText('Lançamento salvo em 15/12', { exact: true })).toBeVisible();
+});
+
 test.describe('Valor em destaque', () => {
   test('a caixa inteira leva ao campo e o valor longo cabe em 360px', async ({ page }) => {
     await semear(page, semFaixa());

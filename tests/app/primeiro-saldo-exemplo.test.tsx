@@ -21,5 +21,7 @@ describe('primeira tela: dados de exemplo', () => {
     render(<Inicio />);
     expect(screen.getByRole('heading', { level: 1, name: 'Quanto você tem hoje?' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Ver com dados de exemplo' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Quer ver como funciona antes?')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'O que é o grana.app?' })).toHaveAttribute('href', '/sobre');
   });
 });
