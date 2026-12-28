@@ -195,40 +195,39 @@ function Folego() {
           </div>
           <div className="mt-auto flex flex-col gap-5 pt-5 lg:flex-row lg:items-end lg:justify-between">
             {r.estado && (
-              <div className="flex min-w-0 flex-col gap-3">
-                <div className="flex flex-col gap-0.5">
-                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <SeloEstado estado={r.estado} noBloco />
-                    {r.estimativa && (
-                      <span className="inline-flex items-center gap-1 text-[0.8125rem] font-medium leading-[1.3] text-bloco-texto-suave">
-                        <span className="sr-only">, </span>
-                        <Sprout size={14} strokeWidth={2} aria-hidden="true" />
-                        Estimativa com {dias(r.diasDeDados)} de dados
-                      </span>
-                    )}
-                  </p>
-                  <p className="text-bloco-texto">{fraseContexto(r)}</p>
-                </div>
-                {r.estado === 'apertado' && (
-                  <section aria-labelledby="aviso-apertado" className="flex flex-col rounded-[14px] bg-bloco-trilho px-4 pt-3 pb-1 text-bloco-texto">
-                    <h2 id="aviso-apertado" className="font-semibold text-bloco-apertado">
-                      Seu fôlego está curto
-                    </h2>
-                    <p>Dá para ajustar: olhe os gastos recentes e o que ainda vence este mês.</p>
-                    <Link
-                      href="/lancamentos"
-                      className="-ml-2 inline-flex min-h-12 items-center self-start rounded-[10px] px-2 font-semibold underline underline-offset-4"
-                    >
-                      Ver onde ajustar
-                    </Link>
-                  </section>
-                )}
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <SeloEstado estado={r.estado} noBloco />
+                  {r.estimativa && (
+                    <span className="inline-flex items-center gap-1 text-[0.8125rem] font-medium leading-[1.3] text-bloco-texto-suave">
+                      <span className="sr-only">, </span>
+                      <Sprout size={14} strokeWidth={2} aria-hidden="true" />
+                      Estimativa com {dias(r.diasDeDados)} de dados
+                    </span>
+                  )}
+                </p>
+                <p className="text-bloco-texto">{fraseContexto(r)}</p>
               </div>
             )}
             <Link href="/lancamentos" className={`${botaoBloco} lg:ml-auto`}>
               Registrar gasto
             </Link>
           </div>
+          {/* Depois do botão: no celular, "Registrar gasto" aparece inteiro acima da pílula sem rolar. */}
+          {r.estado === 'apertado' && (
+            <section aria-labelledby="aviso-apertado" className="mt-5 flex flex-col rounded-[14px] bg-bloco-trilho px-4 pt-3 pb-1 text-bloco-texto">
+              <h2 id="aviso-apertado" className="font-semibold text-bloco-apertado">
+                Seu fôlego está curto
+              </h2>
+              <p>Dá para ajustar: olhe os gastos recentes e o que ainda vence este mês.</p>
+              <Link
+                href="/lancamentos"
+                className="-ml-2 inline-flex min-h-12 items-center self-start rounded-[10px] px-2 font-semibold underline underline-offset-4"
+              >
+                Ver onde ajustar
+              </Link>
+            </section>
+          )}
         </div>
 
         <OndeMaisGastei itens={ondeMaisGastei(lancamentos, categorias, hoje)} hoje={hoje} temMetas={temMetas} className="lg:col-span-5" />

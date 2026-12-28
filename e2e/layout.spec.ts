@@ -439,6 +439,36 @@ test.describe('Início em 360px', () => {
     });
 });
 
+test.describe('estado apertado: "Registrar gasto" antes do aviso', () => {
+  for (const largura of [{ width: 390, height: 844 }, { width: 360, height: 740 }])
+    test(`${largura.width} × ${largura.height}: botão inteiro acima da pílula, sem rolar`, async ({ page }) => {
+      await semear(page, demoRegua('apertado'));
+      await abrir(page, '/', { largura });
+      const cartao = page.getByTestId('cartao-principal');
+      const botao = await caixaDe(cartao.getByRole('link', { name: 'Registrar gasto' }));
+      const pilula = await caixaDe(page.getByRole('navigation', { name: 'Principal' }));
+      const aviso = await caixaDe(cartao.getByRole('region', { name: 'Seu fôlego está curto' }));
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      expect(botao.y + botao.height).toBeLessThanOrEqual(pilula.y);
+      expect(aviso.y).toBeGreaterThanOrEqual(botao.y + botao.height);
+      expect(Math.abs(aviso.width - botao.width)).toBeLessThanOrEqual(1);
+    });
+  for (const largura of ['notebook', 'desktop'] as const)
+    test(`${largura}: botão à direita do estado e aviso embaixo, na largura do cartão`, async ({ page }) => {
+      await semear(page, demoRegua('apertado'));
+      await abrir(page, '/', { largura });
+      const cartao = page.getByTestId('cartao-principal');
+      const caixa = await caixaDe(cartao);
+      const botao = await caixaDe(cartao.getByRole('link', { name: 'Registrar gasto' }));
+      const frase = await caixaDe(cartao.getByText(/^No ritmo atual/));
+      const aviso = await caixaDe(cartao.getByRole('region', { name: 'Seu fôlego está curto' }));
+      expect(botao.x).toBeGreaterThanOrEqual(frase.x + frase.width);
+      expect(botao.y).toBeLessThan(frase.y + frase.height);
+      expect(aviso.y).toBeGreaterThanOrEqual(botao.y + botao.height);
+      expect(Math.abs(aviso.width - (caixa.width - 48))).toBeLessThanOrEqual(1);
+    });
+});
+
 test('foco do teclado no cartão principal: anel na cor do número do bloco', async ({ page }) => {
   await semear(page, estadoDemo());
   await abrir(page, '/', { largura: 'celular' });

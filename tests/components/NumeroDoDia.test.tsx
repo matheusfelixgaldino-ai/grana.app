@@ -102,13 +102,18 @@ describe('no cartão principal (noBloco)', () => {
   it.each([
     ['negativo', { gastoHoje: 10000, restanteHoje: -1250 }, '−R$12,50'],
     ['cota usada', { gastoHoje: 8750, restanteHoje: 0 }, 'R$0,00'],
-    ['metas levam o resto', { saldo: 20000, contasPendentes: 5000, metasPendentes: 30000, disponivel: 0, cotaDoDia: 0, restanteHoje: 0 }, 'R$0,00'],
   ])('%s: cor de "apertado no bloco"', (_nome, r, texto) => {
     render(<NumeroDoDia resumo={resumo(r)} noBloco />);
     expect(valor()).toHaveTextContent(texto);
     expect(valor()).toHaveClass('text-bloco-apertado');
   });
 
+  it('metas levam o resto: R$ 0,00 na cor normal do número, porque guardar é escolha', () => {
+    render(<NumeroDoDia noBloco resumo={resumo({ saldo: 20000, contasPendentes: 5000, metasPendentes: 30000, disponivel: 0, cotaDoDia: 0, restanteHoje: 0 })} />);
+    expect(valor()).toHaveTextContent('R$0,00');
+    expect(valor()).toHaveClass('text-bloco-numero');
+    expect(valor()).not.toHaveClass('text-bloco-apertado');
+  });
   it('valores mais longos pedem mais largura, e o CSS os encolhe', () => {
     expect(larguraEmEm('1.234', false)).toBeGreaterThan(larguraEmEm('123', false));
     expect(larguraEmEm('14', true)).toBeGreaterThan(larguraEmEm('14', false));

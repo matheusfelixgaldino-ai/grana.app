@@ -357,7 +357,7 @@ Abaixo de 1024px é uma coluna só, com margem de 16px e no máximo 592px, na or
 
 **Lançamentos e Ajustes: coluna-âncora.** Coluna única com margem de 24px e máximo de 480px (560px em `md`). A partir de 1024px, a coluna do celular fica à esquerda (480px em `lg`, 560px em `xl`) e a da direita é de apoio: listas para consulta, títulos em `title`, listas em cartão e só ações fantasmas. Telas de uma coluna só (primeiro saldo, erro de armazenamento) ficam centralizadas na janela.
 
-O cartão principal segue sempre esta ordem: rótulo → número do dia → "dos R$ X por dia" → régua → estado com a frase → "Registrar gasto". Entre blocos de formulário o espaço é `spacing.2xl` (32px); dentro de um bloco, `spacing.md` (12px) a `spacing.lg` (16px).
+O cartão principal segue sempre esta ordem: rótulo → número do dia → "dos R$ X por dia" → régua → estado com a frase → "Registrar gasto" → aviso, só no apertado. Entre blocos de formulário o espaço é `spacing.2xl` (32px); dentro de um bloco, `spacing.md` (12px) a `spacing.lg` (16px).
 
 Alvos de toque têm no mínimo 48×48px, e botões principais têm 52px de altura **mínima** (`min-h`, nunca altura fixa: com fonte grande o rótulo quebra e o botão cresce). A ação primária fica na metade inferior da tela, ao alcance do polegar. A pílula de navegação tem 3 a 4 destinos e respeita `env(safe-area-inset-bottom)`.
 
@@ -426,7 +426,7 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 - **Internal Padding:** `spacing.xl` (24px), ou 20px em listas densas.
 - **Cartões do Início:** `rounded.xl` (26px), 24px de respiro, sem sombra e sem borda, com o título dentro do cartão.
 - **Cartão principal:** degradê do bloco, `rounded.xl`, 24px de respiro. É o único cartão com degradê (The One Purple Block Rule).
-- **Aviso apertado:** fica dentro do cartão principal, entre a frase do estado e "Registrar gasto": fundo `bloco-trilho`, cantos de 14px, título em `bloco-apertado`, texto branco e uma ação sublinhada ("Ver onde ajustar"). Ele nunca aparece sem um próximo passo.
+- **Aviso apertado:** fica dentro do cartão principal, depois de "Registrar gasto" (na tela e no DOM) e na largura toda do cartão, para o botão aparecer inteiro acima da pílula sem rolar: fundo `bloco-trilho`, cantos de 14px, título em `bloco-apertado`, texto branco e uma ação sublinhada ("Ver onde ajustar"). Ele nunca aparece sem um próximo passo.
 
 ### Inputs / Fields
 - **Style:** fundo `surface`, borda de 1px em `line-strong` (4,0:1), `rounded.md`, 52px de altura mínima e rótulo `label` sempre visível acima do campo. Não use placeholder como rótulo.
@@ -455,7 +455,7 @@ Fica no topo da página, acima do cabeçalho, enquanto o app mostra o exemplo: f
 ### Número do dia (assinatura)
 É quanto ainda dá para gastar hoje (cota do dia − gastos de hoje; fórmula no PRODUCT.md). A estrutura é um rótulo acima, em `body` e `bloco-suave`, o valor em `hero-number` (`bloco-numero`, verde-limão, nos dois temas) e, só quando ainda não houve gasto hoje, "/dia" em `label`.
 
-No cartão principal, valor negativo ou zerado usa `bloco-apertado`; é o "coral" da tabela. Isso inclui o R$ 0,00 de quando as metas levam o resto do mês: o rótulo e a frase continuam dizendo que é uma escolha, não uma dívida.
+No cartão principal, valor negativo ou zerado usa `bloco-apertado`; é o "coral" da tabela. A exceção é o R$ 0,00 de quando as metas levam o resto do mês: ele fica na cor normal (`bloco-numero`), porque guardar é escolha, não dívida.
 
 | Situação | Rótulo | Valor |
 |---|---|---|

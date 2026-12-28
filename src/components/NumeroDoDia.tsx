@@ -98,8 +98,7 @@ export function NumeroDoDia({ resumo, noBloco = false }: { resumo: ResumoFolego;
   const { inteiro, cent } = partes(l.centavos);
 
   if (noBloco) {
-    // No cartão principal, zero também usa a cor de "apertado no bloco" (DESIGN.md › Número do dia).
-    const cor = l.alerta || l.centavos === 0 ? 'text-bloco-apertado' : 'text-bloco-numero';
+    const cor = l.alerta ? 'text-bloco-apertado' : 'text-bloco-numero';
     const medidas = { '--larg': larguraEmEm(inteiro, l.negativo), '--sobra': l.porDia ? '2.5rem' : '0rem' } as CSSProperties;
     return (
       <div className="text-bloco-texto-suave">
