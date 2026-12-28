@@ -1,9 +1,9 @@
 'use client';
 
 import { useId, useRef, useState, type FormEvent } from 'react';
+import { AcoesEdicao, AcoesNovo } from '@/components/AcoesForm';
 import { Campo } from '@/components/Campo';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
-import { botaoFantasma, botaoPrimario } from '@/components/estilos';
 import { parseValorBRL } from '@/lib/dinheiro';
 import type { Meta } from '@/lib/folego/tipos';
 import { useAbrirNoLugar } from '@/lib/movimento/inicio';
@@ -117,25 +117,11 @@ export function FormMeta({ meta, onSalvar, onCancelar, onExcluir }: Props) {
           </div>
         </div>
       )}
-      <div className="flex flex-col gap-2">
-        <button type="submit" className={botaoPrimario}>
-          Salvar meta
-        </button>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <button type="button" onClick={onCancelar} className={`${botaoFantasma} -ml-2`}>
-            Cancelar
-          </button>
-          {onExcluir && (
-            <button
-              type="button"
-              onClick={onExcluir}
-              className="-mr-2 min-h-12 rounded-[10px] px-2 font-semibold text-texto-suave underline-offset-4 hover:text-texto hover:underline"
-            >
-              Excluir meta
-            </button>
-          )}
-        </div>
-      </div>
+      {meta ? (
+        <AcoesEdicao salvar="Salvar meta" onCancelar={onCancelar} excluir="Excluir meta" onExcluir={onExcluir} />
+      ) : (
+        <AcoesNovo salvar="Salvar meta" onCancelar={onCancelar} />
+      )}
     </form>
   );
 }

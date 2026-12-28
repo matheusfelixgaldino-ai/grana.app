@@ -1,11 +1,11 @@
 'use client';
 
 import { useId, useRef, useState, type FormEvent } from 'react';
+import { AcoesEdicao, AcoesNovo } from '@/components/AcoesForm';
 import { Campo } from '@/components/Campo';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { parseValorBRL } from '@/lib/dinheiro';
 import { IconeCategoria } from '@/components/IconeCategoria';
-import { botaoFantasma, botaoPrimario } from '@/components/estilos';
 import { ICONES, TONS, type Categoria, type ChaveCor, type ChaveIcone } from '@/lib/categorias/catalogo';
 import { classesTom } from '@/lib/categorias/tons';
 import { validarNome } from '@/lib/categorias/regras';
@@ -129,21 +129,11 @@ export function FormCategoria({ categoria, categorias, podeExcluir, dicaOrcament
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <button type="submit" className={botaoPrimario}>
-          Salvar categoria
-        </button>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <button type="button" onClick={onCancelar} className={`${botaoFantasma} -ml-2`}>
-            Cancelar
-          </button>
-          {podeExcluir && onExcluir && (
-            <button type="button" onClick={onExcluir} className={"-mr-2 min-h-12 rounded-[10px] px-2 font-semibold text-texto-suave underline-offset-4 hover:text-texto hover:underline"}>
-              Excluir categoria
-            </button>
-          )}
-        </div>
-      </div>
+      {categoria ? (
+        <AcoesEdicao salvar="Salvar categoria" onCancelar={onCancelar} excluir="Excluir categoria" onExcluir={podeExcluir ? onExcluir : undefined} />
+      ) : (
+        <AcoesNovo salvar="Salvar categoria" onCancelar={onCancelar} />
+      )}
     </form>
   );
 }

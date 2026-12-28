@@ -143,6 +143,25 @@ for (const nome of ['Nova conta', 'Nova meta', 'Nova categoria'])
     expect(await page.evaluate(() => scrollY)).toBe(0);
   });
 
+for (const width of [390, 1024])
+  test(`${width}: nos três formulários novos, "Cancelar" fica ao lado de salvar; na edição, embaixo`, async ({ page }) => {
+    await semear(page, semFaixa());
+    await abrir(page, ROTA, { largura: { width, height: 900 } });
+    for (const [nome, salvar] of [['Nova conta', 'Adicionar conta'], ['Nova meta', 'Salvar meta'], ['Nova categoria', 'Salvar categoria']]) {
+      await page.getByRole('button', { name: nome }).click();
+      const form = page.getByRole('form', { name: nome });
+      const [s, c] = [await caixa(form.getByRole('button', { name: salvar })), await caixa(form.getByRole('button', { name: 'Cancelar' }))];
+      expect(c.x).toBeGreaterThanOrEqual(s.x + s.width);
+      expect(c.y + c.height / 2).toBeCloseTo(s.y + s.height / 2, 0);
+      await form.getByRole('button', { name: 'Cancelar' }).click();
+    }
+    await page.getByRole('button', { name: /Editar.*Viagem/ }).click();
+    const edicao = page.getByRole('form', { name: 'Editar Viagem' });
+    const [s, c] = [await caixa(edicao.getByRole('button', { name: 'Salvar meta' })), await caixa(edicao.getByRole('button', { name: 'Cancelar' }))];
+    expect(c.y).toBeGreaterThanOrEqual(s.y + s.height);
+    await expect(edicao.getByRole('button', { name: 'Excluir meta' })).toBeVisible();
+  });
+
 test('com fonte a 200% em 2048px, as opções de Tema ficam dentro do cartão', async ({ page }) => {
   await fonte(page, 2);
   await semear(page, semFaixa());
