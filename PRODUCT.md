@@ -65,7 +65,7 @@ Ainda não decidido: compatibilidade do CSV com extratos de bancos, o comportame
 
 ## Evidence on Hand
 
-Nenhuma até agora: o projeto ainda não tem depoimentos, métricas, logotipo, capturas de tela nem dados reais. Trabalhos futuros não podem inventar nada disso.
+O projeto tem capturas reais do app, com os dados de exemplo, mas ainda não tem depoimentos, métricas, logotipo nem dados de pessoas reais. A marca é o nome "grana" escrito; o ícone é o "g" dele. Trabalhos futuros não podem inventar nada disso.
 
 ## Product Principles
 

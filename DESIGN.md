@@ -261,7 +261,7 @@ A paleta se chama **"Fôlego Elétrico"**: um violeta vivo só para marca e aç�
 Cada cor de estado tem três papéis, que não podem ser trocados entre si: **preenchimento** (a barra da régua e os ícones, ≥ 3:1 contra o fundo e contra o trilho), **tinta** (texto colorido, ≥ 4,5:1 sobre o fundo e sobre a tonalidade) e **tonalidade** (fundo de selo e de aviso, nunca usado sozinho para transmitir informação).
 
 ### Primary
-- **Violeta** (`violeta`): é a cor da ação e da marca: botão primário, links, seleção, item ativo da navegação, logotipo, anel de foco e aviso de estimativa. O número da apresentação (`/sobre`) também usa o violeta no tema claro. Atinge 7,3:1 sobre a superfície branca e 6,7:1 no papel.
+- **Violeta** (`violeta`): é a cor da ação e da marca: botão primário, links, seleção, item ativo da navegação, logotipo, anel de foco e aviso de estimativa. Atinge 7,3:1 sobre a superfície branca e 6,7:1 no papel.
 - **Violeta fundo** (`violeta-deep`): hover e pressionado do botão primário (9,1:1 com o texto branco).
 - **Violeta tonalidade e tinta** (`violeta-tint`, `violeta-ink`): fundo e texto do botão secundário e da faixa de dados de exemplo (8,4:1 entre si).
 
@@ -282,12 +282,12 @@ Cada cor de estado tem três papéis, que não podem ser trocados entre si: **pr
 - **Quem escolhe:** sem escolha, o app segue o aparelho e acompanha se ele mudar. A pessoa pode fixar claro ou escuro no cabeçalho, e voltar a seguir o aparelho em Ajustes › Tema. A escolha fica no navegador, na chave `grana:tema`, separada dos dados: apagar ou importar dados não muda o tema. Com o armazenamento bloqueado, vale até fechar a página.
 - **Como se aplica:** `data-tema` no `<html>`, posto por um script no `<head>` antes da primeira pintura, em todas as rotas. Os tokens escuros valem com o aparelho no escuro e sem `data-tema="claro"`, ou com `data-tema="escuro"`; `dark:`, `color-scheme`, a cor da barra do navegador e as capturas de `/sobre` seguem a mesma regra. Os tokens ficam em dois blocos iguais em `globals.css` e em `sobre.css`, e um teste falha se eles divergirem. Não use `light-dark()`, nem `prefers-color-scheme` sozinho.
 - **Neutros**: `night` (fundo), `night-surface` (cartões), `night-raised` (folhas, menus e fundo secundário), `night-line` (trilho e divisores), `night-line-strong` (bordas de campo, 3,8:1 na superfície e 4,2:1 no fundo), `night-text` (16,0:1 na superfície) e `night-muted` (8,1:1 na superfície).
-- **Ação**: `violeta-night` (6,7:1 na superfície, 7,4:1 no fundo), com `violeta-night-hover` no hover e texto `night-ink` por cima (7,2:1 e 9,3:1). Sobre o fundo secundário (`night-raised`), o texto é `violeta-night-ink` (8,4:1). O número herói usa `night-text`.
+- **Ação**: `violeta-night` (6,7:1 na superfície, 7,4:1 no fundo), com `violeta-night-hover` no hover e texto `night-ink` por cima (7,2:1 e 9,3:1). Sobre o fundo secundário (`night-raised`), o texto é `violeta-night-ink` (8,4:1).
 - **Estados**: `menta-night`, `ambar-night` e `coral-night` funcionam ao mesmo tempo como preenchimento e como tinta (≥ 8,3:1 sobre `night-surface`, ≥ 6,4:1 sobre o trilho). As tonalidades `*-night-tint` são os fundos de selo, com texto de estado ≥ 6,6:1.
 - **Marca de fim da régua**: `night-line-strong` fica em 2,9:1 contra o trilho, mas o traço passa 4px acima e abaixo dele, onde tem 4,2:1 contra o fundo. No claro são 3,1:1 e 3,6:1.
 
 ### Bloco principal
-Cores do cartão principal do Início, que aparece também no primeiro saldo, com a pergunta no lugar do número. No máximo um por tela. O fundo é `radial-gradient(circle at 88% 0%, luz, bloco 62%)`. Todo texto passa de 4,5:1 também sobre a luz, a parte mais clara do degradê.
+Cores do cartão principal do Início, que aparece também no primeiro saldo, com a pergunta no lugar do número, e na abertura de `/sobre`, com a conta que a pessoa preenche. No máximo um por tela. O fundo é `radial-gradient(circle at 88% 0%, luz, bloco 62%)`. Todo texto passa de 4,5:1 também sobre a luz, a parte mais clara do degradê.
 
 | Token | Claro | Escuro | Menor contraste (fundo, luz e trilho do bloco) |
 |---|---|---|---|
@@ -318,7 +318,7 @@ Cinco tons só para o ícone de categoria (Fase 3): **âmbar**, **oliva**, **azu
 ### Named Rules
 **The Coral Rule.** O grana.app não tem vermelho. Todo alerta, valor negativo e erro usa coral. Se aparecer um `#FF0000`, um `red-500` ou equivalente, isso é um bug.
 
-**The One Purple Block Rule.** O cartão principal é o único lugar do app com degradê e com botão branco, e aparece no máximo uma vez por tela: no Início, com o número do dia, e no primeiro saldo, com a pergunta que leva a ele. É uma exceção registrada: ela dá à pergunta e à resposta um palco que nenhum outro bloco tem. Um segundo cartão roxo na mesma tela, outro degradê ou outro botão branco tiram a força do primeiro.
+**The One Purple Block Rule.** O cartão principal é o único lugar do app com degradê e com botão branco, e aparece no máximo uma vez por tela: no Início, com o número do dia; no primeiro saldo, com a pergunta que leva a ele; e na abertura de `/sobre`, com a pergunta, a conta e o número. É uma exceção registrada: ela dá à pergunta e à resposta um palco que nenhum outro bloco tem. Um segundo cartão roxo na mesma tela, outro degradê ou outro botão branco tiram a força do primeiro.
 
 **The Three Roles Rule.** Preenchimento, tinta e tonalidade não se trocam. Não existe texto em `menta`, `ambar` ou `coral` no tema claro (falham 4,5:1 como texto pequeno) nem texto sobre esses preenchimentos; texto colorido usa sempre a variante `-ink`.
 
@@ -335,10 +335,10 @@ Cinco tons só para o ícone de categoria (Fase 3): **âmbar**, **oliva**, **azu
 
 **Character:** Bricolage tem a irreverência de um cartaz de feira: largura variável, terminais com personalidade, contraste de peso forte. Figtree é limpa, geométrica e amigável, e some quando precisa sumir. A tensão entre as duas é o que tira o app do território "meditação genérica".
 
-Bricolage é variável (eixos `wght` 200–800, `opsz` 12–96, `wdth` 75–100). Use `font-optical-sizing: auto`; no número do cartão principal, fixe `font-variation-settings: "opsz" 96` (as medidas que o encolhem até caber valem para esse desenho); no de `/sobre`, `"opsz" 96, "wdth" 92`, mais condensado. Carregue as duas famílias com `font-display: swap` e faça subset para latin + latin-ext.
+Bricolage é variável (eixos `wght` 200–800, `opsz` 12–96, `wdth` 75–100). Use `font-optical-sizing: auto`; no número do cartão principal, fixe `font-variation-settings: "opsz" 96` (as medidas que o encolhem até caber valem para esse desenho). Carregue as duas famílias com `font-display: swap` e faça subset para latin + latin-ext.
 
 ### Hierarchy
-- **Hero number** (750, clamp de 6 a 9,25rem, line-height 0,95, tracking −0,04em): é só o valor do R$ por dia, uma vez por tela. O "R$" fica a 0,32em, alinhado no topo; os centavos, a 0,45em, na linha de base. "/dia" é Figtree `label`. Em `/sobre`, o número continua em 700, de 3,5 a 7,5rem.
+- **Hero number** (750, clamp de 6 a 9,25rem, line-height 0,95, tracking −0,04em): é só o valor do R$ por dia, uma vez por tela. O "R$" fica a 0,32em, alinhado no topo; os centavos, a 0,45em, na linha de base. "/dia" é Figtree `label`. Em `/sobre` é o mesmo.
 - **Headline** (Bricolage 700, 1,75rem, 1,1): títulos de tela ("Seu fôlego", "Contas do mês").
 - **Title** (Bricolage 600, 1,25rem, 1,2): títulos de cartão e de folha.
 - **Body** (Figtree 400, 1rem, 1,5): texto corrido, com no máximo 60ch.
@@ -369,6 +369,18 @@ Abaixo de 1024px é uma coluna só, com margem de 16px e no máximo 592px, na or
 **Ajustes: duas colunas iguais.** A mesma largura e margem do Início. A partir de 1024px, duas colunas iguais com 16px entre elas: à esquerda, Saldo, Contas fixas e Metas de economia; à direita, Categorias, Seus dados (CSV) e Tema. Abaixo disso, uma coluna com margem de 16px e máximo de 592px, na mesma ordem. Cada seção é um cartão só, com 16px entre eles.
 
 **Primeiro saldo: uma coluna.** Centralizada, com margem de 16px e máximo de 592px (640px a partir de 1024px), e dois cartões a 16px um do outro: o cartão principal com a pergunta, o campo e "Começar"; e um cartão comum com o exemplo e o link para `/sobre`. Quem já registrou algo sem informar o saldo vê só o link, sem cartão. Em 390 × 844, "Começar" termina a no máximo 500px do topo, para continuar à vista com o teclado aberto. Sem luz que segue o mouse e sem animação de entrada.
+
+**Apresentação (`/sobre`): cartões na grade do Início.** A mesma largura e margem do Início, sobre `--fundo`, com 16px entre os cartões e respiro de 24px (40px a partir de 1024px). No topo, a marca e os botões de tema do app, sem navegação. A partir de 1024px:
+
+| Linha | 7 colunas | 5 colunas |
+|---|---|---|
+| 1 | cartão principal: pergunta, conta, número e botões | nele mesmo, a captura do Início no celular (300px), cortada pela borda de baixo |
+| 2 | "Um número em vez de um extrato", nas 12 colunas, com a captura do Início no computador | |
+| 3 | "Veja como o mês vai terminar" | "Só o valor é obrigatório", com a captura cortada pela borda de baixo |
+| 4 | "Até onde o dinheiro chega", nas 12 colunas: selo, régua e frase em três colunas | |
+| 5 | "Feito para quem ganha pouco…", nas 12 colunas: título em 5, os quatro pontos em 2 × 2 nas outras 7 | |
+
+Abaixo de 1024px é uma coluna, a abertura não tem captura e as outras são as de celular, com no máximo 22rem. Em 390 × 844, o número e "Abrir o app" aparecem inteiros sem rolar. A faixa violeta do fim e o rodapé ocupam a largura toda. Cartão com captura cortada usa `overflow: clip`: com `hidden`, ele ainda rola por dentro.
 
 As telas de aviso (erro de armazenamento, página não encontrada) são uma coluna de até 480px (560px em `md`), centralizada na janela.
 
@@ -412,7 +424,7 @@ Bordas de 1px aparecem só onde há interação (campos) ou separação de lista
 - **Shape:** pílula (`rounded.pill`), com 52px de altura mínima e largura total na coluna mobile.
 - **Primary:** fundo `violeta` com texto branco em Figtree 600 (7,3:1). No escuro, o fundo vira `violeta-night` e o texto, `night-ink` (7,2:1).
 - **Hover / Focus:** o hover escurece para `violeta-deep` (no escuro, `violeta-night-hover`). O foco ganha um anel de 3px em `violeta` com 2px de afastamento (no escuro, `violeta-night`). No aviso de Desfazer, que tem o fundo invertido, o anel usa a cor da página (`paper` / `night`; 16,2:1 e 17,6:1), porque o violeta ficaria abaixo de 3:1. O pressionado aplica `scale(0.98)` por 120ms.
-- **No cartão principal:** "Registrar gasto" é branco com texto `bloco` (15,9:1), 52px de altura mínima, à direita do estado a partir de 1024px e em largura total abaixo disso. O hover vai para `bloco-suave`, e o foco de tudo o que está no cartão é um anel de 3px em `bloco-numero`. No primeiro saldo, "Começar" é o mesmo botão, em largura total em qualquer tela. São os únicos botões brancos do app.
+- **No cartão principal:** "Registrar gasto" é branco com texto `bloco` (15,9:1), 52px de altura mínima, à direita do estado a partir de 1024px e em largura total abaixo disso. O hover vai para `bloco-suave`, e o foco de tudo o que está no cartão é um anel de 3px em `bloco-numero`. No primeiro saldo, "Começar" é o mesmo botão, em largura total em qualquer tela; na abertura de `/sobre`, é "Abrir o app", ao lado de "Ver com dados de exemplo", contornado: borda de 1px em `bloco-suave`, texto branco e hover em `bloco-trilho`. São os únicos botões brancos sobre o degradê; a faixa violeta do fim de `/sobre` tem o próprio par, com as cores de `sobre.css`.
 - **Secondary:** fundo `violeta-tint` e texto `violeta-ink` (no escuro, `night-raised` e `violeta-night-ink`). Serve para ações de apoio ("Importar CSV", "Nova conta").
 - **Ghost:** só texto em `violeta` com sublinhado no hover, para ações terciárias dentro de cartões.
 - **Disabled:** opacidade de 0,45, com `aria-disabled` e motivo explicado em texto próximo. Nunca use um botão desabilitado sem dizer por quê.
@@ -441,14 +453,15 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 - **Internal Padding:** `spacing.xl` (24px), ou 20px em Lançamentos e Ajustes abaixo de 1024px.
 - **Cartões do Início e do exemplo no primeiro saldo:** 24px de respiro, sem sombra e sem borda, com o título dentro do cartão.
 - **Cartões de Lançamentos e de Ajustes:** iguais aos do Início, com 20px de respiro abaixo de 1024px. Em Ajustes, cada seção é um cartão: título, texto de apoio, lista e, no fim, o botão da seção em largura total.
-- **Formulário no lugar (Ajustes):** "Nova conta", "Nova meta" e "Nova categoria" (secundários) dão lugar ao formulário dentro do próprio cartão, embaixo da lista e separado por 1px em `line`. Ao editar, ele abre no lugar da linha. Abre com foco no primeiro campo, uma vez (voltar à tela com ele aberto não puxa o foco); salvar ou cancelar devolve o foco ao botão que o abriu. Nunca é um diálogo.
-- **Cartão principal (Início e primeiro saldo):** degradê do bloco, `rounded.xl`, 24px de respiro. É o único cartão com degradê (The One Purple Block Rule).
+- **Formulário no lugar (Ajustes):** "Nova conta", "Nova meta" e "Nova categoria" (secundários) dão lugar ao formulário dentro do próprio cartão, embaixo da lista e separado por 1px em `line`. Ao editar, ele abre no lugar da linha. "Cancelar" fica ao lado de salvar; na edição, embaixo, com "Excluir" do outro lado. Abre com foco no primeiro campo, uma vez (voltar à tela com ele aberto não puxa o foco); salvar ou cancelar devolve o foco ao botão que o abriu. Nunca é um diálogo.
+- **Cartão principal (Início, primeiro saldo e abertura de `/sobre`):** degradê do bloco, `rounded.xl`, 24px de respiro. É o único cartão com degradê (The One Purple Block Rule).
 - **Aviso apertado:** fica dentro do cartão principal, depois de "Registrar gasto" (na tela e no DOM) e na largura toda do cartão, para o botão aparecer inteiro acima da pílula sem rolar: fundo `bloco-trilho`, cantos de 14px, título em `bloco-apertado`, texto branco e uma ação sublinhada ("Ver onde ajustar"). Ele nunca aparece sem um próximo passo.
 
 ### Inputs / Fields
 - **Style:** fundo `surface`, borda de 1px em `line-strong` (4,0:1), `rounded.md`, 52px de altura mínima e rótulo `label` sempre visível acima do campo. Não use placeholder como rótulo.
 - **Campo de valor:** usa teclado numérico (`inputmode="decimal"`), o prefixo "R$" fica fixo dentro do campo em `ink-muted` e o valor é formatado com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })` ao perder o foco.
 - **Campo de valor em destaque (Lançamentos e primeiro saldo):** é o que a tela pede. Caixa de 84px de altura mínima, cantos de 22px, fundo `paper` (`night` no escuro) e borda de 1px em `line-strong`. O rótulo "Valor" fica dentro, no alto; embaixo, "R$" em 20px `ink-muted` e o número em Bricolage 700, 40px, `ink`, na mesma linha de base. Valores longos encolhem até caber ("R$ 1.234.567,89" cabe em 360px), sem mudar a altura. A caixa inteira leva ao campo. Foco, erro, teclado e formatação são os do campo comum, e a tela não abre com o foco nele. No primeiro saldo, sobre o cartão roxo: fundo `bloco-trilho`, borda, rótulo, "R$" e o "0,00" vazio em `bloco-suave`, número em `bloco-numero`, foco no anel de 3px em `bloco-numero` e erro (borda, ícone e mensagem) em `bloco-apertado`.
+- **Lacunas da conta (`/sobre`):** campos-pílula dentro da frase, no cartão roxo: fundo `bloco-trilho`, borda de 1px em `bloco-suave`, "R$" em `bloco-suave` e valor em `bloco-numero`. O anel de 3px em `bloco-numero` fica na pílula inteira, e as pílulas de linhas seguidas não se encostam. No erro, borda, ícone e mensagem em `bloco-apertado`.
 - **Rótulo ao lado:** só a Data de Lançamentos, com o rótulo à esquerda e o campo à direita. Se não couberem, o campo desce.
 - **Gasto ou Entrada:** um controle só, numa pílula com fundo `paper` e 4px de respiro, em duas metades de 48px. A marca da escolhida tem fundo `violeta-tint`, texto `violeta-ink` e borda de 1px na cor da ação. É um grupo de rádio nativo; "Tipo" é a legenda, só para leitor de tela.
 - **Aviso de salvo:** `circle-check` de 16px e o texto em `menta-ink`, embaixo de "Salvar", num lugar já reservado (`role="status"`). Com uma data que não é a de hoje, diz onde o lançamento ficou, porque a linha pode estar além das que aparecem: "Lançamento salvo em 03/11" ou, em outro ano, "Lançamento salvo em 30/11/2025".
@@ -495,7 +508,7 @@ No cartão principal, valor negativo ou zerado usa `bloco-apertado`; é o "coral
 - O "R$" fica a 0,32em, no topo, com o "−" junto dele; os centavos, a 0,45em, na linha de base.
 - **Disponível zero ou negativo:** quando as contas do mês passam do saldo, o número mostra o **total que falta** (não um valor por dia), em `bloco-apertado`, com prefixo "−", sem o "/dia" e com o rótulo "Faltam para fechar o mês". Com disponível zero, o rótulo é "Seu dinheiro do mês acabou". O significado nunca depende só da cor.
 - **Leitor de tela:** uma frase completa em texto oculto visualmente (`sr-only`), como "Você pode gastar hoje 87 reais e 40 centavos por dia" ou "Faltam 100 reais para fechar o mês", e os fragmentos visuais com `aria-hidden`. Não use `aria-label` em `<p>`, que o axe acusa como atributo proibido.
-- **Atualização:** no Início, cada dígito rola do último valor mostrado até o novo (ver Movimento). Em `/sobre`, o número cruza com o novo num fade de 200ms, sem contagem animada de dígitos.
+- **Atualização:** no Início, cada dígito rola do último valor mostrado até o novo (ver Movimento). Em `/sobre`, ele rola do zero uma vez, ao abrir a página; ao digitar, cruza com o novo num fade de 200ms.
 
 ### Régua de fôlego (assinatura)
 É uma linha do tempo horizontal que vai de **hoje** (borda esquerda) até o **fim do mês** (borda direita). O preenchimento mostra até onde o dinheiro chega no ritmo de gasto atual (média dos últimos 30 dias). A largura do preenchimento é a cobertura (dias que o saldo cobre ÷ dias restantes do mês), limitada a 100% no trilho. Os limiares dos estados estão no PRODUCT.md.
@@ -507,7 +520,7 @@ No cartão principal, valor negativo ou zerado usa `bloco-apertado`; é o "coral
 - **Apertado:** o preenchimento `coral` termina antes da marca de fim. O trecho entre o fim do dinheiro e o fim do mês recebe um **hachurado diagonal** (`repeating-linear-gradient(135deg, coral 0 3px, transparent 3px 8px)` sobre `coral-tint`) e a legenda "faltam 4 dias" com ícone `triangle-alert`. O hachurado é o sinal que não depende de cor: em escala de cinza ou com daltonismo, o trecho descoberto continua visível.
 - **Contraste:** o preenchimento fica ≥ 3:1 contra o trilho e contra o fundo nos dois temas (ver Colors). O trilho vazio não carrega informação.
 - **Acessibilidade:** use `role="meter"` com `aria-valuemin="0"`, `aria-valuemax` igual aos dias restantes do mês, `aria-valuenow` igual aos dias cobertos e `aria-valuetext` em frase ("Seu dinheiro cobre 22 de 26 dias. Apertado: faltam 4 dias."). O selo de estado e a frase de contexto aparecem logo abaixo, em texto real.
-- **Movimento:** no Início, ver a seção Movimento. Em `/sobre`, o preenchimento cresce da esquerda em 600ms ao entrar e transiciona a largura em 300ms quando muda de estado. Com `prefers-reduced-motion: reduce`, o estado final aparece direto.
+- **Movimento:** no Início, ver a seção Movimento. Em `/sobre`, os três exemplos são parados.
 
 ### Gráficos (Início)
 Desenhados em SVG no próprio componente, sem biblioteca. Vêm sempre depois da régua, que continua sendo o único gráfico com cor de estado.
@@ -562,6 +575,11 @@ Desenhados em SVG no próprio componente, sem biblioteca. Vêm sempre depois da 
 ### Tema (Ajustes)
 A última seção da tela: um cartão com um grupo de rádio em pílulas separadas; a marcada tem borda na cor da ação e fundo `violeta-tint`. A partir de 1024px, as três ficam numa linha, com "Igual ao aparelho" mais larga (com fonte muito grande, quebram). Abaixo disso, ela ocupa a linha de cima; "Claro" e "Escuro", a de baixo. Muda o cabeçalho na hora, e o contrário também. É o caminho para voltar a seguir o aparelho.
 
+### Capturas e ícone
+- **Capturas (`/sobre` e README):** telas reais do app com os dados de exemplo num dia 15 de dezembro, densidade 2, nos dois temas, sem a faixa de exemplo; a legenda diz que são dados de exemplo. Em `/sobre` aparece a do tema em uso, e só ela é baixada. Moldura de 1px em `line`, cantos de 22px, sem sombra e sem desenho de aparelho. O texto alternativo descreve o que se vê. Quando o app mudar, elas são refeitas (README › Apresentação).
+- **Imagem de compartilhamento (1200 × 630):** a abertura de `/sobre` no tema claro, com os textos maiores e sem botões, nota nem tema, para ser lida pequena.
+- **Ícone:** o "g" da Bricolage Grotesque 800 no corte da marca (`opsz` 24), branco sobre `violeta`, centralizado pelo desenho da letra e não pela linha de base. Ocupa 64% da altura; no maskable, 50%, inteiro no círculo dos 80% centrais.
+
 ## Movimento
 O movimento conta o que mudou: o Início se apresenta uma vez e, depois, só se mexe o que a pessoa mudou. Tudo usa CSS e as APIs do navegador, sem biblioteca, em `src/lib/movimento/`.
 
@@ -583,7 +601,8 @@ O movimento conta o que mudou: o Início se apresenta uma vez e, depois, só se 
 - **Depois de registrar:** de 1 a 3 lançamentos salvos no formulário entram em "Últimos lançamentos" vindo 16px da esquerda, em 500ms. CSV, exemplo e Desfazer não animam linhas. A régua e as barras vão do tamanho anterior ao novo em 500ms.
 - **Lançamentos:** a tela não tem animação de entrada. Ao salvar, só a linha nova chega ao histórico, vindo 16px da esquerda com opacidade, em 500ms; remover não anima. A marca de Gasto/Entrada desliza em 200ms na mesma curva, e o aviso de salvo aparece com opacidade em 200ms.
 - **Ajustes:** a tela não tem animação de entrada. O formulário que abre no lugar aparece com opacidade e 8px de subida, em 200ms; fechar não anima, e voltar à tela com ele aberto não repete.
-- **Luz do cartão principal:** só com mouse, o centro da luz segue o ponteiro com 600ms de suavização e volta para (88% 0%) ao sair. As cores não mudam.
+- **Apresentação (`/sobre`):** só o número se mexe. Ao abrir a página, ele rola do zero até o valor, com a rolagem do Início, uma vez; ir ao app e voltar não repete, e a memória é separada da do Início. Ao digitar, é um fade de 200ms. Os cartões não têm entrada, e a luz não segue o mouse.
+- **Luz do cartão principal:** só no Início e só com mouse, o centro da luz segue o ponteiro com 600ms de suavização e volta para (88% 0%) ao sair. As cores não mudam.
 - **Troca de tema:** o tema novo se abre num círculo a partir do centro do botão, em 550ms com `cubic-bezier(.65, 0, .35, 1)`. Sem suporte do navegador, troca na hora.
 - **`prefers-reduced-motion: reduce`:** sem entrada, rolagem de número, linha chegando, formulário subindo, marca deslizando, luz nem círculo. Tudo aparece no estado final; só mudanças de cor e opacidade continuam.
 

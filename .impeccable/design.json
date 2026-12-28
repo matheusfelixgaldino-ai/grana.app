@@ -761,7 +761,7 @@
       {
         "name": "regua-entrada",
         "value": "700ms, espera de 250ms",
-        "purpose": "Régua do Início na entrada; em /sobre, 600ms."
+        "purpose": "Régua do Início na entrada."
       },
       {
         "name": "barras",
@@ -776,7 +776,7 @@
       {
         "name": "numero-rolagem",
         "value": "700ms, 50ms entre dígitos",
-        "purpose": "Número do dia no Início."
+        "purpose": "Número do dia no Início e, uma vez, ao abrir /sobre."
       },
       {
         "name": "mudanca",
@@ -792,11 +792,6 @@
         "name": "tema",
         "value": "550ms cubic-bezier(.65, 0, .35, 1)",
         "purpose": "Círculo da troca de tema."
-      },
-      {
-        "name": "estado",
-        "value": "300ms",
-        "purpose": "Troca de largura da régua em /sobre."
       },
       {
         "name": "numero-fade",
@@ -904,7 +899,7 @@
       },
       {
         "name": "The One Purple Block Rule",
-        "body": "O cartão principal do Início é o único lugar do app com degradê e com botão branco. É uma exceção registrada: ela dá ao número do dia um palco que nenhum outro bloco tem. Um segundo cartão roxo, outro degradê ou outro botão branco tiram a força do primeiro.",
+        "body": "O cartão principal é o único lugar do app com degradê e com botão branco, no máximo uma vez por tela: no Início, no primeiro saldo e na abertura de /sobre. É uma exceção registrada: ela dá à pergunta e à resposta um palco que nenhum outro bloco tem. Um segundo cartão roxo na mesma tela, outro degradê ou outro botão branco tiram a força do primeiro.",
         "section": "colors"
       },
       {
