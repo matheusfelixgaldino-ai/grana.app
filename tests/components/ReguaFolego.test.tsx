@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { axe } from 'vitest-axe';
 import { describe, it, expect } from 'vitest';
-import { ReguaFolego } from '@/components/ReguaFolego';
+import { divisorias, ReguaFolego } from '@/components/ReguaFolego';
 import { APERTADO, FOLGADO, NO_LIMITE, resumo } from '../helpers/resumo';
 
 const FIM = '2026-12-31';
@@ -63,5 +63,24 @@ describe('ReguaFolego', () => {
     render(<ReguaFolego resumo={resumo({ ritmoDiario: 0, diasCobertos: null, cobertura: null, estado: null, diasSobra: 0 })} fimDoMes={FIM} />);
     expect(screen.queryByRole('meter')).toBeNull();
     expect(screen.getByText('Registre seus gastos por alguns dias para ver seu fôlego.')).toBeInTheDocument();
+  });
+});
+
+describe('ReguaFolego no cartão principal (noBloco)', () => {
+  it('uma divisória entre um dia e outro até 15 dias; acima disso, uma por semana', () => {
+    expect(divisorias(5)).toEqual([20, 40, 60, 80]);
+    expect(divisorias(15)).toHaveLength(14);
+    expect(divisorias(16)).toEqual([(7 * 100) / 16, (14 * 100) / 16]);
+    expect(divisorias(28)).toEqual([25, 50, 75]);
+    expect(divisorias(1)).toEqual([]);
+  });
+
+  it('mantém o meter, os textos e a hachura do apertado', async () => {
+    const { container } = render(<ReguaFolego resumo={APERTADO} fimDoMes={FIM} noBloco />);
+    expect(screen.getByRole('meter')).toHaveAttribute('aria-valuetext', 'Seu dinheiro cobre 21 de 24 dias. Apertado: faltam 3 dias.');
+    expect(screen.getByTestId('regua-descoberto')).toHaveClass('regua-descoberto-bloco');
+    expect(screen.getByText('faltam 3 dias')).toHaveClass('text-bloco-apertado');
+    expect(container.querySelectorAll('[data-parte="divisoria"]')).toHaveLength(3);
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

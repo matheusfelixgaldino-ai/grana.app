@@ -5,7 +5,7 @@ import { abrir, estadoDemo, semear } from './apoio';
  * Rótulos da navegação com zoom. Dois mecanismos diferentes:
  * - zoom da página (Ctrl +): a janela "encolhe" em px CSS e a densidade sobe;
  * - tamanho de fonte do usuário (Chrome "Muito grande", zoom só de texto no Firefox): os rem crescem, e com
- *   eles os breakpoints (o trilho só entra em 64rem). Emulado pelo CDP Page.setFontSizes.
+ *   eles os breakpoints (o cabeçalho só entra em 64rem). Emulado pelo CDP Page.setFontSizes.
  * Em ambos, nenhum rótulo pode cortar, vazar da navegação ou quebrar em duas linhas.
  */
 
@@ -87,18 +87,20 @@ test.describe('tamanho de fonte do usuário', () => {
         });
 });
 
-test.describe('tamanho de fonte do usuário em janela larga (trilho e lateral com fonte grande)', () => {
-  // 64rem e 90rem crescem com a fonte: a 150% o trilho entra em 1536px e a lateral em 2160px.
+test.describe('tamanho de fonte do usuário em janela larga (cabeçalho com fonte grande)', () => {
+  // 64rem cresce com a fonte: a 150% o cabeçalho entra em 1536px e a 200% em 2048px.
   const casos = [
-    { janela: 1600, z: 1.25, nav: 'trilho' }, { janela: 2048, z: 1.5, nav: 'trilho' }, { janela: 2560, z: 2, nav: 'trilho' },
-    { janela: 1920, z: 1.25, nav: 'lateral' }, { janela: 2304, z: 1.5, nav: 'lateral' }, { janela: 2880, z: 2, nav: 'lateral' },
-  ] as const;
-  for (const { janela, z, nav } of casos)
-    test(`${nav} em ${janela}px com fonte a ${z * 100}%`, async ({ page }) => {
+    { janela: 1600, z: 1.25 }, { janela: 2048, z: 1.5 }, { janela: 2560, z: 2 },
+    { janela: 1920, z: 1.25 }, { janela: 2304, z: 1.5 }, { janela: 2880, z: 2 },
+  ];
+  for (const { janela, z } of casos)
+    test(`cabeçalho em ${janela}px com fonte a ${z * 100}%`, async ({ page }) => {
       await fonteDoUsuario(page, z);
       await abrir(page, '/lancamentos', { largura: { width: janela, height: 1000 } });
-      const largura = await page.getByRole('navigation', { name: 'Principal' }).evaluate((n) => n.getBoundingClientRect().width);
-      expect(largura).toBe((nav === 'trilho' ? 96 : 248) * z);
+      const nav = (await page.getByRole('navigation', { name: 'Principal' }).boundingBox())!;
+      const main = (await page.getByRole('main').boundingBox())!;
+      expect(nav.y + nav.height).toBeLessThanOrEqual(main.y);
+      expect(Math.abs(nav.x + nav.width / 2 - janela / 2)).toBeLessThanOrEqual(1);
       await conferir(page);
     });
 });

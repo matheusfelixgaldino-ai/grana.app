@@ -730,6 +730,11 @@
         "name": "folha",
         "value": "0 -8px 32px rgba(29, 17, 48, 0.12)",
         "purpose": "Bottom sheets e menus flutuantes, só no tema claro."
+      },
+      {
+        "name": "pilula",
+        "value": "0 8px 32px rgba(42, 17, 89, 0.18)",
+        "purpose": "Navegação flutuante abaixo de 1024px, só no tema claro."
       }
     ],
     "motion": [
@@ -840,7 +845,7 @@
     "northStar": "Fôlego",
     "overview": "O grana.app trata dinheiro como ar: quanto você tem para respirar até o fim do mês. A tela principal é uma frase com um número enorme (\"você pode gastar **R$ 87,40** por dia\") apoiada numa régua horizontal que mostra quantos dias esse dinheiro cobre. Todo o resto (lançamentos, contas fixas, ajustes) é secundário e fica abaixo da dobra ou atrás de um toque.\n\nA personalidade vem do contraste entre um número de display grosso e expressivo (Bricolage Grotesque, com os cortes apertados de uma grotesca de cartaz) e uma interface calma, de pouca densidade e com muito ar entre os blocos. O fundo é um papel levemente violeta, não branco hospital; o violeta elétrico marca a ação e a marca; menta, âmbar e coral existem para dizer em que estado está o fôlego. O app tem tom de amigo prático, não de coach nem de mantra: nada de gradientes etéreos, ilustrações de pessoas flutuando ou ondas de respiração.\n\nA densidade é baixa na tela principal (um número, uma régua, uma ação) e média nas listas. O uso é no celular, com uma mão, em pé na fila do mercado: alvos grandes, leitura em dois segundos.",
     "keyCharacteristics": [
-      "Um número herói por tela, em Bricolage Grotesque, com o \"R$\" e os centavos reduzidos.",
+      "Um número herói por tela, em Bricolage Grotesque, com o \"R$\" e os centavos reduzidos. No Início ele vive num cartão roxo, o único com degradê.",
       "A régua de fôlego é o único gráfico da tela principal e sempre traz um texto ao lado.",
       "Os estados (folgado, no limite, apertado) são comunicados juntos por ícone, rótulo, cor e, no apertado, por um padrão hachurado.",
       "Coral no lugar do vermelho: o alerta é quente, não alarmante.",
@@ -853,13 +858,18 @@
         "section": "colors"
       },
       {
+        "name": "The One Purple Block Rule",
+        "body": "O cartão principal do Início é o único lugar do app com degradê e com botão branco. É uma exceção registrada: ela dá ao número do dia um palco que nenhum outro bloco tem. Um segundo cartão roxo, outro degradê ou outro botão branco tiram a força do primeiro.",
+        "section": "colors"
+      },
+      {
         "name": "The Three Roles Rule",
         "body": "Preenchimento, tinta e tonalidade não se trocam. Não existe texto em `menta`, `ambar` ou `coral` no tema claro (falham 4,5:1 como texto pequeno) nem texto sobre esses preenchimentos; texto colorido usa sempre a variante `-ink`.",
         "section": "colors"
       },
       {
         "name": "The Quiet Brand Rule",
-        "body": "O violeta é a única cor de ação, e o roxo fica só para marca e ação. Menta, âmbar e coral nunca aparecem em botões: eles descrevem estado, não pedem clique.",
+        "body": "O violeta é a única cor de ação (no cartão principal, já roxo, a ação é o botão branco: The One Purple Block Rule), e o roxo fica só para marca e ação. Menta, âmbar e coral nunca aparecem em botões: eles descrevem estado, não pedem clique.",
         "section": "colors"
       },
       {
@@ -889,6 +899,7 @@
     "donts": [
       "**Don't** usar vermelho em nenhum lugar: alerta é coral (The Coral Rule).",
       "**Don't** colocar texto sobre os preenchimentos `menta`, `ambar` ou `coral` no tema claro.",
+      "**Don't** usar degradê fora do cartão principal, nem um segundo botão branco (The One Purple Block Rule).",
       "**Don't** usar gradientes etéreos, ondas de respiração, ilustrações de pessoas meditando ou tons pastel lavados. Fôlego aqui é dinheiro, não mindfulness.",
       "**Don't** colocar dois números em Bricolage de display na mesma tela (The One Loud Number Rule).",
       "**Don't** usar caixa alta em rótulos ou botões.",

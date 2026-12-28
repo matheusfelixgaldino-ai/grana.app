@@ -31,7 +31,7 @@
   --apertado-ink: #B3341F;       /* coral-ink */
   --apertado-tint: #FCE7E2;      /* coral-tint */
 
-  /* Bloco principal: reservado para a próxima etapa; nenhuma tela usa ainda. Sem valor próprio no escuro = igual nos dois temas. */
+  /* Cartão principal do Início (DESIGN.md › Bloco principal). Sem valor próprio no escuro = igual nos dois temas. */
   --bloco: #2A1159;              /* bloco */
   --bloco-luz: #4A22B0;          /* bloco-luz */
   --bloco-trilho: #1C0A40;       /* bloco-trilho */
@@ -40,6 +40,8 @@
   --bloco-folgado: #7BE8BF;      /* bloco-folgado */
   --bloco-limite: #FFC247;       /* bloco-limite */
   --bloco-apertado: #FF9C88;     /* bloco-apertado */
+  --bloco-texto: #FFFFFF;        /* surface: frase do estado e fundo do "Registrar gasto" */
+  --bloco-botao-texto: #2A1159;  /* bloco: texto do botão branco, nos dois temas */
 
   /* Categorias (DESIGN.md › Categorias): ink no ícone, tint no fundo dele. Fora das matizes de estado e da marca. */
   --cat-ambar-ink: #8A5A00;
@@ -139,6 +141,8 @@
   --color-bloco-folgado: var(--bloco-folgado);
   --color-bloco-limite: var(--bloco-limite);
   --color-bloco-apertado: var(--bloco-apertado);
+  --color-bloco-texto: var(--bloco-texto);
+  --color-bloco-botao-texto: var(--bloco-botao-texto);
   --color-cat-ambar-ink: var(--cat-ambar-ink);
   --color-cat-ambar-tint: var(--cat-ambar-tint);
   --color-cat-oliva-ink: var(--cat-oliva-ink);
@@ -160,7 +164,7 @@
 
 /* Em base: um componente pode trocar o anel pelo próprio (o campo usa a borda da caixa). */
 @layer base {
-  /* A barra inferior é fixa abaixo de 1024px: sem isto, o item focado pelo Tab podia parar atrás dela. */
+  /* A pílula de navegação flutua abaixo de 1024px: sem isto, o item focado pelo Tab podia parar atrás dela. */
   @media (width < 64rem) {
     html {
       scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
@@ -206,6 +210,42 @@
   letter-spacing: 0;
 }
 
+/* Cartão principal do Início: o único degradê do app (DESIGN.md › Bloco principal). */
+.bloco-principal {
+  background: radial-gradient(circle at 88% 0%, var(--bloco-luz), var(--bloco) 62%);
+}
+.bloco-principal :focus-visible {
+  outline-color: var(--bloco-numero);
+}
+
+/* Número do dia no cartão principal. --larg é a largura do valor em em (NumeroDoDia.tsx): valores longos
+   encolhem até caber no cartão, em qualquer largura e tamanho de fonte. --sobra guarda o lugar do "/dia". */
+.numero-caixa {
+  container-type: inline-size;
+}
+.numero-bloco {
+  --ideal: clamp(6rem, 31vw, 9.25rem);
+  font-size: min(var(--ideal), calc((100cqi - var(--sobra, 0rem)) / var(--larg)));
+  font-weight: 750;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+@media (width >= 64rem) {
+  .numero-bloco { --ideal: clamp(6.5rem, 11.5vw, 9.25rem); }
+}
+.numero-bloco-rs {
+  font-size: 0.32em;
+  line-height: 1.35;
+  letter-spacing: 0;
+  margin-right: 0.13em;
+}
+.numero-bloco-cent {
+  align-self: flex-end;
+  font-size: 0.45em;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
 /* Régua de fôlego (DESIGN.md › Régua de fôlego) */
 .regua-fill {
   transform-origin: left center;
@@ -216,6 +256,9 @@
   background:
     repeating-linear-gradient(135deg, var(--apertado-fill) 0 3px, transparent 3px 8px),
     var(--apertado-tint);
+}
+.regua-descoberto-bloco {
+  background: repeating-linear-gradient(135deg, var(--bloco-apertado) 0 3px, transparent 3px 8px);
 }
 @keyframes regua-cresce {
   from { transform: scaleX(0); }

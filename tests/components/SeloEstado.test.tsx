@@ -13,3 +13,10 @@ it.each([
   expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   expect(await axe(container)).toHaveNoViolations();
 });
+
+it('no cartão principal: ícone, rótulo e cor, sem a pílula de fundo', () => {
+  const { container } = render(<SeloEstado estado="folgado" noBloco />);
+  expect(screen.getByText('Folgado')).toHaveClass('text-bloco-folgado');
+  expect(screen.getByText('Folgado').className).not.toContain('bg-');
+  expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+});

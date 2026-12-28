@@ -22,8 +22,8 @@ it('destinos na ordem Início, Lançamentos, Ajustes', () => {
   expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual(['Início', 'Lançamentos', 'Ajustes']);
 });
 
-it('marca "grana" existe só para a lateral (≥ 1440px)', () => {
+it('marca "grana" existe só para o cabeçalho (≥ 1024px)', () => {
   render(<NavBar />);
   const marca = screen.getByText('grana');
-  expect(marca).toHaveClass('hidden', 'xl:block');
+  expect(marca).toHaveClass('hidden', 'lg:block');
 });

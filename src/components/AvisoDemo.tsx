@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { FlaskConical } from 'lucide-react';
 import { useGrana } from '@/lib/dados/store';
 import { useHidratado } from '@/lib/dados/useHidratado';
+import { larguraInicio } from '@/components/estilos';
 import { dadosDaPessoa, resumoDaPessoa, temAlgoDaPessoa } from '@/lib/dados/exemplo';
 
 const acao = 'inline-flex min-h-11 items-center font-semibold underline underline-offset-4';
@@ -54,10 +55,10 @@ export function AvisoDemo() {
 
   return (
     <aside aria-label="Modo demonstração" className="bg-secundario-fundo text-secundario-texto">
-      {/* Mesmas larguras e margens de gradeTela: o aviso alinha com o título da tela em qualquer largura. */}
-      <div className="mx-auto max-w-[480px] px-6 py-1 text-sm md:max-w-[560px] md:px-8 lg:max-w-[56rem] lg:px-12 xl:max-w-[68rem]">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <p className="flex items-center gap-2 font-semibold">
+      {/* Alinha com o cabeçalho, logo abaixo. As duas linhas têm 44px, então o respiro é igual em cima e embaixo, mesmo quando o botão quebra. */}
+      <div className={`${larguraInicio} py-1 text-sm`}>
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <p className="flex min-h-11 items-center gap-2 font-semibold">
             <FlaskConical size={16} aria-hidden="true" />
             Você está vendo dados de exemplo
           </p>

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { IconeCategoria } from '@/components/IconeCategoria';
-import { botaoFantasma, cartao, tituloSecao } from '@/components/estilos';
+import { botaoFantasma, cartaoInicio, tituloSecao } from '@/components/estilos';
 import type { ItemResumo } from '@/lib/categorias/resumo';
 import type { DataISO } from '@/lib/datas';
 import { formatarBRL } from '@/lib/dinheiro';
@@ -28,12 +28,14 @@ export function OndeMaisGastei({
   hoje,
   limite = 3,
   temMetas = false,
+  className = '',
 }: {
   itens: ItemResumo[];
   hoje: DataISO;
   limite?: number;
   /** Quem tem meta também guarda dinheiro, que fica fora desta lista: a legenda diz isso. */
   temMetas?: boolean;
+  className?: string;
 }) {
   const [todas, setTodas] = useState(false);
   const comOrcamento = itens.map((i) => ({
@@ -45,7 +47,7 @@ export function OndeMaisGastei({
   const visiveis = todas ? comOrcamento : resumida;
 
   return (
-    <section aria-labelledby="onde-mais-foi" className="flex flex-col gap-3">
+    <section aria-labelledby="onde-mais-foi" className={`${cartaoInicio} flex flex-col gap-3 ${className}`}>
       <div className="flex flex-col gap-1">
         <h2 id="onde-mais-foi" className={tituloSecao}>
           Onde mais foi este mês
@@ -60,14 +62,14 @@ export function OndeMaisGastei({
         </p>
       ) : (
         <>
-          <ul id="onde-mais-foi-lista" className={`${cartao} flex flex-col divide-y divide-linha py-2`}>
+          <ul id="onde-mais-foi-lista" className="flex flex-col divide-y divide-linha">
             {visiveis.map(({ categoria, total, parte, orcamento }) => (
               <li key={categoria.id}>
                 <Link
                   href={`/lancamentos?categoria=${encodeURIComponent(categoria.id)}#historico`}
                   className="-mx-3 my-1 flex min-h-11 items-center gap-3 rounded-[14px] px-3 py-2 transition-colors duration-150 hover:bg-fundo motion-reduce:transition-none"
                 >
-                  <IconeCategoria categoria={categoria} />
+                  <IconeCategoria categoria={categoria} quadrado />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                       <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{categoria.nome}</span>
@@ -85,7 +87,7 @@ export function OndeMaisGastei({
               aria-expanded={todas}
               aria-controls="onde-mais-foi-lista"
               onClick={() => setTodas((t) => !t)}
-              className={`${botaoFantasma} -ml-2 self-start`}
+              className={`${botaoFantasma} -mb-3 -ml-2 self-start`}
             >
               {!todas ? 'Ver todas as categorias' : resumida.length > limite ? 'Mostrar menos' : `Mostrar só as ${limite} maiores`}
             </button>

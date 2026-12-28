@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { formatarBRL, valorFalado } from '@/lib/dinheiro';
 import type { ResumoFolego } from '@/lib/folego/tipos';
 import { metasLevamOResto } from '@/lib/folego/calculo';
@@ -9,6 +10,8 @@ function partes(centavos: number) {
     cent: String(abs % 100).padStart(2, '0'),
   };
 }
+
+const LARG = { moeda: 0.43, menos: 0.15, digito: 0.57, ponto: 0.2, centavos: 0.62 };
 
 interface Leitura {
   rotulo: string;
@@ -77,12 +80,45 @@ function ler(r: ResumoFolego): Leitura {
 }
 
 /**
+ * Largura do valor em em (da fonte do número), para o CSS encolher valores longos até caberem no cartão:
+ * medidas da Bricolage 750 com o tracking de .numero-bloco, usando o dígito mais largo.
+ */
+export function larguraEmEm(inteiro: string, negativo: boolean): number {
+  const digitos = inteiro.replace(/\D/g, '').length;
+  const pontos = inteiro.length - digitos;
+  return Number((LARG.moeda + (negativo ? LARG.menos : 0) + digitos * LARG.digito + pontos * LARG.ponto + LARG.centavos).toFixed(3));
+}
+
+/**
  * O número herói: quanto ainda dá para gastar hoje (cota do dia − gasto de hoje),
  * ou o total que falta quando as contas passam do saldo.
  */
-export function NumeroDoDia({ resumo }: { resumo: ResumoFolego }) {
+export function NumeroDoDia({ resumo, noBloco = false }: { resumo: ResumoFolego; noBloco?: boolean }) {
   const l = ler(resumo);
   const { inteiro, cent } = partes(l.centavos);
+
+  if (noBloco) {
+    // No cartão principal, zero também usa a cor de "apertado no bloco" (DESIGN.md › Número do dia).
+    const cor = l.alerta || l.centavos === 0 ? 'text-bloco-apertado' : 'text-bloco-numero';
+    const medidas = { '--larg': larguraEmEm(inteiro, l.negativo), '--sobra': l.porDia ? '2.5rem' : '0rem' } as CSSProperties;
+    return (
+      <div className="text-bloco-texto-suave">
+        <p className="sr-only">{l.frase}</p>
+        <div aria-hidden="true">
+          <span className="block">{l.rotulo}</span>
+          <span className="numero-caixa mt-1.5 mb-2.5 flex items-end gap-1.5" style={medidas}>
+            <span data-testid="numero-valor" className={`numero-bloco flex font-display whitespace-nowrap ${cor}`}>
+              <span className="numero-bloco-rs">{l.negativo && '−'}R$</span>
+              {inteiro}
+              <span className="numero-bloco-cent">,{cent}</span>
+            </span>
+            {l.porDia && <span className="pb-1 text-[0.8125rem] font-semibold">/dia</span>}
+          </span>
+          {l.origem && <span className="block">{l.origem}</span>}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
