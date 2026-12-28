@@ -77,7 +77,7 @@ export function ReguaFolego({ resumo: r, fimDoMes, noBloco = false }: { resumo: 
         {noBloco ? (
           <PreenchimentoNoBloco estado={estado} parte={parte} />
         ) : (
-          <div className={`regua-fill absolute inset-y-0 left-0 rounded-full ${FILL[estado]}`} style={{ width: pct }} />
+          <div className={`absolute inset-y-0 left-0 rounded-full ${FILL[estado]}`} style={{ width: pct }} />
         )}
         {estado === 'apertado' && (
           <div

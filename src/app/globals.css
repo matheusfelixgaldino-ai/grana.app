@@ -257,35 +257,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Número do dia (DESIGN.md › Número do dia) */
-.numero-heroi {
-  font-size: clamp(3.5rem, 15vw, 5.75rem);
-  line-height: 0.95;
-  letter-spacing: -0.035em;
-  font-variation-settings: "opsz" 96, "wdth" 92;
-}
-/* Só na apresentação (/sobre): em tela larga o número cresce e continua o único display da tela. */
-@media (width >= 64rem) {
-  .numero-heroi { font-size: 6.5rem; }
-}
-@media (width >= 90rem) {
-  .numero-heroi { font-size: 7.5rem; }
-}
-.numero-rs {
-  font-size: 0.4em;
-  font-weight: 600;
-  vertical-align: top;
-  margin-right: 0.15em;
-  letter-spacing: 0;
-}
-.numero-cent {
-  font-size: 0.5em;
-  font-weight: 600;
-  /* O tracking negativo do número grande colava a vírgula no último dígito. */
-  margin-left: 0.08em;
-  letter-spacing: 0;
-}
-
 /* Valor em destaque (CampoValorDestaque.tsx): encolhe até caber ao lado do "R$". */
 .valor-destaque {
   font-size: clamp(1rem, calc((100cqi - 4.25rem) / var(--larg)), 2.5rem);
@@ -301,7 +272,7 @@
   font-variation-settings: "opsz" 96;
 }
 
-/* Cartão principal do Início e do primeiro saldo: o único degradê do app (DESIGN.md › Bloco principal). */
+/* Cartão principal do Início, do primeiro saldo e da abertura de /sobre: o único degradê do app (DESIGN.md › Bloco principal). */
 .bloco-principal {
   background: radial-gradient(circle at var(--lx, 88%) var(--ly, 0%), var(--bloco-luz), var(--bloco) 62%);
   /* Com mouse, a luz segue o ponteiro (luz.ts). */
@@ -353,12 +324,7 @@
   mix-blend-mode: normal;
 }
 
-/* Régua de fôlego em /sobre (DESIGN.md › Régua de fôlego); a do Início é animada em src/lib/movimento. */
-.regua-fill {
-  transform-origin: left center;
-  animation: regua-cresce 600ms var(--curva);
-  transition: width 300ms var(--curva);
-}
+/* O trecho sem dinheiro da régua (DESIGN.md › Régua de fôlego). */
 .regua-descoberto {
   background:
     repeating-linear-gradient(135deg, var(--apertado-fill) 0 3px, transparent 3px 8px),
@@ -366,10 +332,4 @@
 }
 .regua-descoberto-bloco {
   background: repeating-linear-gradient(135deg, var(--bloco-apertado) 0 3px, transparent 3px 8px);
-}
-@keyframes regua-cresce {
-  from { transform: scaleX(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .regua-fill { animation: none; transition: none; }
 }

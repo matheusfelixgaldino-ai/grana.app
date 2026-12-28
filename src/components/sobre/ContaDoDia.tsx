@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
-import { CircleAlert } from 'lucide-react';
+import { MensagemErro } from '@/components/Campo';
 import { NumeroDoDia } from '@/components/NumeroDoDia';
 import { formatarDataCurta, ultimoDiaDoMes, type DataISO } from '@/lib/datas';
 import { formatarBRL, parseValorBRL, valorFalado } from '@/lib/dinheiro';
@@ -41,12 +41,12 @@ function Lacuna({ id, rotulo, valor, erro, onChange }: {
 }) {
   return (
     <span
-      className={`lacuna mx-0.5 inline-flex max-w-full items-baseline gap-1 rounded-full border bg-superficie px-[0.6em] align-baseline ${
-        erro ? 'border-apertado-ink' : 'border-linha-forte'
+      className={`lacuna mx-0.5 inline-flex max-w-full items-baseline gap-1 rounded-full border bg-bloco-trilho px-[0.6em] align-baseline ${
+        erro ? 'border-bloco-apertado' : 'border-bloco-texto-suave'
       }`}
     >
       <label htmlFor={id} className="sr-only">{rotulo}</label>
-      <span aria-hidden="true" className="text-[0.7em] font-semibold text-texto-suave">R$</span>
+      <span aria-hidden="true" className="text-[0.7em] font-semibold text-bloco-texto-suave">R$</span>
       <input
         id={id}
         inputMode="decimal"
@@ -58,18 +58,9 @@ function Lacuna({ id, rotulo, valor, erro, onChange }: {
         onChange={(e) => onChange(e.target.value)}
         onBlur={() => onChange(formatar(valor))}
         size={Math.max(4, valor.length)}
-        className="valor min-h-11 min-w-0 max-w-full bg-transparent py-[0.15em] font-semibold text-numero outline-none placeholder:text-texto-suave"
+        className="valor min-h-11 min-w-0 max-w-full bg-transparent py-[0.15em] font-semibold text-bloco-numero outline-none placeholder:text-bloco-texto-suave"
       />
     </span>
-  );
-}
-
-function Erro({ id, texto }: { id: string; texto: string }) {
-  return (
-    <p id={id} className="flex items-center gap-1.5 text-[0.8125rem] font-semibold text-apertado-ink">
-      <CircleAlert size={16} aria-hidden="true" className="shrink-0" />
-      {texto}
-    </p>
   );
 }
 
@@ -99,32 +90,30 @@ export function ContaDoDia() {
   }, [textoAnuncio]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 lg:gap-5">
       <div className="flex flex-col gap-2">
-        <p className="frase-conta max-w-[34ch] font-medium">
+        <p className="frase-conta max-w-[34ch] font-medium text-bloco-texto">
           Tenho{' '}
           <Lacuna id={`${id}-saldo`} rotulo="Quanto você tem hoje, em reais" valor={saldo} erro={erroSaldo} onChange={setSaldo} />{' '}
           hoje e{' '}
           <Lacuna id={`${id}-contas`} rotulo="Contas que ainda vencem este mês, em reais (opcional)" valor={contas} erro={erroContas} onChange={setContas} />{' '}
           de contas para pagar até o fim do mês.
         </p>
-        {erroSaldo && <Erro id={`${id}-saldo-erro`} texto={erroSaldo} />}
-        {erroContas && <Erro id={`${id}-contas-erro`} texto={erroContas} />}
+        {erroSaldo && <MensagemErro id={`${id}-saldo-erro`} noBloco>{erroSaldo}</MensagemErro>}
+        {erroContas && <MensagemErro id={`${id}-contas-erro`} noBloco>{erroContas}</MensagemErro>}
       </div>
 
       <p role="status" className="sr-only">{anuncio}</p>
 
       {/* Lugar reservado: o número aparece logo após a hidratação sem empurrar o resto da página. */}
-      <div className="min-h-[11rem] lg:min-h-[12.5rem]">
+      <div className="resposta">
         {r && hoje ? (
-          <div className="flex flex-col gap-3">
-            <div key={r.restanteHoje} className="numero-entra">
-              <NumeroDoDia resumo={r} />
-            </div>
-            <p className="max-w-[46ch] text-texto-suave">{apoio(r, hoje)}</p>
-          </div>
+          <>
+            <NumeroDoDia resumo={r} naApresentacao />
+            <p className="max-w-[46ch] text-bloco-texto-suave">{apoio(r, hoje)}</p>
+          </>
         ) : (
-          saldoVazio && <p className="pt-4 text-texto-suave">{PEDIR_SALDO}</p>
+          saldoVazio && <p className="text-bloco-texto-suave">{PEDIR_SALDO}</p>
         )}
       </div>
     </div>

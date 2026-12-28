@@ -15,14 +15,13 @@ const EXEMPLOS: { estado: Estado; frase: string }[] = [
  */
 export function ExemplosRegua() {
   return (
-    <ul className="flex flex-col gap-10">
+    // A partir de 1024px, três colunas com as linhas alinhadas entre si (subgrid): uma legenda que quebra não desalinha.
+    <ul className="grid gap-8 lg:grid-cols-3 lg:grid-rows-[auto_auto_auto] lg:gap-x-10 lg:gap-y-4">
       {EXEMPLOS.map(({ estado, frase }) => (
-        <li key={estado} className="grid gap-4 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:items-center lg:gap-12">
+        <li key={estado} className="flex flex-col items-start gap-4 lg:row-span-3 lg:grid lg:grid-rows-subgrid lg:justify-items-start">
+          <SeloEstado estado={estado} />
           <ReguaFolego resumo={resumoExemplo(estado)} fimDoMes={FIM_EXEMPLO} />
-          <div className="flex flex-col items-start gap-2">
-            <SeloEstado estado={estado} />
-            <p>{frase}</p>
-          </div>
+          <p>{frase}</p>
         </li>
       ))}
     </ul>

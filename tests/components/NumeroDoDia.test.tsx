@@ -25,7 +25,7 @@ it('disponível negativo: mostra o total que falta, em coral, com −', async ()
   const valor = screen.getByTestId('numero-valor');
   expect(valor.textContent?.startsWith('−')).toBe(true);
   expect(valor).toHaveTextContent('−R$100,00');
-  expect(valor).toHaveClass('text-apertado-ink');
+  expect(valor).toHaveClass('text-bloco-apertado');
   expect(screen.queryByText('/dia')).toBeNull();
   expect(await axe(container)).toHaveNoViolations();
 });
@@ -33,7 +33,7 @@ it('disponível negativo: mostra o total que falta, em coral, com −', async ()
 it('disponível zero: o dinheiro do mês acabou', () => {
   const { container } = render(<NumeroDoDia resumo={resumo({ disponivel: 0, cotaDoDia: 0, restanteHoje: 0 })} />);
   expect(container.querySelector('.sr-only')).toHaveTextContent('Seu dinheiro do mês acabou');
-  expect(screen.getByTestId('numero-valor')).toHaveClass('text-apertado-ink');
+  expect(screen.getByTestId('numero-valor')).toHaveClass('text-bloco-apertado');
 });
 
 it('metas levam o que sobra do mês: R$ 0,00 sem coral, porque meta não é dívida', () => {
@@ -42,7 +42,7 @@ it('metas levam o que sobra do mês: R$ 0,00 sem coral, porque meta não é dív
   );
   expect(container.querySelector('.sr-only')).toHaveTextContent('Depois das metas, sobra para hoje 0 reais');
   expect(screen.getByTestId('numero-valor')).toHaveTextContent('R$0,00');
-  expect(screen.getByTestId('numero-valor')).not.toHaveClass('text-apertado-ink');
+  expect(screen.getByTestId('numero-valor')).not.toHaveClass('text-bloco-apertado');
 });
 
 it('cota que arredonda para zero, sem gasto hoje: mostra o que sobra, sem dizer que acabou (issue #4)', async () => {
@@ -51,7 +51,7 @@ it('cota que arredonda para zero, sem gasto hoje: mostra o que sobra, sem dizer 
   expect(container.querySelector('.sr-only')).toHaveTextContent('Sobra até o fim do mês 20 centavos, menos de 1 centavo por dia');
   expect(screen.getByTestId('numero-valor')).toHaveTextContent('R$0,20');
   expect(screen.getByText('menos de R$ 0,01 por dia')).toBeInTheDocument();
-  expect(screen.getByTestId('numero-valor')).not.toHaveClass('text-apertado-ink');
+  expect(screen.getByTestId('numero-valor')).not.toHaveClass('text-bloco-apertado');
   expect(container).not.toHaveTextContent(/usou a cota|acabou/);
   expect(screen.queryByText('/dia')).toBeNull();
   expect(await axe(container)).toHaveNoViolations();
@@ -69,7 +69,7 @@ it('com gasto hoje: mostra o que resta e de qual R$ por dia ele sai, sem /dia', 
   ).toBeInTheDocument();
   expect(screen.getByText('dos R$ 87,50 por dia')).toBeInTheDocument();
   expect(screen.getByTestId('numero-valor')).toHaveTextContent('R$37,50');
-  expect(screen.getByTestId('numero-valor')).toHaveClass('text-numero');
+  expect(screen.getByTestId('numero-valor')).toHaveClass('text-bloco-numero');
   expect(screen.queryByText('/dia')).toBeNull();
 });
 
@@ -77,21 +77,21 @@ it('cota de hoje usada: zero em coral', () => {
   const { container } = render(<NumeroDoDia resumo={resumo({ gastoHoje: 8750, restanteHoje: 0 })} />);
   expect(container.querySelector('.sr-only')).toHaveTextContent('Você já usou a cota de hoje');
   expect(screen.getByTestId('numero-valor')).toHaveTextContent('R$0,00');
-  expect(screen.getByTestId('numero-valor')).toHaveClass('text-apertado-ink');
+  expect(screen.getByTestId('numero-valor')).toHaveClass('text-bloco-apertado');
 });
 
 it('passou da cota de hoje: quanto passou, com −, em coral', () => {
   render(<NumeroDoDia resumo={resumo({ gastoHoje: 10000, restanteHoje: -1250 })} />);
   expect(screen.getByText('Você passou da cota de hoje em 12 reais e 50 centavos')).toBeInTheDocument();
   expect(screen.getByTestId('numero-valor')).toHaveTextContent('−R$12,50');
-  expect(screen.getByTestId('numero-valor')).toHaveClass('text-apertado-ink');
+  expect(screen.getByTestId('numero-valor')).toHaveClass('text-bloco-apertado');
 });
 
-describe('no cartão principal (noBloco)', () => {
+describe('no cartão principal', () => {
   const valor = () => screen.getByTestId('numero-valor');
 
   it('positivo na cor do número do bloco, com a mesma frase para leitor de tela', async () => {
-    const { container } = render(<NumeroDoDia resumo={resumo()} noBloco />);
+    const { container } = render(<NumeroDoDia resumo={resumo()} />);
     expect(screen.getByText('Você pode gastar hoje 87 reais e 50 centavos por dia')).toBeInTheDocument();
     expect(valor()).toHaveTextContent('R$87,50');
     expect(valor()).toHaveClass('text-bloco-numero');
@@ -103,13 +103,13 @@ describe('no cartão principal (noBloco)', () => {
     ['negativo', { gastoHoje: 10000, restanteHoje: -1250 }, '−R$12,50'],
     ['cota usada', { gastoHoje: 8750, restanteHoje: 0 }, 'R$0,00'],
   ])('%s: cor de "apertado no bloco"', (_nome, r, texto) => {
-    render(<NumeroDoDia resumo={resumo(r)} noBloco />);
+    render(<NumeroDoDia resumo={resumo(r)} />);
     expect(valor()).toHaveTextContent(texto);
     expect(valor()).toHaveClass('text-bloco-apertado');
   });
 
   it('metas levam o resto: R$ 0,00 na cor normal do número, porque guardar é escolha', () => {
-    render(<NumeroDoDia noBloco resumo={resumo({ saldo: 20000, contasPendentes: 5000, metasPendentes: 30000, disponivel: 0, cotaDoDia: 0, restanteHoje: 0 })} />);
+    render(<NumeroDoDia resumo={resumo({ saldo: 20000, contasPendentes: 5000, metasPendentes: 30000, disponivel: 0, cotaDoDia: 0, restanteHoje: 0 })} />);
     expect(valor()).toHaveTextContent('R$0,00');
     expect(valor()).toHaveClass('text-bloco-numero');
     expect(valor()).not.toHaveClass('text-bloco-apertado');

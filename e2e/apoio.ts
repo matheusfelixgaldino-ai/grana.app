@@ -117,3 +117,11 @@ export function demoSemMes(): Estado {
   const demo = estadoDemo();
   return { ...demo, lancamentos: demo.lancamentos.filter((l) => l.data < '2026-12-01') };
 }
+
+/**
+ * As capturas de /sobre lidas direto de public/, sem o otimizador do Next: ele guarda a versão antiga em cache depois
+ * que uma captura é refeita. Para quem gera imagens da apresentação.
+ */
+export async function capturasDoDisco(page: Page) {
+  await page.route('**/_next/image?*', (rota) => rota.fulfill({ path: `public${new URL(rota.request().url()).searchParams.get('url')}` }));
+}

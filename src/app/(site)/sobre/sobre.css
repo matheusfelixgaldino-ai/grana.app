@@ -36,6 +36,10 @@
   background: var(--secundario-fundo);
   color: var(--texto);
 }
+.sobre .bloco-principal ::selection {
+  background: var(--bloco-numero);
+  color: var(--bloco);
+}
 .sobre .campo ::selection {
   background: var(--campo-acao);
   color: var(--campo-acao-texto);
@@ -46,44 +50,50 @@
 
 /* A frase da conta cresce com a tela; as lacunas herdam o tamanho dela. */
 .sobre .frase-conta {
-  font-size: clamp(1.25rem, 1rem + 1.6vw, 2rem);
+  font-size: clamp(1.25rem, 1rem + 1.2vw, 1.875rem);
   line-height: 1.75;
   text-wrap: balance;
 }
+/* Em linhas seguidas, as pílulas não se encostam nem o anel de uma cobre a outra. */
+.sobre .lacuna {
+  margin-block: 3px;
+}
+/* O anel fica na pílula inteira, não só no texto digitado. */
 .sobre .lacuna:focus-within {
-  border-color: var(--foco);
-  box-shadow: 0 0 0 2px var(--foco), 0 0 0 5px var(--secundario-fundo);
+  outline: 3px solid var(--bloco-numero);
+  outline-offset: 2px;
 }
 .sobre .lacuna input {
   font: inherit;
   font-weight: 600;
   width: auto;
 }
-
-/* O número cruza com o novo valor em 200ms (DESIGN.md › Número do dia), sem contagem de dígitos. */
-.sobre .numero-entra {
-  animation: sobre-numero-entra 200ms ease-out;
-}
-@keyframes sobre-numero-entra {
-  from { opacity: 0; }
+.sobre .lacuna input:focus-visible {
+  outline: none;
 }
 
-/* Capturas do app: a moldura é o próprio canto do celular, sem sombra (The Flat-At-Rest Rule). */
+/* Lugar reservado: o número entra logo após a hidratação sem empurrar os botões. Rótulo, número e duas linhas de apoio. */
+.sobre .resposta {
+  min-height: calc(5.5rem + 0.95 * clamp(6rem, 31vw, 9.25rem));
+}
+@media (width >= 64rem) {
+  .sobre .resposta { min-height: calc(5.5rem + 0.95 * clamp(6.5rem, 11.5vw, 9.25rem)); }
+}
+
+/* Capturas do app: a moldura é o próprio canto da tela, sem sombra (The Flat-At-Rest Rule). */
 .sobre .captura {
   border-radius: 22px; /* rounded.lg */
   border: 1px solid var(--linha);
-  overflow: hidden;
+  overflow: clip; /* `hidden` ainda rolaria por dentro */
   background: var(--superficie);
 }
 .sobre .captura img {
   width: 100%;
   height: auto;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .sobre .numero-entra { animation: none; }
-}
-/* O anel fica na pílula inteira, não só no texto digitado. */
-.sobre .lacuna input:focus-visible {
-  outline: none;
+/* Cortada pela borda de baixo do cartão: sem canto nem borda onde ela continua. */
+.sobre .captura-cortada {
+  border-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }

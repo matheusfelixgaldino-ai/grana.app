@@ -204,7 +204,7 @@ function Folego() {
       {/* 12 colunas a partir de 1024px (7 + 5, com o painel do mês inteiro entre as duas linhas); abaixo disso, uma coluna na mesma ordem (DESIGN.md › Layout). */}
       <div ref={grade} className="flex flex-col gap-4 lg:grid lg:grid-cols-12">
         <div data-testid="cartao-principal" {...luzDoCartao} className="bloco-principal flex flex-col rounded-[26px] p-6 lg:col-span-7">
-          <NumeroDoDia resumo={r} noBloco />
+          <NumeroDoDia resumo={r} />
           <div className="mt-[22px]">
             <ReguaFolego resumo={r} fimDoMes={ultimoDiaDoMes(hoje)} noBloco />
           </div>
