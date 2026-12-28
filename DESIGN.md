@@ -328,7 +328,7 @@ Cinco tons só para o ícone de categoria (Fase 3): **âmbar**, **oliva**, **azu
 
 **Character:** Bricolage tem a irreverência de um cartaz de feira: largura variável, terminais com personalidade, contraste de peso forte. Figtree é limpa, geométrica e amigável, e some quando precisa sumir. A tensão entre as duas é o que tira o app do território "meditação genérica".
 
-Bricolage é variável (eixos `wght` 200–800, `opsz` 12–96, `wdth` 75–100). Use `font-optical-sizing: auto`; no número herói, fixe `font-variation-settings: "opsz" 96, "wdth" 92` para um desenho mais condensado e denso. Carregue as duas famílias com `font-display: swap` e faça subset para latin + latin-ext.
+Bricolage é variável (eixos `wght` 200–800, `opsz` 12–96, `wdth` 75–100). Use `font-optical-sizing: auto`; no número do cartão principal, fixe `font-variation-settings: "opsz" 96` (as medidas que o encolhem até caber valem para esse desenho); no de `/sobre`, `"opsz" 96, "wdth" 92`, mais condensado. Carregue as duas famílias com `font-display: swap` e faça subset para latin + latin-ext.
 
 ### Hierarchy
 - **Hero number** (750, clamp de 6 a 9,25rem, line-height 0,95, tracking −0,04em): é só o valor do R$ por dia, uma vez por tela. O "R$" fica a 0,32em, alinhado no topo; os centavos, a 0,45em, na linha de base. "/dia" é Figtree `label`. Em `/sobre`, o número continua em 700, de 3,5 a 7,5rem.
@@ -466,7 +466,7 @@ No cartão principal, valor negativo ou zerado usa `bloco-apertado`; é o "coral
 | Passou da cota | "Você passou da cota de hoje em" | "−" + quanto passou, em coral |
 | Contas maiores que o saldo | "Faltam para fechar o mês" | "−" + total que falta, em coral |
 
-- **Regra do "/dia":** sem gasto hoje, o número **é** o R$ por dia e leva "/dia". Depois do primeiro gasto, ele vira o que sobra hoje dessa cota: sai o "/dia" e entra, abaixo do número, a linha "dos R$ X por dia" em `body` e `ink-muted`, para a pessoa ver de onde o valor sai. A frase do leitor de tela acompanha ("Ainda dá para gastar hoje 14 reais e 19 centavos, dos 26 reais e 9 centavos por dia").
+- **Regra do "/dia":** sem gasto hoje, o número **é** o R$ por dia e leva "/dia". Depois do primeiro gasto, ele vira o que sobra hoje dessa cota: sai o "/dia" e entra, abaixo do número, a linha "dos R$ X por dia" em `body` e `bloco-suave`, para a pessoa ver de onde o valor sai. A frase do leitor de tela acompanha ("Ainda dá para gastar hoje 14 reais e 19 centavos, dos 26 reais e 9 centavos por dia").
 - **Tamanho:** `clamp(6rem, 31vw, 9.25rem)` até 1023px e `clamp(6.5rem, 11.5vw, 9.25rem)` a partir de 1024px. Valores longos ("R$ 1.234,56") encolhem conforme a quantidade de dígitos: o componente passa a largura do texto em `em` e o CSS limita a fonte à largura do cartão (`cqi`), então nada estoura em 360px. É o único display da tela.
 - O "R$" fica a 0,32em, no topo, com o "−" junto dele; os centavos, a 0,45em, na linha de base.
 - **Disponível zero ou negativo:** quando as contas do mês passam do saldo, o número mostra o **total que falta** (não um valor por dia), em `bloco-apertado`, com prefixo "−", sem o "/dia" e com o rótulo "Faltam para fechar o mês". Com disponível zero, o rótulo é "Seu dinheiro do mês acabou". O significado nunca depende só da cor.

@@ -188,7 +188,7 @@
   letter-spacing: -0.035em;
   font-variation-settings: "opsz" 96, "wdth" 92;
 }
-/* Em tela larga o número cresce com a coluna-âncora (480px em lg, 560px em xl) e continua o único display da tela. */
+/* Só na apresentação (/sobre): em tela larga o número cresce e continua o único display da tela. */
 @media (width >= 64rem) {
   .numero-heroi { font-size: 6.5rem; }
 }
@@ -229,6 +229,8 @@
   font-weight: 750;
   line-height: 0.95;
   letter-spacing: -0.04em;
+  /* Fixo: no automático, os tamanhos menores usam um desenho mais largo que as medidas de --larg. */
+  font-variation-settings: "opsz" 96;
 }
 @media (width >= 64rem) {
   .numero-bloco { --ideal: clamp(6.5rem, 11.5vw, 9.25rem); }

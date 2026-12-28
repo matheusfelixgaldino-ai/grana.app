@@ -49,6 +49,12 @@ test.describe('Início', () => {
     // 17 dias a partir de 15/12: 1.234,56 por dia.
     ['R$ 1.234,56', { ajuste: { valor: 123_456 * 17, definidoEm: ANTES }, contas: [], lancamentos: [] }],
     ['cota de 5 dígitos', { ajuste: { valor: 40_000_000, definidoEm: ANTES }, contas: [], lancamentos: [] }],
+    ['dígitos largos, R$ 888,88', { ajuste: { valor: 88_888 * 17, definidoEm: ANTES }, contas: [], lancamentos: [] }],
+    ['faltam seis dígitos', {
+      ajuste: { valor: 10_000, definidoEm: ANTES },
+      contas: [{ id: 'c', descricao: 'Aluguel', valor: 99_999_999, diaVencimento: 20 }],
+      lancamentos: [],
+    }],
     ['contas passam do saldo', {
       ajuste: { valor: 10_000, definidoEm: ANTES },
       contas: [{ id: 'c', descricao: 'Aluguel', valor: 331_000, diaVencimento: 20 }],
