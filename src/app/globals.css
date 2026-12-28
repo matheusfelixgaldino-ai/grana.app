@@ -58,7 +58,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-tema="claro"]) {
     color-scheme: dark;
 
     --fundo: #0F0918;              /* night */
@@ -102,6 +102,64 @@
     --cat-magenta-tint: #3D1A33;
     --cat-ardosia-ink: #B5C1CC;
     --cat-ardosia-tint: #262C33;
+  }
+}
+/* Escuro escolhido à mão. Repete o bloco acima: tests/lib/cores.test.ts falha se os dois divergirem. */
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+
+  --fundo: #0F0918;              /* night */
+  --superficie: #1C132B;         /* night-surface */
+  --superficie-elevada: #2C2048; /* night-raised */
+  --texto: #F5F1FC;              /* night-text */
+  --texto-suave: #B5A9C9;        /* night-muted */
+  --linha: #33274A;              /* night-line */
+  --linha-forte: #7D6C98;        /* night-line-strong */
+
+  --acao: #A98DFF;               /* violeta-night */
+  --acao-hover: #BDA8FF;         /* violeta-night-hover */
+  --acao-texto: #140A26;         /* night-ink */
+  --numero: #F5F1FC;             /* night-text */
+  --foco: #A98DFF;               /* violeta-night */
+  --estimativa: #A98DFF;         /* violeta-night (7,40:1 sobre night) */
+  --secundario-fundo: #2C2048;   /* night-raised */
+  --secundario-texto: #C9B8FF;   /* violeta-night-ink */
+  --serie: #7A5FD0;              /* serie-night */
+
+  --folgado-fill: #7FDDBE;       /* menta-night */
+  --folgado-ink: #7FDDBE;
+  --folgado-tint: #143A30;       /* menta-night-tint */
+  --limite-fill: #FFC247;        /* ambar-night */
+  --limite-ink: #FFC247;
+  --limite-tint: #3D2C0C;        /* ambar-night-tint */
+  --apertado-fill: #FF9580;      /* coral-night */
+  --apertado-ink: #FF9580;
+  --apertado-tint: #45201E;      /* coral-night-tint */
+
+  --bloco: #32176A;              /* bloco-night */
+  --bloco-luz: #4A25A8;          /* bloco-luz-night */
+
+  --cat-ambar-ink: #F2C46B;
+  --cat-ambar-tint: #3A2C12;
+  --cat-oliva-ink: #C5D67A;
+  --cat-oliva-tint: #2B3115;
+  --cat-azul-ink: #8DBDF2;
+  --cat-azul-tint: #16273D;
+  --cat-magenta-ink: #F29AD3;
+  --cat-magenta-tint: #3D1A33;
+  --cat-ardosia-ink: #B5C1CC;
+  --cat-ardosia-tint: #262C33;
+}
+
+/* `dark:` segue a mesma regra dos tokens: o aparelho no escuro, sem "claro" escolhido, ou "escuro" escolhido. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-tema="claro"]) *) {
+      @slot;
+    }
+  }
+  &:where([data-tema="escuro"] *) {
+    @slot;
   }
 }
 
@@ -249,6 +307,13 @@
   font-size: 0.45em;
   line-height: 1.25;
   letter-spacing: -0.01em;
+}
+
+/* Troca de tema: o novo se abre num círculo por cima do antigo (useTema.ts), sem o fade padrão do navegador. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 /* Régua de fôlego (DESIGN.md › Régua de fôlego) */

@@ -279,6 +279,8 @@ Cada cor de estado tem três papéis, que não podem ser trocados entre si: **pr
 - **Linha forte** (`line-strong`): bordas de campos e marcas de fim da régua (4,0:1 na superfície, 3,6:1 no papel).
 
 ### Tema escuro
+- **Quem escolhe:** sem escolha, o app segue o aparelho e acompanha se ele mudar. A pessoa pode fixar claro ou escuro no cabeçalho, e voltar a seguir o aparelho em Ajustes › Tema. A escolha fica no navegador, na chave `grana:tema`, separada dos dados: apagar ou importar dados não muda o tema. Com o armazenamento bloqueado, vale até fechar a página.
+- **Como se aplica:** `data-tema` no `<html>`, posto por um script no `<head>` antes da primeira pintura, em todas as rotas. Os tokens escuros valem com o aparelho no escuro e sem `data-tema="claro"`, ou com `data-tema="escuro"`; `dark:`, `color-scheme`, a cor da barra do navegador e as capturas de `/sobre` seguem a mesma regra. Os tokens ficam em dois blocos iguais em `globals.css` e em `sobre.css`, e um teste falha se eles divergirem. Não use `light-dark()`, nem `prefers-color-scheme` sozinho.
 - **Neutros**: `night` (fundo), `night-surface` (cartões), `night-raised` (folhas, menus e fundo secundário), `night-line` (trilho e divisores), `night-line-strong` (bordas de campo, 3,8:1 na superfície e 4,2:1 no fundo), `night-text` (16,0:1 na superfície) e `night-muted` (8,1:1 na superfície).
 - **Ação**: `violeta-night` (6,7:1 na superfície, 7,4:1 no fundo), com `violeta-night-hover` no hover e texto `night-ink` por cima (7,2:1 e 9,3:1). Sobre o fundo secundário (`night-raised`), o texto é `violeta-night-ink` (8,4:1). O número herói usa `night-text`.
 - **Estados**: `menta-night`, `ambar-night` e `coral-night` funcionam ao mesmo tempo como preenchimento e como tinta (≥ 8,3:1 sobre `night-surface`, ≥ 6,4:1 sobre o trilho). As tonalidades `*-night-tint` são os fundos de selo, com texto de estado ≥ 6,6:1.
@@ -373,9 +375,9 @@ Mobile-first: cada faixa só acrescenta regras à anterior, e abaixo de 768px tu
 
 | Faixa | Largura | Navegação | Conteúdo |
 |---|---|---|---|
-| base | < 768px (referência: 390) | pílula flutuante | uma coluna; Início com margem de 16px, demais telas com 24px |
-| `md` | ≥ 768px | pílula flutuante (máx. 560px) | uma coluna; Início até 592px, demais telas até 560px |
-| `lg` | ≥ 1024px | cabeçalho: marca à esquerda, pílula centralizada | Início em 12 colunas, máx. 1200px; demais telas em 30rem + o resto, 48px entre elas |
+| base | < 768px (referência: 390) | linha do topo com marca e tema; pílula flutuante | uma coluna; Início com margem de 16px, demais telas com 24px |
+| `md` | ≥ 768px | linha do topo; pílula flutuante (máx. 560px) | uma coluna; Início até 592px, demais telas até 560px |
+| `lg` | ≥ 1024px | cabeçalho: marca à esquerda, pílula centralizada, tema à direita | Início em 12 colunas, máx. 1200px; demais telas em 30rem + o resto, 48px entre elas |
 | `xl` | ≥ 1440px (`--breakpoint-xl: 90rem`) | igual a `lg` | Início igual a `lg`; demais telas em 35rem + o resto, 80px entre elas, máx. 68rem |
 
 O layout troca só por CSS, nunca por `matchMedia` em JavaScript: não há diferença entre servidor e cliente nem duas versões da mesma tela.
@@ -445,14 +447,17 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 Um único `<nav aria-label="Principal">`, com os mesmos destinos, na mesma ordem e com os mesmos ícones em todas as larguras. Ele muda de forma só por CSS, e nunca aparecem duas navegações ao mesmo tempo.
 
 - **Pílula flutuante (< 1024px):** a 12px da borda de baixo (mais a safe area) e 16px dos lados, no máximo 560px, cantos de 26px, 5px de respiro interno e fundo `surface`. Itens de 54px de altura, com ícone de 18px sobre o rótulo `label`. Sombra no claro, borda de 1px em `night-line` no escuro.
-- **Cabeçalho (≥ 1024px):** no topo da página, abaixo da faixa de exemplo, e rola com ela. A marca "grana" (Bricolage 750, 22px, na cor da ação) fica à esquerda, e a pílula, centralizada: fundo `surface`, 5px de respiro, cantos de 999px, itens de 44px de altura mínima com ícone de 18px e rótulo ao lado. Sem avatar nem botão de ação.
+- **Cabeçalho (≥ 1024px):** no topo da página, abaixo da faixa de exemplo, e rola com ela. A marca "grana" (Bricolage 750, 22px, na cor da ação) fica à esquerda, os botões de tema, à direita, e a pílula, centralizada na página: fundo `surface`, 5px de respiro, cantos de 999px, itens de 44px de altura mínima com ícone de 18px e rótulo ao lado. Sem avatar nem botão de ação.
+- **Linha do topo (< 1024px):** a mesma marca à esquerda e os botões de tema à direita, numa linha de 44px nas três telas, 6px abaixo da borda ou da faixa de exemplo. Rola com a página. O espaço acima do título é menor (8px no Início, 16px nas outras telas) para compensar: no apertado, "Registrar gasto" continua inteiro acima da pílula em 390 × 844 e 360 × 740.
+- **Botões de tema:** sol e lua (`role="group"`, "Tema"; "Tema claro" e "Tema escuro" com `aria-pressed`), 44 × 44px, ícone de 18px, 4px entre eles. O tema em uso tem fundo `violeta-tint` e ícone na cor da ação; o outro, `ink-muted`. A cor vem do CSS do tema, então o marcado já aparece certo na primeira pintura. A partir de 1024px ficam numa pílula igual à da navegação (`surface`, 5px de respiro); abaixo, sem fundo nem respiro. Tocar no tema em uso o fixa. O anel de foco é interno, como o da navegação. São 44px também com fonte grande, para a pílula continuar no centro.
 - **States:** o inativo usa `ink-muted`; o ativo, a cor da ação sobre `violeta-tint` (6,1:1; no escuro, `violeta-night` sobre `night-raised`, 5,6:1), com `aria-current="page"`.
-- **Ordem e teclado:** a ordem no DOM é link "Pular para o conteúdo" → faixa de exemplo → navegação → `#conteudo` (`main`). O link de pular só aparece com foco, numa pílula `violeta` no canto superior esquerdo, e leva o foco a `#conteudo`. O anel de foco dos destinos é interno, porque por fora ele cobriria o item vizinho; abaixo de 1024px, `scroll-padding-bottom` impede que o item focado pare atrás da pílula.
+- **Ordem e teclado:** a ordem no DOM é link "Pular para o conteúdo" → faixa de exemplo → navegação → tema → `#conteudo` (`main`). O link de pular só aparece com foco, numa pílula `violeta` no canto superior esquerdo, e leva o foco a `#conteudo`. O anel de foco dos destinos é interno, porque por fora ele cobriria o item vizinho; abaixo de 1024px, `scroll-padding-bottom` impede que o item focado pare atrás da pílula.
 - **Zoom e fonte do usuário:** alturas da navegação e breakpoints são em `rem`, então crescem com o tamanho de fonte do navegador. Na pílula flutuante, o rótulo para de crescer em 6vw, para os três caberem no celular sem cortar nem quebrar. Testado com zoom de 125%, 150% e 200% e com fonte padrão nesses mesmos níveis (`e2e/zoom.spec.ts`).
 - **Compensação:** abaixo de 1024px, o `main` reserva `7rem + safe area` embaixo para a pílula. Em Lançamentos, "Salvar" sempre pode ser rolado até ficar inteiro acima dela.
 
 ### Faixa de dados de exemplo
 Fica no topo da página, acima do cabeçalho, enquanto o app mostra o exemplo: fundo `violeta-tint`, texto `violeta-ink` em `label`, ícone de frasco e "Começar com meus dados" sublinhado (alvo de 44px). O respiro é igual em cima e embaixo, mesmo quando o botão quebra para a segunda linha.
+- **Lugar guardado:** antes de ler os dados, um script mostra a faixa vazia se o exemplo está aberto, para o cabeçalho não descer quando ela aparece.
 - **Sem nada da pessoa:** "Começar com meus dados" apaga o exemplo e volta à primeira tela.
 - **Botões, não links:** as três saídas mudam os dados, então são `<button>` que navegam para `/` (Ctrl+clique num link abriria outra aba e apagaria os dados nesta). A faixa some com o foco nela; o foco vai para `#conteudo`. Sair do exemplo fecha o aviso de Desfazer que estiver na tela, para ele não trazer nada do exemplo de volta.
 - **Com algo da pessoa** (lançamento, CSV, conta fixa, meta, categoria, orçamento): a escolha abre na própria faixa, sem modal. O foco vai para "O que é seu neste exemplo: …". As ações são "Levar o que é meu" (pílula `violeta`, a única ação primária), "Começar do zero" (pílula contornada) e "Continuar no exemplo" (sublinhado, devolve o foco). O que é do exemplo sai nos dois caminhos, e o saldo do exemplo nunca vai junto.
@@ -536,6 +541,9 @@ Desenhados em SVG no próprio componente, sem biblioteca. Vêm sempre depois da 
 - **Ajustes:** seção "Metas de economia" depois de Contas fixas. Cada meta mostra o nome, "R$ 100,00 por mês · falta guardar este mês" (ou "guardado" / "pulado este mês") e o progresso: com alvo, "R$ 450,00 de R$ 3.000,00" e uma barra neutra como a do orçamento, sem traço; sem alvo, "R$ 450,00 guardados até agora" ou "Nada guardado ainda" em `ink-muted`. "Nova meta" abre o formulário no lugar (nome, quanto guardar por mês, quanto quer juntar, "Já guardei este mês"). "Excluir meta" é texto em `ink-muted`, com Desfazer.
 - **Início:** só com meta pendente. A linha "Guardar para Viagem · meta de economia" entra em "Ainda vence este mês", depois das contas, com "Pular este mês" (texto em `ink-muted`) e "Marcar como guardado" (fantasma).
 - **Histórico:** cofrinho (`piggy-bank`) em `ink-muted` sobre `paper` e "Meta · data", como a conta fixa.
+
+### Tema (Ajustes)
+A última seção da tela: um cartão com um grupo de rádio, no estilo de Gasto/Entrada. "Igual ao aparelho" ocupa a linha de cima; "Claro" e "Escuro", a de baixo. Muda o cabeçalho na hora, e o contrário também. É o caminho para voltar a seguir o aparelho.
 
 ## Do's and Don'ts
 

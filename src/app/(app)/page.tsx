@@ -96,7 +96,7 @@ function PrimeiroSaldo() {
   }
 
   return (
-    <main className={`${colunaTela} gap-8 pt-10 ${paddingInferiorMain}`}>
+    <main className={`${colunaTela} gap-8 lg:pt-10 ${paddingInferiorMain}`}>
       <div className="flex flex-col gap-3">
         <h1 className={tituloTela}>Quanto você tem hoje?</h1>
         <p className="text-texto-suave">
@@ -184,7 +184,7 @@ function Folego() {
   }
 
   return (
-    <main className={`${larguraInicio} pt-6 lg:pt-7 ${paddingInferiorMain}`}>
+    <main className={`${larguraInicio} pt-2 lg:pt-7 ${paddingInferiorMain}`}>
       <h1 className={`${tituloTela} mb-5 lg:text-[2rem]`}>Seu fôlego</h1>
 
       {/* 12 colunas a partir de 1024px (7 + 5, com o painel do mês inteiro entre as duas linhas); abaixo disso, uma coluna na mesma ordem (DESIGN.md › Layout). */}

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { House, ReceiptText, SlidersHorizontal, type LucideIcon } from 'lucide-react';
+import { BotaoTema } from '@/components/BotaoTema';
 import { larguraInicio } from '@/components/estilos';
 
 const DESTINOS: { href: string; rotulo: string; Icone: LucideIcon }[] = [
@@ -13,13 +14,14 @@ const DESTINOS: { href: string; rotulo: string; Icone: LucideIcon }[] = [
 
 /**
  * Navegação principal (DESIGN.md › Navigation). Uma só pílula que muda de lugar por CSS: flutua embaixo da tela
- * abaixo de 1024px e, a partir daí, fica no cabeçalho, centralizada, com a marca à esquerda.
+ * abaixo de 1024px e, a partir daí, fica no cabeçalho, centralizada. A marca e o tema ficam no topo em todas as
+ * larguras: linha de 44px no celular, as pontas do cabeçalho no computador.
  */
 export function NavBar() {
   const atual = usePathname();
   return (
-    <header className={`${larguraInicio} lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:pt-5`}>
-      <p className="hidden justify-self-start font-display text-[1.375rem] leading-none font-[750] text-acao lg:block">grana</p>
+    <header className={`${larguraInicio} flex items-center justify-between pt-1.5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:pt-5`}>
+      <p className="justify-self-start font-display text-[1.375rem] leading-none font-[750] text-acao">grana</p>
       <nav
         aria-label="Principal"
         className="fixed inset-x-4 bottom-[calc(12px+env(safe-area-inset-bottom))] z-10 mx-auto max-w-[560px] rounded-[26px] bg-superficie p-[5px] shadow-[0_8px_32px_rgba(42,17,89,0.18)] dark:border dark:border-linha dark:shadow-none lg:static lg:mx-0 lg:max-w-none lg:rounded-full lg:shadow-none lg:dark:border-0"
@@ -46,6 +48,7 @@ export function NavBar() {
           })}
         </ul>
       </nav>
+      <BotaoTema />
     </header>
   );
 }
