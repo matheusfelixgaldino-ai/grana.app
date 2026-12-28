@@ -9,6 +9,8 @@ import type { AjusteSaldo, Lancamento, ResumoFolego } from '@/lib/folego/tipos';
 import { linhasDeGrade, rotuloDeValor, rotulosDosDias } from '@/lib/grafico/escala';
 
 const comSinal = (centavos: number) => `${centavos < 0 ? '−' : ''}${formatarBRL(Math.abs(centavos))}`;
+/** Para leitor de tela, que pode não anunciar o "−". */
+const falado = (centavos: number) => `${centavos < 0 ? 'negativo de ' : ''}${formatarBRL(Math.abs(centavos))}`;
 
 function textoMedia(r: ResumoFolego, temMetas: boolean): string | null {
   if (r.ritmoDiario === 0) return null;
@@ -17,16 +19,25 @@ function textoMedia(r: ResumoFolego, temMetas: boolean): string | null {
   return `${media} nos últimos ${r.diasDeDados} dias, sem contar contas fixas${temMetas ? ' e metas' : ''}.`;
 }
 
+interface Medida {
+  largura: number;
+  /** Fator da fonte do usuário, que o texto e os espaços do SVG acompanham. */
+  rem: number;
+  /** A versão de 1024px ou mais. */
+  amplo: boolean;
+}
+
 /**
- * Tamanho da área do gráfico. A altura é do CSS (em rem), reservada antes de medir; `rem` é o fator da fonte do
- * usuário, que o texto e os espaços do SVG acompanham.
+ * Tamanho da área do gráfico, ou null até medir: nada é desenhado antes, para a faixa e o ponto não deslizarem ao
+ * abrir a tela. A altura já está reservada no CSS, em rem.
  */
 function useMedida() {
   const ref = useRef<HTMLDivElement>(null);
-  const [medida, setMedida] = useState({ largura: 640, rem: 1, amplo: false });
+  // Sem ResizeObserver (jsdom), uma medida fixa.
+  const [medida, setMedida] = useState<Medida | null>(() => (typeof ResizeObserver === 'undefined' ? { largura: 640, rem: 1, amplo: false } : null));
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof ResizeObserver === 'undefined') return; // ausente no jsdom
+    if (!el || typeof ResizeObserver === 'undefined') return;
     const observador = new ResizeObserver(() => {
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
       setMedida({ largura: el.clientWidth, rem, amplo: el.clientHeight / rem > 320 });
@@ -38,7 +49,7 @@ function useMedida() {
 }
 
 /** Medidas do desenho, em px (DESIGN.md › Gráficos). A soma das alturas é a do contêiner: 350 e 302px. */
-function geometria(medida: { largura: number; rem: number; amplo: boolean }, dias: DiaDoMes[], previsao: Previsao | null, ritmo: number, ultimo: number) {
+function geometria(medida: Medida, dias: DiaDoMes[], previsao: Previsao | null, ritmo: number, ultimo: number) {
   const { largura, rem: k, amplo } = medida;
   const gradeSaldo = linhasDeGrade([...dias.map((d) => d.saldo), previsao?.valor ?? 0]);
   const gradeGastos = linhasDeGrade([...dias.map((d) => d.gasto), ritmo]);
@@ -155,11 +166,11 @@ function Desenho({ dias, previsao, ritmo, hoje, escolhido, g }: { dias: DiaDoMes
 function Leitura({ dia, ehHoje, lancamentos }: { dia: DiaDoMes; ehHoje: boolean; lancamentos: Lancamento[] }) {
   const { nomes, mais } = nomesDoDia(lancamentos, dia.data);
   return (
-    <div data-testid="leitura-do-dia" className="flex min-w-0 flex-wrap gap-x-4 gap-y-2 min-[390px]:gap-x-7 lg:flex-nowrap lg:justify-end">
-      <div className="min-w-0 basis-full lg:basis-auto lg:text-right">
+    <div data-testid="leitura-do-dia" className="flex min-w-0 flex-wrap gap-x-4 gap-y-2 min-[390px]:gap-x-7 @min-[54rem]:flex-nowrap @min-[54rem]:justify-end">
+      <div className="min-w-0 basis-full @min-[54rem]:basis-auto @min-[54rem]:text-right">
         <p className="text-[0.8125rem] text-texto-suave">{ehHoje ? 'Hoje' : formatarDataCurta(dia.data)}</p>
         {/* Uma linha só, para a altura não mudar de um dia para o outro. */}
-        <p className="flex font-semibold whitespace-nowrap lg:justify-end">
+        <p className="flex font-semibold whitespace-nowrap @min-[54rem]:justify-end">
           <span className="truncate">{nomes.length ? nomes.join(', ') : 'Nenhum lançamento'}</span>
           {mais > 0 && <span className="shrink-0 whitespace-pre"> e mais {mais}</span>}
         </p>
@@ -167,7 +178,7 @@ function Leitura({ dia, ehHoje, lancamentos }: { dia: DiaDoMes; ehHoje: boolean;
       {([['Gastou', dia.gasto], ['Saldo', dia.saldo]] as const).map(([rotulo, valor]) => (
         <div key={rotulo} className="min-w-[6rem] shrink-0">
           <p className="text-[0.8125rem] text-texto-suave">{rotulo}</p>
-          <p className="valor text-[1.25rem] leading-tight font-bold whitespace-nowrap">{comSinal(valor)}</p>
+          <p className="valor text-[min(1.25rem,12cqi)] leading-tight font-bold whitespace-nowrap">{comSinal(valor)}</p>
         </div>
       ))}
     </div>
@@ -212,7 +223,7 @@ function Graficos({ resumo, dias, lancamentos, hoje, temMetas }: { resumo: Resum
   const ultimoDia = dias.at(-1)!;
   const escolhido = dias.find((d) => d.data === data) ?? ultimoDia;
   const previsao = previsaoDoMes(resumo, hoje);
-  const g = geometria(medida, dias, previsao, resumo.ritmoDiario, Number(ultimoDiaDoMes(hoje).slice(8)));
+  const g = medida && geometria(medida, dias, previsao, resumo.ritmoDiario, Number(ultimoDiaDoMes(hoje).slice(8)));
   const media = textoMedia(resumo, temMetas);
 
   /** O dia mais próximo entre os que têm dados. */
@@ -220,8 +231,11 @@ function Graficos({ resumo, dias, lancamentos, hoje, temMetas }: { resumo: Resum
     const d = dias[Math.min(dias.length - 1, Math.max(0, dia - dias[0].dia))];
     setData(d === ultimoDia ? null : d.data);
   };
-  const apontar = (e: PointerEvent<HTMLDivElement>) =>
-    escolher(Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left - g.esquerda) / g.passo) + 1);
+  const apontar = (e: PointerEvent<HTMLDivElement>) => {
+    if (g) escolher(Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left - g.esquerda) / g.passo) + 1);
+  };
+  /** Dia de antes do toque: se o gesto virar rolagem da página (pointercancel), a escolha é desfeita. */
+  const antesDoToque = useRef<DataISO | null>(null);
   const teclar = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const alvo = {
@@ -235,16 +249,19 @@ function Graficos({ resumo, dias, lancamentos, hoje, temMetas }: { resumo: Resum
 
   return (
     <>
-      <div className="flex flex-col gap-3.5 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
-        <div className="flex flex-col gap-1 lg:max-w-[26rem] lg:shrink-0">
-          <h2 id="seu-mes" className={tituloSecao}>Seu mês, dia a dia</h2>
-          {(media || previsao) && (
-            <p className="text-[0.8125rem] text-texto-suave">
-              {[media, previsao && 'Tracejado: previsão do saldo, já contando o que ainda vence.'].filter(Boolean).join(' ')}
-            </p>
-          )}
+      {/* Lado a lado só quando cabe na fonte do usuário: a largura do cartão é fixa em px, e os textos crescem em rem. */}
+      <div className="@container">
+        <div className="flex flex-col gap-3.5 @min-[54rem]:flex-row @min-[54rem]:items-start @min-[54rem]:justify-between @min-[54rem]:gap-8">
+          <div className="flex flex-col gap-1 @min-[54rem]:max-w-[26rem] @min-[54rem]:shrink-0">
+            <h2 id="seu-mes" className={tituloSecao}>Seu mês, dia a dia</h2>
+            {(media || previsao) && (
+              <p className="text-[0.8125rem] text-texto-suave">
+                {[media, previsao && 'Tracejado: previsão do saldo, já contando o que ainda vence.'].filter(Boolean).join(' ')}
+              </p>
+            )}
+          </div>
+          <Leitura dia={escolhido} ehHoje={escolhido === ultimoDia} lancamentos={lancamentos} />
         </div>
-        <Leitura dia={escolhido} ehHoje={escolhido === ultimoDia} lancamentos={lancamentos} />
       </div>
       <div
         ref={area}
@@ -254,14 +271,18 @@ function Graficos({ resumo, dias, lancamentos, hoje, temMetas }: { resumo: Resum
         aria-valuemin={dias[0].dia}
         aria-valuemax={ultimoDia.dia}
         aria-valuenow={escolhido.dia}
-        aria-valuetext={`${escolhido.dia} de ${nomeDoMes(hoje)}: gastou ${comSinal(escolhido.gasto)}, saldo ${comSinal(escolhido.saldo)}`}
-        onPointerDown={apontar}
+        aria-valuetext={`${escolhido.dia} de ${nomeDoMes(hoje)}: gastou ${falado(escolhido.gasto)}, saldo ${falado(escolhido.saldo)}`}
+        onPointerDown={(e) => {
+          antesDoToque.current = data;
+          apontar(e);
+        }}
+        onPointerCancel={() => setData(antesDoToque.current)}
         onPointerMove={apontar}
         onPointerLeave={(e) => e.pointerType === 'mouse' && setData(null)}
         onKeyDown={teclar}
         className="relative mt-1.5 h-[18.875rem] touch-pan-y rounded-[12px] select-none focus-visible:outline-offset-[6px] lg:h-[21.875rem]"
       >
-        <Desenho dias={dias} previsao={previsao} ritmo={resumo.ritmoDiario} hoje={hoje} escolhido={escolhido} g={g} />
+        {g && <Desenho dias={dias} previsao={previsao} ritmo={resumo.ritmoDiario} hoje={hoje} escolhido={escolhido} g={g} />}
       </div>
       <div className="sr-only">
         <table>
@@ -277,8 +298,8 @@ function Graficos({ resumo, dias, lancamentos, hoje, temMetas }: { resumo: Resum
             {dias.map((d) => (
               <tr key={d.dia}>
                 <th scope="row">{formatarDataCurta(d.data)}</th>
-                <td>{comSinal(d.gasto)}</td>
-                <td>{comSinal(d.saldo)}</td>
+                <td>{falado(d.gasto)}</td>
+                <td>{falado(d.saldo)}</td>
               </tr>
             ))}
           </tbody>

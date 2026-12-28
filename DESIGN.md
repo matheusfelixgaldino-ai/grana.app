@@ -510,10 +510,10 @@ Desenhados em SVG no próprio componente, sem biblioteca. Vêm sempre depois da 
 - **Textos:** 13px em `ink-muted`; "Saldo", "Gastos" e "hoje", em `ink`. Valores sem centavos e, a partir de R$ 10.000, "R$ 12 mil". No eixo, os dias 1, 10, 20, hoje e o último (sem o último abaixo de 1024px). O que encosta em "hoje" some. Tudo cresce com a fonte do usuário, e a altura é reservada em `rem` antes de desenhar.
 - **Dados:** o gasto do dia é o do dia a dia, o mesmo de "Onde mais foi este mês". O saldo de hoje é o da régua, e os dias anteriores desfazem o que veio depois. A linha começa no primeiro dia com dados.
 - **Previsão:** usa os números da régua, para nunca a contradizer. Se o dinheiro não chega ao fim do mês, a reta para no zero, no dia em que ele acaba; se chega, vai até o último dia, já sem o que ainda vence. Não aparece sem ritmo, sem dinheiro disponível, no último dia do mês ou quando o dinheiro acaba hoje.
-- **Escolher o dia:** mouse ou toque em qualquer altura do painel; arrastar para os lados troca o dia, e a página continua rolando na vertical (`touch-action: pan-y`). Sem o mouse, volta para hoje; no toque, fica. Só dias com dados. No teclado é um `slider` "Dia do mês", com setas, Home e End.
-- **Leitura:** dia, até 2 nomes ("e mais 3"), "Gastou" e "Saldo" em 20px, `tnum`. Os nomes ficam numa linha só, para a altura não mudar de um dia para o outro.
-- **Leitor de tela:** o SVG é `aria-hidden`; o `slider` diz o dia, o gasto e o saldo, e uma tabela oculta lista todos os dias.
-- **Movimento:** a faixa e o ponto mudam de lugar em 160ms; com `prefers-reduced-motion`, na hora.
+- **Escolher o dia:** mouse ou toque em qualquer altura do painel; arrastar para os lados troca o dia, e a página continua rolando na vertical (`touch-action: pan-y`), sem mudar o dia escolhido. Sem o mouse, volta para hoje; no toque, fica. Só dias com dados. No teclado é um `slider` "Dia do mês", com setas, Home e End.
+- **Leitura:** dia, até 2 nomes ("e mais 3"), "Gastou" e "Saldo" em 20px, `tnum`. Os nomes ficam numa linha só, para a altura não mudar de um dia para o outro. Fica à direita do título quando o cartão tem 54rem ou mais; senão, embaixo dele.
+- **Leitor de tela:** o SVG é `aria-hidden`; o `slider` diz o dia, o gasto e o saldo ("negativo de R$ 46,90", porque o "−" pode não ser lido), e uma tabela oculta lista todos os dias.
+- **Movimento:** a faixa e o ponto mudam de lugar em 160ms, só na troca de dia, nunca ao abrir a tela; com `prefers-reduced-motion`, na hora.
 - **Sem lançamento no mês:** só o título e uma frase, sem eixo vazio.
 
 ### Categoria (Fase 3)

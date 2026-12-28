@@ -123,7 +123,9 @@ describe('escolher o dia', () => {
 
 it('saldo negativo: sinal "−" e linha do zero mais forte', () => {
   const { container } = montar(undefined, { ajuste: { ...AJUSTE, valor: 10000 } });
-  expect(falado()).toBe('8 de dezembro: gastou R$ 7,50, saldo −R$ 46,90');
+  expect(falado()).toBe('8 de dezembro: gastou R$ 7,50, saldo negativo de R$ 46,90');
+  expect(leitura()).toContain('Saldo−R$ 46,90');
+  expect(screen.getByRole('row', { name: /^08\/12/ })).toHaveTextContent(/negativo de R\$\s46,90/);
   expect(container.querySelectorAll('.stroke-linha-forte')).toHaveLength(1);
 });
 

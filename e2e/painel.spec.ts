@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { abrir, demoRegua, demoSaldoNegativo, demoSemMes, demoTresDias, estadoDemo, semear } from './apoio';
+import { abrir, AGORA, demoRegua, demoSaldoNegativo, demoSemMes, demoTresDias, estadoDemo, semear } from './apoio';
 
 /** Painel "Seu mês, dia a dia" e barras de "Onde mais foi este mês". Hoje é 15/12. */
 const controle = (page: Page) => page.getByRole('slider', { name: 'Dia do mês' });
@@ -112,12 +112,56 @@ test.describe('toque', () => {
     expect(await dia(page)).toBe(12);
     expect(await page.evaluate(() => window.scrollY)).toBe(antes);
 
-    await toque('touchStart', x12, y);
-    for (let i = 1; i <= 10; i++) await toque('touchMove', x12, y - i * 20);
+    // Começa em cima de outro dia: rolar a página não é escolher.
+    await toque('touchStart', x5, y);
+    for (let i = 1; i <= 10; i++) await toque('touchMove', x5, y - i * 20);
     await toque('touchEnd');
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(antes + 80);
     expect(await dia(page)).toBe(12);
   });
+});
+
+test('abrir o Início não move a faixa nem o ponto: a transição é só da troca de dia', async ({ page }) => {
+  await semear(page, estadoDemo());
+  await page.addInitScript(() => {
+    const vistas: string[] = [];
+    Object.assign(window, { vistas });
+    document.addEventListener('transitionrun', (e) => vistas.push((e.target as Element).getAttribute('data-parte') ?? ''), true);
+  });
+  const movidas = () => page.evaluate(() => (window as unknown as { vistas: string[] }).vistas.filter((p) => p === 'faixa' || p === 'ponto').sort());
+  await page.clock.setFixedTime(AGORA);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await expect(parte(page, 'ponto')).toBeAttached();
+  await page.waitForTimeout(400);
+  expect(await movidas()).toEqual([]);
+  await controle(page).focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(movidas).toEqual(['faixa', 'ponto']);
+});
+
+test.describe('fonte grande do usuário', () => {
+  for (const [fonte, width] of [[24, 1536], [32, 2100], [32, 390], [32, 360]] as const)
+    test(`fonte de ${fonte}px em ${width}px: cabeçalho do painel sem sobreposição nem vazamento`, async ({ page }) => {
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Page.enable');
+      await cdp.send('Page.setFontSizes', { fontSizes: { standard: fonte, fixed: fonte } });
+      const demo = estadoDemo();
+      await semear(page, { ...demo, ajuste: { ...demo.ajuste!, valor: demo.ajuste!.valor + 1_415_000 } });
+      await abrir(page, '/', { largura: { width, height: 900 } });
+      const painel = page.getByRole('region', { name: 'Seu mês, dia a dia' });
+      const p = await caixa(painel);
+      const textos = await painel.locator('h2, h2 + p, [data-testid="leitura-do-dia"] p').evaluateAll((es) =>
+        es.map((e) => { const r = document.createRange(); r.selectNodeContents(e); const c = r.getBoundingClientRect(); return { t: e.textContent, x: c.x, y: c.y, fx: Math.max(c.right, e.getBoundingClientRect().right), fy: c.bottom, w: e.getBoundingClientRect().width }; }));
+      expect(textos).toHaveLength(8);
+      for (const [i, a] of textos.entries()) {
+        expect(a.w, a.t!).toBeGreaterThan(20);
+        expect(a.fx, a.t!).toBeLessThanOrEqual(p.x + p.width);
+        for (const b of textos.slice(i + 1))
+          expect(Math.min(a.fx, b.fx) - Math.max(a.x, b.x) > 1 && Math.min(a.fy, b.fy) - Math.max(a.y, b.y) > 6, `${a.t} × ${b.t}`).toBe(false);
+      }
+    });
 });
 
 test.describe('desenho', () => {
