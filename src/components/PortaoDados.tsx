@@ -54,7 +54,7 @@ function ErroArmazenamento({ tipo }: { tipo: 'bloqueado' | 'ilegivel' }) {
           <>
             <p>O grana guarda tudo só neste aparelho, no armazenamento do navegador, e ele está bloqueado agora.</p>
             <p className="text-texto-suave">Para liberar:</p>
-            <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-limite-ink">
+            <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-acao">
               <li>Se esta for uma aba anônima, abra o grana numa aba normal.</li>
               <li>Nas configurações do navegador, permita que este site salve dados (cookies e dados de sites).</li>
             </ul>

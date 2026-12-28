@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { gerarDemo, type DadosDemo } from '../src/lib/dados/demo';
 import { CATEGORIAS_INICIAIS, type Categoria } from '../src/lib/categorias/catalogo';
+import { calcularFolego } from '../src/lib/folego/calculo';
 import { gastoNoMes } from '../src/lib/orcamento/calculo';
 
 /** As quatro larguras da Fase 2 (DESIGN.md › Layout). */
@@ -63,6 +64,16 @@ export function demoOrcamento(estado: 'indo-rapido' | 'passou'): Estado {
   const orcamento = estado === 'indo-rapido' ? Math.ceil(gasto / 0.8) : Math.floor(gasto * 0.9);
   return { ...demo, categorias: CATEGORIAS_INICIAIS.map((c) => (c.id === 'comida' ? { ...c, orcamento } : c)) };
 }
+/** O demo com o saldo ajustado para a régua ficar no estado pedido (o demo já vem no limite). */
+export function demoRegua(estado: 'folgado' | 'no-limite' | 'apertado'): Estado {
+  const demo = gerarDemo(HOJE, AGORA);
+  if (estado === 'no-limite') return { ...demo, demo: true };
+  const { disponivel, cobertura } = calcularFolego({ ...demo, hoje: HOJE });
+  const alvo = estado === 'folgado' ? 1.4 : 0.7;
+  const valor = demo.ajuste.valor + Math.round(disponivel * (alvo / cobertura! - 1));
+  return { ...demo, demo: true, ajuste: { ...demo.ajuste, valor } };
+}
+
 /** O demo com duas metas (Fase 5): o demo de verdade não tem metas. */
 export function demoMetas(): Estado {
   const demo = estadoDemo();

@@ -1,5 +1,5 @@
-import { test } from '@playwright/test';
-import { abrir, demoMetas, demoOrcamento, estadoDemo, semear, type Estado, type Largura, type Tema } from './apoio';
+import { expect, test } from '@playwright/test';
+import { abrir, demoMetas, demoOrcamento, demoRegua, estadoDemo, semear, type Estado, type Largura, type Tema } from './apoio';
 
 /** Prints do PR. Só rodam com PRINTS_DIR: `npx cross-env PRINTS_DIR=docs/prints/fase-2/depois npm run prints`. */
 const DIR = process.env.PRINTS_DIR;
@@ -39,3 +39,26 @@ for (const t of TELAS)
           path: `${DIR}/${t.nome}-${LARGURA_PX[largura]}-${tema === 'dark' ? 'escuro' : 'claro'}.png`,
         });
       });
+
+/** A régua de perto, com o selo e a frase, nos três estados. */
+const REGUAS = [
+  { estado: 'folgado', rotulo: 'Folgado' },
+  { estado: 'no-limite', rotulo: 'No limite' },
+  { estado: 'apertado', rotulo: 'Apertado' },
+] as const;
+
+for (const { estado, rotulo } of REGUAS)
+  for (const tema of TEMAS)
+    test(`print: regua ${estado} ${tema}`, async ({ page }) => {
+      await semear(page, demoRegua(estado));
+      await abrir(page, '/', { largura: 'celular', tema });
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page.getByText(rotulo, { exact: true })).toBeVisible();
+      const regua = (await page.getByRole('meter', { name: 'Régua de fôlego' }).boundingBox())!;
+      const selo = (await page.getByText(rotulo, { exact: true }).boundingBox())!;
+      await page.screenshot({
+        animations: 'disabled',
+        clip: { x: 0, y: regua.y - 24, width: 390, height: selo.y + selo.height + 80 - (regua.y - 24) },
+        path: `${DIR}/regua-${estado}-${tema === 'dark' ? 'escuro' : 'claro'}.png`,
+      });
+    });

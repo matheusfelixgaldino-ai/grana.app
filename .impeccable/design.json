@@ -1,127 +1,157 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T00:00:00Z",
+  "generatedAt": "2026-12-28T00:00:00Z",
   "title": "Design System: grana.app",
   "extensions": {
     "colorMeta": {
-      "berinjela": {
+      "violeta": {
         "role": "primary",
-        "displayName": "Berinjela",
-        "canonical": "oklch(33.0% 0.116 313.8)",
+        "displayName": "Violeta",
+        "canonical": "oklch(48.3% 0.247 284.4)",
         "tonalRamp": [
-          "#1B0724",
-          "#361B43",
-          "#543264",
-          "#794F8E",
-          "#9D72B3",
-          "#BF9BD2",
-          "#E2C4F2",
-          "#FDE4FF"
+          "#12003F",
+          "#290074",
+          "#4200B1",
+          "#5F33E6",
+          "#7D69FF",
+          "#A29EFF",
+          "#CBCBFF",
+          "#EBECFE"
         ]
       },
-      "berinjela-deep": {
+      "violeta-deep": {
         "role": "primary",
-        "displayName": "Berinjela funda",
-        "canonical": "oklch(26.5% 0.091 314.6)",
+        "displayName": "Violeta fundo",
+        "canonical": "oklch(43.0% 0.226 282.7)",
         "tonalRamp": [
-          "#190A20",
-          "#341F3D",
-          "#50365D",
-          "#755485",
-          "#9977A9",
-          "#BB9ECA",
-          "#DFC7EB",
-          "#FAE6FF"
+          "#11003F",
+          "#270076",
+          "#3F00B3",
+          "#5A3EDC",
+          "#796BFF",
+          "#9F9FFF",
+          "#CACCFF",
+          "#EAECFF"
         ]
       },
-      "lavanda": {
-        "role": "secondary",
-        "displayName": "Lavanda (preenchimento)",
-        "canonical": "oklch(59.3% 0.147 295.2)",
+      "violeta-ink": {
+        "role": "primary",
+        "displayName": "Violeta tinta",
+        "canonical": "oklch(40.2% 0.206 283.5)",
         "tonalRamp": [
-          "#16062F",
-          "#2E1B52",
-          "#483278",
-          "#6B4FA8",
-          "#8D74CD",
-          "#B09CEA",
-          "#D5C6FF",
-          "#F1E6FF"
+          "#11003F",
+          "#280075",
+          "#3F16A9",
+          "#5B44D1",
+          "#7B6BFB",
+          "#A09EFF",
+          "#CACCFF",
+          "#EBECFF"
         ]
       },
-      "lavanda-ink": {
-        "role": "secondary",
-        "displayName": "Lavanda tinta",
-        "canonical": "oklch(49.2% 0.144 296.1)",
+      "violeta-tint": {
+        "role": "primary",
+        "displayName": "Violeta tonalidade",
+        "canonical": "oklch(93.9% 0.029 298.9)",
         "tonalRamp": [
-          "#16062E",
-          "#2E1B51",
-          "#493276",
-          "#6B4FA6",
-          "#8E74CB",
-          "#B19CE8",
-          "#D6C6FF",
-          "#F2E6FF"
-        ]
-      },
-      "lavanda-tint": {
-        "role": "secondary",
-        "displayName": "Lavanda tonalidade",
-        "canonical": "oklch(94.1% 0.025 301.1)",
-        "tonalRamp": [
-          "#121017",
-          "#2A2730",
-          "#44404B",
-          "#65606F",
+          "#130F1A",
+          "#2A2633",
+          "#44404D",
+          "#65616F",
           "#888392",
-          "#ADA8B5",
-          "#D2CFDA",
-          "#F0EDF6"
+          "#ADA8B8",
+          "#D3CEDE",
+          "#EFEAFB"
         ]
       },
       "menta": {
         "role": "tertiary",
         "displayName": "Menta (preenchimento)",
-        "canonical": "oklch(57.6% 0.108 166.7)",
+        "canonical": "oklch(56.4% 0.114 163.9)",
         "tonalRamp": [
-          "#00190C",
-          "#003321",
-          "#005038",
-          "#077556",
-          "#419979",
-          "#76BCA0",
-          "#A8DFC8",
-          "#CEFBE7"
+          "#00170C",
+          "#003220",
+          "#005037",
+          "#027652",
+          "#319B73",
+          "#5DC298",
+          "#84E9BD",
+          "#BDFFDF"
         ]
       },
       "menta-ink": {
         "role": "tertiary",
         "displayName": "Menta tinta",
-        "canonical": "oklch(49.2% 0.089 170.9)",
+        "canonical": "oklch(47.0% 0.093 164.5)",
         "tonalRamp": [
-          "#00180F",
-          "#003225",
-          "#0B4E3D",
-          "#24725D",
-          "#4E967F",
-          "#7FB9A5",
-          "#AEDDCC",
-          "#D2F9EA"
+          "#00170D",
+          "#003221",
+          "#0C4F38",
+          "#357158",
+          "#59947A",
+          "#7EBA9F",
+          "#A3E1C4",
+          "#BFFEE1"
         ]
       },
       "menta-tint": {
         "role": "tertiary",
         "displayName": "Menta tonalidade",
-        "canonical": "oklch(95.7% 0.022 171.8)",
+        "canonical": "oklch(95.0% 0.029 166.5)",
         "tonalRamp": [
-          "#0C1311",
-          "#222B28",
-          "#394541",
-          "#586762",
-          "#7B8A85",
-          "#A1AEA9",
-          "#C9D4D0",
-          "#E8F1ED"
+          "#07150F",
+          "#1E2C26",
+          "#374740",
+          "#576860",
+          "#798B83",
+          "#9EB0A8",
+          "#C4D6CE",
+          "#E0F3EA"
+        ]
+      },
+      "ambar": {
+        "role": "tertiary",
+        "displayName": "Âmbar (preenchimento)",
+        "canonical": "oklch(59.0% 0.123 73.8)",
+        "tonalRamp": [
+          "#1C0E00",
+          "#3A2300",
+          "#5C3B00",
+          "#875800",
+          "#B2791B",
+          "#D99E49",
+          "#FFC577",
+          "#FFEAD0"
+        ]
+      },
+      "ambar-ink": {
+        "role": "tertiary",
+        "displayName": "Âmbar tinta",
+        "canonical": "oklch(47.1% 0.099 76.3)",
+        "tonalRamp": [
+          "#1C0E00",
+          "#392400",
+          "#5A3C01",
+          "#7D5D2B",
+          "#A1804E",
+          "#C8A572",
+          "#EFCB97",
+          "#FFEACD"
+        ]
+      },
+      "ambar-tint": {
+        "role": "tertiary",
+        "displayName": "Âmbar tonalidade",
+        "canonical": "oklch(95.7% 0.044 88.5)",
+        "tonalRamp": [
+          "#181001",
+          "#302814",
+          "#4A422D",
+          "#6B624C",
+          "#8F856E",
+          "#B4AA92",
+          "#DAD0B7",
+          "#F7EDD3"
         ]
       },
       "coral": {
@@ -129,59 +159,59 @@
         "displayName": "Coral (preenchimento)",
         "canonical": "oklch(60.5% 0.171 31.5)",
         "tonalRamp": [
-          "#2F0000",
-          "#530300",
-          "#7A190B",
-          "#AB3321",
-          "#D35B47",
-          "#F18A77",
-          "#FFB8A7",
-          "#FFDACC"
+          "#2B0000",
+          "#520400",
+          "#7F0D00",
+          "#AF2C19",
+          "#D9553F",
+          "#FF806A",
+          "#FFBFB3",
+          "#FFE8E3"
         ]
       },
       "coral-ink": {
         "role": "tertiary",
         "displayName": "Coral tinta",
-        "canonical": "oklch(52.0% 0.159 31.7)",
+        "canonical": "oklch(51.4% 0.167 32.0)",
         "tonalRamp": [
-          "#2D0000",
-          "#510801",
-          "#771E11",
-          "#A73927",
-          "#CF604C",
-          "#ED8D7B",
-          "#FFBAAA",
-          "#FFDCCE"
+          "#2B0000",
+          "#520500",
+          "#7E0F00",
+          "#AE2F1A",
+          "#D85740",
+          "#FF8069",
+          "#FFBFB2",
+          "#FFE8E3"
         ]
       },
       "coral-tint": {
         "role": "tertiary",
         "displayName": "Coral tonalidade",
-        "canonical": "oklch(94.8% 0.021 31.8)",
+        "canonical": "oklch(94.3% 0.024 33.5)",
         "tonalRamp": [
-          "#16100E",
-          "#2F2625",
-          "#4B3F3D",
-          "#6E5F5C",
-          "#92827F",
-          "#B5A7A4",
-          "#D9CECC",
-          "#F5ECEA"
+          "#190E0C",
+          "#322523",
+          "#4C3F3C",
+          "#6E605C",
+          "#91827F",
+          "#B7A7A3",
+          "#DDCDC9",
+          "#FAE9E5"
         ]
       },
       "paper": {
         "role": "neutral",
         "displayName": "Paper",
-        "canonical": "oklch(96.9% 0.010 311.2)",
+        "canonical": "oklch(96.8% 0.011 297.6)",
         "tonalRamp": [
-          "#121113",
-          "#2A282B",
-          "#444146",
-          "#656267",
-          "#88858A",
-          "#ACA9AE",
-          "#D2D0D4",
-          "#EFEDF1"
+          "#121115",
+          "#29282D",
+          "#434247",
+          "#646268",
+          "#86858B",
+          "#ABAAB0",
+          "#D1D0D6",
+          "#EEECF3"
         ]
       },
       "surface": {
@@ -189,224 +219,239 @@
         "displayName": "Surface",
         "canonical": "oklch(100.0% 0.000 89.9)",
         "tonalRamp": [
-          "#121212",
+          "#111111",
           "#292929",
           "#424242",
           "#636363",
           "#868686",
           "#ABABAB",
           "#D1D1D1",
-          "#EEEEEE"
+          "#EDEDED"
         ]
       },
       "ink": {
         "role": "neutral",
         "displayName": "Ink",
-        "canonical": "oklch(23.8% 0.063 315.3)",
+        "canonical": "oklch(21.2% 0.060 299.1)",
         "tonalRamp": [
-          "#170D1C",
-          "#312237",
-          "#4D3A55",
-          "#70597B",
-          "#947C9E",
-          "#B7A2C0",
-          "#DBCAE3",
-          "#F7E9FD"
+          "#150C23",
+          "#2C233D",
+          "#463D59",
+          "#675D7B",
+          "#8A809F",
+          "#AFA5C6",
+          "#D5CBED",
+          "#F0EAFF"
         ]
       },
       "ink-muted": {
         "role": "neutral",
         "displayName": "Ink muted",
-        "canonical": "oklch(48.4% 0.044 309.1)",
+        "canonical": "oklch(48.1% 0.046 301.0)",
         "tonalRamp": [
-          "#150F19",
-          "#2D2534",
-          "#483D51",
-          "#6A5D76",
-          "#8D8099",
-          "#B1A5BB",
-          "#D6CDDF",
-          "#F3EBFA"
+          "#140D1F",
+          "#2C2438",
+          "#463E53",
+          "#675F75",
+          "#898199",
+          "#AFA6BF",
+          "#D5CCE6",
+          "#F1E9FF"
         ]
       },
       "line": {
         "role": "neutral",
         "displayName": "Line",
-        "canonical": "oklch(91.2% 0.023 308.2)",
+        "canonical": "oklch(91.1% 0.025 301.1)",
         "tonalRamp": [
-          "#131016",
-          "#2B272F",
-          "#45404A",
-          "#67606D",
-          "#8A8390",
-          "#AEA8B4",
-          "#D3CFD8",
-          "#F0EDF4"
+          "#131019",
+          "#2A2731",
+          "#44404C",
+          "#65616D",
+          "#888390",
+          "#ADA8B6",
+          "#D3CEDC",
+          "#EFEBF9"
         ]
       },
       "line-strong": {
         "role": "neutral",
         "displayName": "Line strong",
-        "canonical": "oklch(61.5% 0.042 309.3)",
+        "canonical": "oklch(60.1% 0.060 298.7)",
         "tonalRamp": [
-          "#140F19",
-          "#2D2533",
-          "#483E50",
-          "#6A5D74",
-          "#8D8098",
-          "#B1A6BA",
-          "#D6CDDE",
-          "#F2EBF9"
+          "#150C24",
+          "#2C233D",
+          "#463D59",
+          "#675D7B",
+          "#89809F",
+          "#AFA5C6",
+          "#D5CBED",
+          "#F0EAFF"
         ]
       },
       "night": {
         "role": "neutral",
         "displayName": "Night",
-        "canonical": "oklch(17.4% 0.038 312.8)",
+        "canonical": "oklch(15.7% 0.032 301.3)",
         "tonalRamp": [
-          "#150F18",
-          "#2D2532",
-          "#483E4E",
-          "#6A5E72",
-          "#8D8095",
-          "#B1A6B8",
-          "#D6CDDC",
-          "#F3EBF8"
+          "#140F1B",
+          "#2B2634",
+          "#45404E",
+          "#666070",
+          "#888393",
+          "#AEA8B9",
+          "#D4CDE0",
+          "#F0EAFD"
         ]
       },
       "night-surface": {
         "role": "neutral",
         "displayName": "Night surface",
-        "canonical": "oklch(21.9% 0.044 311.7)",
+        "canonical": "oklch(21.2% 0.047 299.7)",
         "tonalRamp": [
-          "#150F19",
-          "#2E2533",
-          "#483D50",
-          "#6B5D75",
-          "#8E8098",
-          "#B2A5BA",
-          "#D7CCDE",
-          "#F3EBF9"
+          "#140D20",
+          "#2B2439",
+          "#453E54",
+          "#665F76",
+          "#89819A",
+          "#AEA6C0",
+          "#D4CCE7",
+          "#F0EAFF"
         ]
       },
       "night-raised": {
         "role": "neutral",
         "displayName": "Night raised",
-        "canonical": "oklch(26.3% 0.052 311.5)",
+        "canonical": "oklch(28.0% 0.072 295.2)",
         "tonalRamp": [
-          "#160E1A",
-          "#2E2435",
-          "#493C52",
-          "#6C5C78",
-          "#907E9B",
-          "#B3A4BD",
-          "#D8CCE0",
-          "#F4EAFB"
+          "#140A28",
+          "#2B2242",
+          "#453C5E",
+          "#655D81",
+          "#887FA6",
+          "#ADA4CC",
+          "#D3CAF4",
+          "#EEEAFF"
         ]
       },
       "night-line": {
         "role": "neutral",
         "displayName": "Night line",
-        "canonical": "oklch(31.6% 0.051 310.8)",
+        "canonical": "oklch(30.4% 0.063 298.4)",
         "tonalRamp": [
-          "#150E1A",
-          "#2E2435",
-          "#493C52",
-          "#6C5C78",
-          "#8F7F9B",
-          "#B3A4BD",
-          "#D7CCE0",
-          "#F4EAFB"
+          "#150B24",
+          "#2C233E",
+          "#463D5A",
+          "#675D7C",
+          "#8A80A1",
+          "#AFA5C7",
+          "#D5CBEE",
+          "#EFEAFF"
         ]
       },
       "night-line-strong": {
         "role": "neutral",
         "displayName": "Night line strong",
-        "canonical": "oklch(55.9% 0.052 308.8)",
+        "canonical": "oklch(56.4% 0.069 301.9)",
         "tonalRamp": [
-          "#150E1B",
-          "#2E2436",
-          "#493C53",
-          "#6B5C79",
-          "#8E7F9D",
-          "#B2A4BE",
-          "#D7CCE1",
-          "#F3EAFC"
+          "#160A26",
+          "#2E223F",
+          "#483B5B",
+          "#695C7E",
+          "#8C7EA2",
+          "#B1A3C9",
+          "#D7C9F0",
+          "#F1E9FF"
         ]
       },
       "night-text": {
         "role": "neutral",
         "displayName": "Night text",
-        "canonical": "oklch(95.7% 0.015 312.2)",
+        "canonical": "oklch(96.4% 0.015 302.6)",
         "tonalRamp": [
-          "#131114",
-          "#2A282C",
-          "#444147",
-          "#666169",
-          "#89848C",
-          "#ADA9B0",
-          "#D3CFD5",
-          "#F0EDF2"
+          "#131016",
+          "#2A272E",
+          "#444148",
+          "#646269",
+          "#87848C",
+          "#ACA9B2",
+          "#D2CFD8",
+          "#EFECF4"
         ]
       },
       "night-muted": {
         "role": "neutral",
         "displayName": "Night muted",
-        "canonical": "oklch(75.8% 0.044 310.0)",
+        "canonical": "oklch(75.5% 0.047 302.3)",
         "tonalRamp": [
-          "#150F19",
-          "#2D2534",
-          "#483D50",
-          "#6B5D75",
-          "#8E8099",
-          "#B1A5BB",
-          "#D6CCDF",
-          "#F3EBFA"
+          "#150D1F",
+          "#2C2438",
+          "#463E54",
+          "#675E75",
+          "#8A8199",
+          "#AFA6BF",
+          "#D5CCE6",
+          "#F1E9FF"
         ]
       },
-      "lavanda-night": {
+      "night-ink": {
         "role": "neutral",
-        "displayName": "Lavanda night",
-        "canonical": "oklch(79.6% 0.092 298.6)",
+        "displayName": "Tinta sobre a ação (escuro)",
+        "canonical": "oklch(17.7% 0.056 296.8)",
         "tonalRamp": [
-          "#150C24",
-          "#2D2142",
-          "#483963",
-          "#6A588D",
-          "#8D7BB2",
-          "#B0A2D1",
-          "#D5CAF1",
-          "#F2E9FF"
+          "#140D23",
+          "#2B243C",
+          "#453E58",
+          "#655E7A",
+          "#88819E",
+          "#ADA6C4",
+          "#D3CCEB",
+          "#EFEAFF"
         ]
       },
-      "lavanda-night-hover": {
-        "role": "neutral",
-        "displayName": "Lavanda night hover",
-        "canonical": "oklch(85.7% 0.066 299.6)",
+      "violeta-night": {
+        "role": "primary",
+        "displayName": "Violeta (escuro)",
+        "canonical": "oklch(71.7% 0.163 293.2)",
         "tonalRamp": [
-          "#140E1F",
-          "#2C243B",
-          "#463C5A",
-          "#685B82",
-          "#8B7EA6",
-          "#AFA4C7",
-          "#D4CCE8",
-          "#F1EAFF"
+          "#17003A",
+          "#31006C",
+          "#4A258F",
+          "#6A4AB6",
+          "#8C6FDE",
+          "#AF98FF",
+          "#D2C8FF",
+          "#EEEBFF"
         ]
       },
-      "lavanda-night-tint": {
-        "role": "neutral",
-        "displayName": "Lavanda night tint",
-        "canonical": "oklch(29.8% 0.069 300.5)",
+      "violeta-night-hover": {
+        "role": "primary",
+        "displayName": "Violeta hover (escuro)",
+        "canonical": "oklch(78.2% 0.123 294.5)",
         "tonalRamp": [
-          "#140D1F",
-          "#2C233C",
-          "#473C5B",
-          "#695B83",
-          "#8C7EA7",
-          "#B0A4C7",
-          "#D5CBE9",
-          "#F2EAFF"
+          "#160235",
+          "#2F125D",
+          "#48307C",
+          "#6952A2",
+          "#8B76C8",
+          "#B09BF1",
+          "#D4C8FF",
+          "#EEEAFF"
+        ]
+      },
+      "violeta-night-ink": {
+        "role": "primary",
+        "displayName": "Violeta tinta (escuro)",
+        "canonical": "oklch(82.2% 0.100 295.1)",
+        "tonalRamp": [
+          "#160530",
+          "#2C1E4B",
+          "#463968",
+          "#675A8C",
+          "#897CB1",
+          "#AEA1D9",
+          "#D4C8FF",
+          "#EEEAFF"
         ]
       },
       "menta-night": {
@@ -414,29 +459,59 @@
         "displayName": "Menta night",
         "canonical": "oklch(83.0% 0.101 170.5)",
         "tonalRamp": [
-          "#00190E",
-          "#003324",
-          "#004F3C",
-          "#0F745B",
-          "#43987E",
-          "#78BBA4",
-          "#A9DFCB",
-          "#CFFAEA"
+          "#00170F",
+          "#003125",
+          "#004F3D",
+          "#00755B",
+          "#38997D",
+          "#62C0A2",
+          "#89E7C8",
+          "#BAFFE6"
         ]
       },
       "menta-night-tint": {
         "role": "neutral",
         "displayName": "Menta night tint",
-        "canonical": "oklch(32.0% 0.043 178.5)",
+        "canonical": "oklch(31.8% 0.047 173.2)",
         "tonalRamp": [
-          "#061512",
-          "#192D29",
-          "#2E4842",
-          "#4A6B63",
-          "#6D8E86",
-          "#96B2AB",
-          "#C0D7D1",
-          "#E0F3EE"
+          "#001710",
+          "#122F27",
+          "#2D4941",
+          "#4D6A61",
+          "#6F8E84",
+          "#94B3A9",
+          "#B9DACF",
+          "#D5F6EB"
+        ]
+      },
+      "ambar-night": {
+        "role": "tertiary",
+        "displayName": "Âmbar (escuro)",
+        "canonical": "oklch(84.9% 0.151 81.3)",
+        "tonalRamp": [
+          "#1B0F00",
+          "#372500",
+          "#583D00",
+          "#815C00",
+          "#AD7C00",
+          "#DB9F0D",
+          "#FFC75D",
+          "#FFEBC8"
+        ]
+      },
+      "ambar-night-tint": {
+        "role": "tertiary",
+        "displayName": "Âmbar tonalidade (escuro)",
+        "canonical": "oklch(30.6% 0.052 80.1)",
+        "tonalRamp": [
+          "#1B0F00",
+          "#33260F",
+          "#4E4028",
+          "#706148",
+          "#93846A",
+          "#B9A98E",
+          "#E0CFB3",
+          "#FDEBCF"
         ]
       },
       "coral-night": {
@@ -444,14 +519,14 @@
         "displayName": "Coral night",
         "canonical": "oklch(77.7% 0.132 32.1)",
         "tonalRamp": [
-          "#290100",
-          "#4B1309",
-          "#6F281C",
-          "#9D4333",
-          "#C46857",
-          "#E39383",
-          "#FFBEB0",
-          "#FFDFD4"
+          "#2B0000",
+          "#520500",
+          "#791B0A",
+          "#A1402F",
+          "#C96451",
+          "#F28A75",
+          "#FFBFB2",
+          "#FFE8E3"
         ]
       },
       "coral-night-tint": {
@@ -459,14 +534,164 @@
         "displayName": "Coral night tint",
         "canonical": "oklch(29.5% 0.057 24.4)",
         "tonalRamp": [
-          "#1D0C0B",
-          "#392120",
-          "#583936",
-          "#7F5754",
-          "#A47A77",
-          "#C5A19D",
-          "#E7C9C6",
-          "#FFE8E5"
+          "#220807",
+          "#3C1F1D",
+          "#593936",
+          "#7B5956",
+          "#A07C78",
+          "#C7A09D",
+          "#EEC6C2",
+          "#FFE7E5"
+        ]
+      },
+      "bloco": {
+        "role": "reserved",
+        "displayName": "Bloco principal",
+        "canonical": "oklch(26.7% 0.119 292.1)",
+        "tonalRamp": [
+          "#150334",
+          "#2D155D",
+          "#46327B",
+          "#6654A1",
+          "#8877C7",
+          "#AD9DF0",
+          "#D1C9FE",
+          "#EDEBFF"
+        ]
+      },
+      "bloco-night": {
+        "role": "reserved",
+        "displayName": "Bloco principal (escuro)",
+        "canonical": "oklch(30.1% 0.134 291.0)",
+        "tonalRamp": [
+          "#150039",
+          "#2D1063",
+          "#452F83",
+          "#6552A8",
+          "#8775D0",
+          "#AC9BF9",
+          "#D0C9FF",
+          "#EDEBFF"
+        ]
+      },
+      "bloco-luz": {
+        "role": "reserved",
+        "displayName": "Luz do bloco",
+        "canonical": "oklch(41.0% 0.204 286.1)",
+        "tonalRamp": [
+          "#13003E",
+          "#2A0073",
+          "#4315A6",
+          "#6043CF",
+          "#816AF8",
+          "#A49DFF",
+          "#CCCBFF",
+          "#EBEBFF"
+        ]
+      },
+      "bloco-luz-night": {
+        "role": "reserved",
+        "displayName": "Luz do bloco (escuro)",
+        "canonical": "oklch(40.5% 0.192 287.2)",
+        "tonalRamp": [
+          "#13003D",
+          "#2C0071",
+          "#441BA0",
+          "#6246C8",
+          "#836CF1",
+          "#A69CFF",
+          "#CDCBFF",
+          "#ECEBFF"
+        ]
+      },
+      "bloco-trilho": {
+        "role": "reserved",
+        "displayName": "Trilho no bloco",
+        "canonical": "oklch(21.4% 0.095 291.5)",
+        "tonalRamp": [
+          "#14072F",
+          "#2A204A",
+          "#433A68",
+          "#645B8B",
+          "#867EB0",
+          "#ABA3D8",
+          "#D1C9FE",
+          "#EDEBFF"
+        ]
+      },
+      "bloco-numero": {
+        "role": "reserved",
+        "displayName": "Número no bloco",
+        "canonical": "oklch(90.8% 0.179 121.1)",
+        "tonalRamp": [
+          "#0F1400",
+          "#242D00",
+          "#3B4900",
+          "#596D00",
+          "#799202",
+          "#9BBB04",
+          "#C0E247",
+          "#E0FC92"
+        ]
+      },
+      "bloco-suave": {
+        "role": "reserved",
+        "displayName": "Texto suave no bloco",
+        "canonical": "oklch(86.2% 0.051 299.3)",
+        "tonalRamp": [
+          "#140D21",
+          "#2B243A",
+          "#463E55",
+          "#665E77",
+          "#89819B",
+          "#AEA6C2",
+          "#D4CCE9",
+          "#F0EAFE"
+        ]
+      },
+      "bloco-folgado": {
+        "role": "reserved",
+        "displayName": "Folgado no bloco",
+        "canonical": "oklch(85.5% 0.118 167.0)",
+        "tonalRamp": [
+          "#00170E",
+          "#003222",
+          "#00503A",
+          "#007557",
+          "#239C77",
+          "#54C39B",
+          "#7DEAC1",
+          "#BBFFE2"
+        ]
+      },
+      "bloco-limite": {
+        "role": "reserved",
+        "displayName": "No limite no bloco",
+        "canonical": "oklch(84.9% 0.151 81.3)",
+        "tonalRamp": [
+          "#1B0F00",
+          "#372500",
+          "#583D00",
+          "#815C00",
+          "#AD7C00",
+          "#DB9F0D",
+          "#FFC75D",
+          "#FFEBC8"
+        ]
+      },
+      "bloco-apertado": {
+        "role": "reserved",
+        "displayName": "Apertado no bloco",
+        "canonical": "oklch(79.0% 0.123 32.2)",
+        "tonalRamp": [
+          "#2B0000",
+          "#520500",
+          "#762011",
+          "#9D4433",
+          "#C56755",
+          "#EE8D79",
+          "#FFC0B2",
+          "#FFE8E3"
         ]
       }
     },
@@ -503,7 +728,7 @@
     "shadows": [
       {
         "name": "folha",
-        "value": "0 -8px 32px rgba(42, 20, 51, 0.12)",
+        "value": "0 -8px 32px rgba(29, 17, 48, 0.12)",
         "purpose": "Bottom sheets e menus flutuantes, só no tema claro."
       }
     ],
@@ -550,17 +775,17 @@
       "name": "Botão primário",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Única cor de ação: berinjela, pílula de 52px.",
+      "description": "Única cor de ação: violeta, pílula de 52px.",
       "html": "<button class=\"ds-btn-primary\">Registrar gasto</button>",
-      "css": ".ds-btn-primary{background:#4A1D5E;color:#FFFFFF;height:52px;padding:14px 24px;border:none;border-radius:999px;font:600 1rem/1.5 'Figtree',system-ui,sans-serif;cursor:pointer;transition:background .15s,transform .12s}.ds-btn-primary:hover{background:#351343}.ds-btn-primary:focus-visible{outline:3px solid #6A4BA8;outline-offset:2px}.ds-btn-primary:active{transform:scale(.98)}"
+      "css": ".ds-btn-primary{background:#5B2BE0;color:#FFFFFF;height:52px;padding:14px 24px;border:none;border-radius:999px;font:600 1rem/1.5 'Figtree',system-ui,sans-serif;cursor:pointer;transition:background .15s,transform .12s}.ds-btn-primary:hover{background:#4A22C4}.ds-btn-primary:focus-visible{outline:3px solid #5B2BE0;outline-offset:2px}.ds-btn-primary:active{transform:scale(.98)}"
     },
     {
       "name": "Botão secundário",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Ações de apoio, sobre lavanda-tint.",
+      "description": "Ações de apoio, sobre violeta-tint.",
       "html": "<button class=\"ds-btn-secondary\">Importar CSV</button>",
-      "css": ".ds-btn-secondary{background:#EEE8FA;color:#4A1D5E;height:52px;padding:14px 24px;border:none;border-radius:999px;font:600 1rem/1.5 'Figtree',system-ui,sans-serif;cursor:pointer;transition:background .15s}.ds-btn-secondary:hover{background:#E2D8F6}.ds-btn-secondary:focus-visible{outline:3px solid #6A4BA8;outline-offset:2px}"
+      "css": ".ds-btn-secondary{background:#EDE7FC;color:#4420B0;height:52px;padding:14px 24px;border:none;border-radius:999px;font:600 1rem/1.5 'Figtree',system-ui,sans-serif;cursor:pointer;transition:background .15s}.ds-btn-secondary:hover{background:#E1DBEF}.ds-btn-secondary:focus-visible{outline:3px solid #5B2BE0;outline-offset:2px}"
     },
     {
       "name": "Selo folgado",
@@ -568,15 +793,15 @@
       "refersTo": "selo-folgado",
       "description": "Estado folgado: ícone wind + rótulo + menta.",
       "html": "<span class=\"ds-selo ds-selo-folgado\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12.8 19.6A2 2 0 1 0 14 16H2\"/><path d=\"M17.5 8a2.5 2.5 0 1 1 2 4H2\"/><path d=\"M9.8 4.4A2 2 0 1 1 11 8H2\"/></svg>Folgado</span>",
-      "css": ".ds-selo{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;font:600 0.8125rem/1.3 'Figtree',system-ui,sans-serif;letter-spacing:0.01em}.ds-selo-folgado{background:#E3F6EF;color:#17715A}"
+      "css": ".ds-selo{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;font:600 0.8125rem/1.3 'Figtree',system-ui,sans-serif;letter-spacing:0.01em}.ds-selo-folgado{background:#DDF5EA;color:#126B4D}"
     },
     {
       "name": "Selo no limite",
       "kind": "chip",
       "refersTo": "selo-no-limite",
-      "description": "Estado no limite: ícone gauge + rótulo + lavanda.",
+      "description": "Estado no limite: ícone gauge + rótulo + âmbar.",
       "html": "<span class=\"ds-selo ds-selo-limite\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/></svg>No limite</span>",
-      "css": ".ds-selo{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;font:600 0.8125rem/1.3 'Figtree',system-ui,sans-serif;letter-spacing:0.01em}.ds-selo-limite{background:#EEE8FA;color:#6A4BA8}"
+      "css": ".ds-selo{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;font:600 0.8125rem/1.3 'Figtree',system-ui,sans-serif;letter-spacing:0.01em}.ds-selo-limite{background:#FDF0D0;color:#7A5200}"
     },
     {
       "name": "Selo apertado",
@@ -584,7 +809,7 @@
       "refersTo": "selo-apertado",
       "description": "Estado apertado: ícone de alerta + rótulo + coral.",
       "html": "<span class=\"ds-selo ds-selo-apertado\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>Apertado</span>",
-      "css": ".ds-selo{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;font:600 0.8125rem/1.3 'Figtree',system-ui,sans-serif;letter-spacing:0.01em}.ds-selo-apertado{background:#FCE9E5;color:#B23A27}"
+      "css": ".ds-selo{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;font:600 0.8125rem/1.3 'Figtree',system-ui,sans-serif;letter-spacing:0.01em}.ds-selo-apertado{background:#FCE7E2;color:#B3341F}"
     },
     {
       "name": "Número do dia",
@@ -592,7 +817,7 @@
       "refersTo": "hero-number",
       "description": "R$ por dia: o número herói em Bricolage Grotesque.",
       "html": "<p class=\"ds-dia\" aria-label=\"Você pode gastar hoje 87 reais e 40 centavos por dia\"><span class=\"ds-dia-label\" aria-hidden=\"true\">Você pode gastar hoje</span><span class=\"ds-dia-valor\" aria-hidden=\"true\"><span class=\"ds-dia-rs\">R$</span>87<span class=\"ds-dia-cent\">,40</span></span><span class=\"ds-dia-sufixo\" aria-hidden=\"true\">/dia</span></p>",
-      "css": ".ds-dia{margin:0;color:#2A1433;font-family:'Figtree',system-ui,sans-serif}.ds-dia-label{display:block;color:#665872;font-size:1rem;margin-bottom:4px}.ds-dia-valor{font-family:'Bricolage Grotesque','Figtree',sans-serif;font-weight:700;font-size:clamp(3.5rem,15vw,5.75rem);line-height:.95;letter-spacing:-.035em;color:#4A1D5E;font-variation-settings:'opsz' 96,'wdth' 92}.ds-dia-rs{font-size:.4em;font-weight:600;vertical-align:top;margin-right:.15em;letter-spacing:0}.ds-dia-cent{font-size:.5em;font-weight:600}.ds-dia-sufixo{margin-left:6px;color:#665872;font-weight:600;font-size:.8125rem}"
+      "css": ".ds-dia{margin:0;color:#1D1130;font-family:'Figtree',system-ui,sans-serif}.ds-dia-label{display:block;color:#625874;font-size:1rem;margin-bottom:4px}.ds-dia-valor{font-family:'Bricolage Grotesque','Figtree',sans-serif;font-weight:700;font-size:clamp(3.5rem,15vw,5.75rem);line-height:.95;letter-spacing:-.035em;color:#5B2BE0;font-variation-settings:'opsz' 96,'wdth' 92}.ds-dia-rs{font-size:.4em;font-weight:600;vertical-align:top;margin-right:.15em;letter-spacing:0}.ds-dia-cent{font-size:.5em;font-weight:600}.ds-dia-sufixo{margin-left:6px;color:#625874;font-weight:600;font-size:.8125rem}"
     },
     {
       "name": "Régua de fôlego (apertado)",
@@ -600,7 +825,7 @@
       "refersTo": "regua-fill-apertado",
       "description": "Linha do tempo hoje→fim do mês; trecho descoberto hachurado.",
       "html": "<div class=\"ds-regua\" role=\"meter\" aria-valuemin=\"0\" aria-valuemax=\"26\" aria-valuenow=\"22\" aria-valuetext=\"Seu dinheiro cobre 22 de 26 dias. Apertado: faltam 4 dias.\"><div class=\"ds-regua-trilho\"><div class=\"ds-regua-fill\" style=\"width:84.6%\"></div><div class=\"ds-regua-gap\" style=\"left:84.6%\"></div><div class=\"ds-regua-fim\"></div></div><div class=\"ds-regua-legenda\" aria-hidden=\"true\"><span>hoje</span><span class=\"ds-regua-falta\">faltam 4 dias</span><span>31/12</span></div></div>",
-      "css": ".ds-regua{width:100%;max-width:420px;font:600 .8125rem/1.3 'Figtree',system-ui,sans-serif;color:#665872}.ds-regua-trilho{position:relative;height:16px;border-radius:999px;background:#E6DEEE}.ds-regua-fill{position:absolute;inset:0 auto 0 0;border-radius:999px;background:#D4503B;transition:width .3s cubic-bezier(.22,1,.36,1)}.ds-regua-gap{position:absolute;top:0;bottom:0;right:0;border-radius:0 999px 999px 0;background:repeating-linear-gradient(135deg,#D4503B 0 3px,transparent 3px 8px),#FCE9E5}.ds-regua-fim{position:absolute;right:-1px;top:-4px;width:2px;height:24px;background:#8C7E98;border-radius:1px}.ds-regua-legenda{display:flex;justify-content:space-between;margin-top:10px}.ds-regua-falta{color:#B23A27}@media (prefers-reduced-motion:reduce){.ds-regua-fill{transition:none}}"
+      "css": ".ds-regua{width:100%;max-width:420px;font:600 .8125rem/1.3 'Figtree',system-ui,sans-serif;color:#625874}.ds-regua-trilho{position:relative;height:16px;border-radius:999px;background:#E4DEF0}.ds-regua-fill{position:absolute;inset:0 auto 0 0;border-radius:999px;background:#D4503B;transition:width .3s cubic-bezier(.22,1,.36,1)}.ds-regua-gap{position:absolute;top:0;bottom:0;right:0;border-radius:0 999px 999px 0;background:repeating-linear-gradient(135deg,#D4503B 0 3px,transparent 3px 8px),#FCE7E2}.ds-regua-fim{position:absolute;right:-1px;top:-4px;width:2px;height:24px;background:#8579A0;border-radius:1px}.ds-regua-legenda{display:flex;justify-content:space-between;margin-top:10px}.ds-regua-falta{color:#B3341F}@media (prefers-reduced-motion:reduce){.ds-regua-fill{transition:none}}"
     },
     {
       "name": "Campo de valor",
@@ -608,12 +833,12 @@
       "refersTo": "input",
       "description": "Campo em BRL com rótulo visível e prefixo fixo.",
       "html": "<label class=\"ds-campo\"><span class=\"ds-campo-label\">Valor do gasto</span><span class=\"ds-campo-box\"><span class=\"ds-campo-rs\">R$</span><input inputmode=\"decimal\" placeholder=\"0,00\"></span></label>",
-      "css": ".ds-campo{display:flex;flex-direction:column;gap:6px;font-family:'Figtree',system-ui,sans-serif}.ds-campo-label{font-weight:600;font-size:.8125rem;color:#2A1433}.ds-campo-box{display:flex;align-items:center;gap:8px;height:52px;padding:0 16px;background:#FFFFFF;border:1px solid #8C7E98;border-radius:14px}.ds-campo-box:focus-within{border:2px solid #6A4BA8;padding:0 15px;box-shadow:0 0 0 3px #EEE8FA}.ds-campo-rs{color:#665872}.ds-campo input{border:none;outline:none;flex:1;font:600 1rem 'Figtree',system-ui,sans-serif;color:#2A1433;background:transparent;font-variant-numeric:tabular-nums}"
+      "css": ".ds-campo{display:flex;flex-direction:column;gap:6px;font-family:'Figtree',system-ui,sans-serif}.ds-campo-label{font-weight:600;font-size:.8125rem;color:#1D1130}.ds-campo-box{display:flex;align-items:center;gap:8px;height:52px;padding:0 16px;background:#FFFFFF;border:1px solid #8579A0;border-radius:14px}.ds-campo-box:focus-within{border:2px solid #5B2BE0;padding:0 15px;box-shadow:0 0 0 3px #EDE7FC}.ds-campo-rs{color:#625874}.ds-campo input{border:none;outline:none;flex:1;font:600 1rem 'Figtree',system-ui,sans-serif;color:#1D1130;background:transparent;font-variant-numeric:tabular-nums}"
     }
   ],
   "narrative": {
     "northStar": "Fôlego",
-    "overview": "O grana.app trata dinheiro como ar: quanto você tem para respirar até o fim do mês. A tela principal é uma frase com um número enorme (\"você pode gastar **R$ 87,40** por dia\") apoiada numa régua horizontal que mostra quantos dias esse dinheiro cobre. Todo o resto (lançamentos, contas fixas, ajustes) é secundário e fica abaixo da dobra ou atrás de um toque.\n\nA personalidade vem do contraste entre um número de display grosso e expressivo (Bricolage Grotesque, com os cortes apertados de uma grotesca de cartaz) e uma interface calma, de pouca densidade e com muito ar entre os blocos. O fundo é um papel levemente lavanda, não branco hospital; a berinjela ancora o texto e as ações; menta, lavanda e coral existem para dizer em que estado está o fôlego. O app tem tom de amigo prático, não de coach nem de mantra: nada de gradientes etéreos, ilustrações de pessoas flutuando ou ondas de respiração.\n\nA densidade é baixa na tela principal (um número, uma régua, uma ação) e média nas listas. O uso é no celular, com uma mão, em pé na fila do mercado: alvos grandes, leitura em dois segundos.",
+    "overview": "O grana.app trata dinheiro como ar: quanto você tem para respirar até o fim do mês. A tela principal é uma frase com um número enorme (\"você pode gastar **R$ 87,40** por dia\") apoiada numa régua horizontal que mostra quantos dias esse dinheiro cobre. Todo o resto (lançamentos, contas fixas, ajustes) é secundário e fica abaixo da dobra ou atrás de um toque.\n\nA personalidade vem do contraste entre um número de display grosso e expressivo (Bricolage Grotesque, com os cortes apertados de uma grotesca de cartaz) e uma interface calma, de pouca densidade e com muito ar entre os blocos. O fundo é um papel levemente violeta, não branco hospital; o violeta elétrico marca a ação e a marca; menta, âmbar e coral existem para dizer em que estado está o fôlego. O app tem tom de amigo prático, não de coach nem de mantra: nada de gradientes etéreos, ilustrações de pessoas flutuando ou ondas de respiração.\n\nA densidade é baixa na tela principal (um número, uma régua, uma ação) e média nas listas. O uso é no celular, com uma mão, em pé na fila do mercado: alvos grandes, leitura em dois segundos.",
     "keyCharacteristics": [
       "Um número herói por tela, em Bricolage Grotesque, com o \"R$\" e os centavos reduzidos.",
       "A régua de fôlego é o único gráfico da tela principal e sempre traz um texto ao lado.",
@@ -629,12 +854,12 @@
       },
       {
         "name": "The Three Roles Rule",
-        "body": "Preenchimento, tinta e tonalidade não se trocam. Não existe texto em `lavanda`, `menta` ou `coral` no tema claro (falham 4,5:1 como texto pequeno) nem texto sobre esses preenchimentos; texto colorido usa sempre a variante `-ink`.",
+        "body": "Preenchimento, tinta e tonalidade não se trocam. Não existe texto em `menta`, `ambar` ou `coral` no tema claro (falham 4,5:1 como texto pequeno) nem texto sobre esses preenchimentos; texto colorido usa sempre a variante `-ink`.",
         "section": "colors"
       },
       {
         "name": "The Quiet Brand Rule",
-        "body": "A berinjela é a única cor de ação. Menta, lavanda e coral nunca aparecem em botões: eles descrevem estado, não pedem clique.",
+        "body": "O violeta é a única cor de ação, e o roxo fica só para marca e ação. Menta, âmbar e coral nunca aparecem em botões: eles descrevem estado, não pedem clique.",
         "section": "colors"
       },
       {
@@ -663,11 +888,11 @@
     ],
     "donts": [
       "**Don't** usar vermelho em nenhum lugar: alerta é coral (The Coral Rule).",
-      "**Don't** colocar texto sobre os preenchimentos `lavanda`, `menta` ou `coral` no tema claro.",
+      "**Don't** colocar texto sobre os preenchimentos `menta`, `ambar` ou `coral` no tema claro.",
       "**Don't** usar gradientes etéreos, ondas de respiração, ilustrações de pessoas meditando ou tons pastel lavados. Fôlego aqui é dinheiro, não mindfulness.",
       "**Don't** colocar dois números em Bricolage de display na mesma tela (The One Loud Number Rule).",
       "**Don't** usar caixa alta em rótulos ou botões.",
-      "**Don't** pintar botões de menta, lavanda ou coral: só a berinjela chama para ação (The Quiet Brand Rule).",
+      "**Don't** pintar botões de menta, âmbar ou coral: só o violeta chama para ação (The Quiet Brand Rule).",
       "**Don't** mostrar a régua sem o selo e a frase em texto logo abaixo."
     ]
   }

@@ -1,24 +1,24 @@
 /* Só da apresentação (/sobre). Tokens do DESIGN.md; nenhum valor novo de cor fora deles. */
 
 .sobre {
-  /* Faixa de fechamento: a berinjela como campo de cor, não como botão. */
-  --campo: #4A1D5E;          /* berinjela */
-  --campo-texto: #FFFFFF;    /* surface (12,9:1) */
-  --campo-suave: #E6DEEE;    /* line (9,9:1 sobre berinjela) */
+  /* Faixa de fechamento: o violeta como campo de cor, não como botão. */
+  --campo: #5B2BE0;          /* violeta */
+  --campo-texto: #FFFFFF;    /* surface (7,33:1) */
+  --campo-suave: #E4DEF0;    /* line (5,58:1 sobre violeta) */
   --campo-acao: #FFFFFF;     /* surface */
-  --campo-acao-texto: #4A1D5E;
-  --campo-acao-hover: #EEE8FA; /* lavanda-tint */
-  --campo-secundaria: #351343; /* berinjela-deep */
+  --campo-acao-texto: #5B2BE0;
+  --campo-acao-hover: #EDE7FC; /* violeta-tint */
+  --campo-secundaria: #4A22C4; /* violeta-deep */
 }
 @media (prefers-color-scheme: dark) {
   .sobre {
-    --campo: #351343;          /* berinjela-deep */
-    --campo-texto: #F4EEF8;    /* night-text */
-    --campo-suave: #D6C7F6;    /* lavanda-night-hover */
-    --campo-acao: #C4B0F0;     /* lavanda-night */
-    --campo-acao-texto: #160B1C;
-    --campo-acao-hover: #D6C7F6;
-    --campo-secundaria: #4A1D5E;
+    --campo: #4A22C4;          /* violeta-deep */
+    --campo-texto: #F5F1FC;    /* night-text (8,14:1) */
+    --campo-suave: #C9B8FF;    /* violeta-night-ink (5,09:1; o violeta-night-hover ficaria em 4,41) */
+    --campo-acao: #A98DFF;     /* violeta-night */
+    --campo-acao-texto: #140A26; /* night-ink */
+    --campo-acao-hover: #BDA8FF; /* violeta-night-hover */
+    --campo-secundaria: #5B2BE0; /* violeta */
   }
 }
 

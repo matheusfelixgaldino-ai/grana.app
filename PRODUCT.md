@@ -59,7 +59,7 @@ Ainda não decidido: compatibilidade do CSV com extratos de bancos, o comportame
 ## Brand Commitments
 
 - Nome: grana.app.
-- Direção visual escolhida pelo dono do produto: **B, "Fôlego"**. A paleta é berinjela, lavanda e menta, e coral substitui o vermelho em qualquer alerta. Os títulos e o número principal usam Bricolage Grotesque; o resto usa Figtree. A intenção declarada é ter personalidade e não parecer um app genérico de meditação.
+- Direção visual escolhida pelo dono do produto: **B, "Fôlego"**. A paleta é a "Fôlego Elétrico": violeta só para marca e ação; menta, âmbar e coral para os estados, e coral substitui o vermelho em qualquer alerta. Os títulos e o número principal usam Bricolage Grotesque; o resto usa Figtree. A intenção declarada é ter personalidade e não parecer um app genérico de meditação.
 
 ## Evidence on Hand
 

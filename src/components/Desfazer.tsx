@@ -131,7 +131,7 @@ export function DesfazerProvider({ children }: { children: ReactNode }) {
             onMouseLeave={() => setPausado(false)}
             onFocus={() => setPausado(true)}
             onBlur={() => setPausado(false)}
-            className="pointer-events-auto flex w-full max-w-[448px] items-center justify-between gap-3 rounded-[14px] bg-texto py-2 pl-4 pr-2 text-fundo shadow-[0_-8px_32px_rgba(42,20,51,0.12)]"
+            className="pointer-events-auto flex w-full max-w-[448px] items-center justify-between gap-3 rounded-[14px] bg-texto py-2 pl-4 pr-2 text-fundo shadow-[0_-8px_32px_rgba(29,17,48,0.12)]"
           >
             <span className="min-w-0 py-1 leading-snug [overflow-wrap:anywhere]">{oferta.mensagem}</span>
             <button
@@ -141,7 +141,7 @@ export function DesfazerProvider({ children }: { children: ReactNode }) {
                 oferta.desfazer();
                 fechar();
               }}
-              className="min-h-12 shrink-0 rounded-full px-4 font-semibold underline-offset-4 hover:underline"
+              className="min-h-12 shrink-0 rounded-full px-4 font-semibold underline-offset-4 hover:underline focus-visible:outline-fundo"
             >
               Desfazer
             </button>

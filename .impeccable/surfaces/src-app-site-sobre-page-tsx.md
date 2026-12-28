@@ -14,7 +14,7 @@ Estruturas consideradas (ordem de ressonância): 1. a régua como espinha da pá
 ## Direction contract
 
 THESIS: a landing não descreve o R$ por dia, ela calcula o seu. Recusa o herói dividido (texto de um lado, celular do outro, selos embaixo).
-OWN-WORLD: papel lavanda, berinjela como única cor de ação, menta/lavanda/coral só como estado, Bricolage grossa só no número, pílula como forma (campos-pílula dentro da frase, botões, régua), sem sombras em repouso.
+OWN-WORLD: papel violeta-claro, violeta como única cor de ação, menta/âmbar/coral só como estado, Bricolage grossa só no número, pílula como forma (campos-pílula dentro da frase, botões, régua), sem sombras em repouso.
 STORY: entende em uma frase o que o app faz, vê o próprio número, vê o app real e os três estados da régua sem bronca, confia que os dados ficam no aparelho, abre o app.
 FIRST VIEWPORT: marca "grana" à esquerda e "Abrir o app" à direita; pergunta "Quanto dá para gastar hoje?" em título; uma frase com duas lacunas ("Tenho R$ __ hoje e R$ __ de contas até 31/12") e logo abaixo o número herói respondendo ao vivo; "Abrir o app" (primário) e "Ver com dados de exemplo" ao alcance do polegar. No desktop a frase cresce e ocupa a largura de leitura, alinhada à esquerda, e o número herói fica sozinho embaixo dela; as capturas só entram na seção seguinte.
 FORM: estrutura 5 da minha lista (frase com lacunas + número ao vivo), dealt lead; seed: none (unavailable)

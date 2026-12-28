@@ -2,37 +2,52 @@
 name: grana.app
 description: Quanto você pode gastar hoje, e quantos dias de fôlego isso compra.
 colors:
-  berinjela: "#4A1D5E"
-  berinjela-deep: "#351343"
-  lavanda: "#8669CB"
-  lavanda-ink: "#6A4BA8"
-  lavanda-tint: "#EEE8FA"
-  menta: "#228D6B"
-  menta-ink: "#17715A"
-  menta-tint: "#E3F6EF"
+  violeta: "#5B2BE0"
+  violeta-deep: "#4A22C4"
+  violeta-ink: "#4420B0"
+  violeta-tint: "#EDE7FC"
+  menta: "#178A63"
+  menta-ink: "#126B4D"
+  menta-tint: "#DDF5EA"
+  ambar: "#A87008"
+  ambar-ink: "#7A5200"
+  ambar-tint: "#FDF0D0"
   coral: "#D4503B"
-  coral-ink: "#B23A27"
-  coral-tint: "#FCE9E5"
-  paper: "#F7F3FA"
+  coral-ink: "#B3341F"
+  coral-tint: "#FCE7E2"
+  paper: "#F5F3FB"
   surface: "#FFFFFF"
-  ink: "#2A1433"
-  ink-muted: "#665872"
-  line: "#E6DEEE"
-  line-strong: "#8C7E98"
-  night: "#160B1C"
-  night-surface: "#211429"
-  night-raised: "#2D1D37"
-  night-line: "#3A2A45"
-  night-line-strong: "#7D6C8C"
-  night-text: "#F4EEF8"
-  night-muted: "#B9A9C6"
-  lavanda-night: "#C4B0F0"
-  lavanda-night-hover: "#D6C7F6"
-  lavanda-night-tint: "#33244A"
+  ink: "#1D1130"
+  ink-muted: "#625874"
+  line: "#E4DEF0"
+  line-strong: "#8579A0"
+  night: "#0F0918"
+  night-surface: "#1C132B"
+  night-raised: "#2C2048"
+  night-line: "#33274A"
+  night-line-strong: "#7D6C98"
+  night-text: "#F5F1FC"
+  night-muted: "#B5A9C9"
+  night-ink: "#140A26"
+  violeta-night: "#A98DFF"
+  violeta-night-hover: "#BDA8FF"
+  violeta-night-ink: "#C9B8FF"
   menta-night: "#7FDDBE"
-  menta-night-tint: "#173A33"
+  menta-night-tint: "#143A30"
+  ambar-night: "#FFC247"
+  ambar-night-tint: "#3D2C0C"
   coral-night: "#FF9580"
   coral-night-tint: "#45201E"
+  bloco: "#2A1159"
+  bloco-night: "#32176A"
+  bloco-luz: "#4A22B0"
+  bloco-luz-night: "#4A25A8"
+  bloco-trilho: "#1C0A40"
+  bloco-numero: "#CFF25A"
+  bloco-suave: "#D6CBEF"
+  bloco-folgado: "#7BE8BF"
+  bloco-limite: "#FFC247"
+  bloco-apertado: "#FF9C88"
   cat-ambar: "#8A5A00"
   cat-ambar-tint: "#FBF0D9"
   cat-ambar-night: "#F2C46B"
@@ -111,26 +126,26 @@ spacing:
   3xl: "48px"
 components:
   button-primary:
-    backgroundColor: "{colors.berinjela}"
+    backgroundColor: "{colors.violeta}"
     textColor: "{colors.surface}"
     typography: "{typography.body-strong}"
     rounded: "{rounded.pill}"
     padding: "14px 24px"
     height: "52px"
   button-primary-hover:
-    backgroundColor: "{colors.berinjela-deep}"
+    backgroundColor: "{colors.violeta-deep}"
     textColor: "{colors.surface}"
   button-primary-dark:
-    backgroundColor: "{colors.lavanda-night}"
-    textColor: "{colors.night}"
+    backgroundColor: "{colors.violeta-night}"
+    textColor: "{colors.night-ink}"
     rounded: "{rounded.pill}"
     height: "52px"
   button-primary-dark-hover:
-    backgroundColor: "{colors.lavanda-night-hover}"
-    textColor: "{colors.night}"
+    backgroundColor: "{colors.violeta-night-hover}"
+    textColor: "{colors.night-ink}"
   button-secondary:
-    backgroundColor: "{colors.lavanda-tint}"
-    textColor: "{colors.berinjela}"
+    backgroundColor: "{colors.violeta-tint}"
+    textColor: "{colors.violeta-ink}"
     typography: "{typography.body-strong}"
     rounded: "{rounded.pill}"
     padding: "14px 24px"
@@ -159,8 +174,8 @@ components:
     rounded: "{rounded.pill}"
     padding: "6px 12px 6px 8px"
   selo-no-limite:
-    backgroundColor: "{colors.lavanda-tint}"
-    textColor: "{colors.lavanda-ink}"
+    backgroundColor: "{colors.ambar-tint}"
+    textColor: "{colors.ambar-ink}"
     typography: "{typography.label}"
     rounded: "{rounded.pill}"
     padding: "6px 12px 6px 8px"
@@ -179,7 +194,7 @@ components:
     rounded: "{rounded.pill}"
     height: "16px"
   regua-fill-no-limite:
-    backgroundColor: "{colors.lavanda}"
+    backgroundColor: "{colors.ambar}"
     rounded: "{rounded.pill}"
     height: "16px"
   regua-fill-apertado:
@@ -211,7 +226,7 @@ components:
 
 O grana.app trata dinheiro como ar: quanto você tem para respirar até o fim do mês. A tela principal é uma frase com um número enorme ("você pode gastar **R$ 87,40** por dia") apoiada numa régua horizontal que mostra quantos dias esse dinheiro cobre. Todo o resto (lançamentos, contas fixas, ajustes) é secundário e fica abaixo da dobra ou atrás de um toque.
 
-A personalidade vem do contraste entre um número de display grosso e expressivo (Bricolage Grotesque, com os cortes apertados de uma grotesca de cartaz) e uma interface calma, de pouca densidade e com muito ar entre os blocos. O fundo é um papel levemente lavanda, não branco hospital; a berinjela ancora o texto e as ações; menta, lavanda e coral existem para dizer em que estado está o fôlego. O app tem tom de amigo prático, não de coach nem de mantra: nada de gradientes etéreos, ilustrações de pessoas flutuando ou ondas de respiração.
+A personalidade vem do contraste entre um número de display grosso e expressivo (Bricolage Grotesque, com os cortes apertados de uma grotesca de cartaz) e uma interface calma, de pouca densidade e com muito ar entre os blocos. O fundo é um papel levemente violeta, não branco hospital; o violeta elétrico marca a ação e a marca; menta, âmbar e coral existem para dizer em que estado está o fôlego. O app tem tom de amigo prático, não de coach nem de mantra: nada de gradientes etéreos, ilustrações de pessoas flutuando ou ondas de respiração.
 
 A densidade é baixa na tela principal (um número, uma régua, uma ação) e média nas listas. O uso é no celular, com uma mão, em pé na fila do mercado: alvos grandes, leitura em dois segundos.
 
@@ -224,52 +239,68 @@ A densidade é baixa na tela principal (um número, uma régua, uma ação) e m�
 
 ## Colors
 
-Uma paleta de três notas (berinjela para estrutura, lavanda e menta para respiro, coral para aperto) sobre neutros arroxeados em vez de cinzas puros.
+A paleta se chama **"Fôlego Elétrico"**: um violeta vivo só para marca e ação, três cores de estado (menta, âmbar e coral) e neutros arroxeados em vez de cinzas puros. O roxo nunca descreve estado, e cor de estado nunca pede clique. Os mínimos (4,5:1 para texto; 3:1 para régua, bordas de campo e foco) são conferidos por `tests/lib/cores.test.ts`, que lê os tokens de `globals.css` e a faixa de `sobre.css`.
 
 Cada cor de estado tem três papéis, que não podem ser trocados entre si: **preenchimento** (a barra da régua e os ícones, ≥ 3:1 contra o fundo e contra o trilho), **tinta** (texto colorido, ≥ 4,5:1 sobre o fundo e sobre a tonalidade) e **tonalidade** (fundo de selo e de aviso, nunca usado sozinho para transmitir informação).
 
 ### Primary
-- **Berinjela** (`berinjela`): é a cor do botão primário, dos links, do logotipo e do número herói no tema claro. Atinge 12,9:1 sobre a superfície branca.
-- **Berinjela funda** (`berinjela-deep`): usada no hover e no pressionado do botão primário, e no texto sobre as tonalidades de lavanda quando é preciso mais peso.
+- **Violeta** (`violeta`): é a cor da ação e da marca: botão primário, links, seleção, logotipo, anel de foco, aviso de estimativa e, por enquanto, o número herói no tema claro. Atinge 7,3:1 sobre a superfície branca e 6,7:1 no papel.
+- **Violeta fundo** (`violeta-deep`): hover e pressionado do botão primário (9,1:1 com o texto branco).
+- **Violeta tonalidade e tinta** (`violeta-tint`, `violeta-ink`): fundo e texto do botão secundário, do item ativo da navegação e da faixa de dados de exemplo (8,4:1 entre si).
 
-### Secondary
-- **Lavanda** (`lavanda`, `lavanda-ink`, `lavanda-tint`): é a cor de marca suave e também do estado **no limite**. O preenchimento `lavanda` é usado na régua e nos ícones (3,9:1 no papel, 3,3:1 no trilho). `lavanda-ink` serve para texto colorido e para o anel de foco (6,0:1 no papel, 5,5:1 na tonalidade). `lavanda-tint` é o fundo do botão secundário e do selo "No limite".
-
-### Tertiary
-- **Menta** (`menta`, `menta-ink`, `menta-tint`): é a cor do estado **folgado** e das entradas de dinheiro. O preenchimento chega a 3,8:1 no papel e 3,2:1 no trilho; a tinta, a 5,4:1 no papel e 5,3:1 na tonalidade.
-- **Coral** (`coral`, `coral-ink`, `coral-tint`): é a cor do estado **apertado**, dos valores negativos e dos erros, e substitui o vermelho em todo o produto. O preenchimento chega a 3,8:1 no papel e 3,2:1 no trilho; a tinta, a 5,4:1 no papel e 5,1:1 na tonalidade.
+### Estados
+- **Menta** (`menta`, `menta-ink`, `menta-tint`): é a cor do estado **folgado** e das entradas de dinheiro. O preenchimento chega a 3,9:1 no papel e 3,3:1 no trilho; a tinta, a 5,9:1 no papel e 5,7:1 na tonalidade.
+- **Âmbar** (`ambar`, `ambar-ink`, `ambar-tint`): é a cor do estado **no limite**, e só dele. O preenchimento chega a 3,8:1 no papel e 3,2:1 no trilho; a tinta, a 6,3:1 no papel e 6,1:1 na tonalidade.
+- **Coral** (`coral`, `coral-ink`, `coral-tint`): é a cor do estado **apertado**, dos valores negativos e dos erros, e substitui o vermelho em todo o produto. O preenchimento chega a 3,8:1 no papel e 3,2:1 no trilho; a tinta, a 5,6:1 no papel e 5,2:1 na tonalidade.
 
 ### Neutral
-- **Papel** (`paper`): fundo de página no tema claro, um branco levemente lavanda.
+- **Papel** (`paper`): fundo de página no tema claro, um branco levemente violeta.
 - **Superfície** (`surface`): fundo de cartões, campos e barra de navegação.
-- **Tinta** (`ink`): texto principal (16,9:1 na superfície).
-- **Tinta suave** (`ink-muted`): texto secundário, datas e legendas (6,6:1 na superfície, 5,5:1 na lavanda-tint).
+- **Tinta** (`ink`): texto principal (17,9:1 na superfície).
+- **Tinta suave** (`ink-muted`): texto secundário, datas e legendas (6,6:1 na superfície, 6,0:1 no papel, 5,5:1 na violeta-tint).
 - **Linha** (`line`): trilho vazio da régua e divisores. É decorativa e não carrega informação sozinha.
-- **Linha forte** (`line-strong`): bordas de campos e marcas de fim da régua (3,8:1 na superfície, 3,5:1 no papel).
-- **Tema escuro**: `night` (fundo), `night-surface` (cartões), `night-raised` (folhas e menus), `night-line` (trilho e divisores), `night-line-strong` (bordas de campo, 3,7:1), `night-text` (15,4:1 na superfície) e `night-muted` (8,0:1 na superfície).
-- **Estados no escuro**: `lavanda-night`, `menta-night` e `coral-night` funcionam ao mesmo tempo como preenchimento e como tinta (≥ 8:1 sobre `night-surface`, ≥ 6:1 sobre o trilho). As tonalidades `*-night-tint` são os fundos de selo, com texto de estado ≥ 6,6:1.
+- **Linha forte** (`line-strong`): bordas de campos e marcas de fim da régua (4,0:1 na superfície, 3,6:1 no papel).
+
+### Tema escuro
+- **Neutros**: `night` (fundo), `night-surface` (cartões), `night-raised` (folhas, menus e fundo secundário), `night-line` (trilho e divisores), `night-line-strong` (bordas de campo, 3,8:1 na superfície e 4,2:1 no fundo), `night-text` (16,0:1 na superfície) e `night-muted` (8,1:1 na superfície).
+- **Ação**: `violeta-night` (6,7:1 na superfície, 7,4:1 no fundo), com `violeta-night-hover` no hover e texto `night-ink` por cima (7,2:1 e 9,3:1). Sobre o fundo secundário (`night-raised`), o texto é `violeta-night-ink` (8,4:1). O número herói usa `night-text`.
+- **Estados**: `menta-night`, `ambar-night` e `coral-night` funcionam ao mesmo tempo como preenchimento e como tinta (≥ 8,3:1 sobre `night-surface`, ≥ 6,4:1 sobre o trilho). As tonalidades `*-night-tint` são os fundos de selo, com texto de estado ≥ 6,6:1.
+- **Marca de fim da régua**: `night-line-strong` fica em 2,9:1 contra o trilho, mas o traço passa 4px acima e abaixo dele, onde tem 4,2:1 contra o fundo. No claro são 3,1:1 e 3,6:1.
+
+### Bloco principal (reservado)
+Tokens `--bloco*` já criados em `globals.css`, **ainda sem uso em nenhuma tela**. Entram na próxima etapa, quando o número do dia ganhar o bloco roxo e passar a verde-limão.
+
+| Token | Claro | Escuro | Menor contraste (fundo, luz e trilho do bloco) |
+|---|---|---|---|
+| `--bloco` / `--bloco-luz` | `bloco` / `bloco-luz` | `bloco-night` / `bloco-luz-night` | fundos |
+| `--bloco-trilho` | `bloco-trilho` | igual | fundo |
+| `--bloco-numero` | `bloco-numero` | igual | 7,7:1 |
+| `--bloco-texto-suave` | `bloco-suave` | igual | 6,4:1 |
+| `--bloco-folgado` | `bloco-folgado` | igual | 6,6:1 |
+| `--bloco-limite` | `bloco-limite` | igual | 6,1:1 |
+| `--bloco-apertado` | `bloco-apertado` | igual | 4,8:1 |
 
 ### Categorias
 Cinco tons só para o ícone de categoria (Fase 3): **âmbar**, **oliva**, **azul**, **magenta** e **ardósia**. Cada um tem tinta (o ícone) e tonalidade (o fundo do ícone), mais as duas versões `-night`. Hex no frontmatter (`cat-*`) e em `src/lib/categorias/tons.ts`; um teste confere que `globals.css` usa os mesmos.
 
 | Tom | Matiz | Tinta: superfície / papel / tonalidade | Night: night-surface / tonalidade |
 |---|---|---|---|
-| Âmbar | 39° | 5,93 / 5,41 / 5,24 | 10,77 / 8,32 |
-| Oliva | 70° | 6,13 / 5,60 / 5,34 | 11,09 / 8,55 |
-| Azul | 212° | 6,44 / 5,87 / 5,48 | 8,94 / 7,68 |
-| Magenta | 320° | 6,70 / 6,11 / 5,55 | 8,64 / 7,42 |
-| Ardósia | 210° | 6,75 / 6,16 / 5,74 | 9,58 / 7,69 |
+| Âmbar | 39° | 5,93 / 5,39 / 5,24 | 10,94 / 8,32 |
+| Oliva | 70° | 6,13 / 5,58 / 5,34 | 11,27 / 8,55 |
+| Azul | 212° | 6,44 / 5,86 / 5,48 | 9,08 / 7,68 |
+| Magenta | 320° | 6,70 / 6,09 / 5,55 | 8,78 / 7,42 |
+| Ardósia | 210° | 6,75 / 6,14 / 5,74 | 9,74 / 7,69 |
 
 ### Named Rules
 **The Coral Rule.** O grana.app não tem vermelho. Todo alerta, valor negativo e erro usa coral. Se aparecer um `#FF0000`, um `red-500` ou equivalente, isso é um bug.
 
-**The Three Roles Rule.** Preenchimento, tinta e tonalidade não se trocam. Não existe texto em `lavanda`, `menta` ou `coral` no tema claro (falham 4,5:1 como texto pequeno) nem texto sobre esses preenchimentos; texto colorido usa sempre a variante `-ink`.
+**The Three Roles Rule.** Preenchimento, tinta e tonalidade não se trocam. Não existe texto em `menta`, `ambar` ou `coral` no tema claro (falham 4,5:1 como texto pequeno) nem texto sobre esses preenchimentos; texto colorido usa sempre a variante `-ink`.
 
-**The Quiet Brand Rule.** A berinjela é a única cor de ação. Menta, lavanda e coral nunca aparecem em botões: eles descrevem estado, não pedem clique.
+**The Quiet Brand Rule.** O violeta é a única cor de ação, e o roxo fica só para marca e ação. Menta, âmbar e coral nunca aparecem em botões: eles descrevem estado, não pedem clique.
 
-**The Ruler Owns State Rule.** Selo, cor de estado (menta, lavanda, coral como estado) e o cartão "Seu fôlego está curto" são só da régua de fôlego. Orçamento e meta nunca têm selo, fundo colorido ou barra colorida: as barras deles são neutras, e a gravidade vai no texto e no ícone. A única exceção é "Passou do orçamento", com texto e ícone em coral (`-ink`), nunca na barra.
+**The Ruler Owns State Rule.** Selo, cor de estado (menta, âmbar, coral como estado) e o cartão "Seu fôlego está curto" são só da régua de fôlego. Orçamento e meta nunca têm selo, fundo colorido ou barra colorida: as barras deles são neutras, e a gravidade vai no texto e no ícone. A única exceção é "Passou do orçamento", com texto e ícone em coral (`-ink`), nunca na barra.
 
-**The Category Rule.** Categoria nunca é identificada só pela cor nem só pelo ícone: aparece sempre ícone + nome. A cor pinta só o ícone e o fundo dele, nunca o nome nem o valor. Os tons ficam a pelo menos 30° das matizes de coral (8°), menta (161°), lavanda (258°) e berinjela (282°), para nunca parecerem estado nem ação. Ícones são SVG da Lucide, nunca emoji.
+**The Category Rule.** Categoria nunca é identificada só pela cor nem só pelo ícone: aparece sempre ícone + nome. A cor pinta só o ícone e o fundo dele, nunca o nome nem o valor. Os tons ficam a pelo menos 30° das matizes de coral (8°), menta (160°) e violeta (256°), para nunca parecerem estado nem ação. **Exceção registrada:** o âmbar de categoria (39°) fica perto do âmbar de "No limite" (39°). É aceito porque a categoria pinta só o ícone, sempre com o nome ao lado, e o estado sempre traz ícone próprio, rótulo e régua. Ícones são SVG da Lucide, nunca emoji.
 
 ## Typography
 
@@ -322,7 +353,7 @@ O layout troca só por CSS, nunca por `matchMedia` em JavaScript: não há difer
 A profundidade vem de camadas de tom, não de sombra. No claro, a ordem é papel → superfície branca → tonalidades; no escuro, `night` → `night-surface` → `night-raised`. Os cartões não têm sombra em repouso. A única sombra do sistema é a da folha inferior (bottom sheet) e dos menus flutuantes, que precisam se separar do conteúdo que cobrem.
 
 ### Shadow Vocabulary
-- **Folha** (`box-shadow: 0 -8px 32px rgba(42, 20, 51, 0.12)`): bottom sheets e menus. No tema escuro, troque a sombra por `night-raised` com borda superior de 1px em `night-line`.
+- **Folha** (`box-shadow: 0 -8px 32px rgba(29, 17, 48, 0.12)`): bottom sheets e menus. No tema escuro, troque a sombra por `night-raised` com borda superior de 1px em `night-line`.
 
 ### Named Rules
 **The Flat-At-Rest Rule.** Nada flutua sem motivo. Se um elemento tem sombra, ele está por cima de outro conteúdo naquele momento.
@@ -337,10 +368,10 @@ Bordas de 1px aparecem só onde há interação (campos) ou separação de lista
 
 ### Buttons
 - **Shape:** pílula (`rounded.pill`), com 52px de altura mínima e largura total na coluna mobile.
-- **Primary:** fundo `berinjela` com texto branco em Figtree 600. No escuro, o fundo vira `lavanda-night` e o texto, `night` (9,8:1).
-- **Hover / Focus:** o hover escurece para `berinjela-deep` (no escuro, `lavanda-night-hover`). O foco ganha um anel de 3px em `lavanda-ink` com 2px de afastamento (no escuro, `lavanda-night`). O pressionado aplica `scale(0.98)` por 120ms.
-- **Secondary:** fundo `lavanda-tint` e texto `berinjela`. Serve para ações de apoio ("Importar CSV", "Adicionar conta fixa").
-- **Ghost:** só texto em `berinjela` com sublinhado no hover, para ações terciárias dentro de cartões.
+- **Primary:** fundo `violeta` com texto branco em Figtree 600 (7,3:1). No escuro, o fundo vira `violeta-night` e o texto, `night-ink` (7,2:1).
+- **Hover / Focus:** o hover escurece para `violeta-deep` (no escuro, `violeta-night-hover`). O foco ganha um anel de 3px em `violeta` com 2px de afastamento (no escuro, `violeta-night`). No aviso de Desfazer, que tem o fundo invertido, o anel usa a cor da página (`paper` / `night`; 16,2:1 e 17,6:1), porque o violeta ficaria abaixo de 3:1. O pressionado aplica `scale(0.98)` por 120ms.
+- **Secondary:** fundo `violeta-tint` e texto `violeta-ink` (no escuro, `night-raised` e `violeta-night-ink`). Serve para ações de apoio ("Importar CSV", "Adicionar conta fixa").
+- **Ghost:** só texto em `violeta` com sublinhado no hover, para ações terciárias dentro de cartões.
 - **Disabled:** opacidade de 0,45, com `aria-disabled` e motivo explicado em texto próximo. Nunca use um botão desabilitado sem dizer por quê.
 - **Loading:** o rótulo é trocado por "Calculando…" junto de um spinner de 16px; a largura não muda.
 
@@ -350,13 +381,13 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 | Estado | Ícone (Lucide, 16px, traço 2) | Rótulo | Cores (claro / escuro) |
 |---|---|---|---|
 | Folgado | `wind` | "Folgado" | `menta-tint` + `menta-ink` / `menta-night-tint` + `menta-night` |
-| No limite | `gauge` | "No limite" | `lavanda-tint` + `lavanda-ink` / `lavanda-night-tint` + `lavanda-night` |
+| No limite | `gauge` | "No limite" | `ambar-tint` + `ambar-ink` / `ambar-night-tint` + `ambar-night` |
 | Apertado | `triangle-alert` | "Apertado" | `coral-tint` + `coral-ink` / `coral-night-tint` + `coral-night` |
 
 - **Shape:** pílula com padding de 6px 12px 6px 8px e 6px de espaço entre ícone e texto.
 - **Acessibilidade:** o ícone tem `aria-hidden="true"`, porque o rótulo em texto é a informação. O selo nunca é só um ícone.
 - O selo vem sempre seguido de uma frase de contexto em `body`, por exemplo: "No ritmo atual, o dinheiro acaba 4 dias antes do fim do mês."
-- **Aviso de estimativa** (até 7 dias de dados): na mesma linha do selo, como texto simples, sem pílula, para não parecer um segundo estado. Usa ícone `sprout` 14px, Figtree 13px peso 500 e o token `--estimativa` (lavanda-ink no claro, 6,01:1; lavanda-night no escuro, 9,84:1). O texto é "Estimativa com N dias de dados". Fica no mesmo `<p>` do selo, com uma vírgula `sr-only`, para o leitor de tela ler "Folgado, Estimativa com 3 dias de dados". Nunca compete com o número do dia.
+- **Aviso de estimativa** (até 7 dias de dados): na mesma linha do selo, como texto simples, sem pílula, para não parecer um segundo estado. Usa ícone `sprout` 14px, Figtree 13px peso 500 e o token `--estimativa` (a cor da ação: violeta no claro, 6,66:1; violeta-night no escuro, 7,40:1). O texto é "Estimativa com N dias de dados". Fica no mesmo `<p>` do selo, com uma vírgula `sr-only`, para o leitor de tela ler "Folgado, Estimativa com 3 dias de dados". Nunca compete com o número do dia.
 
 ### Cards / Containers
 - **Corner Style:** `rounded.lg` (22px).
@@ -367,9 +398,9 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 - **Aviso apertado:** é um cartão com fundo `coral-tint`, borda esquerda de 4px em `coral`, ícone `triangle-alert`, título em `coral-ink` e uma ação ("Ver onde ajustar"). Ele nunca aparece sem um próximo passo.
 
 ### Inputs / Fields
-- **Style:** fundo `surface`, borda de 1px em `line-strong` (3,8:1), `rounded.md`, 52px de altura mínima e rótulo `label` sempre visível acima do campo. Não use placeholder como rótulo.
+- **Style:** fundo `surface`, borda de 1px em `line-strong` (4,0:1), `rounded.md`, 52px de altura mínima e rótulo `label` sempre visível acima do campo. Não use placeholder como rótulo.
 - **Campo de valor:** usa teclado numérico (`inputmode="decimal"`), o prefixo "R$" fica fixo dentro do campo em `ink-muted` e o valor é formatado com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })` ao perder o foco.
-- **Focus:** a borda vira `lavanda-ink` com 2px e ganha anel externo de 3px em `lavanda-tint`.
+- **Focus:** a borda vira `violeta` com 2px e ganha anel externo de 3px em `violeta-tint`.
 - **Error:** borda `coral-ink`, ícone `circle-alert` e mensagem em `coral-ink` abaixo do campo, ligada por `aria-describedby`. A cor nunca é o único sinal.
 - **Disabled:** fundo `paper` e texto `ink-muted`.
 
@@ -378,21 +409,21 @@ Um único `<nav aria-label="Principal">`, com os mesmos destinos, na mesma ordem
 
 - **Barra inferior (< 1024px):** fixa, com 64px (mais a safe area), fundo `surface` e divisor superior em `line`. Tem de 3 a 4 itens, cada um com ícone de 22px sobre o rótulo `label`.
 - **Trilho (1024–1439px):** fixo à esquerda, com 6rem (96px) de largura e a altura da tela, fundo `surface` e divisor direito em `line`. Os itens têm 4,5rem (72px) de altura, com o ícone sobre o rótulo, o mesmo desenho da barra inferior em pé. Não mostra a marca.
-- **Lateral (≥ 1440px):** 15,5rem (248px). No topo fica a marca "grana" em Bricolage 700 1,25rem (`berinjela`; no escuro, `lavanda-night`). Os itens são linhas de 48px, com ícone e rótulo lado a lado em Figtree 600 1rem. Não tem avatar, botão de ação nem rodapé: a única ação primária de cada tela fica no conteúdo.
-- **States:** o inativo usa `ink-muted`; o ativo, `berinjela` com `aria-current="page"`. Na barra e no trilho, a pílula `lavanda-tint` fica atrás do ícone; na lateral, cobre a linha inteira. No escuro, o ativo fica em `lavanda-night` sobre `lavanda-night-tint`.
-- **Ordem e teclado:** a ordem no DOM é link "Pular para o conteúdo" → navegação → `#conteudo` (aviso de demo + `main`). O link de pular só aparece com foco, numa pílula `berinjela` no canto superior esquerdo, e leva o foco a `#conteudo`. O anel de foco dos destinos é interno, porque eles encostam na borda da janela; abaixo de 1024px, `scroll-padding-bottom` impede que o item focado pare atrás da barra.
+- **Lateral (≥ 1440px):** 15,5rem (248px). No topo fica a marca "grana" em Bricolage 700 1,25rem (`violeta`; no escuro, `violeta-night`). Os itens são linhas de 48px, com ícone e rótulo lado a lado em Figtree 600 1rem. Não tem avatar, botão de ação nem rodapé: a única ação primária de cada tela fica no conteúdo.
+- **States:** o inativo usa `ink-muted`; o ativo, `violeta-ink` com `aria-current="page"`. Na barra e no trilho, a pílula `violeta-tint` fica atrás do ícone; na lateral, cobre a linha inteira. No escuro, o ativo fica em `violeta-night-ink` sobre `night-raised`.
+- **Ordem e teclado:** a ordem no DOM é link "Pular para o conteúdo" → navegação → `#conteudo` (aviso de demo + `main`). O link de pular só aparece com foco, numa pílula `violeta` no canto superior esquerdo, e leva o foco a `#conteudo`. O anel de foco dos destinos é interno, porque eles encostam na borda da janela; abaixo de 1024px, `scroll-padding-bottom` impede que o item focado pare atrás da barra.
 - **Zoom e fonte do usuário:** larguras da navegação e breakpoints são em `rem`, então trilho e lateral crescem junto com o tamanho de fonte do navegador e o rótulo "Lançamentos" nunca corta nem quebra. Testado com zoom de 125%, 150% e 200% e com fonte padrão nesses mesmos níveis (`e2e/zoom.spec.ts`).
 - **Compensação:** abaixo de 1024px, o `main` reserva `7rem + safe area` embaixo para a barra; a partir de 1024px, o conteúdo ganha recuo à esquerda igual à largura do trilho ou da lateral.
 
 ### Faixa de dados de exemplo
-Fica no topo de `#conteudo` enquanto o app mostra o exemplo: fundo `lavanda-tint`, texto `berinjela` em `label`, ícone de frasco e "Começar com meus dados" sublinhado (alvo de 44px).
+Fica no topo de `#conteudo` enquanto o app mostra o exemplo: fundo `violeta-tint`, texto `violeta-ink` em `label`, ícone de frasco e "Começar com meus dados" sublinhado (alvo de 44px).
 - **Sem nada da pessoa:** "Começar com meus dados" apaga o exemplo e volta à primeira tela.
 - **Botões, não links:** as três saídas mudam os dados, então são `<button>` que navegam para `/` (Ctrl+clique num link abriria outra aba e apagaria os dados nesta). A faixa some com o foco nela; o foco vai para `#conteudo`. Sair do exemplo fecha o aviso de Desfazer que estiver na tela, para ele não trazer nada do exemplo de volta.
-- **Com algo da pessoa** (lançamento, CSV, conta fixa, meta, categoria, orçamento): a escolha abre na própria faixa, sem modal. O foco vai para "O que é seu neste exemplo: …". As ações são "Levar o que é meu" (pílula `berinjela`, a única ação primária), "Começar do zero" (pílula contornada) e "Continuar no exemplo" (sublinhado, devolve o foco). O que é do exemplo sai nos dois caminhos, e o saldo do exemplo nunca vai junto.
+- **Com algo da pessoa** (lançamento, CSV, conta fixa, meta, categoria, orçamento): a escolha abre na própria faixa, sem modal. O foco vai para "O que é seu neste exemplo: …". As ações são "Levar o que é meu" (pílula `violeta`, a única ação primária), "Começar do zero" (pílula contornada) e "Continuar no exemplo" (sublinhado, devolve o foco). O que é do exemplo sai nos dois caminhos, e o saldo do exemplo nunca vai junto.
 - **Saldo em Ajustes:** no exemplo, o rótulo vira "Saldo do exemplo" e uma linha acima de "Atualizar saldo" avisa que informar o saldo encerra o exemplo, levando o que é da pessoa. Depois, uma região `role="status"` diz "Você saiu do exemplo. O que era seu continua aqui."
 
 ### Número do dia (assinatura)
-É quanto ainda dá para gastar hoje (cota do dia − gastos de hoje; fórmula no PRODUCT.md). A estrutura é um rótulo acima, em `body` e `ink-muted`, o valor em `hero-number` (`berinjela` no claro, `night-text` no escuro) e, só quando ainda não houve gasto hoje, "/dia" em `label`.
+É quanto ainda dá para gastar hoje (cota do dia − gastos de hoje; fórmula no PRODUCT.md). A estrutura é um rótulo acima, em `body` e `ink-muted`, o valor em `hero-number` (`violeta` no claro, `night-text` no escuro) e, só quando ainda não houve gasto hoje, "/dia" em `label`.
 
 | Situação | Rótulo | Valor |
 |---|---|---|
@@ -415,7 +446,7 @@ Fica no topo de `#conteudo` enquanto o app mostra o exemplo: fundo `lavanda-tint
 
 - **Anatomia:** trilho de pílula com 16px de altura (`line` / `night-line`), preenchimento de pílula com a cor do estado e marca de fim, um traço vertical de 2×24px em `line-strong`, com ícone `calendar` e o último dia do mês ("31/12") embaixo. Embaixo da esquerda fica a legenda "hoje".
 - **Folgado:** o preenchimento `menta` ocupa a régua inteira e passa da marca de fim por uma ponta arredondada, com o texto "+6 dias de sobra" à direita.
-- **No limite:** o preenchimento `lavanda` termina na marca de fim ou logo antes dela. A legenda diz "sobram N dias" quando a cobertura passa de 100%, "faltam N dias" entre 90% e 100% (sem hachura, que é exclusiva do apertado) e "chega no fim do mês, sem sobra" quando é exatamente 100%.
+- **No limite:** o preenchimento `ambar` termina na marca de fim ou logo antes dela. A legenda diz "sobram N dias" quando a cobertura passa de 100%, "faltam N dias" entre 90% e 100% (sem hachura, que é exclusiva do apertado) e "chega no fim do mês, sem sobra" quando é exatamente 100%.
 - **Apertado:** o preenchimento `coral` termina antes da marca de fim. O trecho entre o fim do dinheiro e o fim do mês recebe um **hachurado diagonal** (`repeating-linear-gradient(135deg, coral 0 3px, transparent 3px 8px)` sobre `coral-tint`) e a legenda "faltam 4 dias" com ícone `triangle-alert`. O hachurado é o sinal que não depende de cor: em escala de cinza ou com daltonismo, o trecho descoberto continua visível.
 - **Contraste:** o preenchimento fica ≥ 3:1 contra o trilho e contra o fundo nos dois temas (ver Colors). O trilho vazio não carrega informação.
 - **Acessibilidade:** use `role="meter"` com `aria-valuemin="0"`, `aria-valuemax` igual aos dias restantes do mês, `aria-valuenow` igual aos dias cobertos e `aria-valuetext` em frase ("Seu dinheiro cobre 22 de 26 dias. Apertado: faltam 4 dias."). O selo de estado e a frase de contexto aparecem logo abaixo, em texto real.
@@ -432,7 +463,7 @@ Fica no topo de `#conteudo` enquanto o app mostra o exemplo: fundo `lavanda-tint
 ### Orçamento (Fase 4)
 - **Frase no Início:** a segunda linha da categoria em "Onde mais foi este mês" vira "de R$ 200,00", "Indo rápido: já foi 84% de R$ 200,00" (`chevrons-right`, `ink-muted`) ou "Passou R$ 8,30 do orçamento de R$ 90,00" (`arrow-right-from-line`, coral `-ink`, semibold). Só texto, sem barra. Categoria com aviso entra na lista mesmo fora das 3 maiores.
 - **Cartão no histórico filtrado:** título "Comida em dezembro" (`h3`), "R$ 142,40 de R$ 200,00", a barra e a frase, com "Mudar orçamento" (fantasma). Sem orçamento, só "Definir orçamento", ao lado de "Ver todos os lançamentos". O campo abre no lugar, com foco, e a referência do mês anterior como dica; salvar ou cancelar devolve o foco ao botão. "Tirar orçamento" tem Desfazer.
-- **Barra do orçamento:** medidor com marca de referência, 6px de altura e cantos de 2px. Trilho `linha`, preenchimento `texto-suave`, traço de hoje em `texto` com 2px, passando 4px acima e abaixo da barra, com contorno de 2px na cor do cartão (sobre o preenchimento o traço sozinho teria 2,57:1). "hoje" acima do traço e "01/12 … 31/12" abaixo, ocultos do leitor de tela; o `aria-valuetext` diz "142 reais e 40 centavos de 200 reais. Já passaram 19 dos 31 dias do mês." Acima de 100%, a barra fica cheia.
+- **Barra do orçamento:** medidor com marca de referência, 6px de altura e cantos de 2px. Trilho `linha`, preenchimento `texto-suave`, traço de hoje em `texto` com 2px, passando 4px acima e abaixo da barra, com contorno de 2px na cor do cartão (sobre o preenchimento o traço sozinho teria 2,70:1). "hoje" acima do traço e "01/12 … 31/12" abaixo, ocultos do leitor de tela; o `aria-valuetext` diz "142 reais e 40 centavos de 200 reais. Já passaram 19 dos 31 dias do mês." Acima de 100%, a barra fica cheia.
 - **Palavras proibidas no orçamento:** folgado, no limite, apertado, fôlego, cobertura e "limite".
 
 ### Meta de economia (Fase 5)
@@ -452,9 +483,9 @@ Fica no topo de `#conteudo` enquanto o app mostra o exemplo: fundo `lavanda-tint
 
 ### Don't:
 - **Don't** usar vermelho em nenhum lugar: alerta é coral (The Coral Rule).
-- **Don't** colocar texto sobre os preenchimentos `lavanda`, `menta` ou `coral` no tema claro.
+- **Don't** colocar texto sobre os preenchimentos `menta`, `ambar` ou `coral` no tema claro.
 - **Don't** usar gradientes etéreos, ondas de respiração, ilustrações de pessoas meditando ou tons pastel lavados. Fôlego aqui é dinheiro, não mindfulness.
 - **Don't** colocar dois números em Bricolage de display na mesma tela (The One Loud Number Rule).
 - **Don't** usar caixa alta em rótulos ou botões.
-- **Don't** pintar botões de menta, lavanda ou coral: só a berinjela chama para ação (The Quiet Brand Rule).
+- **Don't** pintar botões de menta, âmbar ou coral: só o violeta chama para ação (The Quiet Brand Rule).
 - **Don't** mostrar a régua sem o selo e a frase em texto logo abaixo.
