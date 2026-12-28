@@ -13,7 +13,7 @@ import { FraseOrcamento } from './FraseOrcamento';
 
 const porcento = (parte: number) => `${Math.round(parte * 100)}% dos gastos`;
 
-/** Segunda linha de cada categoria: a parte dos gastos ou, com orçamento, a frase dele (Fase 4). Só texto, sem barra. */
+/** Segunda linha de cada categoria: a parte dos gastos ou, com orçamento, a frase dele (Fase 4). A barra compara categorias, não o orçamento. */
 function Detalhe({ parte, orcamento }: { parte: number; orcamento: ResumoOrcamento | null }) {
   if (!orcamento) return <span className="text-[0.8125rem] text-texto-suave">{porcento(parte)}</span>;
   return (
@@ -45,6 +45,7 @@ export function OndeMaisGastei({
   // As maiores, mais toda categoria com aviso de orçamento: um aviso nunca fica escondido em "Ver todas".
   const resumida = comOrcamento.filter((i, n) => n < limite || (i.orcamento && i.orcamento.estado !== 'sem-aviso'));
   const visiveis = todas ? comOrcamento : resumida;
+  const maior = itens[0]?.total ?? 0;
 
   return (
     <section aria-labelledby="onde-mais-foi" className={`${cartaoInicio} flex flex-col gap-3 ${className}`}>
@@ -76,6 +77,13 @@ export function OndeMaisGastei({
                       <span className="valor ml-auto font-semibold">{formatarBRL(total)}</span>
                     </span>
                     <Detalhe parte={parte} orcamento={orcamento} />
+                    {/* Sem trilho: compara com a maior categoria do mês. O valor já está escrito (DESIGN.md › Gráficos). */}
+                    <span
+                      aria-hidden="true"
+                      data-parte="barra"
+                      className="mt-2 block h-2 min-w-1 rounded-r-[4px] bg-serie"
+                      style={{ width: `${(total / maior) * 100}%` }}
+                    />
                   </span>
                 </Link>
               </li>

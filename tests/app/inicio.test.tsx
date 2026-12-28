@@ -199,7 +199,7 @@ describe('Início: listas e ordem dos blocos', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('ordem de leitura mantida: título, número, régua, selo, ação, onde mais foi, últimos lançamentos, contas', () => {
+  it('ordem de leitura mantida: título, número, régua, selo, ação, onde mais foi, seu mês, últimos lançamentos, contas', () => {
     semear({ ajuste: AJUSTE, contas: [ALUGUEL], lancamentos: gastos(30000, 10) });
     const { container } = render(<Inicio />);
     const ordem = [
@@ -209,6 +209,7 @@ describe('Início: listas e ordem dos blocos', () => {
       screen.getByText('Folgado'),
       screen.getByRole('link', { name: 'Registrar gasto' }),
       screen.getByRole('heading', { name: 'Onde mais foi este mês' }),
+      screen.getByRole('heading', { name: 'Seu mês, dia a dia' }),
       screen.getByRole('heading', { name: 'Últimos lançamentos' }),
       screen.getByRole('heading', { name: 'Ainda vence este mês' }),
     ];

@@ -41,6 +41,8 @@ const PARES: [number, string, string[]][] = [
   [3, 'apertado-fill', ['linha', 'fundo', 'superficie', 'apertado-tint']],
   [3, 'linha-forte', ['fundo', 'superficie']],
   [3, 'foco', ['fundo', 'superficie', 'secundario-fundo', 'apertado-tint']],
+  // Gráficos: barras, colunas e a linha do saldo
+  [3, 'serie', ['superficie', 'fundo']],
   // Aviso de Desfazer: fundo invertido, com o texto e o anel de foco na cor da página
   [4.5, 'fundo', ['texto']],
   // Cartão principal do Início, também na parte mais clara do degradê (bloco-luz)

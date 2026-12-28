@@ -10,19 +10,21 @@ const ANTES = new Date(AGORA.getTime() - 3600_000).toISOString();
 
 test.describe('Início', () => {
   for (const largura of ['notebook', 'desktop'] as const)
-    test(`${largura}: grade de 12 colunas, 7 + 5 em cada linha`, async ({ page }) => {
+    test(`${largura}: grade de 12 colunas: 7 + 5, o painel do mês inteiro e 7 + 5`, async ({ page }) => {
       await semear(page, estadoDemo());
       await abrir(page, '/', { largura });
       const caixa = async (nome: string) => (await page.getByRole('region', { name: nome }).boundingBox())!;
       const principal = (await page.getByTestId('cartao-principal').boundingBox())!;
-      const [onde, ultimos, vence] = [await caixa('Onde mais foi este mês'), await caixa('Últimos lançamentos'), await caixa('Ainda vence este mês')];
+      const [onde, painel, ultimos, vence] = [await caixa('Onde mais foi este mês'), await caixa('Seu mês, dia a dia'), await caixa('Últimos lançamentos'), await caixa('Ainda vence este mês')];
       const util = Math.min(page.viewportSize()!.width, 1200) - 64;
       const coluna = (util - 11 * 16) / 12;
       for (const c of [principal, ultimos]) expect(Math.abs(c.width - (7 * coluna + 6 * 16))).toBeLessThanOrEqual(1);
       for (const c of [onde, vence]) expect(Math.abs(c.width - (5 * coluna + 4 * 16))).toBeLessThanOrEqual(1);
       expect(Math.abs(onde.x - (principal.x + principal.width) - 16)).toBeLessThanOrEqual(1);
       expect(Math.abs(onde.y - principal.y)).toBeLessThanOrEqual(1);
-      expect(Math.abs(ultimos.y - (principal.y + principal.height) - 16)).toBeLessThanOrEqual(1);
+      expect(Math.abs(painel.width - util)).toBeLessThanOrEqual(1);
+      expect(Math.abs(painel.y - (principal.y + principal.height) - 16)).toBeLessThanOrEqual(1);
+      expect(Math.abs(ultimos.y - (painel.y + painel.height) - 16)).toBeLessThanOrEqual(1);
       expect(Math.abs(vence.y - ultimos.y)).toBeLessThanOrEqual(1);
       // "Ainda vence" tem a altura do próprio conteúdo, não a da linha.
       expect(vence.height).toBeLessThan(ultimos.height);
@@ -32,10 +34,10 @@ test.describe('Início', () => {
     });
 
   for (const largura of ['celular', 'tablet'] as const)
-    test(`${largura}: uma coluna, na ordem principal, onde mais foi, últimos, ainda vence`, async ({ page }) => {
+    test(`${largura}: uma coluna, na ordem principal, onde mais foi, seu mês, últimos, ainda vence`, async ({ page }) => {
       await semear(page, estadoDemo());
       await abrir(page, '/', { largura });
-      const blocos = [page.getByTestId('cartao-principal'), ...['Onde mais foi este mês', 'Últimos lançamentos', 'Ainda vence este mês'].map((name) => page.getByRole('region', { name }))];
+      const blocos = [page.getByTestId('cartao-principal'), ...['Onde mais foi este mês', 'Seu mês, dia a dia', 'Últimos lançamentos', 'Ainda vence este mês'].map((name) => page.getByRole('region', { name }))];
       let fim = 0;
       for (const b of blocos) {
         const c = (await b.boundingBox())!;
