@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { CartaoSecao } from '@/components/CartaoSecao';
 import { FormCategoria } from '@/components/FormCategoria';
 import { IconeCategoria } from '@/components/IconeCategoria';
 import { useDesfazer } from '@/components/Desfazer';
-import { botaoFantasma, botaoSecundario, cartao, tituloSecao } from '@/components/estilos';
+import { botaoFantasma, botaoSecundario, formNovo, listaSecao } from '@/components/estilos';
 import { ID_OUTROS, type Categoria } from '@/lib/categorias/catalogo';
 import { categoriaDe, ehGastoVariavel, nomeDeOutros } from '@/lib/categorias/regras';
 import { useGrana } from '@/lib/dados/store';
@@ -58,17 +59,15 @@ export function SecaoCategorias() {
   }
 
   return (
-    <section aria-labelledby="secao-categorias" className="flex flex-col gap-3">
-      <h2 id="secao-categorias" className={tituloSecao}>
-        Categorias
-      </h2>
-      <p className="max-w-[60ch] text-texto-suave">
-        Com elas, o Início mostra onde o dinheiro mais foi. Gasto sem categoria conta como {nomeDeOutros(categorias)}.
-      </p>
-      <ul className={`${cartao} flex flex-col divide-y divide-linha py-2`}>
+    <CartaoSecao
+      id="secao-categorias"
+      titulo="Categorias"
+      apoio={<>Com elas, o Início mostra onde o dinheiro mais foi. Gasto sem categoria conta como {nomeDeOutros(categorias)}.</>}
+    >
+      <ul className={listaSecao}>
         {categorias.map((c) =>
           aberto === c.id ? (
-            <li key={c.id}>
+            <li key={c.id} className="py-4">
               <FormCategoria
                 categoria={c}
                 categorias={categorias}
@@ -88,8 +87,8 @@ export function SecaoCategorias() {
               />
             </li>
           ) : (
-            <li key={c.id} className="flex items-center gap-3 py-3">
-              <IconeCategoria categoria={c} />
+            <li key={c.id} className="flex min-h-16 items-center gap-3 py-2">
+              <IconeCategoria categoria={c} quadrado />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="font-semibold [overflow-wrap:anywhere]">{c.nome}</span>
                 <span className="text-[0.8125rem] text-texto-suave">
@@ -113,7 +112,7 @@ export function SecaoCategorias() {
         )}
       </ul>
       {aberto === 'nova' ? (
-        <div className={cartao}>
+        <div className={formNovo}>
           <FormCategoria
             categorias={categorias}
             podeExcluir={false}
@@ -136,6 +135,6 @@ export function SecaoCategorias() {
           Nova categoria
         </button>
       )}
-    </section>
+    </CartaoSecao>
   );
 }

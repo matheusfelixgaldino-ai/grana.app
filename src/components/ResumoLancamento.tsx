@@ -1,4 +1,5 @@
 import { CalendarCheck, PiggyBank, Plus } from 'lucide-react';
+import { quadradoIcone } from '@/components/estilos';
 import { IconeCategoria } from '@/components/IconeCategoria';
 import type { Categoria } from '@/lib/categorias/catalogo';
 import { categoriaDe, ehGastoVariavel } from '@/lib/categorias/regras';
@@ -20,7 +21,7 @@ export function ResumoLancamento({ lancamento: l, categorias }: { lancamento: La
       ) : (
         <span
           aria-hidden="true"
-          className={`inline-flex size-10 shrink-0 items-center justify-center rounded-[14px] ${
+          className={`${quadradoIcone} ${
             entrada ? 'bg-folgado-tint text-folgado-ink' : 'bg-fundo text-texto-suave'
           }`}
         >

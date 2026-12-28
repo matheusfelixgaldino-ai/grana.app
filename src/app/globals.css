@@ -294,6 +294,13 @@
   font-variation-settings: "opsz" 96;
 }
 
+/* Saldo de Ajustes: o número da seção, que também encolhe até caber. */
+.saldo-destaque {
+  font-size: min(2rem, calc(100cqi / var(--larg)));
+  line-height: 1.1;
+  font-variation-settings: "opsz" 96;
+}
+
 /* Cartão principal do Início: o único degradê do app (DESIGN.md › Bloco principal). */
 .bloco-principal {
   background: radial-gradient(circle at var(--lx, 88%) var(--ly, 0%), var(--bloco-luz), var(--bloco) 62%);

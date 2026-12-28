@@ -15,7 +15,7 @@ import { SeletorCategoria } from '@/components/SeletorCategoria';
 import { SeletorTipo } from '@/components/SeletorTipo';
 import { ID_OUTROS } from '@/lib/categorias/catalogo';
 import { categoriaDe, ehGastoVariavel, sugerirCategoria } from '@/lib/categorias/regras';
-import { botaoFantasma, botaoPrimario, cartaoLancamentos, larguraInicio, paddingInferiorMain, tituloTela } from '@/components/estilos';
+import { botaoFantasma, botaoPrimario, cartaoLancamentos, larguraInicio, paddingInferiorMain, tituloPagina } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { dataComAno } from '@/lib/dados/porDia';
 import { useHidratado } from '@/lib/dados/useHidratado';
@@ -138,8 +138,7 @@ function Conteudo() {
 
   return (
     <main className={`${larguraInicio} pt-2 lg:pt-7 ${paddingInferiorMain}`}>
-      {/* Com fonte a 200% em 360px, a palavra é mais larga que a tela: para de crescer em 13vw. */}
-      <h1 className={`${tituloTela} mb-4 max-lg:text-[min(1.75rem,13vw)] lg:mb-5 lg:text-[2rem]`}>Lançamentos</h1>
+      <h1 className={tituloPagina}>Lançamentos</h1>
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-12">
         <div className="lg:col-span-5">
           {/* A partir de 1024px acompanha a rolagem, se couber inteiro: senão o "Salvar" ficaria fora da tela. */}

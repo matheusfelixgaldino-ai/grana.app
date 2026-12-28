@@ -2,7 +2,8 @@
 
 import { useId, useState, type ChangeEvent } from 'react';
 import { CircleAlert, Download, Upload } from 'lucide-react';
-import { botaoSecundario, cartao, tituloSecao } from '@/components/estilos';
+import { CartaoSecao } from '@/components/CartaoSecao';
+import { botaoSecundario } from '@/components/estilos';
 import { decodificarCSV, exportarCSV, importarCSV, LIMITE_CATEGORIAS_NOVAS, type ResultadoImportacao } from '@/lib/csv';
 import { nomeDeOutros } from '@/lib/categorias/regras';
 import { useGrana } from '@/lib/dados/store';
@@ -56,28 +57,27 @@ export function SecaoCSV() {
   }
 
   return (
-    <section aria-labelledby="secao-csv" className="flex flex-col gap-3">
-      <h2 id="secao-csv" className={tituloSecao}>
-        Seus dados (CSV)
-      </h2>
-      <p className="text-texto-suave">
-        Seus dados ficam só neste aparelho. Exporte para guardar uma cópia ou abrir numa planilha; importe um CSV com as
-        colunas data, tipo, descricao e valor. A coluna categoria é opcional.
-      </p>
-      <div className={`${cartao} flex flex-col gap-4`}>
-        <button type="button" onClick={exportar} className={`${botaoSecundario} gap-2`}>
-          <Download size={20} aria-hidden="true" />
-          Exportar CSV
-        </button>
-        <div>
-          <input id={idArquivo} type="file" accept=".csv,text/csv" onChange={escolher} className="peer sr-only" />
-          <label
-            htmlFor={idArquivo}
-            className={`${botaoSecundario} cursor-pointer gap-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--foco)]`}
-          >
-            <Upload size={20} aria-hidden="true" />
-            Importar CSV
-          </label>
+    <CartaoSecao
+      id="secao-csv"
+      titulo="Seus dados (CSV)"
+      apoio="Seus dados ficam só neste aparelho. Exporte para guardar uma cópia ou abrir numa planilha; importe um CSV com as colunas data, tipo, descricao e valor. A coluna categoria é opcional."
+    >
+      <div className="flex flex-col gap-4">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <button type="button" onClick={exportar} className={`${botaoSecundario} gap-2`}>
+            <Download size={20} aria-hidden="true" />
+            Exportar CSV
+          </button>
+          <div>
+            <input id={idArquivo} type="file" accept=".csv,text/csv" onChange={escolher} className="peer sr-only" />
+            <label
+              htmlFor={idArquivo}
+              className={`${botaoSecundario} cursor-pointer gap-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--foco)]`}
+            >
+              <Upload size={20} aria-hidden="true" />
+              Importar CSV
+            </label>
+          </div>
         </div>
 
         <div role="status" aria-live="polite" className="empty:hidden">
@@ -108,7 +108,7 @@ export function SecaoCSV() {
           </div>
         )}
       </div>
-    </section>
+    </CartaoSecao>
   );
 }
 

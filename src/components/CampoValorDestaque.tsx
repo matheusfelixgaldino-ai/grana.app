@@ -4,8 +4,8 @@ import { useRef, type CSSProperties } from 'react';
 import { MensagemErro } from './Campo';
 import { entradaDeValor, type PropsCampoValor } from './CampoValor';
 
-/** Largura do texto em em, nas medidas da Bricolage 700 (opsz 96): o CSS encolhe valores longos até caberem no campo. */
-const larguraEmEm = (texto: string) => [...texto].reduce((s, c) => s + (/[.,]/.test(c) ? 0.24 : 0.6), 0.1).toFixed(2);
+/** Largura do texto em em, nas medidas da Bricolage 700 (opsz 96): o CSS encolhe valores longos até caberem. */
+export const larguraEmEm = (texto: string) => [...texto].reduce((s, c) => s + (/[.,]/.test(c) ? 0.24 : 0.6), 0.1).toFixed(2);
 
 /** O valor em destaque de Lançamentos (DESIGN.md › Campo de valor em destaque): rótulo dentro, número em display. */
 export function CampoValorDestaque({ id, label, valor, onChange, erro }: Omit<PropsCampoValor, 'ref' | 'dica'>) {

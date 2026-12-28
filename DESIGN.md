@@ -344,7 +344,7 @@ Bricolage é variável (eixos `wght` 200–800, `opsz` 12–96, `wdth` 75–100)
 - **Body** (Figtree 400, 1rem, 1,5): texto corrido, com no máximo 60ch.
 - **Body strong** (Figtree 600): botões e destaques dentro de frase.
 - **Label** (Figtree 600, 0,8125rem, +0,01em, em caixa normal): selos de estado, rótulos de campo, legendas da régua, navegação.
-- **Valor em destaque** (Bricolage 700, 2,5rem, `"opsz" 96`): só o campo de valor de Lançamentos. É o único número em display dessa tela.
+- **Valor em destaque** (Bricolage 700, 2,5rem, `"opsz" 96`): só o campo de valor de Lançamentos. É o único número em display dessa tela. O saldo de Ajustes usa a mesma fonte em 2rem.
 - **Amount** (Figtree 600, 1rem, `font-variant-numeric: tabular-nums`): valores em listas e tabelas, alinhados à direita. Antes de lançar, verifique se a versão hospedada do Figtree tem a feature `tnum`; se não tiver, use `font-feature-settings: "tnum"` com uma família de fallback que a tenha.
 
 ### Named Rules
@@ -366,9 +366,9 @@ Abaixo de 1024px é uma coluna só, com margem de 16px e no máximo 592px, na or
 
 **Lançamentos: a grade do Início.** A partir de 1024px, a mesma largura, margem, 12 colunas e 16px entre os blocos: o formulário em 5 colunas e o histórico em 7. O formulário acompanha a rolagem, a 24px do topo, só quando cabe inteiro na altura da janela; se não couber (janela baixa, fonte grande, muitas categorias), rola com a página, para "Salvar" nunca ficar fora de alcance. A medida é feita em JavaScript, porque o CSS não conhece a altura do formulário; se ele crescer e deixar de caber com a página rolada (categorias, erro), a página rola junto e ele continua no mesmo lugar da tela. Abaixo de 1024px, uma coluna com margem de 16px e máximo de 592px, na ordem: título, formulário (16px abaixo dele), histórico.
 
-**Ajustes: coluna-âncora.** Coluna única com margem de 24px e máximo de 480px (560px em `md`). A partir de 1024px, a coluna do celular fica à esquerda (480px em `lg`, 560px em `xl`) e a da direita é de apoio: listas para consulta, títulos em `title`, listas em cartão e só ações fantasmas. Telas de uma coluna só (primeiro saldo, erro de armazenamento) ficam centralizadas na janela.
+**Ajustes: duas colunas iguais.** A mesma largura e margem do Início. A partir de 1024px, duas colunas iguais com 16px entre elas: à esquerda, Saldo, Contas fixas e Metas de economia; à direita, Categorias, Seus dados (CSV) e Tema. Abaixo disso, uma coluna com margem de 16px e máximo de 592px, na mesma ordem. Cada seção é um cartão só, com 16px entre eles. As telas de aviso (erro de armazenamento, página não encontrada) são uma coluna de até 480px (560px em `md`), centralizada na janela.
 
-O cartão principal segue sempre esta ordem: rótulo → número do dia → "dos R$ X por dia" → régua → estado com a frase → "Registrar gasto" → aviso, só no apertado. Em Lançamentos, os campos ficam a 16px um do outro no celular e a 20px a partir de 1024px; em 390 × 844, com as 8 categorias iniciais e sem a faixa de exemplo, "Salvar" aparece inteiro acima da navegação. Nas outras telas, entre blocos de formulário o espaço é `spacing.2xl` (32px); dentro de um bloco, `spacing.md` (12px) a `spacing.lg` (16px).
+O cartão principal segue sempre esta ordem: rótulo → número do dia → "dos R$ X por dia" → régua → estado com a frase → "Registrar gasto" → aviso, só no apertado. Em Lançamentos, os campos ficam a 16px um do outro no celular e a 20px a partir de 1024px; em 390 × 844, com as 8 categorias iniciais e sem a faixa de exemplo, "Salvar" aparece inteiro acima da navegação. Em Ajustes, os blocos de um cartão e os campos ficam a 20px um do outro.
 
 Alvos de toque têm no mínimo 48×48px, e botões principais têm 52px de altura **mínima** (`min-h`, nunca altura fixa: com fonte grande o rótulo quebra e o botão cresce). A ação primária fica na metade inferior da tela, ao alcance do polegar. A pílula de navegação tem 3 a 4 destinos e respeita `env(safe-area-inset-bottom)`.
 
@@ -378,10 +378,10 @@ Mobile-first: cada faixa só acrescenta regras à anterior, e abaixo de 768px tu
 
 | Faixa | Largura | Navegação | Conteúdo |
 |---|---|---|---|
-| base | < 768px (referência: 390) | linha do topo com marca e tema; pílula flutuante | uma coluna; Início e Lançamentos com margem de 16px, Ajustes com 24px |
-| `md` | ≥ 768px | linha do topo; pílula flutuante (máx. 560px) | uma coluna; Início e Lançamentos até 592px, Ajustes até 560px |
-| `lg` | ≥ 1024px | cabeçalho: marca à esquerda, pílula centralizada, tema à direita | Início e Lançamentos em 12 colunas, máx. 1200px; Ajustes em 30rem + o resto, 48px entre elas |
-| `xl` | ≥ 1440px (`--breakpoint-xl: 90rem`) | igual a `lg` | Início e Lançamentos iguais a `lg`; Ajustes em 35rem + o resto, 80px entre elas, máx. 68rem |
+| base | < 768px (referência: 390) | linha do topo com marca e tema; pílula flutuante | uma coluna, com margem de 16px |
+| `md` | ≥ 768px | linha do topo; pílula flutuante (máx. 560px) | uma coluna, até 592px |
+| `lg` | ≥ 1024px | cabeçalho: marca à esquerda, pílula centralizada, tema à direita | Início e Lançamentos em 12 colunas, Ajustes em 2 iguais; máx. 1200px, margem de 32px |
+| `xl` | ≥ 1440px (`--breakpoint-xl: 90rem`) | igual a `lg` | igual a `lg` |
 
 O layout troca só por CSS, nunca por `matchMedia` em JavaScript: não há diferença entre servidor e cliente nem duas versões da mesma tela.
 
@@ -409,7 +409,7 @@ Bordas de 1px aparecem só onde há interação (campos) ou separação de lista
 - **Primary:** fundo `violeta` com texto branco em Figtree 600 (7,3:1). No escuro, o fundo vira `violeta-night` e o texto, `night-ink` (7,2:1).
 - **Hover / Focus:** o hover escurece para `violeta-deep` (no escuro, `violeta-night-hover`). O foco ganha um anel de 3px em `violeta` com 2px de afastamento (no escuro, `violeta-night`). No aviso de Desfazer, que tem o fundo invertido, o anel usa a cor da página (`paper` / `night`; 16,2:1 e 17,6:1), porque o violeta ficaria abaixo de 3:1. O pressionado aplica `scale(0.98)` por 120ms.
 - **No cartão principal:** "Registrar gasto" é branco com texto `bloco` (15,9:1), 52px de altura mínima, à direita do estado a partir de 1024px e em largura total abaixo disso. O hover vai para `bloco-suave`, e o foco de tudo o que está no cartão é um anel de 3px em `bloco-numero`. É o único botão branco do app.
-- **Secondary:** fundo `violeta-tint` e texto `violeta-ink` (no escuro, `night-raised` e `violeta-night-ink`). Serve para ações de apoio ("Importar CSV", "Adicionar conta fixa").
+- **Secondary:** fundo `violeta-tint` e texto `violeta-ink` (no escuro, `night-raised` e `violeta-night-ink`). Serve para ações de apoio ("Importar CSV", "Nova conta").
 - **Ghost:** só texto em `violeta` com sublinhado no hover, para ações terciárias dentro de cartões.
 - **Disabled:** opacidade de 0,45, com `aria-disabled` e motivo explicado em texto próximo. Nunca use um botão desabilitado sem dizer por quê.
 - **Loading:** o rótulo é trocado por "Calculando…" junto de um spinner de 16px; a largura não muda.
@@ -436,7 +436,8 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 - **Border:** nenhuma.
 - **Internal Padding:** `spacing.xl` (24px), ou 20px em listas densas.
 - **Cartões do Início:** `rounded.xl` (26px), 24px de respiro, sem sombra e sem borda, com o título dentro do cartão.
-- **Cartões de Lançamentos:** iguais aos do Início, com 20px de respiro abaixo de 1024px.
+- **Cartões de Lançamentos e de Ajustes:** iguais aos do Início, com 20px de respiro abaixo de 1024px. Em Ajustes, cada seção é um cartão: título, texto de apoio, lista e, no fim, o botão da seção em largura total.
+- **Formulário no lugar (Ajustes):** "Nova conta", "Nova meta" e "Nova categoria" (secundários) dão lugar ao formulário dentro do próprio cartão, embaixo da lista e separado por 1px em `line`. Ao editar, ele abre no lugar da linha. Abre com foco no primeiro campo; salvar ou cancelar devolve o foco ao botão que o abriu. Nunca é um diálogo.
 - **Cartão principal:** degradê do bloco, `rounded.xl`, 24px de respiro. É o único cartão com degradê (The One Purple Block Rule).
 - **Aviso apertado:** fica dentro do cartão principal, depois de "Registrar gasto" (na tela e no DOM) e na largura toda do cartão, para o botão aparecer inteiro acima da pílula sem rolar: fundo `bloco-trilho`, cantos de 14px, título em `bloco-apertado`, texto branco e uma ação sublinhada ("Ver onde ajustar"). Ele nunca aparece sem um próximo passo.
 
@@ -469,7 +470,7 @@ Fica no topo da página, acima do cabeçalho, enquanto o app mostra o exemplo: f
 - **Sem nada da pessoa:** "Começar com meus dados" apaga o exemplo e volta à primeira tela.
 - **Botões, não links:** as três saídas mudam os dados, então são `<button>` que navegam para `/` (Ctrl+clique num link abriria outra aba e apagaria os dados nesta). A faixa some com o foco nela; o foco vai para `#conteudo`. Sair do exemplo fecha o aviso de Desfazer que estiver na tela, para ele não trazer nada do exemplo de volta.
 - **Com algo da pessoa** (lançamento, CSV, conta fixa, meta, categoria, orçamento): a escolha abre na própria faixa, sem modal. O foco vai para "O que é seu neste exemplo: …". As ações são "Levar o que é meu" (pílula `violeta`, a única ação primária), "Começar do zero" (pílula contornada) e "Continuar no exemplo" (sublinhado, devolve o foco). O que é do exemplo sai nos dois caminhos, e o saldo do exemplo nunca vai junto.
-- **Saldo em Ajustes:** no exemplo, o rótulo vira "Saldo do exemplo" e uma linha acima de "Atualizar saldo" avisa que informar o saldo encerra o exemplo, levando o que é da pessoa. Depois, uma região `role="status"` diz "Você saiu do exemplo. O que era seu continua aqui."
+- **Saldo em Ajustes:** número em destaque, não campo: o rótulo em cima e o valor em Bricolage 700, 32px, `ink`, embaixo. Valores longos encolhem até caber em 360px. O negativo leva o sinal, sem coral, e é lido como "negativo de". "Novo saldo" é um campo comum. No exemplo, o rótulo vira "Saldo do exemplo" e uma linha acima de "Atualizar saldo" avisa que informar o saldo encerra o exemplo, levando o que é da pessoa. Depois, uma região `role="status"` diz "Você saiu do exemplo. O que era seu continua aqui."
 
 ### Número do dia (assinatura)
 É quanto ainda dá para gastar hoje (cota do dia − gastos de hoje; fórmula no PRODUCT.md). A estrutura é um rótulo acima, em `body` e `bloco-suave`, o valor em `hero-number` (`bloco-numero`, verde-limão, nos dois temas) e, só quando ainda não houve gasto hoje, "/dia" em `label`.
@@ -530,15 +531,16 @@ Desenhados em SVG no próprio componente, sem biblioteca. Vêm sempre depois da 
 - **Sem lançamento no mês:** só o título e uma frase, sem eixo vazio.
 
 ### Categoria (Fase 3)
-- **Ícone de categoria:** quadrado de 40px com cantos de 14px nas listas de lançamentos e em "Onde mais foi este mês", e círculo no resto (40px, ou 32px em lugares apertados), com o fundo `cat-*-tint` e o ícone Lucide em `cat-*` (tinta). É sempre decorativo (`aria-hidden`), e o nome vem escrito ao lado. Entradas, que não têm categoria, usam a mesma forma com "+" em menta; pagamentos de conta fixa, um `calendar-check` em `ink-muted` sobre `paper`, com o texto "Conta fixa".
+- **Ícone de categoria:** quadrado de 40px com cantos de 14px nas listas (lançamentos, "Onde mais foi este mês" e Ajustes › Categorias, com a prévia do formulário), e círculo de 32px no resto, com o fundo `cat-*-tint` e o ícone Lucide em `cat-*` (tinta). É sempre decorativo (`aria-hidden`), e o nome vem escrito ao lado. Entradas, que não têm categoria, usam a mesma forma com "+" em menta; pagamentos de conta fixa, um `calendar-check` em `ink-muted` sobre `paper`, com o texto "Conta fixa".
 - **"Ainda vence este mês" vazio:** `calendar-check` num quadrado de 48px (cantos de 16px) com a tonalidade e a tinta de folgado, "Tudo pago este mês" em destaque e a frase embaixo.
 - **Lançamentos por dia:** "Últimos lançamentos" e o histórico agrupam por dia, com o título em `label` `ink-muted`: "Hoje, 27/12", "Ontem, 26/12" e, nos demais, só a data. No histórico, outro ano leva o ano: "30/11/2025". A linha nunca repete a data.
 - **Linha de lançamento (histórico):** ícone, descrição com a categoria embaixo, valor à direita e o botão de remover, com 64px de altura mínima. 20px entre um dia e outro; dentro do dia, 1px em `line`. A descrição quebra a linha, sem reticências; o valor nunca quebra. Com fonte muito grande, valor e botão descem juntos.
-- **Remover (histórico):** só o ícone `trash-2` de 18px em `ink-muted` (`ink` no hover), sempre visível, com área de 48 × 48px e nome acessível ("Remover Café"). Nunca coral. O ícone, e não a área de toque, alinha com a borda do conteúdo.
+- **Conta fixa (Ajustes):** linha como a do histórico: `calendar-check` no quadrado neutro de 40px, nome com "dia 12" embaixo, valor à direita e remover, com 64px de altura mínima. "Nova conta" abre o formulário no lugar; a partir de 1024px, "Valor" e "Dia do vencimento" ficam lado a lado.
+- **Remover (histórico e contas fixas):** só o ícone `trash-2` de 18px em `ink-muted` (`ink` no hover), sempre visível, com área de 48 × 48px e nome acessível ("Remover Café"). Nunca coral. O ícone, e não a área de toque, alinha com a borda do conteúdo.
 - **Tamanho do histórico:** os 20 mais recentes, completando o último dia. "Mostrar mais antigos" (fantasma) traz mais 20 e leva o foco ao primeiro item novo; some quando acaba. É só o que aparece: cálculos e CSV usam tudo.
 - **Seletor de categoria (registro):** fileira de pílulas (ícone de 32px + nome, 44px de altura mínima), todas visíveis, num grupo de rádio nativo (as setas trocam a escolha). A marcada tem a borda dupla em `acao` e o fundo `secundario-fundo`, como as opções de Tema. Fica depois da Descrição: a categoria sugerida pela descrição aparece marcada logo abaixo, com "Sugerida: …" na linha do rótulo, à direita (região `aria-live`, lida como "Categoria sugerida: …"), e ", sugerida" no nome acessível da pílula. A frase usa uma linha que já existe: não move o formulário nem reserva vão. Tocar na opção já marcada vale como escolha.
 - **Onde mais foi este mês (Início):** lista em cartão com as 3 maiores categorias do mês. Cada linha mostra ícone, nome, valor (Figtree semibold, `tnum`) e "N% dos gastos" em `ink-muted`, e leva ao histórico filtrado ("Gastos em Comida, de todos os meses"). Abaixo do título, "Sem contar as contas fixas." diz sobre o que é a porcentagem. Embaixo, uma barra sem trilho em `serie` compara as categorias (ver Gráficos). Sem número em display. "Ver todas as categorias" abre o resto no lugar (`aria-expanded`). No celular, vem depois do cartão principal; a partir de 1024px, fica à direita dele.
-- **Gerenciar (Ajustes):** lista com "Editar"; o formulário abre no lugar da linha (sem diálogo), com prévia, grade de 24 ícones (44px, com nome acessível) e os 5 tons com o nome escrito. Excluir usa o toast de Desfazer: "Lazer excluída. 12 gastos foram para Outros." "Excluir categoria" é texto em `ink-muted`, como "Remover", nunca coral (The Quiet Brand Rule). O foco vai para o "Editar" vizinho ou, pelo teclado, para "Desfazer".
+- **Gerenciar (Ajustes):** lista com "Editar"; o formulário abre no lugar da linha (sem diálogo), com prévia, grade de 24 ícones (44px, com nome acessível) e os 5 tons com o nome escrito. Excluir usa o toast de Desfazer: "Lazer excluída. 12 gastos foram para Outros." "Excluir categoria" é texto em `ink-muted`, nunca coral (The Quiet Brand Rule). O foco vai para o "Editar" vizinho ou, pelo teclado, para "Desfazer".
 - **Posição do toast (Desfazer):** abaixo de 1024px, no centro, acima da pílula de navegação. A partir de 1024px, alinhado à direita, na borda do conteúdo (1200px com margem de 32px), a 32px da borda de baixo: não encosta no formulário de Lançamentos.
 - **Texto do toast:** quebra a linha, nunca vira reticências. Uma descrição escrita pela pessoa é encurtada no próprio nome (40 caracteres), para "removido" continuar visível.
 
@@ -554,7 +556,7 @@ Desenhados em SVG no próprio componente, sem biblioteca. Vêm sempre depois da 
 - **Histórico:** cofrinho (`piggy-bank`) em `ink-muted` sobre `paper` e "Meta", como a conta fixa.
 
 ### Tema (Ajustes)
-A última seção da tela: um cartão com um grupo de rádio em pílulas separadas; a marcada tem borda na cor da ação e fundo `violeta-tint`. "Igual ao aparelho" ocupa a linha de cima; "Claro" e "Escuro", a de baixo. Muda o cabeçalho na hora, e o contrário também. É o caminho para voltar a seguir o aparelho.
+A última seção da tela: um cartão com um grupo de rádio em pílulas separadas; a marcada tem borda na cor da ação e fundo `violeta-tint`. A partir de 1024px, as três ficam numa linha, com "Igual ao aparelho" mais larga. Abaixo disso, ela ocupa a linha de cima; "Claro" e "Escuro", a de baixo. Muda o cabeçalho na hora, e o contrário também. É o caminho para voltar a seguir o aparelho.
 
 ## Movimento
 O movimento conta o que mudou: o Início se apresenta uma vez e, depois, só se mexe o que a pessoa mudou. Tudo usa CSS e as APIs do navegador, sem biblioteca, em `src/lib/movimento/`.
@@ -576,9 +578,10 @@ O movimento conta o que mudou: o Início se apresenta uma vez e, depois, só se 
 - **Número do dia:** cada dígito rola na vertical em 700ms, com 50ms entre eles; o "R$" fica parado. Na entrada sai do zero; depois, do último valor que o Início mostrou, guardado só em memória. O tamanho já é o final desde o começo, a cor muda em 200ms, e o rótulo e a frase mudam na hora. Cada caractere parte do lugar que tinha no número anterior (na entrada, no número só com zeros) e desliza até o final na mesma curva. Como o "1" tem metade da largura dos outros, a casa reserva o espaço do dígito que está passando, e nenhum cobre o vizinho, a vírgula ou o "R$" (`casas.ts`). Se o valor mudar no meio, a rolagem continua de onde está. O texto real fica sempre no DOM com o valor final; a camada que rola sai ao terminar.
 - **Depois de registrar:** de 1 a 3 lançamentos salvos no formulário entram em "Últimos lançamentos" vindo 16px da esquerda, em 500ms. CSV, exemplo e Desfazer não animam linhas. A régua e as barras vão do tamanho anterior ao novo em 500ms.
 - **Lançamentos:** a tela não tem animação de entrada. Ao salvar, só a linha nova chega ao histórico, vindo 16px da esquerda com opacidade, em 500ms; remover não anima. A marca de Gasto/Entrada desliza em 200ms na mesma curva, e o aviso de salvo aparece com opacidade em 200ms.
+- **Ajustes:** a tela não tem animação de entrada. O formulário que abre no lugar aparece com opacidade e 8px de subida, em 200ms; fechar não anima, e voltar à tela com ele aberto não repete.
 - **Luz do cartão principal:** só com mouse, o centro da luz segue o ponteiro com 600ms de suavização e volta para (88% 0%) ao sair. As cores não mudam.
 - **Troca de tema:** o tema novo se abre num círculo a partir do centro do botão, em 550ms com `cubic-bezier(.65, 0, .35, 1)`. Sem suporte do navegador, troca na hora.
-- **`prefers-reduced-motion: reduce`:** sem entrada, rolagem de número, linha chegando, marca deslizando, luz nem círculo. Tudo aparece no estado final; só mudanças de cor e opacidade continuam.
+- **`prefers-reduced-motion: reduce`:** sem entrada, rolagem de número, linha chegando, formulário subindo, marca deslizando, luz nem círculo. Tudo aparece no estado final; só mudanças de cor e opacidade continuam.
 
 ## Do's and Don'ts
 

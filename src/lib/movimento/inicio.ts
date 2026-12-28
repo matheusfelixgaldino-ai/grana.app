@@ -171,6 +171,16 @@ export function useLinhaSalva(cartao: RefObject<HTMLElement | null>, id: string 
   }, [cartao, id]);
 }
 
+/** Em Ajustes, o formulário que abre no lugar surge de 8px abaixo, uma vez: voltar à tela não repete. */
+export function useSurgir(form: RefObject<HTMLElement | null>) {
+  const surgiu = useRef(false);
+  useLayoutEffect(() => {
+    if (surgiu.current) return;
+    surgiu.current = true;
+    if (form.current && podeAnimar()) animar(form.current, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 200);
+  }, [form]);
+}
+
 /** O formulário de Lançamentos avisa o que a pessoa registrou. CSV, exemplo e Desfazer não passam por aqui. */
 export const anotarRegistro = (id: string) => void memoria.registrados.push(id);
 

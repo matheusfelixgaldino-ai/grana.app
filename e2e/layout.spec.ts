@@ -108,17 +108,15 @@ for (const largura of ['notebook', 'desktop'] as const) {
     await semear(page, estadoDemo());
     await abrir(page, '/ajustes', { largura });
     const h1 = await caixaDe(page.getByRole('heading', { level: 1 }));
-    const saldo = await caixaDe(page.getByRole('heading', { name: 'Saldo', exact: true }));
-    const contas = await caixaDe(page.getByRole('heading', { name: 'Contas fixas' }));
-    const csv = await caixaDe(page.getByRole('heading', { name: 'Seus dados (CSV)' }));
-    const cartaoSaldo = await caixaDe(page.locator('section[aria-labelledby="secao-saldo"] form'));
+    // O título de cada seção fica dentro do cartão: quem alinha com o título da tela é o cartão.
+    const cartaoDe = (name: string) => caixaDe(page.getByRole('region', { name, exact: true }));
+    const [saldo, contas, categorias, csv] = [await cartaoDe('Saldo'), await cartaoDe('Contas fixas'), await cartaoDe('Categorias'), await cartaoDe('Seus dados (CSV)')];
     expect(Math.abs(saldo.x - h1.x)).toBeLessThanOrEqual(1);
     expect(Math.abs(contas.x - h1.x)).toBeLessThanOrEqual(1);
-    const categorias = await caixaDe(page.getByRole('heading', { name: 'Categorias' }));
-    expect(csv.x).toBeGreaterThanOrEqual(cartaoSaldo.x + cartaoSaldo.width);
+    expect(csv.x).toBeGreaterThanOrEqual(saldo.x + saldo.width);
     expect(Math.abs(categorias.x - csv.x)).toBeLessThanOrEqual(1);
-    // Fase 3: Categorias abre a coluna da direita, alinhada ao título; o CSV vem depois.
-    expect(Math.abs(categorias.y - h1.y)).toBeLessThanOrEqual(16);
+    // Categorias abre a coluna da direita, na altura do Saldo; o CSV vem depois.
+    expect(categorias.y).toBe(saldo.y);
     expect(csv.y).toBeGreaterThan(categorias.y);
     await semScrollHorizontal(page);
   });

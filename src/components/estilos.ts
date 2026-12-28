@@ -16,12 +16,10 @@ export const botaoBloco =
 export const opcaoRadio =
   'flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full py-1 text-center leading-tight border border-linha-forte font-semibold has-[:checked]:border-acao has-[:checked]:bg-secundario-fundo has-[:checked]:text-secundario-texto has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-foco';
 
-export const cartao = 'rounded-[22px] bg-superficie p-6';
-
 /** Cartões do Início: o título fica dentro do cartão (DESIGN.md › Cards). */
 export const cartaoInicio = 'rounded-[26px] bg-superficie p-6';
 
-/** Cartões de Lançamentos: como os do Início, com menos respiro no celular. */
+/** Cartões de Lançamentos e de Ajustes: como os do Início, com menos respiro no celular. */
 export const cartaoLancamentos = 'rounded-[26px] bg-superficie p-[20px] lg:p-6';
 
 export const tituloTela = 'font-display text-[1.75rem] font-bold leading-[1.1] tracking-[-0.02em]';
@@ -31,16 +29,20 @@ export const tituloSecao = 'font-display text-[1.25rem] font-semibold leading-[1
 /** Espaço sob o conteúdo: abaixo de 1024px a pílula de navegação flutua sobre o fim da tela; com o cabeçalho, não. */
 export const paddingInferiorMain = 'pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-16';
 
-/** Largura do Início, de Lançamentos, do cabeçalho e do aviso de exemplo: todos alinham nas bordas (e, no celular, com a pílula). */
+/** Título de Lançamentos e de Ajustes. Com fonte a 200% em 360px, a palavra é mais larga que a tela: para de crescer em 13vw. */
+export const tituloPagina = `${tituloTela} mb-4 max-lg:text-[min(1.75rem,13vw)] lg:mb-5 lg:text-[2rem]`;
+
+/** Largura do Início, de Lançamentos, de Ajustes, do cabeçalho e do aviso de exemplo: todos alinham nas bordas (e, no celular, com a pílula). */
 export const larguraInicio = 'mx-auto w-full max-w-[592px] px-4 lg:max-w-[1200px] lg:px-8';
 
 /** Tela de coluna única (primeiro saldo, erro de armazenamento): a coluna do celular, centralizada em qualquer largura. */
 export const colunaTela = 'mx-auto flex w-full max-w-[480px] flex-col px-6 pt-8 md:max-w-[560px] md:px-8';
 
-/**
- * Tela em duas colunas a partir de 1024px (DESIGN.md › Layout): a da esquerda é a coluna-âncora,
- * com a largura do celular (30rem em lg, 35rem em xl); a da direita é a de apoio.
- * Abaixo de 1024px, uma coluna só, igual ao celular.
- */
-export const gradeTela =
-  'mx-auto w-full max-w-[480px] px-6 pt-4 md:max-w-[560px] md:px-8 lg:grid lg:max-w-[56rem] lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:px-12 lg:pt-10 xl:max-w-[68rem] xl:grid-cols-[minmax(0,35rem)_minmax(0,1fr)] xl:gap-20';
+/** Lista dentro do cartão de uma seção de Ajustes: a folga das linhas não soma ao espaço entre os blocos. */
+export const listaSecao = '-my-2 flex flex-col divide-y divide-linha';
+
+/** Formulário de um item novo, embaixo da lista. */
+export const formNovo = 'border-t border-linha pt-5';
+
+/** Ícone de uma linha: quadrado de 40px com cantos de 14px (DESIGN.md › Categoria). */
+export const quadradoIcone = 'inline-flex size-10 shrink-0 items-center justify-center rounded-[14px]';

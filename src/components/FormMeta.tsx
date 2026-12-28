@@ -6,6 +6,7 @@ import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { botaoFantasma, botaoPrimario } from '@/components/estilos';
 import { parseValorBRL } from '@/lib/dinheiro';
 import type { Meta } from '@/lib/folego/tipos';
+import { useSurgir } from '@/lib/movimento/inicio';
 
 const emReais = (centavos?: number) =>
   centavos ? (centavos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
@@ -37,6 +38,8 @@ export function FormMeta({ meta, onSalvar, onCancelar, onExcluir }: Props) {
   const campoValor = useRef<HTMLInputElement>(null);
   const campoAlvo = useRef<HTMLInputElement>(null);
 
+  const form = useRef<HTMLFormElement>(null);
+  useSurgir(form);
   useEffect(() => campoNome.current?.focus(), []);
 
   function salvar(e: FormEvent) {
@@ -59,7 +62,7 @@ export function FormMeta({ meta, onSalvar, onCancelar, onExcluir }: Props) {
   }
 
   return (
-    <form onSubmit={salvar} noValidate aria-label={meta ? `Editar ${meta.nome}` : 'Nova meta'} className="flex flex-col gap-5 py-4">
+    <form ref={form} onSubmit={salvar} noValidate aria-label={meta ? `Editar ${meta.nome}` : 'Nova meta'} className="flex flex-col gap-5">
       <Campo
         ref={campoNome}
         id={`${id}-nome`}
