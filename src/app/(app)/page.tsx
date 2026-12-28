@@ -8,6 +8,7 @@ import { useDesfazer } from '@/components/Desfazer';
 import { NumeroDoDia } from '@/components/NumeroDoDia';
 import { OndeMaisGastei } from '@/components/OndeMaisGastei';
 import { ondeMaisGastei } from '@/lib/categorias/resumo';
+import { PainelMes } from '@/components/PainelMes';
 import { ReguaFolego } from '@/components/ReguaFolego';
 import { SeloEstado } from '@/components/SeloEstado';
 import { UltimosLancamentos } from '@/components/UltimosLancamentos';
@@ -186,7 +187,7 @@ function Folego() {
     <main className={`${larguraInicio} pt-6 lg:pt-7 ${paddingInferiorMain}`}>
       <h1 className={`${tituloTela} mb-5 lg:text-[2rem]`}>Seu fôlego</h1>
 
-      {/* 12 colunas a partir de 1024px (7 + 5 em cada linha); abaixo disso, uma coluna na mesma ordem (DESIGN.md › Layout). */}
+      {/* 12 colunas a partir de 1024px (7 + 5, com o painel do mês inteiro entre as duas linhas); abaixo disso, uma coluna na mesma ordem (DESIGN.md › Layout). */}
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-12">
         <div data-testid="cartao-principal" className="bloco-principal flex flex-col rounded-[26px] p-6 lg:col-span-7">
           <NumeroDoDia resumo={r} noBloco />
@@ -231,6 +232,7 @@ function Folego() {
         </div>
 
         <OndeMaisGastei itens={ondeMaisGastei(lancamentos, categorias, hoje)} hoje={hoje} temMetas={temMetas} className="lg:col-span-5" />
+        <PainelMes resumo={r} ajuste={ajuste!} lancamentos={lancamentos} hoje={hoje} temMetas={temMetas} className="lg:col-span-12" />
         <UltimosLancamentos lancamentos={lancamentos} categorias={categorias} hoje={hoje} className="lg:col-span-7" />
         <section aria-labelledby="vence-este-mes" className={`${cartaoInicio} flex flex-col gap-3 lg:col-span-5 lg:self-start`}>
           <h2 id="vence-este-mes" ref={tituloVence} tabIndex={-1} className={`${tituloSecao} focus:outline-none`}>

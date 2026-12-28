@@ -693,6 +693,16 @@
           "#FFC0B2",
           "#FFE8E3"
         ]
+      },
+      "serie": {
+        "role": "data",
+        "displayName": "Série dos gráficos",
+        "canonical": "oklch(63.4% 0.172 292.1)"
+      },
+      "serie-night": {
+        "role": "data",
+        "displayName": "Série dos gráficos (escuro)",
+        "canonical": "oklch(56.8% 0.167 291.1)"
       }
     },
     "typographyMeta": {
@@ -846,7 +856,7 @@
     "overview": "O grana.app trata dinheiro como ar: quanto você tem para respirar até o fim do mês. A tela principal é uma frase com um número enorme (\"você pode gastar **R$ 87,40** por dia\") apoiada numa régua horizontal que mostra quantos dias esse dinheiro cobre. Todo o resto (lançamentos, contas fixas, ajustes) é secundário e fica abaixo da dobra ou atrás de um toque.\n\nA personalidade vem do contraste entre um número de display grosso e expressivo (Bricolage Grotesque, com os cortes apertados de uma grotesca de cartaz) e uma interface calma, de pouca densidade e com muito ar entre os blocos. O fundo é um papel levemente violeta, não branco hospital; o violeta elétrico marca a ação e a marca; menta, âmbar e coral existem para dizer em que estado está o fôlego. O app tem tom de amigo prático, não de coach nem de mantra: nada de gradientes etéreos, ilustrações de pessoas flutuando ou ondas de respiração.\n\nA densidade é baixa na tela principal (um número, uma régua, uma ação) e média nas listas. O uso é no celular, com uma mão, em pé na fila do mercado: alvos grandes, leitura em dois segundos.",
     "keyCharacteristics": [
       "Um número herói por tela, em Bricolage Grotesque, com o \"R$\" e os centavos reduzidos. No Início ele vive num cartão roxo, o único com degradê.",
-      "A régua de fôlego é o único gráfico da tela principal e sempre traz um texto ao lado.",
+      "A régua de fôlego é o único gráfico do cartão principal e o único com cor de estado, e sempre traz um texto ao lado. Os outros gráficos vêm depois dela.",
       "Os estados (folgado, no limite, apertado) são comunicados juntos por ícone, rótulo, cor e, no apertado, por um padrão hachurado.",
       "Coral no lugar do vermelho: o alerta é quente, não alarmante.",
       "Temas claro e escuro de primeira classe, com contraste AA verificado nos dois."

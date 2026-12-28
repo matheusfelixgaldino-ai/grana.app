@@ -48,6 +48,8 @@ colors:
   bloco-folgado: "#7BE8BF"
   bloco-limite: "#FFC247"
   bloco-apertado: "#FF9C88"
+  serie: "#8F72E8"
+  serie-night: "#7A5FD0"
   cat-ambar: "#8A5A00"
   cat-ambar-tint: "#FBF0D9"
   cat-ambar-night: "#F2C46B"
@@ -247,7 +249,7 @@ A densidade é baixa na tela principal (um número, uma régua, uma ação) e m�
 
 **Key Characteristics:**
 - Um número herói por tela, em Bricolage Grotesque, com o "R$" e os centavos reduzidos. No Início ele vive num cartão roxo, o único com degradê.
-- A régua de fôlego é o único gráfico da tela principal e sempre traz um texto ao lado.
+- A régua de fôlego é o único gráfico do cartão principal e o único com cor de estado, e sempre traz um texto ao lado. Os outros gráficos vêm depois dela.
 - Os estados (folgado, no limite, apertado) são comunicados juntos por ícone, rótulo, cor e, no apertado, por um padrão hachurado.
 - Coral no lugar do vermelho: o alerta é quente, não alarmante.
 - Temas claro e escuro de primeira classe, com contraste AA verificado nos dois.
@@ -296,6 +298,9 @@ Cores do cartão principal do Início. O fundo é `radial-gradient(circle at 88%
 | `--bloco-folgado` | `bloco-folgado` | igual | 6,6:1 |
 | `--bloco-limite` | `bloco-limite` | igual | 6,1:1 |
 | `--bloco-apertado` | `bloco-apertado` | igual | 4,8:1 |
+
+### Série dos gráficos
+`--serie` (`serie` no claro, `serie-night` no escuro) pinta barras e colunas: 3,66:1 na superfície e 3,33:1 no papel; no escuro, 3,72:1 e 4,08:1. É um violeta mais calmo que o da ação, que marca o dia escolhido e a linha do saldo.
 
 ### Categorias
 Cinco tons só para o ícone de categoria (Fase 3): **âmbar**, **oliva**, **azul**, **magenta** e **ardósia**. Cada um tem tinta (o ícone) e tonalidade (o fundo do ícone), mais as duas versões `-night`. Hex no frontmatter (`cat-*`) e em `src/lib/categorias/tons.ts`; um teste confere que `globals.css` usa os mesmos.
@@ -351,9 +356,10 @@ Bricolage é variável (eixos `wght` 200–800, `opsz` 12–96, `wdth` 75–100)
 | Linha | 7 colunas | 5 colunas |
 |---|---|---|
 | 1 | cartão principal | "Onde mais foi este mês" |
-| 2 | "Últimos lançamentos" | "Ainda vence este mês" (altura do próprio conteúdo) |
+| 2 | "Seu mês, dia a dia", nas 12 colunas | |
+| 3 | "Últimos lançamentos" | "Ainda vence este mês" (altura do próprio conteúdo) |
 
-Abaixo de 1024px é uma coluna só, com margem de 16px e no máximo 592px, na ordem: principal, "Onde mais foi este mês", "Últimos lançamentos", "Ainda vence este mês". A ordem no DOM é a mesma em todas as larguras.
+Abaixo de 1024px é uma coluna só, com margem de 16px e no máximo 592px, na ordem: principal, "Onde mais foi este mês", "Seu mês, dia a dia", "Últimos lançamentos", "Ainda vence este mês". A ordem no DOM é a mesma em todas as larguras.
 
 **Lançamentos e Ajustes: coluna-âncora.** Coluna única com margem de 24px e máximo de 480px (560px em `md`). A partir de 1024px, a coluna do celular fica à esquerda (480px em `lg`, 560px em `xl`) e a da direita é de apoio: listas para consulta, títulos em `title`, listas em cartão e só ações fantasmas. Telas de uma coluna só (primeiro saldo, erro de armazenamento) ficam centralizadas na janela.
 
@@ -485,18 +491,43 @@ No cartão principal, valor negativo ou zerado usa `bloco-apertado`; é o "coral
 - **Acessibilidade:** use `role="meter"` com `aria-valuemin="0"`, `aria-valuemax` igual aos dias restantes do mês, `aria-valuenow` igual aos dias cobertos e `aria-valuetext` em frase ("Seu dinheiro cobre 22 de 26 dias. Apertado: faltam 4 dias."). O selo de estado e a frase de contexto aparecem logo abaixo, em texto real.
 - **Movimento:** ao entrar, o preenchimento cresce da esquerda em 600ms com `cubic-bezier(0.22, 1, 0.36, 1)`; quando muda de estado, transiciona a largura em 300ms. Com `prefers-reduced-motion: reduce`, o estado final aparece direto.
 
+### Gráficos (Início)
+Desenhados em SVG no próprio componente, sem biblioteca. Vêm sempre depois da régua, que continua sendo o único gráfico com cor de estado.
+
+- **Cor:** só `serie`, a cor da ação e neutros. Nada de cor por categoria, nem menta, âmbar ou coral.
+- **Barras de "Onde mais foi este mês":** 8px de altura em `serie`, embaixo do texto de cada categoria, da coluna do nome até o fim do valor. A maior categoria do mês ocupa 100% e as outras são proporcionais a ela, com mínimo de 4px. Começo reto, ponta com cantos de 4px. **Sem trilho:** a barra compara categorias e não mostra quanto do orçamento foi usado. É decorativa (`aria-hidden`), porque o valor está escrito.
+- **"Seu mês, dia a dia":** dois gráficos no mesmo eixo de dias, do dia 1 ao último, cada um com a própria escala. Nunca dois eixos verticais no mesmo gráfico.
+
+| Parte | Desenho |
+|---|---|
+| Saldo (em cima, 160px; 130px abaixo de 1024px) | linha de 2,5px na cor da ação, com preenchimento a 10% até o zero |
+| Gastos (embaixo, 92px; 74px) | uma coluna por dia em `serie`: 68% do espaço do dia, até 20px, 4px de canto no topo |
+| Média | linha de 1,5px em `ink`, sobre os dias com dados |
+| Previsão | tracejado de 2px (4 5) na cor da ação, de hoje em diante, com o rótulo "previsão" a partir de 1024px |
+| Dia escolhido | faixa em `violeta-tint` nos dois gráficos, coluna na cor da ação e ponto de raio 6px com anel de 2,5px na cor do cartão |
+| Grade | 3 ou 4 linhas em `line`, em reais redondos; com saldo negativo, a escala desce e a linha do zero vai para `line-strong` |
+
+- **Textos:** 13px em `ink-muted`; "Saldo", "Gastos" e "hoje", em `ink`. Valores sem centavos e, a partir de R$ 10.000, "R$ 12 mil". No eixo, os dias 1, 10, 20, hoje e o último (sem o último abaixo de 1024px). O que encosta em "hoje" some. Tudo cresce com a fonte do usuário, e a altura é reservada em `rem` antes de desenhar.
+- **Dados:** o gasto do dia é o do dia a dia, o mesmo de "Onde mais foi este mês". O saldo de hoje é o da régua, e os dias anteriores desfazem o que veio depois. A linha começa no primeiro dia com dados.
+- **Previsão:** usa os números da régua, para nunca a contradizer. Se o dinheiro não chega ao fim do mês, a reta para no zero, no dia em que ele acaba; se chega, vai até o último dia, já sem o que ainda vence. Não aparece sem ritmo, sem dinheiro disponível, no último dia do mês ou quando o dinheiro acaba hoje.
+- **Escolher o dia:** mouse ou toque em qualquer altura do painel; arrastar para os lados troca o dia, e a página continua rolando na vertical (`touch-action: pan-y`). Sem o mouse, volta para hoje; no toque, fica. Só dias com dados. No teclado é um `slider` "Dia do mês", com setas, Home e End.
+- **Leitura:** dia, até 2 nomes ("e mais 3"), "Gastou" e "Saldo" em 20px, `tnum`. Os nomes ficam numa linha só, para a altura não mudar de um dia para o outro.
+- **Leitor de tela:** o SVG é `aria-hidden`; o `slider` diz o dia, o gasto e o saldo, e uma tabela oculta lista todos os dias.
+- **Movimento:** a faixa e o ponto mudam de lugar em 160ms; com `prefers-reduced-motion`, na hora.
+- **Sem lançamento no mês:** só o título e uma frase, sem eixo vazio.
+
 ### Categoria (Fase 3)
 - **Ícone de categoria:** círculo de 40px (32px em lugares apertados) com o fundo `cat-*-tint` e o ícone Lucide em `cat-*` (tinta). É sempre decorativo (`aria-hidden`), e o nome vem escrito ao lado. Entradas, que não têm categoria, usam o mesmo círculo com "+" em menta; pagamentos de conta fixa, um `calendar-check` em `ink-muted` sobre `paper`, com o texto "Conta fixa".
 - **No Início:** o ícone de 40px é um quadrado com cantos de 14px, com os mesmos tons. "Últimos lançamentos" agrupa por dia ("Hoje, 27/12", "Ontem, 26/12" e, nos demais, só a data) e a linha não repete a data.
 - **"Ainda vence este mês" vazio:** `calendar-check` num quadrado de 48px (cantos de 16px) com a tonalidade e a tinta de folgado, "Tudo pago este mês" em destaque e a frase embaixo.
 - **Linha de lançamento (histórico):** "Categoria · data" são dois blocos. Se não cabem juntos, a data desce inteira e o "·" some; ele nunca fica solto no começo ou no fim da linha.
 - **Seletor de categoria (registro):** fileira de pílulas (ícone de 32px + nome, 44px de altura mínima), todas visíveis, num grupo de rádio nativo (as setas trocam a escolha). A marcada tem a borda dupla em `acao` e o fundo `secundario-fundo`, como Gasto/Entrada. Fica depois da Descrição: a categoria sugerida pela descrição aparece marcada logo abaixo, com "Sugerida: …" na linha do rótulo, à direita (região `aria-live`, lida como "Categoria sugerida: …"), e ", sugerida" no nome acessível da pílula. A frase usa uma linha que já existe: não move o formulário nem reserva vão. Tocar na opção já marcada vale como escolha.
-- **Onde mais foi este mês (Início):** lista em cartão com as 3 maiores categorias do mês. Cada linha mostra ícone, nome, valor (Figtree semibold, `tnum`) e "N% dos gastos" em `ink-muted`, e leva ao histórico filtrado ("Gastos em Comida, de todos os meses"). Abaixo do título, "Sem contar as contas fixas." diz sobre o que é a porcentagem. Não tem barra (que ecoaria a régua) nem número em display. "Ver todas as categorias" abre o resto no lugar (`aria-expanded`). No celular, vem depois do cartão principal; a partir de 1024px, fica à direita dele.
+- **Onde mais foi este mês (Início):** lista em cartão com as 3 maiores categorias do mês. Cada linha mostra ícone, nome, valor (Figtree semibold, `tnum`) e "N% dos gastos" em `ink-muted`, e leva ao histórico filtrado ("Gastos em Comida, de todos os meses"). Abaixo do título, "Sem contar as contas fixas." diz sobre o que é a porcentagem. Embaixo, uma barra sem trilho em `serie` compara as categorias (ver Gráficos). Sem número em display. "Ver todas as categorias" abre o resto no lugar (`aria-expanded`). No celular, vem depois do cartão principal; a partir de 1024px, fica à direita dele.
 - **Gerenciar (Ajustes):** lista com "Editar"; o formulário abre no lugar da linha (sem diálogo), com prévia, grade de 24 ícones (44px, com nome acessível) e os 5 tons com o nome escrito. Excluir usa o toast de Desfazer: "Lazer excluída. 12 gastos foram para Outros." "Excluir categoria" é texto em `ink-muted`, como "Remover", nunca coral (The Quiet Brand Rule). O foco vai para o "Editar" vizinho ou, pelo teclado, para "Desfazer".
 - **Texto do toast:** quebra a linha, nunca vira reticências. Uma descrição escrita pela pessoa é encurtada no próprio nome (40 caracteres), para "removido" continuar visível.
 
 ### Orçamento (Fase 4)
-- **Frase no Início:** a segunda linha da categoria em "Onde mais foi este mês" vira "de R$ 200,00", "Indo rápido: já foi 84% de R$ 200,00" (`chevrons-right`, `ink-muted`) ou "Passou R$ 8,30 do orçamento de R$ 90,00" (`arrow-right-from-line`, coral `-ink`, semibold). Só texto, sem barra. Categoria com aviso entra na lista mesmo fora das 3 maiores.
+- **Frase no Início:** a segunda linha da categoria em "Onde mais foi este mês" vira "de R$ 200,00", "Indo rápido: já foi 84% de R$ 200,00" (`chevrons-right`, `ink-muted`) ou "Passou R$ 8,30 do orçamento de R$ 90,00" (`arrow-right-from-line`, coral `-ink`, semibold). O orçamento aparece só no texto: a barra da linha compara categorias. Categoria com aviso entra na lista mesmo fora das 3 maiores.
 - **Cartão no histórico filtrado:** título "Comida em dezembro" (`h3`), "R$ 142,40 de R$ 200,00", a barra e a frase, com "Mudar orçamento" (fantasma). Sem orçamento, só "Definir orçamento", ao lado de "Ver todos os lançamentos". O campo abre no lugar, com foco, e a referência do mês anterior como dica; salvar ou cancelar devolve o foco ao botão. "Tirar orçamento" tem Desfazer.
 - **Barra do orçamento:** medidor com marca de referência, 6px de altura e cantos de 2px. Trilho `linha`, preenchimento `texto-suave`, traço de hoje em `texto` com 2px, passando 4px acima e abaixo da barra, com contorno de 2px na cor do cartão (sobre o preenchimento o traço sozinho teria 2,70:1). "hoje" acima do traço e "01/12 … 31/12" abaixo, ocultos do leitor de tela; o `aria-valuetext` diz "142 reais e 40 centavos de 200 reais. Já passaram 19 dos 31 dias do mês." Acima de 100%, a barra fica cheia.
 - **Palavras proibidas no orçamento:** folgado, no limite, apertado, fôlego, cobertura e "limite".

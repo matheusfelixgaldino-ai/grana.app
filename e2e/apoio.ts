@@ -95,3 +95,24 @@ export function demoMetas(): Estado {
     ],
   } as Estado;
 }
+
+/** O demo com o saldo já abaixo de zero: a linha do painel cruza o zero no meio do mês. */
+export function demoSaldoNegativo(): Estado {
+  const demo = estadoDemo();
+  const { saldo } = calcularFolego({ ...gerarDemo(HOJE, AGORA), hoje: HOJE });
+  return { ...demo, ajuste: { ...demo.ajuste!, valor: demo.ajuste!.valor - saldo - 8000 } };
+}
+/** Quem começou há 3 dias: saldo informado em 13/12, com gastos só depois disso. */
+export function demoTresDias(): Estado {
+  const demo = estadoDemo();
+  return {
+    ...demo,
+    ajuste: { valor: 60000, definidoEm: '2026-12-13T08:00:00-03:00' },
+    lancamentos: demo.lancamentos.filter((l) => l.data >= '2026-12-13').map((l) => ({ ...l, criadoEm: `${l.data}T11:00:00-03:00` })),
+  };
+}
+/** O demo sem nenhum lançamento em dezembro: o painel mostra só o título e a frase. */
+export function demoSemMes(): Estado {
+  const demo = estadoDemo();
+  return { ...demo, lancamentos: demo.lancamentos.filter((l) => l.data < '2026-12-01') };
+}
