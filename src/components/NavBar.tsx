@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { House, ReceiptText, SlidersHorizontal, type LucideIcon } from 'lucide-react';
+import { larguraInicio } from '@/components/estilos';
 
 const DESTINOS: { href: string; rotulo: string; Icone: LucideIcon }[] = [
   { href: '/', rotulo: 'Início', Icone: House },
@@ -11,45 +12,40 @@ const DESTINOS: { href: string; rotulo: string; Icone: LucideIcon }[] = [
 ];
 
 /**
- * Navegação principal (DESIGN.md › Navigation). Um só elemento que muda de forma por CSS:
- * barra inferior abaixo de 1024px, trilho de 6rem (96px) de 1024 a 1439px e lateral de 15,5rem (248px) com a marca a partir de 1440px.
+ * Navegação principal (DESIGN.md › Navigation). Uma só pílula que muda de lugar por CSS: flutua embaixo da tela
+ * abaixo de 1024px e, a partir daí, fica no cabeçalho, centralizada, com a marca à esquerda.
  */
 export function NavBar() {
   const atual = usePathname();
   return (
-    <nav
-      aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-linha bg-superficie pb-[env(safe-area-inset-bottom)] lg:top-0 lg:right-auto lg:w-[6rem] lg:border-t-0 lg:border-r lg:pb-0 xl:w-[15.5rem] xl:px-4"
-    >
-      <p className="hidden px-3 pt-8 pb-6 font-display text-[1.25rem] leading-none font-bold tracking-[-0.02em] text-acao xl:block">
-        grana
-      </p>
-      <ul className="mx-auto flex min-h-[4.25rem] max-w-[480px] items-stretch justify-around lg:mx-0 lg:max-w-none lg:flex-col lg:justify-start lg:gap-2 lg:pt-6 xl:gap-1 xl:pt-0">
-        {DESTINOS.map(({ href, rotulo, Icone }) => {
-          const ativo = atual === href;
-          // Anel de foco por dentro: o link encosta na borda da janela, e o anel externo saía cortado.
-          return (
-            <li key={href} className="flex flex-1 lg:flex-none">
-              <Link
-                href={href}
-                aria-current={ativo ? 'page' : undefined}
-                className={`flex flex-1 flex-col items-center justify-center gap-1 py-2 text-[0.8125rem] leading-tight font-semibold -outline-offset-3 lg:min-h-[4.5rem] xl:min-h-12 xl:flex-row xl:justify-start xl:gap-3 xl:rounded-full xl:px-3 xl:py-0 xl:text-base ${
-                  ativo ? 'text-secundario-texto xl:bg-secundario-fundo' : 'text-texto-suave'
-                }`}
-              >
-                <span
-                  className={`flex h-7 w-14 items-center justify-center rounded-full xl:h-auto xl:w-auto ${
-                    ativo ? 'bg-secundario-fundo xl:bg-transparent' : ''
+    <header className={`${larguraInicio} lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:pt-5`}>
+      <p className="hidden justify-self-start font-display text-[1.375rem] leading-none font-[750] text-acao lg:block">grana</p>
+      <nav
+        aria-label="Principal"
+        className="fixed inset-x-4 bottom-[calc(12px+env(safe-area-inset-bottom))] z-10 mx-auto max-w-[560px] rounded-[26px] bg-superficie p-[5px] shadow-[0_8px_32px_rgba(42,17,89,0.18)] dark:border dark:border-linha dark:shadow-none lg:static lg:mx-0 lg:max-w-none lg:rounded-full lg:shadow-none lg:dark:border-0"
+      >
+        <ul className="flex gap-1">
+          {DESTINOS.map(({ href, rotulo, Icone }) => {
+            const ativo = atual === href;
+            // O rótulo para de crescer em 6vw: com fonte a 200% num celular, os três ainda cabem na pílula.
+            // Anel de foco por dentro: por fora, ele passaria por cima do item vizinho e da borda da pílula.
+            return (
+              <li key={href} className="flex flex-1 lg:flex-none">
+                <Link
+                  href={href}
+                  aria-current={ativo ? 'page' : undefined}
+                  className={`flex min-h-[3.375rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-[21px] text-[min(0.8125rem,6vw)] leading-tight font-semibold -outline-offset-3 lg:min-h-11 lg:flex-row lg:gap-2 lg:rounded-full lg:px-[1.125rem] lg:text-base ${
+                    ativo ? 'bg-secundario-fundo text-acao' : 'text-texto-suave'
                   }`}
                 >
-                  <Icone size={22} aria-hidden="true" />
-                </span>
-                {rotulo}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+                  <Icone size={18} aria-hidden="true" />
+                  {rotulo}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </header>
   );
 }

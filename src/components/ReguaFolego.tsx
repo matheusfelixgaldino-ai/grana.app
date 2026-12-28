@@ -9,6 +9,18 @@ const FILL: Record<Estado, string> = {
   apertado: 'bg-apertado-fill',
 };
 
+const FILL_BLOCO: Record<Estado, string> = {
+  folgado: 'bg-bloco-folgado',
+  'no-limite': 'bg-bloco-limite',
+  apertado: 'bg-bloco-apertado',
+};
+
+/** Divisórias da régua do cartão principal, em % da largura: uma por dia ou, com mais de 15 dias, uma por semana. */
+export function divisorias(diasRestantes: number): number[] {
+  const passo = diasRestantes > 15 ? 7 : 1;
+  return Array.from({ length: Math.ceil(diasRestantes / passo) - 1 }, (_, i) => ((i + 1) * passo * 100) / diasRestantes);
+}
+
 const dias = (n: number) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
 const faltam = (n: number) => `${n === 1 ? 'falta' : 'faltam'} ${dias(n)}`;
 
@@ -28,15 +40,16 @@ function textoMeter(r: ResumoFolego, estado: Estado, cobertos: number): string {
   return `Seu dinheiro cobre os ${total} dias. ${ROTULO[estado]}.`;
 }
 
-/** Linha do tempo de hoje até o fim do mês (DESIGN.md › Régua de fôlego). */
-export function ReguaFolego({ resumo: r, fimDoMes }: { resumo: ResumoFolego; fimDoMes: DataISO }) {
+/** Linha do tempo de hoje até o fim do mês (DESIGN.md › Régua de fôlego). `noBloco`: a versão do cartão principal do Início. */
+export function ReguaFolego({ resumo: r, fimDoMes, noBloco = false }: { resumo: ResumoFolego; fimDoMes: DataISO; noBloco?: boolean }) {
+  const suave = noBloco ? 'text-bloco-texto-suave' : 'text-texto-suave';
   if (r.estado === null || r.cobertura === null || r.diasCobertos === null) {
-    return <p className="text-texto-suave">Registre seus gastos por alguns dias para ver seu fôlego.</p>;
+    return <p className={suave}>Registre seus gastos por alguns dias para ver seu fôlego.</p>;
   }
   const estado = r.estado;
   const cobertos = Math.min(Math.floor(r.diasCobertos), r.diasRestantes);
   const pct = `${Math.min(r.cobertura, 1) * 100}%`;
-  const corLegenda = estado === 'apertado' ? 'text-apertado-ink' : 'text-texto-suave';
+  const corLegenda = estado !== 'apertado' ? suave : noBloco ? 'text-bloco-apertado' : 'text-apertado-ink';
 
   return (
     <div className="w-full">
@@ -47,24 +60,28 @@ export function ReguaFolego({ resumo: r, fimDoMes }: { resumo: ResumoFolego; fim
         aria-valuemax={r.diasRestantes}
         aria-valuenow={cobertos}
         aria-valuetext={textoMeter(r, estado, cobertos)}
-        className="relative h-4 rounded-full bg-linha"
+        className={`relative rounded-full ${noBloco ? 'h-[18px] bg-bloco-trilho' : 'h-4 bg-linha'}`}
       >
         <div
-          className={`regua-fill absolute inset-y-0 left-0 rounded-full ${FILL[estado]}`}
+          className={`regua-fill absolute inset-y-0 left-0 rounded-full ${(noBloco ? FILL_BLOCO : FILL)[estado]}`}
           style={{ width: pct }}
         />
         {estado === 'apertado' && (
           <div
             data-testid="regua-descoberto"
-            className="regua-descoberto absolute inset-y-0 right-0 rounded-r-full"
+            className={`absolute inset-y-0 right-0 rounded-r-full ${noBloco ? 'regua-descoberto-bloco' : 'regua-descoberto'}`}
             style={{ left: pct }}
           />
         )}
-        <div className="absolute -right-px -top-1 h-6 w-0.5 rounded-sm bg-linha-forte" />
+        {noBloco &&
+          divisorias(r.diasRestantes).map((x) => (
+            <div key={x} data-parte="divisoria" className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-bloco" style={{ left: `${x}%` }} />
+          ))}
+        <div className={`absolute -right-px -top-1 w-0.5 rounded-sm ${noBloco ? 'h-[26px] bg-bloco-texto-suave' : 'h-6 bg-linha-forte'}`} />
       </div>
       <div
         aria-hidden="true"
-        className="mt-2.5 flex items-center justify-between gap-3 text-[0.8125rem] font-semibold leading-[1.3] text-texto-suave"
+        className={`mt-2.5 flex items-center justify-between gap-3 text-[0.8125rem] font-semibold leading-[1.3] ${suave}`}
       >
         <span>hoje</span>
         <span className={corLegenda}>{legenda(r, estado)}</span>

@@ -13,12 +13,12 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <DesfazerProvider>
       <PortaoDados>
-        {/* Ordem do Tab = ordem visual da lateral: pular → navegação → conteúdo. */}
+        {/* Ordem do Tab = ordem visual: pular → aviso de exemplo → navegação → conteúdo. */}
         <PularParaConteudo />
+        <AbrirExemplo />
+        <AvisoDemo />
         <NavBar />
-        <div id="conteudo" tabIndex={-1} className="flex flex-1 flex-col outline-none lg:pl-[6rem] xl:pl-[15.5rem]">
-          <AbrirExemplo />
-          <AvisoDemo />
+        <div id="conteudo" tabIndex={-1} className="flex flex-1 flex-col outline-none">
           {children}
         </div>
       </PortaoDados>

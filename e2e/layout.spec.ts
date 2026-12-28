@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { abrir, AGORA, estadoDemo, semear, type Estado } from './apoio';
+import { abrir, AGORA, demoCotaEstourada, demoRegua, estadoDemo, semear, type Estado } from './apoio';
 import { CATEGORIAS_INICIAIS } from '../src/lib/categorias/catalogo';
 
 const semScrollHorizontal = async (page: Page) => {
@@ -9,33 +9,52 @@ const semScrollHorizontal = async (page: Page) => {
 const ANTES = new Date(AGORA.getTime() - 3600_000).toISOString();
 
 test.describe('Início', () => {
-  for (const [largura, coluna] of [['notebook', 480], ['desktop', 560]] as const)
-    test(`${largura}: número e régua na coluna-âncora (${coluna}px), listas à direita`, async ({ page }) => {
+  for (const largura of ['notebook', 'desktop'] as const)
+    test(`${largura}: grade de 12 colunas, 7 + 5 em cada linha`, async ({ page }) => {
       await semear(page, estadoDemo());
       await abrir(page, '/', { largura });
-      const regua = (await page.getByRole('meter').boundingBox())!;
-      const contas = (await page.getByRole('heading', { name: 'Ainda vence este mês' }).boundingBox())!;
-      const ultimos = (await page.getByRole('heading', { name: 'Últimos lançamentos' }).boundingBox())!;
-      expect(regua.width).toBeGreaterThan(coluna - 12);
-      expect(regua.width).toBeLessThanOrEqual(coluna);
-      expect(regua.x + regua.width).toBeLessThanOrEqual(contas.x);
-      expect(Math.abs(ultimos.x - contas.x)).toBeLessThanOrEqual(1);
-      // A coluna da direita começa no alto, ao lado do título, não abaixo do número (Fase 3: com "Onde mais foi").
-      const h1 = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
-      const primeira = (await page.getByRole('heading', { name: 'Onde mais foi este mês' }).boundingBox())!;
-      expect(Math.abs(primeira.y - h1.y)).toBeLessThanOrEqual(16);
-      expect(Math.abs(primeira.x - contas.x)).toBeLessThanOrEqual(1);
+      const caixa = async (nome: string) => (await page.getByRole('region', { name: nome }).boundingBox())!;
+      const principal = (await page.getByTestId('cartao-principal').boundingBox())!;
+      const [onde, ultimos, vence] = [await caixa('Onde mais foi este mês'), await caixa('Últimos lançamentos'), await caixa('Ainda vence este mês')];
+      const util = Math.min(page.viewportSize()!.width, 1200) - 64;
+      const coluna = (util - 11 * 16) / 12;
+      for (const c of [principal, ultimos]) expect(Math.abs(c.width - (7 * coluna + 6 * 16))).toBeLessThanOrEqual(1);
+      for (const c of [onde, vence]) expect(Math.abs(c.width - (5 * coluna + 4 * 16))).toBeLessThanOrEqual(1);
+      expect(Math.abs(onde.x - (principal.x + principal.width) - 16)).toBeLessThanOrEqual(1);
+      expect(Math.abs(onde.y - principal.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(ultimos.y - (principal.y + principal.height) - 16)).toBeLessThanOrEqual(1);
+      expect(Math.abs(vence.y - ultimos.y)).toBeLessThanOrEqual(1);
+      // "Ainda vence" tem a altura do próprio conteúdo, não a da linha.
+      expect(vence.height).toBeLessThan(ultimos.height);
+      // "Registrar gasto" fica à direita do estado.
+      const estado = (await page.getByText('No limite', { exact: true }).boundingBox())!;
+      expect((await page.getByRole('link', { name: 'Registrar gasto' }).boundingBox())!.x).toBeGreaterThan(estado.x + estado.width);
     });
 
   for (const largura of ['celular', 'tablet'] as const)
-    test(`${largura}: "Últimos lançamentos" não aparece`, async ({ page }) => {
+    test(`${largura}: uma coluna, na ordem principal, onde mais foi, últimos, ainda vence`, async ({ page }) => {
       await semear(page, estadoDemo());
       await abrir(page, '/', { largura });
-      await expect(page.getByRole('heading', { name: 'Últimos lançamentos' })).toBeHidden();
+      const blocos = [page.getByTestId('cartao-principal'), ...['Onde mais foi este mês', 'Últimos lançamentos', 'Ainda vence este mês'].map((name) => page.getByRole('region', { name }))];
+      let fim = 0;
+      for (const b of blocos) {
+        const c = (await b.boundingBox())!;
+        expect(c.y).toBeGreaterThanOrEqual(fim);
+        if (largura === 'celular') expect([c.x, c.width]).toEqual([16, 390 - 32]);
+        fim = c.y + c.height;
+      }
     });
 
   const grandes: [string, Estado][] = [
+    // 17 dias a partir de 15/12: 1.234,56 por dia.
+    ['R$ 1.234,56', { ajuste: { valor: 123_456 * 17, definidoEm: ANTES }, contas: [], lancamentos: [] }],
     ['cota de 5 dígitos', { ajuste: { valor: 40_000_000, definidoEm: ANTES }, contas: [], lancamentos: [] }],
+    ['dígitos largos, R$ 888,88', { ajuste: { valor: 88_888 * 17, definidoEm: ANTES }, contas: [], lancamentos: [] }],
+    ['faltam seis dígitos', {
+      ajuste: { valor: 10_000, definidoEm: ANTES },
+      contas: [{ id: 'c', descricao: 'Aluguel', valor: 99_999_999, diaVencimento: 20 }],
+      lancamentos: [],
+    }],
     ['contas passam do saldo', {
       ajuste: { valor: 10_000, definidoEm: ANTES },
       contas: [{ id: 'c', descricao: 'Aluguel', valor: 331_000, diaVencimento: 20 }],
@@ -43,19 +62,19 @@ test.describe('Início', () => {
     }],
   ];
   for (const [nome, estado] of grandes)
-    for (const largura of ['notebook', 'desktop'] as const)
-      test(`${largura}: número herói grande cabe na coluna (${nome})`, async ({ page }) => {
+    for (const largura of [{ width: 360, height: 740 }, { width: 390, height: 844 }, { width: 1024, height: 768 }, { width: 1440, height: 900 }])
+      test(`${largura.width}: número herói grande cabe no cartão (${nome})`, async ({ page }) => {
         await semear(page, estado);
         await abrir(page, '/', { largura });
         await semScrollHorizontal(page);
-        // Sem histórico não há régua; o botão "Registrar gasto" ocupa a largura toda da coluna-âncora.
-        const coluna = (await page.getByRole('link', { name: 'Registrar gasto' }).boundingBox())!;
+        const coluna = (await page.getByTestId('cartao-principal').boundingBox())!;
         const numero = (await page.getByTestId('numero-valor').boundingBox())!;
-        expect(numero.x + numero.width).toBeLessThanOrEqual(coluna.x + coluna.width + 1);
+        expect(numero.x + numero.width).toBeLessThanOrEqual(coluna.x + coluna.width - 24 + 1);
+        expect(numero.height).toBeGreaterThan(40);
       });
 });
 
-for (const largura of ['tablet', 'notebook', 'desktop'] as const)
+for (const largura of ['celular', 'tablet', 'notebook', 'desktop'] as const)
   test(`${largura}: aviso de demo alinhado ao conteúdo`, async ({ page }) => {
     await semear(page, estadoDemo());
     await abrir(page, '/', { largura });
@@ -123,18 +142,16 @@ test.describe('descrição longa (80 caracteres sem espaço) quebra a linha em 1
 
 test.describe('toast de desfazer', () => {
   const toast = (page: Page) => page.getByRole('status', { name: 'Aviso' }).locator('> div');
-  test('notebook: fica na área de conteúdo, fora do trilho', async ({ page }) => {
+  test('notebook: centrado na janela, perto da borda de baixo', async ({ page }) => {
     await semear(page, estadoDemo());
     await abrir(page, '/lancamentos', { largura: 'notebook' });
     await page.getByRole('button', { name: /^Remover / }).first().click();
     await expect(toast(page)).toContainText('removido');
     const t = await caixaDe(toast(page));
-    expect(t.x).toBeGreaterThanOrEqual(96);
     expect(t.y + t.height).toBeLessThanOrEqual(768 - 24);
-    // Centrado na área de conteúdo (à direita do trilho), não na janela.
-    expect(Math.abs(t.x + t.width / 2 - (96 + (1024 - 96) / 2))).toBeLessThanOrEqual(2);
+    expect(Math.abs(t.x + t.width / 2 - 512)).toBeLessThanOrEqual(2);
   });
-  test('celular: continua acima da barra inferior', async ({ page }) => {
+  test('celular: continua acima da pílula de navegação', async ({ page }) => {
     await semear(page, estadoDemo());
     await abrir(page, '/lancamentos', { largura: 'celular' });
     await page.getByRole('button', { name: /^Remover / }).first().click();
@@ -166,12 +183,12 @@ test.describe('aviso de exclusão de categoria aparece inteiro', () => {
 });
 
 test.describe('telas de coluna única no desktop', () => {
-  test('primeiro saldo: até 560px, centrado na área de conteúdo', async ({ page }) => {
+  test('primeiro saldo: até 560px, centrado na janela', async ({ page }) => {
     await abrir(page, '/', { largura: 'desktop' });
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const main = await caixaDe(page.getByRole('main'));
     expect(main.width).toBeLessThanOrEqual(560);
-    expect(Math.abs(main.x + main.width / 2 - (248 + (1440 - 248) / 2))).toBeLessThanOrEqual(2);
+    expect(Math.abs(main.x + main.width / 2 - 720)).toBeLessThanOrEqual(2);
   });
   test('erro de armazenamento: até 560px, centrado na janela (não há navegação)', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('grana:v1', '{não é json'));
@@ -185,12 +202,12 @@ test.describe('telas de coluna única no desktop', () => {
 });
 
 for (const rota of ['/lancamentos', '/ajustes'])
-  test(`desktop: aviso de demo alinhado ao conteúdo em ${rota}`, async ({ page }) => {
+  test(`desktop: aviso de demo alinhado ao cabeçalho em ${rota}`, async ({ page }) => {
     await semear(page, estadoDemo());
     await abrir(page, rota, { largura: 'desktop' });
     const aviso = await caixaDe(page.getByText('Você está vendo dados de exemplo'));
-    const h1 = await caixaDe(page.getByRole('heading', { level: 1 }));
-    expect(Math.abs(aviso.x - h1.x)).toBeLessThanOrEqual(2);
+    const marca = await caixaDe(page.getByText('grana', { exact: true }));
+    expect(Math.abs(aviso.x - marca.x)).toBeLessThanOrEqual(2);
   });
 
 test.describe('conta fixa com nome longo (80 caracteres sem espaço) quebra a linha', () => {
@@ -249,15 +266,15 @@ test.describe('categoria no registro e no histórico', () => {
 
 test.describe('Onde mais foi este mês no Início', () => {
   for (const largura of ['notebook', 'desktop'] as const)
-    test(`${largura}: primeira seção da coluna da direita, alinhada ao título`, async ({ page }) => {
+    test(`${largura}: à direita do cartão principal, com "Ainda vence" embaixo`, async ({ page }) => {
       await semear(page, demoComCategoriaLonga());
       await abrir(page, '/', { largura });
       await semScrollHorizontal(page);
-      const h1 = await caixaDe(page.getByRole('heading', { level: 1 }));
+      const principal = await caixaDe(page.getByTestId('cartao-principal'));
       const secao = await caixaDe(page.getByRole('heading', { name: 'Onde mais foi este mês' }));
       const registrar = await caixaDe(page.getByRole('link', { name: 'Registrar gasto' }));
       expect(secao.x).toBeGreaterThan(registrar.x + registrar.width);
-      expect(Math.abs(secao.y - h1.y)).toBeLessThanOrEqual(16);
+      expect(secao.y - principal.y).toBeLessThanOrEqual(32);
       const contas = await caixaDe(page.getByRole('heading', { name: 'Ainda vence este mês' }));
       expect(contas.y).toBeGreaterThan(secao.y);
     });
@@ -278,7 +295,7 @@ test.describe('Onde mais foi este mês no Início', () => {
   });
 });
 
-test.describe('celular: a barra inferior fixa não esconde o fim do conteúdo', () => {
+test.describe('celular: a pílula de navegação não esconde o fim do conteúdo', () => {
   for (const rota of ['/', '/lancamentos', '/ajustes'])
     test(rota, async ({ page }) => {
       await semear(page, estadoDemo());
@@ -316,7 +333,8 @@ test.describe('Ajustes › Categorias', () => {
 });
 
 test.describe('linha de lançamento: "Categoria · data"', () => {
-  for (const [rota, lista] of [['/lancamentos', 'Histórico'], ['/', 'Últimos lançamentos']] as const)
+  // No Início a data fica no título do dia (tests/app/inicio.test.tsx), então só o histórico tem "·".
+  for (const [rota, lista] of [['/lancamentos', 'Histórico']] as const)
     test(`1024 em ${rota}: a data não quebra no meio e não sobra "·" solto`, async ({ page }) => {
       await semear(page, demoComCategoriaLonga());
       await abrir(page, rota, { largura: 'notebook' });
@@ -357,6 +375,8 @@ test.describe('foco do teclado visível', () => {
     test(`${largura}: o anel da navegação cabe na janela`, async ({ page }) => {
       await semear(page, estadoDemo());
       await abrir(page, '/', { largura });
+      // Pular para o conteúdo e, no aviso de exemplo acima do cabeçalho, "Começar com meus dados".
+      await page.keyboard.press('Tab');
       await page.keyboard.press('Tab');
       for (const nome of ['Início', 'Lançamentos', 'Ajustes']) {
         await page.keyboard.press('Tab');
@@ -373,7 +393,7 @@ test.describe('foco do teclado visível', () => {
     });
 
   for (const rota of ['/', '/ajustes'])
-    test(`celular em ${rota}: o foco não fica atrás da barra inferior`, async ({ page }) => {
+    test(`celular em ${rota}: o foco não fica atrás da pílula de navegação`, async ({ page }) => {
       await semear(page, estadoDemo());
       await abrir(page, rota, { largura: 'celular' });
       const cobertos: string[] = [];
@@ -407,4 +427,54 @@ test('notebook: filtro com nome de 24 caracteres cabe, com o link alinhado ao t�
   const link = page.getByRole('link', { name: 'Ver todos os lançamentos' });
   const texto = (await caixaDe(link)).x + (await link.evaluate((e) => parseFloat(getComputedStyle(e).paddingLeft)));
   expect(Math.abs(texto - titulo.x)).toBeLessThanOrEqual(1);
+});
+
+test.describe('Início em 360px', () => {
+  for (const [nome, estado] of [['no limite', estadoDemo], ['apertado', () => demoRegua('apertado')], ['cota estourada', demoCotaEstourada]] as const)
+    test(`${nome}: sem rolagem horizontal, toques de 44px no cartão principal`, async ({ page }) => {
+      await semear(page, estado());
+      await abrir(page, '/', { largura: { width: 360, height: 740 } });
+      await semScrollHorizontal(page);
+      for (const a of await page.getByTestId('cartao-principal').getByRole('link').all()) expect((await caixaDe(a)).height).toBeGreaterThanOrEqual(44);
+    });
+});
+
+test.describe('estado apertado: "Registrar gasto" antes do aviso', () => {
+  for (const largura of [{ width: 390, height: 844 }, { width: 360, height: 740 }])
+    test(`${largura.width} × ${largura.height}: botão inteiro acima da pílula, sem rolar`, async ({ page }) => {
+      await semear(page, demoRegua('apertado'));
+      await abrir(page, '/', { largura });
+      const cartao = page.getByTestId('cartao-principal');
+      const botao = await caixaDe(cartao.getByRole('link', { name: 'Registrar gasto' }));
+      const pilula = await caixaDe(page.getByRole('navigation', { name: 'Principal' }));
+      const aviso = await caixaDe(cartao.getByRole('region', { name: 'Seu fôlego está curto' }));
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      expect(botao.y + botao.height).toBeLessThanOrEqual(pilula.y);
+      expect(aviso.y).toBeGreaterThanOrEqual(botao.y + botao.height);
+      expect(Math.abs(aviso.width - botao.width)).toBeLessThanOrEqual(1);
+    });
+  for (const largura of ['notebook', 'desktop'] as const)
+    test(`${largura}: botão à direita do estado e aviso embaixo, na largura do cartão`, async ({ page }) => {
+      await semear(page, demoRegua('apertado'));
+      await abrir(page, '/', { largura });
+      const cartao = page.getByTestId('cartao-principal');
+      const caixa = await caixaDe(cartao);
+      const botao = await caixaDe(cartao.getByRole('link', { name: 'Registrar gasto' }));
+      const frase = await caixaDe(cartao.getByText(/^No ritmo atual/));
+      const aviso = await caixaDe(cartao.getByRole('region', { name: 'Seu fôlego está curto' }));
+      expect(botao.x).toBeGreaterThanOrEqual(frase.x + frase.width);
+      expect(botao.y).toBeLessThan(frase.y + frase.height);
+      expect(aviso.y).toBeGreaterThanOrEqual(botao.y + botao.height);
+      expect(Math.abs(aviso.width - (caixa.width - 48))).toBeLessThanOrEqual(1);
+    });
+});
+
+test('foco do teclado no cartão principal: anel na cor do número do bloco', async ({ page }) => {
+  await semear(page, estadoDemo());
+  await abrir(page, '/', { largura: 'celular' });
+  await page.keyboard.press('Tab');
+  const botao = page.getByRole('link', { name: 'Registrar gasto' });
+  await botao.focus();
+  await expect(botao).toHaveCSS('outline-color', 'rgb(207, 242, 90)');
+  await expect(botao).toHaveCSS('outline-width', '3px');
 });

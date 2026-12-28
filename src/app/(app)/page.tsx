@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Sprout, TriangleAlert } from 'lucide-react';
+import { CalendarCheck, Sprout } from 'lucide-react';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { useDesfazer } from '@/components/Desfazer';
 import { NumeroDoDia } from '@/components/NumeroDoDia';
@@ -11,7 +11,7 @@ import { ondeMaisGastei } from '@/lib/categorias/resumo';
 import { ReguaFolego } from '@/components/ReguaFolego';
 import { SeloEstado } from '@/components/SeloEstado';
 import { UltimosLancamentos } from '@/components/UltimosLancamentos';
-import { botaoFantasma, botaoPrimario, cartao, colunaTela, gradeTela, paddingInferiorMain, tituloSecao, tituloTela } from '@/components/estilos';
+import { botaoBloco, botaoFantasma, botaoPrimario, cartaoInicio, colunaTela, larguraInicio, paddingInferiorMain, tituloSecao, tituloTela } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { temDadosProprios } from '@/lib/landing/exemplo';
 import { useHidratado } from '@/lib/dados/useHidratado';
@@ -42,11 +42,28 @@ function textoAvisoGuardar(valor: number, sobra: number): string {
   return `As contas já passam do seu saldo em ${formatarBRL(-sobra)}. ${guardar} aumenta o que falta para ${formatarBRL(valor - sobra)}.`;
 }
 
-/** "Ainda vence este mês" sem nada pendente. Meta pulada não foi guardada: a frase não diz que foi. */
-function fraseTudoEmDia(temContas: boolean, temMetas: boolean, algumaPulada: boolean): string {
-  if (!temMetas) return 'Tudo pago este mês. Nenhuma conta fixa vence até o fim do mês.';
-  if (!temContas) return algumaPulada ? 'Nada mais para guardar este mês.' : 'Tudo guardado este mês.';
-  return algumaPulada ? 'Tudo pago, e nada mais para guardar este mês.' : 'Tudo pago e guardado este mês.';
+/**
+ * "Ainda vence este mês" sem nada pendente: destaque e, só com contas fixas, a frase que o explica.
+ * Meta pulada não foi guardada: o texto não diz que foi.
+ */
+function tudoEmDia(temContas: boolean, temMetas: boolean, algumaPulada: boolean): { destaque: string; frase?: string } {
+  if (!temMetas) return { destaque: 'Tudo pago este mês', frase: 'Nenhuma conta fixa vence até o fim do mês.' };
+  if (!temContas) return { destaque: algumaPulada ? 'Nada mais para guardar este mês.' : 'Tudo guardado este mês.' };
+  return { destaque: algumaPulada ? 'Tudo pago, e nada mais para guardar este mês.' : 'Tudo pago e guardado este mês.' };
+}
+
+function TudoEmDia({ destaque, frase }: { destaque: string; frase?: string }) {
+  return (
+    <div className="flex items-center gap-3.5">
+      <span aria-hidden="true" className="inline-flex size-12 shrink-0 items-center justify-center rounded-[16px] bg-folgado-tint text-folgado-ink">
+        <CalendarCheck size={20} strokeWidth={2} />
+      </span>
+      <div className="flex min-w-0 flex-col">
+        <p className="font-semibold">{destaque}</p>
+        {frase && <p className="text-texto-suave">{frase}</p>}
+      </div>
+    </div>
+  );
 }
 
 export default function Inicio() {
@@ -134,7 +151,7 @@ function Folego() {
   const focoPendente = useRef<string | null>(null);
   useEffect(() => {
     if (confirmando) {
-      // O leitor de tela lê o aviso; a rolagem mostra também os dois botões, acima da barra de navegação.
+      // O leitor de tela lê o aviso; a rolagem mostra também os dois botões, acima da pílula de navegação.
       avisoGuardar.current?.focus({ preventScroll: true });
       avisoGuardar.current?.parentElement?.scrollIntoView?.({ block: 'nearest' }); // ausente no jsdom
     } else if (focoPendente.current) {
@@ -166,59 +183,56 @@ function Folego() {
   }
 
   return (
-    <main className={`${gradeTela} ${paddingInferiorMain}`}>
-      {/* Coluna-âncora: a mesma sequência do celular, na mesma ordem (DESIGN.md › Layout). */}
-      <div className="flex flex-col gap-8">
-        <h1 className={tituloTela}>Seu fôlego</h1>
+    <main className={`${larguraInicio} pt-6 lg:pt-7 ${paddingInferiorMain}`}>
+      <h1 className={`${tituloTela} mb-5 lg:text-[2rem]`}>Seu fôlego</h1>
 
-        <NumeroDoDia resumo={r} />
-
-        <div className="flex flex-col gap-4">
-          <ReguaFolego resumo={r} fimDoMes={ultimoDiaDoMes(hoje)} />
-          {r.estado && (
-            <div className="flex flex-col items-start gap-2">
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <SeloEstado estado={r.estado} />
-                {r.estimativa && (
-                  <span className="inline-flex items-center gap-1 text-[0.8125rem] font-medium leading-[1.3] text-estimativa">
-                    <span className="sr-only">, </span>
-                    <Sprout size={14} strokeWidth={2} aria-hidden="true" />
-                    Estimativa com {dias(r.diasDeDados)} de dados
-                  </span>
-                )}
-              </p>
-              <p>{fraseContexto(r)}</p>
-            </div>
-          )}
-        </div>
-
-        {r.estado === 'apertado' && (
-          <section
-            aria-labelledby="aviso-apertado"
-            className="flex gap-3 rounded-[22px] border-l-4 border-apertado-fill bg-apertado-tint p-5"
-          >
-            <TriangleAlert size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-apertado-ink" />
-            <div className="flex flex-col gap-1">
-              <h2 id="aviso-apertado" className="font-semibold text-apertado-ink">
+      {/* 12 colunas a partir de 1024px (7 + 5 em cada linha); abaixo disso, uma coluna na mesma ordem (DESIGN.md › Layout). */}
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-12">
+        <div data-testid="cartao-principal" className="bloco-principal flex flex-col rounded-[26px] p-6 lg:col-span-7">
+          <NumeroDoDia resumo={r} noBloco />
+          <div className="mt-[22px]">
+            <ReguaFolego resumo={r} fimDoMes={ultimoDiaDoMes(hoje)} noBloco />
+          </div>
+          <div className="mt-auto flex flex-col gap-5 pt-5 lg:flex-row lg:items-end lg:justify-between">
+            {r.estado && (
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <SeloEstado estado={r.estado} noBloco />
+                  {r.estimativa && (
+                    <span className="inline-flex items-center gap-1 text-[0.8125rem] font-medium leading-[1.3] text-bloco-texto-suave">
+                      <span className="sr-only">, </span>
+                      <Sprout size={14} strokeWidth={2} aria-hidden="true" />
+                      Estimativa com {dias(r.diasDeDados)} de dados
+                    </span>
+                  )}
+                </p>
+                <p className="text-bloco-texto">{fraseContexto(r)}</p>
+              </div>
+            )}
+            <Link href="/lancamentos" className={`${botaoBloco} lg:ml-auto`}>
+              Registrar gasto
+            </Link>
+          </div>
+          {/* Depois do botão: no celular, "Registrar gasto" aparece inteiro acima da pílula sem rolar. */}
+          {r.estado === 'apertado' && (
+            <section aria-labelledby="aviso-apertado" className="mt-5 flex flex-col rounded-[14px] bg-bloco-trilho px-4 pt-3 pb-1 text-bloco-texto">
+              <h2 id="aviso-apertado" className="font-semibold text-bloco-apertado">
                 Seu fôlego está curto
               </h2>
               <p>Dá para ajustar: olhe os gastos recentes e o que ainda vence este mês.</p>
-              <Link href="/lancamentos" className={`${botaoFantasma} -ml-2 self-start`}>
+              <Link
+                href="/lancamentos"
+                className="-ml-2 inline-flex min-h-12 items-center self-start rounded-[10px] px-2 font-semibold underline underline-offset-4"
+              >
                 Ver onde ajustar
               </Link>
-            </div>
-          </section>
-        )}
+            </section>
+          )}
+        </div>
 
-        <Link href="/lancamentos" className={botaoPrimario}>
-          Registrar gasto
-        </Link>
-      </div>
-
-      {/* Coluna de apoio: listas para consulta, sem ação primária, visualmente abaixo do número. */}
-      <div className="mt-8 flex flex-col gap-8 lg:mt-0">
-        <OndeMaisGastei itens={ondeMaisGastei(lancamentos, categorias, hoje)} hoje={hoje} temMetas={temMetas} />
-        <section aria-labelledby="vence-este-mes" className="flex flex-col gap-3">
+        <OndeMaisGastei itens={ondeMaisGastei(lancamentos, categorias, hoje)} hoje={hoje} temMetas={temMetas} className="lg:col-span-5" />
+        <UltimosLancamentos lancamentos={lancamentos} categorias={categorias} hoje={hoje} className="lg:col-span-7" />
+        <section aria-labelledby="vence-este-mes" className={`${cartaoInicio} flex flex-col gap-3 lg:col-span-5 lg:self-start`}>
           <h2 id="vence-este-mes" ref={tituloVence} tabIndex={-1} className={`${tituloSecao} focus:outline-none`}>
             Ainda vence este mês
           </h2>
@@ -232,11 +246,9 @@ function Folego() {
               </Link>
             </div>
           ) : pendentes.length === 0 && metasDoMes.length === 0 ? (
-            <p className="max-w-[60ch] text-texto-suave">
-              {fraseTudoEmDia(contas.length > 0, temMetas, metas.some((m) => puladaNoMes(m, hoje)))}
-            </p>
+            <TudoEmDia {...tudoEmDia(contas.length > 0, temMetas, metas.some((m) => puladaNoMes(m, hoje)))} />
           ) : (
-            <ul className={`${cartao} flex flex-col divide-y divide-linha py-2`}>
+            <ul className="-mb-3 flex flex-col divide-y divide-linha">
               {pendentes.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-3 py-3">
                   <div className="flex min-w-0 flex-col">
@@ -317,7 +329,6 @@ function Folego() {
             </ul>
           )}
         </section>
-        <UltimosLancamentos lancamentos={lancamentos} categorias={categorias} />
       </div>
     </main>
   );

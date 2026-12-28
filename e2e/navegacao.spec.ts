@@ -7,45 +7,62 @@ const caixa = async (page: Page, loc: ReturnType<Page['locator']>) => (await loc
 test.beforeEach(async ({ page }) => semear(page, estadoDemo()));
 
 for (const largura of ['celular', 'tablet'] as const)
-  test(`${largura}: barra inferior`, async ({ page }) => {
+  test(`${largura}: pílula flutuante a 12px da borda de baixo e 16px dos lados`, async ({ page }) => {
     await abrir(page, '/', { largura });
     const v = LARGURAS[largura];
     const b = await caixa(page, nav(page));
-    expect(b.x).toBe(0);
-    expect(b.width).toBe(v.width);
-    expect(Math.abs(b.y + b.height - v.height)).toBeLessThanOrEqual(1);
-    expect(b.height).toBeGreaterThanOrEqual(64);
-    expect(b.height).toBeLessThanOrEqual(80);
+    expect(b.width).toBe(Math.min(v.width - 32, 560));
+    expect(Math.abs(b.x + b.width / 2 - v.width / 2)).toBeLessThanOrEqual(1);
+    expect(b.y + b.height).toBe(v.height - 12);
+    for (const a of await nav(page).getByRole('link').all()) expect((await caixa(page, a)).height).toBe(54);
+    await expect(page.getByText('grana', { exact: true })).toBeHidden();
   });
 
-test('notebook (1024): trilho lateral de 96px (6rem)', async ({ page }) => {
-  await abrir(page, '/', { largura: 'notebook' });
+for (const largura of ['notebook', 'desktop'] as const)
+  test(`${largura}: cabeçalho com a marca à esquerda e a pílula centralizada, acima do conteúdo`, async ({ page }) => {
+    await abrir(page, '/', { largura });
+    const v = LARGURAS[largura];
+    const b = await caixa(page, nav(page));
+    expect(Math.abs(b.x + b.width / 2 - v.width / 2)).toBeLessThanOrEqual(1);
+    const marca = await caixa(page, page.getByText('grana', { exact: true }));
+    expect(marca.x + marca.width).toBeLessThan(b.x);
+    const main = await caixa(page, page.getByRole('main'));
+    expect(main.y).toBeGreaterThanOrEqual(b.y + b.height);
+    // Sem trilho nem lateral, o conteúdo fica centrado na janela.
+    expect(Math.abs(main.x + main.width / 2 - v.width / 2)).toBeLessThanOrEqual(1);
+    for (const a of await nav(page).getByRole('link').all()) expect((await caixa(page, a)).height).toBeGreaterThanOrEqual(44);
+    // O aviso de exemplo fica acima do cabeçalho.
+    const aviso = await caixa(page, page.getByRole('complementary', { name: 'Modo demonstração' }));
+    expect(aviso.y + aviso.height).toBeLessThanOrEqual(b.y);
+  });
+
+test('1023 ainda é pílula flutuante e 1024 já é cabeçalho', async ({ page }) => {
+  await abrir(page, '/', { largura: { width: 1023, height: 800 } });
   const b = await caixa(page, nav(page));
-  expect(b).toMatchObject({ x: 0, y: 0, width: 96, height: LARGURAS.notebook.height });
-  expect((await caixa(page, page.getByRole('main'))).x).toBeGreaterThanOrEqual(96);
-  await expect(nav(page).getByText('Lançamentos')).toBeVisible();
-  await expect(nav(page).getByText('grana')).toBeHidden();
+  expect(b.y + b.height).toBe(800 - 12);
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await expect.poll(async () => (await caixa(page, nav(page))).y).toBeLessThan(200);
 });
 
-test('1280: ainda é trilho (xl do projeto é 1440, não o padrão 1280 do Tailwind)', async ({ page }) => {
-  await abrir(page, '/', { largura: { width: 1280, height: 800 } });
-  expect((await caixa(page, nav(page))).width).toBe(96);
+test('Lançamentos em 390 × 844: "Salvar" rola até ficar inteiro acima da pílula', async ({ page }) => {
+  await abrir(page, '/lancamentos', { largura: 'celular' });
+  const salvar = page.getByRole('button', { name: 'Salvar' });
+  await salvar.evaluate((e) => e.scrollIntoView({ block: 'end' }));
+  const s = await caixa(page, salvar);
+  expect(s.y).toBeGreaterThanOrEqual(0);
+  expect(s.y + s.height).toBeLessThanOrEqual((await caixa(page, nav(page))).y);
 });
 
-test('1439 é trilho e 1440 já é lateral', async ({ page }) => {
-  await abrir(page, '/', { largura: { width: 1439, height: 900 } });
-  expect((await caixa(page, nav(page))).width).toBe(96);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await expect.poll(async () => (await caixa(page, nav(page))).width).toBe(248);
-});
-
-test('desktop (1440): lateral de 248px com a marca', async ({ page }) => {
-  await abrir(page, '/', { largura: 'desktop' });
-  const b = await caixa(page, nav(page));
-  expect(b).toMatchObject({ x: 0, y: 0, width: 248, height: LARGURAS.desktop.height });
-  await expect(nav(page).getByText('grana')).toBeVisible();
-  expect((await caixa(page, page.getByRole('main'))).x).toBeGreaterThanOrEqual(248);
-});
+for (const largura of ['celular', 'notebook'] as const)
+  test(`${largura}: o aviso de exemplo tem o mesmo respiro em cima e embaixo`, async ({ page }) => {
+    await abrir(page, '/', { largura });
+    const [cima, baixo] = await page.getByRole('complementary', { name: 'Modo demonstração' }).evaluate((e) => {
+      const linha = (el: Element) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+      const faixa = e.getBoundingClientRect();
+      return [linha(e.querySelector('p')!).top - faixa.top, faixa.bottom - linha(e.querySelector('button')!).bottom];
+    });
+    expect(Math.abs(cima - baixo)).toBeLessThanOrEqual(1);
+  });
 
 for (const largura of TODAS) {
   test(`${largura}: uma navegação só e destino ativo`, async ({ page }) => {
@@ -76,10 +93,10 @@ for (const largura of TODAS) {
   });
 }
 
-test('celular deitado (844×390): barra inferior e fim do conteúdo acima dela', async ({ page }) => {
+test('celular deitado (844×390): pílula embaixo e fim do conteúdo acima dela', async ({ page }) => {
   await abrir(page, '/ajustes', { largura: { width: 844, height: 390 } });
   const b = await caixa(page, nav(page));
-  expect(Math.abs(b.y + b.height - 390)).toBeLessThanOrEqual(1);
+  expect(b.y + b.height).toBe(390 - 12);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const ultimo = page.getByRole('main').locator('button, a, input').last();
   const u = await caixa(page, ultimo);

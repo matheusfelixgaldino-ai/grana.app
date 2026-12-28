@@ -98,7 +98,8 @@ describe('Início', () => {
     await userEvent.click(screen.getByRole('button', { name: /Marcar como paga/ }));
     const contas = screen.getByRole('region', { name: 'Ainda vence este mês' });
     expect(within(contas).queryByText('Aluguel')).toBeNull();
-    expect(within(contas).getByText('Tudo pago este mês. Nenhuma conta fixa vence até o fim do mês.')).toBeInTheDocument();
+    expect(within(contas).getByText('Tudo pago este mês')).toBeInTheDocument();
+    expect(within(contas).getByText('Nenhuma conta fixa vence até o fim do mês.')).toBeInTheDocument();
     expect(screen.getByText('Você passou da cota de hoje em 200 reais')).toBeInTheDocument(); // cota floor((210000 + 30000) / 24) = 100 reais; 300 já gastos hoje
   });
 
@@ -127,7 +128,7 @@ describe('Início', () => {
   });
 });
 
-describe('Início em tela larga (coluna da direita)', () => {
+describe('Início: listas e ordem dos blocos', () => {
   const lanc = (i: number, data: string) => ({
     id: `r${i}`, tipo: 'gasto' as const, valor: 1000 + i, data, descricao: `Compra ${i}`, criadoEm: '2026-11-30T00:00:00-03:00',
   });
@@ -159,10 +160,19 @@ describe('Início em tela larga (coluna da direita)', () => {
     expect(entrada.querySelector('[aria-hidden="true"].size-10')).toHaveClass('bg-folgado-tint');
   });
 
-  it('"Últimos lançamentos" fica escondido abaixo de 1024px', () => {
+  it('"Últimos lançamentos" aparece em qualquer largura', () => {
     semear({ ajuste: AJUSTE, lancamentos: [lanc(0, '2026-12-08')] });
     render(<Inicio />);
-    expect(screen.getByRole('region', { name: 'Últimos lançamentos' })).toHaveClass('hidden', 'lg:flex');
+    expect(screen.getByRole('region', { name: 'Últimos lançamentos' })).not.toHaveClass('hidden');
+  });
+
+  it('agrupa por dia: "Hoje", "Ontem" e só a data; a linha não repete a data', () => {
+    semear({ ajuste: AJUSTE, lancamentos: ['2026-12-08', '2026-12-07', '2026-12-08', '2026-12-04'].map((d, i) => lanc(i, d)) });
+    render(<Inicio />);
+    const ultimos = screen.getByRole('region', { name: 'Últimos lançamentos' });
+    expect(within(ultimos).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Hoje, 08/12', 'Ontem, 07/12', '04/12']);
+    expect(within(within(ultimos).getByRole('list', { name: 'Hoje, 08/12' })).getAllByRole('listitem')).toHaveLength(2);
+    for (const li of within(ultimos).getAllByRole('listitem')) expect(li).not.toHaveTextContent(/\d{2}\/\d{2}/);
   });
 
   it('sem lançamentos: explica e oferece registrar o primeiro gasto', () => {
@@ -181,15 +191,15 @@ describe('Início em tela larga (coluna da direita)', () => {
     expect(within(contas).getByRole('link', { name: 'Adicionar conta fixa' })).toHaveAttribute('href', '/ajustes#secao-contas');
   });
 
-  it('a coluna da direita não tem ação primária: a única é "Registrar gasto"', async () => {
+  it('as listas não têm ação primária: a única é "Registrar gasto", o botão branco do cartão principal', async () => {
     semear({ ajuste: AJUSTE, contas: [ALUGUEL], lancamentos: gastos(30000, 10) });
     const { container } = render(<Inicio />);
-    const primarias = [...container.querySelectorAll('a, button')].filter((el) => el.className.includes('bg-acao'));
+    const primarias = [...container.querySelectorAll('a, button')].filter((el) => /bg-(acao|bloco-texto)( |$)/.test(el.className));
     expect(primarias.map((el) => el.textContent)).toEqual(['Registrar gasto']);
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('ordem de leitura mantida: título, número, régua, selo, ação, onde mais foi, contas, últimos lançamentos', () => {
+  it('ordem de leitura mantida: título, número, régua, selo, ação, onde mais foi, últimos lançamentos, contas', () => {
     semear({ ajuste: AJUSTE, contas: [ALUGUEL], lancamentos: gastos(30000, 10) });
     const { container } = render(<Inicio />);
     const ordem = [
@@ -199,8 +209,8 @@ describe('Início em tela larga (coluna da direita)', () => {
       screen.getByText('Folgado'),
       screen.getByRole('link', { name: 'Registrar gasto' }),
       screen.getByRole('heading', { name: 'Onde mais foi este mês' }),
-      screen.getByRole('heading', { name: 'Ainda vence este mês' }),
       screen.getByRole('heading', { name: 'Últimos lançamentos' }),
+      screen.getByRole('heading', { name: 'Ainda vence este mês' }),
     ];
     const todos = [...container.querySelectorAll('*')];
     const pos = ordem.map((el) => todos.indexOf(el));
@@ -270,7 +280,7 @@ describe('Início em tela larga (coluna da direita)', () => {
     it('não cria outro número em destaque: o número do dia continua o único', async () => {
       semear({ ajuste: AJUSTE, lancamentos: mes });
       const { container } = render(<Inicio />);
-      expect(container.querySelectorAll('.numero-heroi')).toHaveLength(1);
+      expect(container.querySelectorAll('[data-testid="numero-valor"]')).toHaveLength(1);
       expect(secao().querySelector('.font-display:not(h2)')).toBeNull();
       expect(await axe(container)).toHaveNoViolations();
     });
@@ -332,11 +342,11 @@ describe('Início em tela larga (coluna da direita)', () => {
       it('orçamento não muda o R$ por dia nem cria outro medidor além da régua', () => {
         semear({ ajuste: AJUSTE, lancamentos: mes });
         const { container, unmount } = render(<Inicio />);
-        const numero = container.querySelector('.numero-heroi')?.textContent;
+        const numero = container.querySelector('[data-testid="numero-valor"]')?.textContent;
         unmount();
         semear({ ajuste: AJUSTE, lancamentos: mes, categorias: comOrcamento({ comida: 1000, mercado: 2500 }) });
         const segundo = render(<Inicio />);
-        expect(segundo.container.querySelector('.numero-heroi')?.textContent).toBe(numero);
+        expect(segundo.container.querySelector('[data-testid="numero-valor"]')?.textContent).toBe(numero);
         expect(screen.getAllByRole('meter')).toHaveLength(1);
       });
     });
@@ -345,7 +355,7 @@ describe('Início em tela larga (coluna da direita)', () => {
   describe('metas de economia (Fase 5)', () => {
     const VIAGEM: Meta = { id: 'viagem', nome: 'Viagem', valorMensal: 10000 };
     const vence = () => screen.getByRole('region', { name: 'Ainda vence este mês' });
-    const numero = (c: HTMLElement) => c.querySelector('.numero-heroi')?.textContent;
+    const numero = (c: HTMLElement) => c.querySelector('[data-testid="numero-valor"]')?.textContent;
 
     describe('guardar mais do que sobra depois das contas (saldo R$ 100, contas R$ 50, meta R$ 80)', () => {
       const LUZ = { id: 'luz', descricao: 'Luz', valor: 5000, diaVencimento: 28 };

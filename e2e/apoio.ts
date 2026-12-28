@@ -74,6 +74,12 @@ export function demoRegua(estado: 'folgado' | 'no-limite' | 'apertado'): Estado 
   return { ...demo, demo: true, ajuste: { ...demo.ajuste, valor } };
 }
 
+/** O demo com um gasto de hoje maior que a cota do dia: o número mostra quanto passou, com "−". */
+export function demoCotaEstourada(): Estado {
+  const demo = estadoDemo();
+  const extra = { id: 'extra', tipo: 'gasto' as const, valor: 4500, data: HOJE, descricao: 'Tênis', criadoEm: AGORA.toISOString() };
+  return { ...demo, lancamentos: [extra, ...demo.lancamentos] };
+}
 /** O demo com duas metas (Fase 5): o demo de verdade não tem metas. */
 export function demoMetas(): Estado {
   const demo = estadoDemo();

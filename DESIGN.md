@@ -71,10 +71,10 @@ colors:
 typography:
   hero-number:
     fontFamily: "'Bricolage Grotesque', 'Figtree', system-ui, sans-serif"
-    fontSize: "clamp(3.5rem, 15vw, 5.75rem)"
-    fontWeight: 700
+    fontSize: "clamp(6rem, 31vw, 9.25rem)"
+    fontWeight: 750
     lineHeight: 0.95
-    letterSpacing: "-0.035em"
+    letterSpacing: "-0.04em"
   headline:
     fontFamily: "'Bricolage Grotesque', 'Figtree', system-ui, sans-serif"
     fontSize: "1.75rem"
@@ -115,6 +115,7 @@ rounded:
   sm: "8px"
   md: "14px"
   lg: "22px"
+  xl: "26px"
   pill: "999px"
 spacing:
   xs: "4px"
@@ -201,21 +202,35 @@ components:
     backgroundColor: "{colors.coral}"
     rounded: "{rounded.pill}"
     height: "16px"
-  nav-bar:
+  card-inicio:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.xl}"
+    padding: "24px"
+  bloco-principal:
+    backgroundColor: "{colors.bloco}"
+    textColor: "{colors.surface}"
+    rounded: "{rounded.xl}"
+    padding: "24px"
+  button-bloco:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.bloco}"
+    typography: "{typography.body-strong}"
+    rounded: "{rounded.pill}"
+    padding: "8px 26px"
+    height: "52px"
+  nav-pilula:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink-muted}"
     typography: "{typography.label}"
-    height: "64px"
-  nav-rail:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink-muted}"
-    typography: "{typography.label}"
-    width: "6rem"
-  nav-sidebar:
+    rounded: "{rounded.xl}"
+    padding: "5px"
+  nav-cabecalho:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink-muted}"
     typography: "{typography.body-strong}"
-    width: "15.5rem"
+    rounded: "{rounded.pill}"
+    padding: "5px"
 ---
 
 # Design System: grana.app
@@ -231,7 +246,7 @@ A personalidade vem do contraste entre um número de display grosso e expressivo
 A densidade é baixa na tela principal (um número, uma régua, uma ação) e média nas listas. O uso é no celular, com uma mão, em pé na fila do mercado: alvos grandes, leitura em dois segundos.
 
 **Key Characteristics:**
-- Um número herói por tela, em Bricolage Grotesque, com o "R$" e os centavos reduzidos.
+- Um número herói por tela, em Bricolage Grotesque, com o "R$" e os centavos reduzidos. No Início ele vive num cartão roxo, o único com degradê.
 - A régua de fôlego é o único gráfico da tela principal e sempre traz um texto ao lado.
 - Os estados (folgado, no limite, apertado) são comunicados juntos por ícone, rótulo, cor e, no apertado, por um padrão hachurado.
 - Coral no lugar do vermelho: o alerta é quente, não alarmante.
@@ -244,9 +259,9 @@ A paleta se chama **"Fôlego Elétrico"**: um violeta vivo só para marca e aç�
 Cada cor de estado tem três papéis, que não podem ser trocados entre si: **preenchimento** (a barra da régua e os ícones, ≥ 3:1 contra o fundo e contra o trilho), **tinta** (texto colorido, ≥ 4,5:1 sobre o fundo e sobre a tonalidade) e **tonalidade** (fundo de selo e de aviso, nunca usado sozinho para transmitir informação).
 
 ### Primary
-- **Violeta** (`violeta`): é a cor da ação e da marca: botão primário, links, seleção, logotipo, anel de foco, aviso de estimativa e, por enquanto, o número herói no tema claro. Atinge 7,3:1 sobre a superfície branca e 6,7:1 no papel.
+- **Violeta** (`violeta`): é a cor da ação e da marca: botão primário, links, seleção, item ativo da navegação, logotipo, anel de foco e aviso de estimativa. O número da apresentação (`/sobre`) também usa o violeta no tema claro. Atinge 7,3:1 sobre a superfície branca e 6,7:1 no papel.
 - **Violeta fundo** (`violeta-deep`): hover e pressionado do botão primário (9,1:1 com o texto branco).
-- **Violeta tonalidade e tinta** (`violeta-tint`, `violeta-ink`): fundo e texto do botão secundário, do item ativo da navegação e da faixa de dados de exemplo (8,4:1 entre si).
+- **Violeta tonalidade e tinta** (`violeta-tint`, `violeta-ink`): fundo e texto do botão secundário e da faixa de dados de exemplo (8,4:1 entre si).
 
 ### Estados
 - **Menta** (`menta`, `menta-ink`, `menta-tint`): é a cor do estado **folgado** e das entradas de dinheiro. O preenchimento chega a 3,9:1 no papel e 3,3:1 no trilho; a tinta, a 5,9:1 no papel e 5,7:1 na tonalidade.
@@ -267,13 +282,15 @@ Cada cor de estado tem três papéis, que não podem ser trocados entre si: **pr
 - **Estados**: `menta-night`, `ambar-night` e `coral-night` funcionam ao mesmo tempo como preenchimento e como tinta (≥ 8,3:1 sobre `night-surface`, ≥ 6,4:1 sobre o trilho). As tonalidades `*-night-tint` são os fundos de selo, com texto de estado ≥ 6,6:1.
 - **Marca de fim da régua**: `night-line-strong` fica em 2,9:1 contra o trilho, mas o traço passa 4px acima e abaixo dele, onde tem 4,2:1 contra o fundo. No claro são 3,1:1 e 3,6:1.
 
-### Bloco principal (reservado)
-Tokens `--bloco*` já criados em `globals.css`, **ainda sem uso em nenhuma tela**. Entram na próxima etapa, quando o número do dia ganhar o bloco roxo e passar a verde-limão.
+### Bloco principal
+Cores do cartão principal do Início. O fundo é `radial-gradient(circle at 88% 0%, luz, bloco 62%)`. Todo texto passa de 4,5:1 também sobre a luz, a parte mais clara do degradê.
 
 | Token | Claro | Escuro | Menor contraste (fundo, luz e trilho do bloco) |
 |---|---|---|---|
 | `--bloco` / `--bloco-luz` | `bloco` / `bloco-luz` | `bloco-night` / `bloco-luz-night` | fundos |
 | `--bloco-trilho` | `bloco-trilho` | igual | fundo |
+| `--bloco-texto` (frase do estado, fundo do botão) | `surface` | igual | 9,8:1 |
+| `--bloco-botao-texto` | `bloco` | igual | 10,3:1 (sobre o botão, no hover) |
 | `--bloco-numero` | `bloco-numero` | igual | 7,7:1 |
 | `--bloco-texto-suave` | `bloco-suave` | igual | 6,4:1 |
 | `--bloco-folgado` | `bloco-folgado` | igual | 6,6:1 |
@@ -294,9 +311,11 @@ Cinco tons só para o ícone de categoria (Fase 3): **âmbar**, **oliva**, **azu
 ### Named Rules
 **The Coral Rule.** O grana.app não tem vermelho. Todo alerta, valor negativo e erro usa coral. Se aparecer um `#FF0000`, um `red-500` ou equivalente, isso é um bug.
 
+**The One Purple Block Rule.** O cartão principal do Início é o único lugar do app com degradê e com botão branco. É uma exceção registrada: ela dá ao número do dia um palco que nenhum outro bloco tem. Um segundo cartão roxo, outro degradê ou outro botão branco tiram a força do primeiro.
+
 **The Three Roles Rule.** Preenchimento, tinta e tonalidade não se trocam. Não existe texto em `menta`, `ambar` ou `coral` no tema claro (falham 4,5:1 como texto pequeno) nem texto sobre esses preenchimentos; texto colorido usa sempre a variante `-ink`.
 
-**The Quiet Brand Rule.** O violeta é a única cor de ação, e o roxo fica só para marca e ação. Menta, âmbar e coral nunca aparecem em botões: eles descrevem estado, não pedem clique.
+**The Quiet Brand Rule.** O violeta é a única cor de ação (no cartão principal, já roxo, a ação é o botão branco: The One Purple Block Rule), e o roxo fica só para marca e ação. Menta, âmbar e coral nunca aparecem em botões: eles descrevem estado, não pedem clique.
 
 **The Ruler Owns State Rule.** Selo, cor de estado (menta, âmbar, coral como estado) e o cartão "Seu fôlego está curto" são só da régua de fôlego. Orçamento e meta nunca têm selo, fundo colorido ou barra colorida: as barras deles são neutras, e a gravidade vai no texto e no ícone. A única exceção é "Passou do orçamento", com texto e ícone em coral (`-ink`), nunca na barra.
 
@@ -309,10 +328,10 @@ Cinco tons só para o ícone de categoria (Fase 3): **âmbar**, **oliva**, **azu
 
 **Character:** Bricolage tem a irreverência de um cartaz de feira: largura variável, terminais com personalidade, contraste de peso forte. Figtree é limpa, geométrica e amigável, e some quando precisa sumir. A tensão entre as duas é o que tira o app do território "meditação genérica".
 
-Bricolage é variável (eixos `wght` 200–800, `opsz` 12–96, `wdth` 75–100). Use `font-optical-sizing: auto`; no número herói, fixe `font-variation-settings: "opsz" 96, "wdth" 92` para um desenho mais condensado e denso. Carregue as duas famílias com `font-display: swap` e faça subset para latin + latin-ext.
+Bricolage é variável (eixos `wght` 200–800, `opsz` 12–96, `wdth` 75–100). Use `font-optical-sizing: auto`; no número do cartão principal, fixe `font-variation-settings: "opsz" 96` (as medidas que o encolhem até caber valem para esse desenho); no de `/sobre`, `"opsz" 96, "wdth" 92`, mais condensado. Carregue as duas famílias com `font-display: swap` e faça subset para latin + latin-ext.
 
 ### Hierarchy
-- **Hero number** (700, clamp de 3,5 a 5,75rem, line-height 0,95, tracking −0,035em): é só o valor do R$ por dia, uma vez por tela. O "R$" fica a 0,4em do tamanho, alinhado no topo; os centavos ficam a 0,5em, na linha de base. "/dia" é Figtree `label` em `ink-muted`.
+- **Hero number** (750, clamp de 6 a 9,25rem, line-height 0,95, tracking −0,04em): é só o valor do R$ por dia, uma vez por tela. O "R$" fica a 0,32em, alinhado no topo; os centavos, a 0,45em, na linha de base. "/dia" é Figtree `label`. Em `/sobre`, o número continua em 700, de 3,5 a 7,5rem.
 - **Headline** (Bricolage 700, 1,75rem, 1,1): títulos de tela ("Seu fôlego", "Contas do mês").
 - **Title** (Bricolage 600, 1,25rem, 1,2): títulos de cartão e de folha.
 - **Body** (Figtree 400, 1rem, 1,5): texto corrido, com no máximo 60ch.
@@ -327,13 +346,20 @@ Bricolage é variável (eixos `wght` 200–800, `opsz` 12–96, `wdth` 75–100)
 
 ## Layout
 
-Mobile-first, coluna única, com margem lateral de `spacing.xl` (24px) e largura máxima de conteúdo de 480px, centralizada a partir de 640px.
+**Início: blocos.** A tela é uma grade de cartões. A partir de 1024px, largura máxima de 1200px, margem de 32px, 12 colunas e 16px entre os blocos:
 
-**Tela larga (≥ 1024px): coluna-âncora.** A coluna do celular vira a coluna da esquerda, com a mesma sequência e na mesma ordem, e a régua fica na largura dela (480px em `lg`, 560px em `xl`); não estique a régua para a largura da tela. A coluna da direita é de apoio: listas para consulta ("Ainda vence este mês", "Últimos lançamentos"), títulos em `title`, listas em cartão, só ações fantasmas e estados vazios em `ink-muted` com uma ação discreta. Ela começa no alto, ao lado do título da tela, e nunca recebe um número em display, um cartão de métrica ou a ação primária. Telas de uma coluna só (primeiro saldo, erro de armazenamento) continuam sendo a coluna do celular, centralizada na área de conteúdo.
+| Linha | 7 colunas | 5 colunas |
+|---|---|---|
+| 1 | cartão principal | "Onde mais foi este mês" |
+| 2 | "Últimos lançamentos" | "Ainda vence este mês" (altura do próprio conteúdo) |
 
-A tela principal segue sempre esta ordem: saudação curta → frase com o número herói → régua de fôlego → selo de estado com explicação de uma linha → uma ação primária → lista curta do que ainda vence este mês. Entre blocos principais o espaço é `spacing.2xl` (32px); dentro de um bloco, `spacing.md` (12px) a `spacing.lg` (16px).
+Abaixo de 1024px é uma coluna só, com margem de 16px e no máximo 592px, na ordem: principal, "Onde mais foi este mês", "Últimos lançamentos", "Ainda vence este mês". A ordem no DOM é a mesma em todas as larguras.
 
-Alvos de toque têm no mínimo 48×48px, e botões principais têm 52px de altura **mínima** (`min-h`, nunca altura fixa: com fonte grande o rótulo quebra e o botão cresce). A ação primária fica na metade inferior da tela, ao alcance do polegar. A barra de navegação inferior tem 3 a 4 destinos e respeita `env(safe-area-inset-bottom)`.
+**Lançamentos e Ajustes: coluna-âncora.** Coluna única com margem de 24px e máximo de 480px (560px em `md`). A partir de 1024px, a coluna do celular fica à esquerda (480px em `lg`, 560px em `xl`) e a da direita é de apoio: listas para consulta, títulos em `title`, listas em cartão e só ações fantasmas. Telas de uma coluna só (primeiro saldo, erro de armazenamento) ficam centralizadas na janela.
+
+O cartão principal segue sempre esta ordem: rótulo → número do dia → "dos R$ X por dia" → régua → estado com a frase → "Registrar gasto" → aviso, só no apertado. Entre blocos de formulário o espaço é `spacing.2xl` (32px); dentro de um bloco, `spacing.md` (12px) a `spacing.lg` (16px).
+
+Alvos de toque têm no mínimo 48×48px, e botões principais têm 52px de altura **mínima** (`min-h`, nunca altura fixa: com fonte grande o rótulo quebra e o botão cresce). A ação primária fica na metade inferior da tela, ao alcance do polegar. A pílula de navegação tem 3 a 4 destinos e respeita `env(safe-area-inset-bottom)`.
 
 ### Breakpoints
 
@@ -341,18 +367,19 @@ Mobile-first: cada faixa só acrescenta regras à anterior, e abaixo de 768px tu
 
 | Faixa | Largura | Navegação | Conteúdo |
 |---|---|---|---|
-| base | < 768px (referência: 390) | barra inferior | uma coluna, máx. 480px, margem 24px |
-| `md` | ≥ 768px | barra inferior | uma coluna, máx. 560px, margem 32px |
-| `lg` | ≥ 1024px | trilho lateral de 6rem (96px) | duas colunas: 30rem (a coluna do celular) + o resto, 48px entre elas |
-| `xl` | ≥ 1440px (`--breakpoint-xl: 90rem`) | lateral de 15,5rem (248px) com a marca | duas colunas: 35rem + o resto, 80px entre elas, conteúdo máx. 68rem |
+| base | < 768px (referência: 390) | pílula flutuante | uma coluna; Início com margem de 16px, demais telas com 24px |
+| `md` | ≥ 768px | pílula flutuante (máx. 560px) | uma coluna; Início até 592px, demais telas até 560px |
+| `lg` | ≥ 1024px | cabeçalho: marca à esquerda, pílula centralizada | Início em 12 colunas, máx. 1200px; demais telas em 30rem + o resto, 48px entre elas |
+| `xl` | ≥ 1440px (`--breakpoint-xl: 90rem`) | igual a `lg` | Início igual a `lg`; demais telas em 35rem + o resto, 80px entre elas, máx. 68rem |
 
 O layout troca só por CSS, nunca por `matchMedia` em JavaScript: não há diferença entre servidor e cliente nem duas versões da mesma tela.
 
 ## Elevation & Depth
 
-A profundidade vem de camadas de tom, não de sombra. No claro, a ordem é papel → superfície branca → tonalidades; no escuro, `night` → `night-surface` → `night-raised`. Os cartões não têm sombra em repouso. A única sombra do sistema é a da folha inferior (bottom sheet) e dos menus flutuantes, que precisam se separar do conteúdo que cobrem.
+A profundidade vem de camadas de tom, não de sombra. No claro, a ordem é papel → superfície branca → tonalidades; no escuro, `night` → `night-surface` → `night-raised`. Os cartões não têm sombra em repouso. Só têm sombra a pílula de navegação do celular, a folha inferior (bottom sheet), os menus e o aviso de Desfazer, que precisam se separar do conteúdo que cobrem.
 
 ### Shadow Vocabulary
+- **Pílula** (`box-shadow: 0 8px 32px rgba(42, 17, 89, 0.18)`): navegação flutuante abaixo de 1024px, no claro. No escuro, borda de 1px em `night-line`, sem sombra.
 - **Folha** (`box-shadow: 0 -8px 32px rgba(29, 17, 48, 0.12)`): bottom sheets e menus. No tema escuro, troque a sombra por `night-raised` com borda superior de 1px em `night-line`.
 
 ### Named Rules
@@ -360,7 +387,7 @@ A profundidade vem de camadas de tom, não de sombra. No claro, a ordem é papel
 
 ## Shapes
 
-As formas são arredondadas e macias, mas não infantis. Os cartões usam `rounded.lg` (22px); campos e listas agrupadas, `rounded.md` (14px); elementos pequenos, `rounded.sm` (8px); e botões, selos e a régua são pílulas completas (`rounded.pill`). A pílula é a forma-assinatura: a régua de fôlego, os botões e os selos compartilham a mesma silhueta, o que faz da régua parte da linguagem e não um gráfico colado na tela.
+As formas são arredondadas e macias, mas não infantis. Os cartões do Início e a pílula de navegação do celular usam `rounded.xl` (26px); os demais cartões, `rounded.lg` (22px); campos e listas agrupadas, `rounded.md` (14px); elementos pequenos, `rounded.sm` (8px); e botões, selos e a régua são pílulas completas (`rounded.pill`). A pílula é a forma-assinatura: a régua de fôlego, os botões e os selos compartilham a mesma silhueta, o que faz da régua parte da linguagem e não um gráfico colado na tela.
 
 Bordas de 1px aparecem só onde há interação (campos) ou separação de lista. Os cartões se distinguem pelo tom, sem borda.
 
@@ -370,6 +397,7 @@ Bordas de 1px aparecem só onde há interação (campos) ou separação de lista
 - **Shape:** pílula (`rounded.pill`), com 52px de altura mínima e largura total na coluna mobile.
 - **Primary:** fundo `violeta` com texto branco em Figtree 600 (7,3:1). No escuro, o fundo vira `violeta-night` e o texto, `night-ink` (7,2:1).
 - **Hover / Focus:** o hover escurece para `violeta-deep` (no escuro, `violeta-night-hover`). O foco ganha um anel de 3px em `violeta` com 2px de afastamento (no escuro, `violeta-night`). No aviso de Desfazer, que tem o fundo invertido, o anel usa a cor da página (`paper` / `night`; 16,2:1 e 17,6:1), porque o violeta ficaria abaixo de 3:1. O pressionado aplica `scale(0.98)` por 120ms.
+- **No cartão principal:** "Registrar gasto" é branco com texto `bloco` (15,9:1), 52px de altura mínima, à direita do estado a partir de 1024px e em largura total abaixo disso. O hover vai para `bloco-suave`, e o foco de tudo o que está no cartão é um anel de 3px em `bloco-numero`. É o único botão branco do app.
 - **Secondary:** fundo `violeta-tint` e texto `violeta-ink` (no escuro, `night-raised` e `violeta-night-ink`). Serve para ações de apoio ("Importar CSV", "Adicionar conta fixa").
 - **Ghost:** só texto em `violeta` com sublinhado no hover, para ações terciárias dentro de cartões.
 - **Disabled:** opacidade de 0,45, com `aria-disabled` e motivo explicado em texto próximo. Nunca use um botão desabilitado sem dizer por quê.
@@ -386,8 +414,9 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 
 - **Shape:** pílula com padding de 6px 12px 6px 8px e 6px de espaço entre ícone e texto.
 - **Acessibilidade:** o ícone tem `aria-hidden="true"`, porque o rótulo em texto é a informação. O selo nunca é só um ícone.
+- **No cartão principal:** ícone de 20px, rótulo em peso 650 e a cor do estado no bloco (`bloco-folgado`, `bloco-limite`, `bloco-apertado`), sem a pílula de fundo. A frase vem embaixo, em branco. A versão em pílula continua em `/sobre`.
 - O selo vem sempre seguido de uma frase de contexto em `body`, por exemplo: "No ritmo atual, o dinheiro acaba 4 dias antes do fim do mês."
-- **Aviso de estimativa** (até 7 dias de dados): na mesma linha do selo, como texto simples, sem pílula, para não parecer um segundo estado. Usa ícone `sprout` 14px, Figtree 13px peso 500 e o token `--estimativa` (a cor da ação: violeta no claro, 6,66:1; violeta-night no escuro, 7,40:1). O texto é "Estimativa com N dias de dados". Fica no mesmo `<p>` do selo, com uma vírgula `sr-only`, para o leitor de tela ler "Folgado, Estimativa com 3 dias de dados". Nunca compete com o número do dia.
+- **Aviso de estimativa** (até 7 dias de dados; no cartão principal, em `bloco-suave`): na mesma linha do selo, como texto simples, sem pílula, para não parecer um segundo estado. Usa ícone `sprout` 14px, Figtree 13px peso 500 e o token `--estimativa` (a cor da ação: violeta no claro, 6,66:1; violeta-night no escuro, 7,40:1). O texto é "Estimativa com N dias de dados". Fica no mesmo `<p>` do selo, com uma vírgula `sr-only`, para o leitor de tela ler "Folgado, Estimativa com 3 dias de dados". Nunca compete com o número do dia.
 
 ### Cards / Containers
 - **Corner Style:** `rounded.lg` (22px).
@@ -395,7 +424,9 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 - **Shadow Strategy:** nenhuma (ver Elevation & Depth).
 - **Border:** nenhuma.
 - **Internal Padding:** `spacing.xl` (24px), ou 20px em listas densas.
-- **Aviso apertado:** é um cartão com fundo `coral-tint`, borda esquerda de 4px em `coral`, ícone `triangle-alert`, título em `coral-ink` e uma ação ("Ver onde ajustar"). Ele nunca aparece sem um próximo passo.
+- **Cartões do Início:** `rounded.xl` (26px), 24px de respiro, sem sombra e sem borda, com o título dentro do cartão.
+- **Cartão principal:** degradê do bloco, `rounded.xl`, 24px de respiro. É o único cartão com degradê (The One Purple Block Rule).
+- **Aviso apertado:** fica dentro do cartão principal, depois de "Registrar gasto" (na tela e no DOM) e na largura toda do cartão, para o botão aparecer inteiro acima da pílula sem rolar: fundo `bloco-trilho`, cantos de 14px, título em `bloco-apertado`, texto branco e uma ação sublinhada ("Ver onde ajustar"). Ele nunca aparece sem um próximo passo.
 
 ### Inputs / Fields
 - **Style:** fundo `surface`, borda de 1px em `line-strong` (4,0:1), `rounded.md`, 52px de altura mínima e rótulo `label` sempre visível acima do campo. Não use placeholder como rótulo.
@@ -407,23 +438,24 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 ### Navigation
 Um único `<nav aria-label="Principal">`, com os mesmos destinos, na mesma ordem e com os mesmos ícones em todas as larguras. Ele muda de forma só por CSS, e nunca aparecem duas navegações ao mesmo tempo.
 
-- **Barra inferior (< 1024px):** fixa, com 64px (mais a safe area), fundo `surface` e divisor superior em `line`. Tem de 3 a 4 itens, cada um com ícone de 22px sobre o rótulo `label`.
-- **Trilho (1024–1439px):** fixo à esquerda, com 6rem (96px) de largura e a altura da tela, fundo `surface` e divisor direito em `line`. Os itens têm 4,5rem (72px) de altura, com o ícone sobre o rótulo, o mesmo desenho da barra inferior em pé. Não mostra a marca.
-- **Lateral (≥ 1440px):** 15,5rem (248px). No topo fica a marca "grana" em Bricolage 700 1,25rem (`violeta`; no escuro, `violeta-night`). Os itens são linhas de 48px, com ícone e rótulo lado a lado em Figtree 600 1rem. Não tem avatar, botão de ação nem rodapé: a única ação primária de cada tela fica no conteúdo.
-- **States:** o inativo usa `ink-muted`; o ativo, `violeta-ink` com `aria-current="page"`. Na barra e no trilho, a pílula `violeta-tint` fica atrás do ícone; na lateral, cobre a linha inteira. No escuro, o ativo fica em `violeta-night-ink` sobre `night-raised`.
-- **Ordem e teclado:** a ordem no DOM é link "Pular para o conteúdo" → navegação → `#conteudo` (aviso de demo + `main`). O link de pular só aparece com foco, numa pílula `violeta` no canto superior esquerdo, e leva o foco a `#conteudo`. O anel de foco dos destinos é interno, porque eles encostam na borda da janela; abaixo de 1024px, `scroll-padding-bottom` impede que o item focado pare atrás da barra.
-- **Zoom e fonte do usuário:** larguras da navegação e breakpoints são em `rem`, então trilho e lateral crescem junto com o tamanho de fonte do navegador e o rótulo "Lançamentos" nunca corta nem quebra. Testado com zoom de 125%, 150% e 200% e com fonte padrão nesses mesmos níveis (`e2e/zoom.spec.ts`).
-- **Compensação:** abaixo de 1024px, o `main` reserva `7rem + safe area` embaixo para a barra; a partir de 1024px, o conteúdo ganha recuo à esquerda igual à largura do trilho ou da lateral.
+- **Pílula flutuante (< 1024px):** a 12px da borda de baixo (mais a safe area) e 16px dos lados, no máximo 560px, cantos de 26px, 5px de respiro interno e fundo `surface`. Itens de 54px de altura, com ícone de 18px sobre o rótulo `label`. Sombra no claro, borda de 1px em `night-line` no escuro.
+- **Cabeçalho (≥ 1024px):** no topo da página, abaixo da faixa de exemplo, e rola com ela. A marca "grana" (Bricolage 750, 22px, na cor da ação) fica à esquerda, e a pílula, centralizada: fundo `surface`, 5px de respiro, cantos de 999px, itens de 44px de altura mínima com ícone de 18px e rótulo ao lado. Sem avatar nem botão de ação.
+- **States:** o inativo usa `ink-muted`; o ativo, a cor da ação sobre `violeta-tint` (6,1:1; no escuro, `violeta-night` sobre `night-raised`, 5,6:1), com `aria-current="page"`.
+- **Ordem e teclado:** a ordem no DOM é link "Pular para o conteúdo" → faixa de exemplo → navegação → `#conteudo` (`main`). O link de pular só aparece com foco, numa pílula `violeta` no canto superior esquerdo, e leva o foco a `#conteudo`. O anel de foco dos destinos é interno, porque por fora ele cobriria o item vizinho; abaixo de 1024px, `scroll-padding-bottom` impede que o item focado pare atrás da pílula.
+- **Zoom e fonte do usuário:** alturas da navegação e breakpoints são em `rem`, então crescem com o tamanho de fonte do navegador. Na pílula flutuante, o rótulo para de crescer em 6vw, para os três caberem no celular sem cortar nem quebrar. Testado com zoom de 125%, 150% e 200% e com fonte padrão nesses mesmos níveis (`e2e/zoom.spec.ts`).
+- **Compensação:** abaixo de 1024px, o `main` reserva `7rem + safe area` embaixo para a pílula. Em Lançamentos, "Salvar" sempre pode ser rolado até ficar inteiro acima dela.
 
 ### Faixa de dados de exemplo
-Fica no topo de `#conteudo` enquanto o app mostra o exemplo: fundo `violeta-tint`, texto `violeta-ink` em `label`, ícone de frasco e "Começar com meus dados" sublinhado (alvo de 44px).
+Fica no topo da página, acima do cabeçalho, enquanto o app mostra o exemplo: fundo `violeta-tint`, texto `violeta-ink` em `label`, ícone de frasco e "Começar com meus dados" sublinhado (alvo de 44px). O respiro é igual em cima e embaixo, mesmo quando o botão quebra para a segunda linha.
 - **Sem nada da pessoa:** "Começar com meus dados" apaga o exemplo e volta à primeira tela.
 - **Botões, não links:** as três saídas mudam os dados, então são `<button>` que navegam para `/` (Ctrl+clique num link abriria outra aba e apagaria os dados nesta). A faixa some com o foco nela; o foco vai para `#conteudo`. Sair do exemplo fecha o aviso de Desfazer que estiver na tela, para ele não trazer nada do exemplo de volta.
 - **Com algo da pessoa** (lançamento, CSV, conta fixa, meta, categoria, orçamento): a escolha abre na própria faixa, sem modal. O foco vai para "O que é seu neste exemplo: …". As ações são "Levar o que é meu" (pílula `violeta`, a única ação primária), "Começar do zero" (pílula contornada) e "Continuar no exemplo" (sublinhado, devolve o foco). O que é do exemplo sai nos dois caminhos, e o saldo do exemplo nunca vai junto.
 - **Saldo em Ajustes:** no exemplo, o rótulo vira "Saldo do exemplo" e uma linha acima de "Atualizar saldo" avisa que informar o saldo encerra o exemplo, levando o que é da pessoa. Depois, uma região `role="status"` diz "Você saiu do exemplo. O que era seu continua aqui."
 
 ### Número do dia (assinatura)
-É quanto ainda dá para gastar hoje (cota do dia − gastos de hoje; fórmula no PRODUCT.md). A estrutura é um rótulo acima, em `body` e `ink-muted`, o valor em `hero-number` (`violeta` no claro, `night-text` no escuro) e, só quando ainda não houve gasto hoje, "/dia" em `label`.
+É quanto ainda dá para gastar hoje (cota do dia − gastos de hoje; fórmula no PRODUCT.md). A estrutura é um rótulo acima, em `body` e `bloco-suave`, o valor em `hero-number` (`bloco-numero`, verde-limão, nos dois temas) e, só quando ainda não houve gasto hoje, "/dia" em `label`.
+
+No cartão principal, valor negativo ou zerado usa `bloco-apertado`; é o "coral" da tabela. A exceção é o R$ 0,00 de quando as metas levam o resto do mês: ele fica na cor normal (`bloco-numero`), porque guardar é escolha, não dívida.
 
 | Situação | Rótulo | Valor |
 |---|---|---|
@@ -434,10 +466,10 @@ Fica no topo de `#conteudo` enquanto o app mostra o exemplo: fundo `violeta-tint
 | Passou da cota | "Você passou da cota de hoje em" | "−" + quanto passou, em coral |
 | Contas maiores que o saldo | "Faltam para fechar o mês" | "−" + total que falta, em coral |
 
-- **Regra do "/dia":** sem gasto hoje, o número **é** o R$ por dia e leva "/dia". Depois do primeiro gasto, ele vira o que sobra hoje dessa cota: sai o "/dia" e entra, abaixo do número, a linha "dos R$ X por dia" em `body` e `ink-muted`, para a pessoa ver de onde o valor sai. A frase do leitor de tela acompanha ("Ainda dá para gastar hoje 14 reais e 19 centavos, dos 26 reais e 9 centavos por dia").
-- **Tamanho:** `clamp(3.5rem, 15vw, 5.75rem)` até 1023px, 6,5rem em `lg` e 7,5rem em `xl`. Continua sendo o único display da tela.
-- O "R$" fica a 0,4em e os centavos a 0,5em, ambos em Bricolage 600. Os centavos têm 0,08em de recuo à esquerda e tracking 0, para a vírgula não colar no último dígito.
-- **Disponível zero ou negativo:** quando as contas do mês passam do saldo, o número mostra o **total que falta** (não um valor por dia), em `coral-ink` (`coral-night` no escuro), com prefixo "−", sem o "/dia" e com o rótulo "Faltam para fechar o mês". Com disponível zero, o rótulo é "Seu dinheiro do mês acabou". O significado nunca depende só da cor.
+- **Regra do "/dia":** sem gasto hoje, o número **é** o R$ por dia e leva "/dia". Depois do primeiro gasto, ele vira o que sobra hoje dessa cota: sai o "/dia" e entra, abaixo do número, a linha "dos R$ X por dia" em `body` e `bloco-suave`, para a pessoa ver de onde o valor sai. A frase do leitor de tela acompanha ("Ainda dá para gastar hoje 14 reais e 19 centavos, dos 26 reais e 9 centavos por dia").
+- **Tamanho:** `clamp(6rem, 31vw, 9.25rem)` até 1023px e `clamp(6.5rem, 11.5vw, 9.25rem)` a partir de 1024px. Valores longos ("R$ 1.234,56") encolhem conforme a quantidade de dígitos: o componente passa a largura do texto em `em` e o CSS limita a fonte à largura do cartão (`cqi`), então nada estoura em 360px. É o único display da tela.
+- O "R$" fica a 0,32em, no topo, com o "−" junto dele; os centavos, a 0,45em, na linha de base.
+- **Disponível zero ou negativo:** quando as contas do mês passam do saldo, o número mostra o **total que falta** (não um valor por dia), em `bloco-apertado`, com prefixo "−", sem o "/dia" e com o rótulo "Faltam para fechar o mês". Com disponível zero, o rótulo é "Seu dinheiro do mês acabou". O significado nunca depende só da cor.
 - **Leitor de tela:** uma frase completa em texto oculto visualmente (`sr-only`), como "Você pode gastar hoje 87 reais e 40 centavos por dia" ou "Faltam 100 reais para fechar o mês", e os fragmentos visuais com `aria-hidden`. Não use `aria-label` em `<p>`, que o axe acusa como atributo proibido.
 - **Atualização:** quando o valor muda depois de um lançamento, ele cruza o novo número com um fade de 200ms. Não há contagem animada de dígitos.
 
@@ -445,6 +477,7 @@ Fica no topo de `#conteudo` enquanto o app mostra o exemplo: fundo `violeta-tint
 É uma linha do tempo horizontal que vai de **hoje** (borda esquerda) até o **fim do mês** (borda direita). O preenchimento mostra até onde o dinheiro chega no ritmo de gasto atual (média dos últimos 30 dias). A largura do preenchimento é a cobertura (dias que o saldo cobre ÷ dias restantes do mês), limitada a 100% no trilho. Os limiares dos estados estão no PRODUCT.md.
 
 - **Anatomia:** trilho de pílula com 16px de altura (`line` / `night-line`), preenchimento de pílula com a cor do estado e marca de fim, um traço vertical de 2×24px em `line-strong`, com ícone `calendar` e o último dia do mês ("31/12") embaixo. Embaixo da esquerda fica a legenda "hoje".
+- **No cartão principal:** 18px de altura, trilho `bloco-trilho`, preenchimento na cor do estado no bloco e marca de fim de 26px em `bloco-suave`. Uma divisória de 2px na cor do bloco separa um dia do outro; com mais de 15 dias restantes, há uma por semana. A hachura do apertado é `bloco-apertado` sobre o trilho. As medidas da anatomia acima valem para `/sobre`.
 - **Folgado:** o preenchimento `menta` ocupa a régua inteira e passa da marca de fim por uma ponta arredondada, com o texto "+6 dias de sobra" à direita.
 - **No limite:** o preenchimento `ambar` termina na marca de fim ou logo antes dela. A legenda diz "sobram N dias" quando a cobertura passa de 100%, "faltam N dias" entre 90% e 100% (sem hachura, que é exclusiva do apertado) e "chega no fim do mês, sem sobra" quando é exatamente 100%.
 - **Apertado:** o preenchimento `coral` termina antes da marca de fim. O trecho entre o fim do dinheiro e o fim do mês recebe um **hachurado diagonal** (`repeating-linear-gradient(135deg, coral 0 3px, transparent 3px 8px)` sobre `coral-tint`) e a legenda "faltam 4 dias" com ícone `triangle-alert`. O hachurado é o sinal que não depende de cor: em escala de cinza ou com daltonismo, o trecho descoberto continua visível.
@@ -454,9 +487,11 @@ Fica no topo de `#conteudo` enquanto o app mostra o exemplo: fundo `violeta-tint
 
 ### Categoria (Fase 3)
 - **Ícone de categoria:** círculo de 40px (32px em lugares apertados) com o fundo `cat-*-tint` e o ícone Lucide em `cat-*` (tinta). É sempre decorativo (`aria-hidden`), e o nome vem escrito ao lado. Entradas, que não têm categoria, usam o mesmo círculo com "+" em menta; pagamentos de conta fixa, um `calendar-check` em `ink-muted` sobre `paper`, com o texto "Conta fixa".
-- **Linha de lançamento:** "Categoria · data" são dois blocos. Se não cabem juntos, a data desce inteira e o "·" some; ele nunca fica solto no começo ou no fim da linha.
+- **No Início:** o ícone de 40px é um quadrado com cantos de 14px, com os mesmos tons. "Últimos lançamentos" agrupa por dia ("Hoje, 27/12", "Ontem, 26/12" e, nos demais, só a data) e a linha não repete a data.
+- **"Ainda vence este mês" vazio:** `calendar-check` num quadrado de 48px (cantos de 16px) com a tonalidade e a tinta de folgado, "Tudo pago este mês" em destaque e a frase embaixo.
+- **Linha de lançamento (histórico):** "Categoria · data" são dois blocos. Se não cabem juntos, a data desce inteira e o "·" some; ele nunca fica solto no começo ou no fim da linha.
 - **Seletor de categoria (registro):** fileira de pílulas (ícone de 32px + nome, 44px de altura mínima), todas visíveis, num grupo de rádio nativo (as setas trocam a escolha). A marcada tem a borda dupla em `acao` e o fundo `secundario-fundo`, como Gasto/Entrada. Fica depois da Descrição: a categoria sugerida pela descrição aparece marcada logo abaixo, com "Sugerida: …" na linha do rótulo, à direita (região `aria-live`, lida como "Categoria sugerida: …"), e ", sugerida" no nome acessível da pílula. A frase usa uma linha que já existe: não move o formulário nem reserva vão. Tocar na opção já marcada vale como escolha.
-- **Onde mais foi este mês (Início):** lista em cartão com as 3 maiores categorias do mês. Cada linha mostra ícone, nome, valor (Figtree semibold, `tnum`) e "N% dos gastos" em `ink-muted`, e leva ao histórico filtrado ("Gastos em Comida, de todos os meses"). Abaixo do título, "Sem contar as contas fixas." diz sobre o que é a porcentagem. Não tem barra (que ecoaria a régua) nem número em display. "Ver todas as categorias" abre o resto no lugar (`aria-expanded`). No celular, vem depois de "Registrar gasto"; no desktop, é a primeira seção da coluna da direita.
+- **Onde mais foi este mês (Início):** lista em cartão com as 3 maiores categorias do mês. Cada linha mostra ícone, nome, valor (Figtree semibold, `tnum`) e "N% dos gastos" em `ink-muted`, e leva ao histórico filtrado ("Gastos em Comida, de todos os meses"). Abaixo do título, "Sem contar as contas fixas." diz sobre o que é a porcentagem. Não tem barra (que ecoaria a régua) nem número em display. "Ver todas as categorias" abre o resto no lugar (`aria-expanded`). No celular, vem depois do cartão principal; a partir de 1024px, fica à direita dele.
 - **Gerenciar (Ajustes):** lista com "Editar"; o formulário abre no lugar da linha (sem diálogo), com prévia, grade de 24 ícones (44px, com nome acessível) e os 5 tons com o nome escrito. Excluir usa o toast de Desfazer: "Lazer excluída. 12 gastos foram para Outros." "Excluir categoria" é texto em `ink-muted`, como "Remover", nunca coral (The Quiet Brand Rule). O foco vai para o "Editar" vizinho ou, pelo teclado, para "Desfazer".
 - **Texto do toast:** quebra a linha, nunca vira reticências. Uma descrição escrita pela pessoa é encurtada no próprio nome (40 caracteres), para "removido" continuar visível.
 
@@ -484,6 +519,7 @@ Fica no topo de `#conteudo` enquanto o app mostra o exemplo: fundo `violeta-tint
 ### Don't:
 - **Don't** usar vermelho em nenhum lugar: alerta é coral (The Coral Rule).
 - **Don't** colocar texto sobre os preenchimentos `menta`, `ambar` ou `coral` no tema claro.
+- **Don't** usar degradê fora do cartão principal, nem um segundo botão branco (The One Purple Block Rule).
 - **Don't** usar gradientes etéreos, ondas de respiração, ilustrações de pessoas meditando ou tons pastel lavados. Fôlego aqui é dinheiro, não mindfulness.
 - **Don't** colocar dois números em Bricolage de display na mesma tela (The One Loud Number Rule).
 - **Don't** usar caixa alta em rótulos ou botões.

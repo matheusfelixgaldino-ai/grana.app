@@ -27,7 +27,7 @@ const PARES: [number, string, string[]][] = [
   // Texto
   [4.5, 'texto', ['fundo', 'superficie', 'superficie-elevada', 'secundario-fundo', 'apertado-tint']],
   [4.5, 'texto-suave', ['fundo', 'superficie', 'superficie-elevada', 'secundario-fundo']],
-  [4.5, 'acao', ['fundo', 'superficie', 'superficie-elevada', 'apertado-tint']],
+  [4.5, 'acao', ['fundo', 'superficie', 'superficie-elevada', 'secundario-fundo', 'apertado-tint']],
   [4.5, 'acao-texto', ['acao', 'acao-hover']],
   [4.5, 'numero', ['fundo', 'superficie']],
   [4.5, 'estimativa', ['fundo', 'superficie']],
@@ -43,8 +43,9 @@ const PARES: [number, string, string[]][] = [
   [3, 'foco', ['fundo', 'superficie', 'secundario-fundo', 'apertado-tint']],
   // Aviso de Desfazer: fundo invertido, com o texto e o anel de foco na cor da página
   [4.5, 'fundo', ['texto']],
-  // Bloco principal (próxima etapa)
-  ...['bloco-numero', 'bloco-texto-suave', 'bloco-folgado', 'bloco-limite', 'bloco-apertado'].map(
+  // Cartão principal do Início, também na parte mais clara do degradê (bloco-luz)
+  [4.5, 'bloco-botao-texto', ['bloco-texto', 'bloco-texto-suave']],
+  ...['bloco-texto', 'bloco-numero', 'bloco-texto-suave', 'bloco-folgado', 'bloco-limite', 'bloco-apertado'].map(
     (cor): [number, string, string[]] => [4.5, cor, BLOCO],
   ),
 ];

@@ -10,18 +10,19 @@ import type { Lancamento } from '@/lib/folego/tipos';
  * e "Categoria · data". O mesmo padrão de "Onde mais foi este mês" (ícone de 40px no tom da categoria).
  * Sem categoria: entradas ganham um "+" em menta, a cor das entradas; pagamentos de conta fixa, um ícone neutro;
  * dinheiro guardado para uma meta, o cofrinho, também neutro.
+ * No Início (`agrupado`), a data fica no título do dia, não na linha, e o ícone é quadrado.
  */
-export function ResumoLancamento({ lancamento: l, categorias }: { lancamento: Lancamento; categorias: Categoria[] }) {
+export function ResumoLancamento({ lancamento: l, categorias, agrupado = false }: { lancamento: Lancamento; categorias: Categoria[]; agrupado?: boolean }) {
   const categoria = ehGastoVariavel(l) ? categoriaDe(l, categorias) : null;
   const entrada = l.tipo === 'entrada';
   return (
     <div className="flex min-w-0 items-center gap-3">
       {categoria ? (
-        <IconeCategoria categoria={categoria} />
+        <IconeCategoria categoria={categoria} quadrado={agrupado} />
       ) : (
         <span
           aria-hidden="true"
-          className={`inline-flex size-10 shrink-0 items-center justify-center rounded-full ${
+          className={`inline-flex size-10 shrink-0 items-center justify-center ${agrupado ? 'rounded-[14px]' : 'rounded-full'} ${
             entrada ? 'bg-folgado-tint text-folgado-ink' : 'bg-fundo text-texto-suave'
           }`}
         >
@@ -41,12 +42,14 @@ export function ResumoLancamento({ lancamento: l, categorias }: { lancamento: La
         <span data-meta className="block overflow-hidden text-[0.8125rem] text-texto-suave">
           <span className="-ml-3 flex flex-wrap">
             <span className="pl-3 [overflow-wrap:anywhere]">{categoria ? categoria.nome : entrada ? 'Entrada' : l.metaId ? 'Meta' : 'Conta fixa'}</span>
-            <span className="flex whitespace-nowrap">
-              <span aria-hidden="true" className="w-3 text-center">
-                ·
+            {!agrupado && (
+              <span className="flex whitespace-nowrap">
+                <span aria-hidden="true" className="w-3 text-center">
+                  ·
+                </span>
+                <span>{formatarDataCurta(l.data)}</span>
               </span>
-              <span>{formatarDataCurta(l.data)}</span>
-            </span>
+            )}
           </span>
         </span>
       </div>
