@@ -26,10 +26,12 @@ export function lerCurva(css: string): (t: number) => number {
 }
 
 /**
- * Largura de que uma casa precisa quando mostra `posicao` (3,4 = saindo do 3 para o 4). No meio do caminho entra a
+ * Largura de que uma casa precisa quando mostra a posição `lida` (3,4 = saindo do 3 para o 4). No meio do caminho entra a
  * `folga`: o número tem espaçamento negativo, e um dígito fora da altura normal encostaria na vírgula.
  */
-export function larguraEm(posicao: number, larguras: number[], folga = 0): number {
+export function larguraEm(lida: number, larguras: number[], folga = 0): number {
+  // A posição lida da tela pode vir como 9,000000000000002: sem o limite, a casa 10 não existe e a conta vira NaN.
+  const posicao = Math.min(larguras.length - 1, Math.max(0, lida));
   const [a, b] = [larguras[Math.floor(posicao)], larguras[Math.ceil(posicao)]];
   const f = posicao - Math.floor(posicao);
   return a + (b - a) * (b > a ? Math.min(1, f / RAMPA) : Math.max(0, (f - 1 + RAMPA) / RAMPA)) + folga * Math.min(1, Math.min(f, 1 - f) / (RAMPA / 3));

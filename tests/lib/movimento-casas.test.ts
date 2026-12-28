@@ -43,4 +43,12 @@ describe('número que rola: espaço de cada casa', () => {
     expect(d[0]).toBeCloseTo(7);
     expect(d.at(-1)).toBeCloseTo(0);
   });
+
+  it('interrompida com uma casa em 9 ou 0, o arredondamento da tela não tira o deslize das seguintes', () => {
+    for (const [de, para] of [[9.000000000000002, 9], [-0.000000000000002, 0]]) {
+      const [, virgula] = deslocamentos([{ inicio: 0, digito: { de, para, larguras: L } }, { inicio: 5 }], linear);
+      expect(virgula[0]).toBeCloseTo(5);
+      expect(virgula.every(Number.isFinite)).toBe(true);
+    }
+  });
 });
