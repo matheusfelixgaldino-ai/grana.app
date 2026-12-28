@@ -88,7 +88,7 @@ export function SecaoCategorias() {
             </li>
           ) : (
             <li key={c.id} className="flex min-h-16 items-center gap-3 py-2">
-              <IconeCategoria categoria={c} quadrado />
+              <IconeCategoria categoria={c} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="font-semibold [overflow-wrap:anywhere]">{c.nome}</span>
                 <span className="text-[0.8125rem] text-texto-suave">

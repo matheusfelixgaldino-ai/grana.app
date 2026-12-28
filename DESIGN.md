@@ -156,12 +156,12 @@ components:
   card:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.xl}"
     padding: "24px"
   card-dark:
     backgroundColor: "{colors.night-surface}"
     textColor: "{colors.night-text}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.xl}"
     padding: "24px"
   input:
     backgroundColor: "{colors.surface}"
@@ -402,7 +402,7 @@ A profundidade vem de camadas de tom, não de sombra. No claro, a ordem é papel
 
 ## Shapes
 
-As formas são arredondadas e macias, mas não infantis. Os cartões do Início e de Lançamentos e a pílula de navegação do celular usam `rounded.xl` (26px); os demais cartões, `rounded.lg` (22px); campos e listas agrupadas, `rounded.md` (14px); elementos pequenos, `rounded.sm` (8px); e botões, selos e a régua são pílulas completas (`rounded.pill`). A pílula é a forma-assinatura: a régua de fôlego, os botões e os selos compartilham a mesma silhueta, o que faz da régua parte da linguagem e não um gráfico colado na tela.
+As formas são arredondadas e macias, mas não infantis. Os cartões e a pílula de navegação do celular usam `rounded.xl` (26px); o campo de valor em destaque e a confirmação da tela de erro, `rounded.lg` (22px); campos e listas agrupadas, `rounded.md` (14px); elementos pequenos, `rounded.sm` (8px); e botões, selos e a régua são pílulas completas (`rounded.pill`). A pílula é a forma-assinatura: a régua de fôlego, os botões e os selos compartilham a mesma silhueta, o que faz da régua parte da linguagem e não um gráfico colado na tela.
 
 Bordas de 1px aparecem só onde há interação (campos) ou separação de lista. Os cartões se distinguem pelo tom, sem borda.
 
@@ -434,14 +434,14 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 - **Aviso de estimativa** (até 7 dias de dados; no cartão principal, em `bloco-suave`): na mesma linha do selo, como texto simples, sem pílula, para não parecer um segundo estado. Usa ícone `sprout` 14px, Figtree 13px peso 500 e o token `--estimativa` (a cor da ação: violeta no claro, 6,66:1; violeta-night no escuro, 7,40:1). O texto é "Estimativa com N dias de dados". Fica no mesmo `<p>` do selo, com uma vírgula `sr-only`, para o leitor de tela ler "Folgado, Estimativa com 3 dias de dados". Nunca compete com o número do dia.
 
 ### Cards / Containers
-- **Corner Style:** `rounded.lg` (22px).
+- **Corner Style:** `rounded.xl` (26px).
 - **Background:** `surface` no claro e `night-surface` no escuro.
 - **Shadow Strategy:** nenhuma (ver Elevation & Depth).
 - **Border:** nenhuma.
-- **Internal Padding:** `spacing.xl` (24px), ou 20px em listas densas.
-- **Cartões do Início:** `rounded.xl` (26px), 24px de respiro, sem sombra e sem borda, com o título dentro do cartão.
+- **Internal Padding:** `spacing.xl` (24px), ou 20px em Lançamentos e Ajustes abaixo de 1024px.
+- **Cartões do Início e do exemplo no primeiro saldo:** 24px de respiro, sem sombra e sem borda, com o título dentro do cartão.
 - **Cartões de Lançamentos e de Ajustes:** iguais aos do Início, com 20px de respiro abaixo de 1024px. Em Ajustes, cada seção é um cartão: título, texto de apoio, lista e, no fim, o botão da seção em largura total.
-- **Formulário no lugar (Ajustes):** "Nova conta", "Nova meta" e "Nova categoria" (secundários) dão lugar ao formulário dentro do próprio cartão, embaixo da lista e separado por 1px em `line`. Ao editar, ele abre no lugar da linha. Abre com foco no primeiro campo; salvar ou cancelar devolve o foco ao botão que o abriu. Nunca é um diálogo.
+- **Formulário no lugar (Ajustes):** "Nova conta", "Nova meta" e "Nova categoria" (secundários) dão lugar ao formulário dentro do próprio cartão, embaixo da lista e separado por 1px em `line`. Ao editar, ele abre no lugar da linha. Abre com foco no primeiro campo, uma vez (voltar à tela com ele aberto não puxa o foco); salvar ou cancelar devolve o foco ao botão que o abriu. Nunca é um diálogo.
 - **Cartão principal (Início e primeiro saldo):** degradê do bloco, `rounded.xl`, 24px de respiro. É o único cartão com degradê (The One Purple Block Rule).
 - **Aviso apertado:** fica dentro do cartão principal, depois de "Registrar gasto" (na tela e no DOM) e na largura toda do cartão, para o botão aparecer inteiro acima da pílula sem rolar: fundo `bloco-trilho`, cantos de 14px, título em `bloco-apertado`, texto branco e uma ação sublinhada ("Ver onde ajustar"). Ele nunca aparece sem um próximo passo.
 
@@ -560,7 +560,7 @@ Desenhados em SVG no próprio componente, sem biblioteca. Vêm sempre depois da 
 - **Histórico:** cofrinho (`piggy-bank`) em `ink-muted` sobre `paper` e "Meta", como a conta fixa.
 
 ### Tema (Ajustes)
-A última seção da tela: um cartão com um grupo de rádio em pílulas separadas; a marcada tem borda na cor da ação e fundo `violeta-tint`. A partir de 1024px, as três ficam numa linha, com "Igual ao aparelho" mais larga. Abaixo disso, ela ocupa a linha de cima; "Claro" e "Escuro", a de baixo. Muda o cabeçalho na hora, e o contrário também. É o caminho para voltar a seguir o aparelho.
+A última seção da tela: um cartão com um grupo de rádio em pílulas separadas; a marcada tem borda na cor da ação e fundo `violeta-tint`. A partir de 1024px, as três ficam numa linha, com "Igual ao aparelho" mais larga (com fonte muito grande, quebram). Abaixo disso, ela ocupa a linha de cima; "Claro" e "Escuro", a de baixo. Muda o cabeçalho na hora, e o contrário também. É o caminho para voltar a seguir o aparelho.
 
 ## Movimento
 O movimento conta o que mudou: o Início se apresenta uma vez e, depois, só se mexe o que a pessoa mudou. Tudo usa CSS e as APIs do navegador, sem biblioteca, em `src/lib/movimento/`.

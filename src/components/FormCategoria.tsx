@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { Campo } from '@/components/Campo';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { parseValorBRL } from '@/lib/dinheiro';
@@ -9,7 +9,7 @@ import { botaoFantasma, botaoPrimario } from '@/components/estilos';
 import { ICONES, TONS, type Categoria, type ChaveCor, type ChaveIcone } from '@/lib/categorias/catalogo';
 import { classesTom } from '@/lib/categorias/tons';
 import { validarNome } from '@/lib/categorias/regras';
-import { useSurgir } from '@/lib/movimento/inicio';
+import { useAbrirNoLugar } from '@/lib/movimento/inicio';
 
 /** Opção de rádio com anel de foco e marcação que não depende só da cor (borda dupla). */
 const opcao =
@@ -42,8 +42,7 @@ export function FormCategoria({ categoria, categorias, podeExcluir, dicaOrcament
   const campoOrcamento = useRef<HTMLInputElement>(null);
 
   const form = useRef<HTMLFormElement>(null);
-  useSurgir(form);
-  useEffect(() => campo.current?.focus(), []);
+  useAbrirNoLugar(form, campo);
 
   function salvar(e: FormEvent) {
     e.preventDefault();
@@ -68,7 +67,7 @@ export function FormCategoria({ categoria, categorias, podeExcluir, dicaOrcament
   return (
     <form ref={form} onSubmit={salvar} noValidate aria-label={categoria ? `Editar ${categoria.nome}` : 'Nova categoria'} className="flex flex-col gap-5">
       <p className="flex items-center gap-3 font-semibold" aria-hidden="true">
-        <IconeCategoria categoria={previa} quadrado />
+        <IconeCategoria categoria={previa} />
         <span className="min-w-0 [overflow-wrap:anywhere]">{previa.nome}</span>
       </p>
 

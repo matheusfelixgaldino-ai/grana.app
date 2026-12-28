@@ -54,7 +54,7 @@ export function Campo({ id, label, erro, dica, prefixo, emLinha = false, classNa
 export function MensagemErro({ id, noBloco = false, children }: { id: string; /** Sobre o cartão roxo. */ noBloco?: boolean; children: ReactNode }) {
   return (
     <p id={id} className={`flex items-center gap-1.5 text-[0.8125rem] font-semibold ${noBloco ? 'text-bloco-apertado' : 'text-apertado-ink'}`}>
-      <CircleAlert size={16} aria-hidden="true" />
+      <CircleAlert size={16} aria-hidden="true" className="shrink-0" />
       {children}
     </p>
   );

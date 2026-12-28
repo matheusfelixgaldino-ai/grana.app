@@ -16,9 +16,9 @@ export function SecaoTema() {
   const escolha = useEscolhaTema();
   return (
     <CartaoSecao id="secao-tema" titulo="Tema">
-      <div role="radiogroup" aria-labelledby="secao-tema" className="grid grid-cols-2 gap-2 lg:grid-cols-[1.6fr_1fr_1fr]">
+      <div role="radiogroup" aria-labelledby="secao-tema" className="grid grid-cols-2 gap-2 lg:flex lg:flex-wrap">
         {OPCOES.map(({ tema, nome }) => (
-          <label key={nome} className={`${opcaoRadio} px-3 ${tema ? '' : 'col-span-2 lg:col-span-1'}`}>
+          <label key={nome} className={`${opcaoRadio} px-3 ${tema ? 'lg:flex-[1_1_6rem]' : 'col-span-2 lg:flex-[1.6_1_11rem]'}`}>
             <input
               type="radio"
               name="tema"

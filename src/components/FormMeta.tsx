@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { Campo } from '@/components/Campo';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { botaoFantasma, botaoPrimario } from '@/components/estilos';
 import { parseValorBRL } from '@/lib/dinheiro';
 import type { Meta } from '@/lib/folego/tipos';
-import { useSurgir } from '@/lib/movimento/inicio';
+import { useAbrirNoLugar } from '@/lib/movimento/inicio';
 
 const emReais = (centavos?: number) =>
   centavos ? (centavos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
@@ -39,8 +39,7 @@ export function FormMeta({ meta, onSalvar, onCancelar, onExcluir }: Props) {
   const campoAlvo = useRef<HTMLInputElement>(null);
 
   const form = useRef<HTMLFormElement>(null);
-  useSurgir(form);
-  useEffect(() => campoNome.current?.focus(), []);
+  useAbrirNoLugar(form, campoNome);
 
   function salvar(e: FormEvent) {
     e.preventDefault();

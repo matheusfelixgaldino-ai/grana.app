@@ -17,7 +17,7 @@ export function ResumoLancamento({ lancamento: l, categorias }: { lancamento: La
   return (
     <div className="flex min-w-0 items-center gap-3">
       {categoria ? (
-        <IconeCategoria categoria={categoria} quadrado />
+        <IconeCategoria categoria={categoria} />
       ) : (
         <span
           aria-hidden="true"

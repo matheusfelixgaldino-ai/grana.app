@@ -127,6 +127,33 @@ test('os formulários surgem de 8px abaixo em 200ms, uma vez; a tela e o fechar 
   expect((await feitas()).map((f) => f.em)).toEqual(['Nova conta', 'Nova meta', 'Nova categoria']);
 });
 
+for (const nome of ['Nova conta', 'Nova meta', 'Nova categoria'])
+  test(`voltar a Ajustes com "${nome}" aberta não puxa o foco nem rola a página`, async ({ page }) => {
+    await semear(page, semFaixa());
+    await abrir(page, ROTA, { largura: 'celular' });
+    await page.getByRole('button', { name: nome }).click();
+    const form = page.getByRole('form', { name: nome });
+    await expect(form.locator('input').first()).toBeFocused();
+    await form.locator('input').first().fill('Internet');
+    const nav = page.getByRole('navigation', { name: 'Principal' });
+    await nav.getByRole('link', { name: 'Lançamentos' }).click();
+    await nav.getByRole('link', { name: 'Ajustes' }).click();
+    await expect(form.locator('input').first()).toHaveValue('Internet');
+    await expect(form.locator('input').first()).not.toBeFocused();
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  });
+
+test('com fonte a 200% em 2048px, as opções de Tema ficam dentro do cartão', async ({ page }) => {
+  await fonte(page, 2);
+  await semear(page, semFaixa());
+  await abrir(page, ROTA, { largura: { width: 2048, height: 1000 } });
+  const cartao = await caixa(secao(page, 'Tema'));
+  for (const o of await secao(page, 'Tema').locator('label').all()) {
+    const c = await caixa(o);
+    expect(c.x + c.width).toBeLessThanOrEqual(cartao.x + cartao.width - 48 + 1);
+  }
+});
+
 test('movimento reduzido: o formulário aparece pronto', async ({ page }) => {
   await semear(page, semFaixa());
   await abrir(page, ROTA, { largura: 'celular' });

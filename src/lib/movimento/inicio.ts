@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 
 /**
  * Movimento do Início (DESIGN.md › Movimento). O Next mantém a tela montada e escondida ao trocar de rota, e uma
@@ -171,14 +171,23 @@ export function useLinhaSalva(cartao: RefObject<HTMLElement | null>, id: string 
   }, [cartao, id]);
 }
 
-/** Em Ajustes, o formulário que abre no lugar surge de 8px abaixo, uma vez: voltar à tela não repete. */
-export function useSurgir(form: RefObject<HTMLElement | null>) {
+/**
+ * Em Ajustes, o formulário que abre no lugar surge de 8px abaixo e leva o foco a `campo`, uma vez. O Next refaz os
+ * efeitos quando a tela volta: sem a memória, voltar com ele aberto roubaria o foco e rolaria a página.
+ */
+export function useAbrirNoLugar(form: RefObject<HTMLElement | null>, campo: RefObject<HTMLElement | null>) {
   const surgiu = useRef(false);
+  const focou = useRef(false);
   useLayoutEffect(() => {
     if (surgiu.current) return;
     surgiu.current = true;
     if (form.current && podeAnimar()) animar(form.current, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 200);
   }, [form]);
+  useEffect(() => {
+    if (focou.current) return;
+    focou.current = true;
+    campo.current?.focus();
+  }, [campo]);
 }
 
 /** O formulário de Lançamentos avisa o que a pessoa registrou. CSV, exemplo e Desfazer não passam por aqui. */

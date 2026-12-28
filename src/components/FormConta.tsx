@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Campo } from '@/components/Campo';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { botaoFantasma, botaoPrimario } from '@/components/estilos';
@@ -8,7 +8,7 @@ import { useHoje } from '@/lib/dados/useHoje';
 import { mesDe } from '@/lib/datas';
 import { parseValorBRL } from '@/lib/dinheiro';
 import type { ContaFixa } from '@/lib/folego/tipos';
-import { useSurgir } from '@/lib/movimento/inicio';
+import { useAbrirNoLugar } from '@/lib/movimento/inicio';
 
 interface Props {
   /** `pagaEm`: a data do vencimento deste mês, se a conta já saiu do saldo informado. */
@@ -27,8 +27,7 @@ export function FormConta({ onSalvar, onCancelar }: Props) {
   const campoDescricao = useRef<HTMLInputElement>(null);
   const campoValor = useRef<HTMLInputElement>(null);
   const campoDia = useRef<HTMLInputElement>(null);
-  useSurgir(form);
-  useEffect(() => campoDescricao.current?.focus(), []);
+  useAbrirNoLugar(form, campoDescricao);
 
   const hoje = useHoje();
   const diaN = Number(dia);
