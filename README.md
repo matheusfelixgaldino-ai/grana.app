@@ -9,11 +9,13 @@
 
 O grana.app não começa por categorias nem por gráficos de gasto. Ele começa pelo tempo: quanto sobra por dia até o fim do mês. Foi feito para quem tem entre 18 e 28 anos, ganha pouco ou de forma irregular e prefere não abrir o app do banco: uma resposta rápida, sem planilha e sem bronca.
 
-| Início | Orçamento de uma categoria | Metas de economia | Apresentação |
-|---|---|---|---|
-| <img src="docs/prints/readme/inicio.png" width="200" alt="Início com os dados de exemplo: ainda dá para gastar hoje R$ 14,19, dos R$ 26,09 por dia, a régua de fôlego no limite e o botão Registrar gasto."> | <img src="docs/prints/readme/orcamento.png" width="200" alt="Comida em dezembro: R$ 135,90 de R$ 290,00, com a barra contra o tempo do mês e a frase Sobram R$ 154,10 para 17 dias."> | <img src="docs/prints/readme/metas.png" width="200" alt="Ainda vence este mês com duas contas fixas e duas metas, Guardar para Viagem e Guardar para Reserva, cada uma com Pular este mês e Marcar como guardado."> | <img src="docs/prints/readme/sobre.png" width="200" alt="Apresentação: Quanto dá para gastar hoje? Tenho R$ 1.200,00 hoje e R$ 350,00 de contas; você pode gastar hoje R$ 50,00 por dia."> |
+<img src="docs/prints/readme/inicio-computador.png" width="100%" alt="Início no computador: ainda dá para gastar hoje R$ 14,19, dos R$ 26,09 por dia, com a régua de fôlego no limite e o botão Registrar gasto. Ao lado, Onde mais foi este mês, com Mercado, Comida e Transporte. Embaixo, o começo do gráfico Seu mês, dia a dia.">
 
-Telas com os dados de exemplo num dia 15 de dezembro, em 390px. Todas as telas em 390, 1024 e 1440px, claro e escuro: [`docs/prints/v1/`](docs/prints/v1/) e [`docs/prints/landing/`](docs/prints/landing/).
+| Início | Seu mês, dia a dia | Orçamento de uma categoria | Metas de economia | Apresentação |
+|---|---|---|---|---|
+| <img src="docs/prints/readme/inicio.png" width="160" alt="Início no celular: ainda dá para gastar hoje R$ 14,19, dos R$ 26,09 por dia, a régua de fôlego no limite, o botão Registrar gasto e o começo de Onde mais foi este mês, com Mercado, R$ 151,47."> | <img src="docs/prints/readme/mes.png" width="160" alt="Seu mês, dia a dia: hoje gastou R$ 11,90 e o saldo é R$ 543,55. A linha do saldo segue tracejada até o fim do mês, como previsão; embaixo, os gastos de cada dia em colunas e a linha da média."> | <img src="docs/prints/readme/orcamento.png" width="160" alt="Comida em dezembro: R$ 135,90 de R$ 290,00, com a barra contra o tempo do mês e a frase Sobram R$ 154,10 para 17 dias. Embaixo, o histórico de gastos em Comida."> | <img src="docs/prints/readme/metas.png" width="160" alt="Ainda vence este mês com duas contas fixas, Streaming e Academia, e duas metas, Guardar para Viagem e Guardar para Reserva, cada uma com Pular este mês e Marcar como guardado."> | <img src="docs/prints/readme/sobre.png" width="160" alt="Apresentação: Quanto dá para gastar hoje? Tenho R$ 1.200,00 hoje e R$ 350,00 de contas para pagar até o fim do mês; você pode gastar hoje R$ 50,00 por dia. Embaixo, Abrir o app e Ver com dados de exemplo."> |
+
+Telas com os dados de exemplo num dia 15 de dezembro: a de cima em 1280px, as outras em 390px. Todas têm versão clara e escura; as outras larguras estão nos [prints do redesign](#status).
 
 ---
 
@@ -24,7 +26,7 @@ Telas com os dados de exemplo num dia 15 de dezembro, em 390px. Todas as telas e
 É o número principal do app, o primeiro que você vê ao abrir.
 
 ```
-disponível            = saldo − contas fixas a vencer no mês
+disponível            = saldo − contas fixas a vencer no mês − metas ainda não guardadas nem puladas no mês
 cota do dia           = (disponível + gastos de hoje) ÷ dias restantes do mês
 ainda dá para gastar  = cota do dia − gastos de hoje
 ```
@@ -39,8 +41,8 @@ Um gasto de hoje sai inteiro da cota de hoje (gastou R$ 50 de uma cota de R$ 86,
 É uma linha do tempo que vai de **hoje** até o **fim do mês** e mostra até onde o seu dinheiro chega no ritmo de gasto atual.
 
 ```
-ritmo diário           = gastos variáveis dos últimos 30 dias ÷ 30
-dias que o saldo cobre = (saldo disponível − contas fixas a vencer no mês) ÷ ritmo diário
+ritmo diário           = gastos variáveis dos últimos 30 dias ÷ dias com dados (até 30)
+dias que o saldo cobre = disponível ÷ ritmo diário
 cobertura              = dias que o saldo cobre ÷ dias restantes do mês
 ```
 
@@ -56,6 +58,8 @@ hoje                                            31/12
 | **Folgado** | ≥ 110% | No ritmo atual, o dinheiro passa do fim do mês | Ícone de vento + "Folgado" + menta |
 | **No limite** | 90% a 110% | O dinheiro chega ao fim do mês, mas com pouca ou nenhuma sobra | Ícone de medidor + "No limite" + âmbar |
 | **Apertado** | < 90% | O dinheiro acaba antes do fim do mês | Ícone de alerta + "Apertado" + coral + trecho hachurado |
+
+Os dias com dados contam desde o saldo informado ou o lançamento mais antigo: quem começou há 3 dias tem o ritmo dividido por 3, e o app avisa que é uma estimativa até completar mais de 7 dias.
 
 Os limiares (110% e 90%) e a janela de 30 dias ficam em constantes configuráveis, cobertas por testes.
 
@@ -97,8 +101,9 @@ PWA mobile-first em Next.js 16 (App Router), React 19 e TypeScript, com Tailwind
 - **Fase 2 (layout responsivo), concluída:** barra inferior no celular, trilho lateral em 1024px e lateral com a marca em 1440px; duas colunas a partir de 1024px, com o número do dia e a régua sempre na coluna da esquerda. Prints antes e depois em `docs/prints/fase-2/`.
 - **Fase 3 (categorias), concluída:** 8 categorias editáveis com ícone e cor; categoria escolhida numa fileira no registro, sugerida pela descrição; "Onde mais foi este mês" no Início; CSV com a coluna `categoria`. Prints antes e depois em `docs/prints/fase-3/`.
 - **Fases 4 e 5 (orçamentos e metas), concluídas:** orçamento opcional por categoria, comparado com quanto do mês já passou, sem mudar o R$ por dia; metas de economia que saem antes do R$ por dia como uma conta fixa, com "Marcar como guardado" e "Pular este mês". A meta nunca leva mais do que sobra depois das contas, e guardar acima disso pede confirmação, com Desfazer. Prints em `docs/prints/fase-4/`.
-- **Apresentação (`/sobre`), concluída:** a página para quem ainda não usa, com a conta do R$ por dia, capturas reais do app e os três estados da régua. Prints em `docs/prints/landing/`.
-- **v1 fechada em 23/12/2026.** Prints de todas as telas em `docs/prints/v1/`. O que fica para depois está nas [issues abertas](https://github.com/matheusfelixgaldino-ai/grana.app/issues).
+- **Apresentação (`/sobre`), concluída:** a página para quem ainda não usa, com a conta do R$ por dia, capturas reais do app e os três estados da régua. Prints de antes do redesign em `docs/prints/landing/`.
+- **v1 fechada em 23/12/2026.** Prints de todas as telas, antes do redesign, em `docs/prints/v1/`. O que fica para depois está nas [issues abertas](https://github.com/matheusfelixgaldino-ai/grana.app/issues).
+- **Redesign, concluído em 28/12/2026:** paleta "Fôlego Elétrico", telas em blocos, gráficos do saldo e dos gastos, animações e tema claro ou escuro à escolha, no app e na apresentação. Prints de antes e depois de cada etapa: [cores](docs/prints/visual-1-cores/), [Início](docs/prints/visual-2-inicio/), [gráficos](docs/prints/visual-3-graficos/), [movimento](docs/prints/visual-4-movimento/), [Lançamentos](docs/prints/visual-5-lancamentos/), [Ajustes](docs/prints/visual-6-ajustes/) e [apresentação](docs/prints/visual-7-sobre/).
 
 Produção: [grana-app-chi.vercel.app](https://grana-app-chi.vercel.app), publicada pela Vercel a cada merge no `main`. Cada PR ganha uma prévia, com o link comentado no PR pelo robô da Vercel.
 
@@ -133,16 +138,16 @@ npm run test:repetir
 
 `npm run test:repetir` roda a suíte 20 vezes seguidas e conta as falhas; `npm run test:repetir -- 5` roda 5.
 
-Para regerar os prints de todas as telas (390, 1024 e 1440px, claro e escuro) e as imagens do README:
+Para gerar os prints de todas as telas (390, 1024 e 1440px, claro e escuro), numa pasta à sua escolha, e as imagens do README:
 
 ```
-npx cross-env PRINTS_DIR=docs/prints/v1 npm run prints
+npx cross-env PRINTS_DIR=docs/prints/telas npm run prints
 npx cross-env README_PRINTS=1 npm run prints:readme
 ```
 
 ## Apresentação (`/sobre`)
 
-A página `/sobre` apresenta o grana.app para quem ainda não usa: a conta do R$ por dia feita na própria página, capturas reais do app com os dados de exemplo e os três estados da régua. "Abrir o app" leva a `/`; "Ver com dados de exemplo" leva a `/?exemplo`, que carrega o demo só se ainda não houver dados neste navegador. Com o exemplo já aberto, recarrega o exemplo com a data de hoje se a pessoa não lançou nem mudou nada nele; se lançou ou mudou, só abre o app. Ao sair do exemplo, quem lançou ou mudou algo nele escolhe entre levar isso e começar do zero. A apresentação fica no grupo de rotas `src/app/(site)` e não mostra a navegação do app; as telas do app ficam em `src/app/(app)` (toda rota nova do app entra nesse grupo).
+A página `/sobre` apresenta o grana.app para quem ainda não usa: a conta do R$ por dia feita na própria página, no mesmo cartão roxo do Início, capturas reais do app com os dados de exemplo (no tema em uso) e os três estados da régua. O tema escolhido nela vale também no app. "Abrir o app" leva a `/`; "Ver com dados de exemplo" leva a `/?exemplo`, que carrega o demo só se ainda não houver dados neste navegador. Com o exemplo já aberto, recarrega o exemplo com a data de hoje se a pessoa não lançou nem mudou nada nele; se lançou ou mudou, só abre o app. Ao sair do exemplo, quem lançou ou mudou algo nele escolhe entre levar isso e começar do zero. A apresentação fica no grupo de rotas `src/app/(site)` e não mostra a navegação do app; as telas do app ficam em `src/app/(app)` (toda rota nova do app entra nesse grupo).
 
 Para rodar os testes e2e com outro checkout usando a porta 3200, troque a porta:
 
@@ -154,8 +159,9 @@ Para regerar as capturas do app usadas na apresentação (`public/sobre/`) e a i
 
 ```
 npx cross-env CAPTURAS=1 npm run capturas:sobre
-npx rimraf .next/cache/images
-npx cross-env PRINTS_DIR=docs/prints/landing npm run prints:sobre
+npx cross-env PRINTS_DIR=docs/prints/sobre npm run prints:sobre
 ```
 
-O `rimraf` limpa o cache de imagens otimizadas, para os prints não mostrarem a captura antiga.
+As capturas saem nos dois temas, sem a faixa "Você está vendo dados de exemplo". Se o tamanho de alguma mudar, atualize-o em `src/components/sobre/Captura.tsx` (um teste confere). Para ver uma captura nova no navegador depois de já ter aberto a página, limpe antes o cache de imagens com `npx rimraf .next/cache/images`.
+
+Os ícones do app (`public/icons/` e `src/app/icon.png`) saem de `node scripts/gerar-icones.mjs`.
