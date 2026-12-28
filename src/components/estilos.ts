@@ -8,9 +8,9 @@ export const botaoSecundario =
 export const botaoFantasma =
   'inline-flex min-h-12 items-center rounded-[10px] px-2 font-semibold text-acao underline-offset-4 hover:underline';
 
-/** Único botão branco do app: "Registrar gasto" no cartão principal do Início (DESIGN.md › Buttons). */
+/** Botão branco: só no cartão roxo, no Início ("Registrar gasto") e no primeiro saldo ("Começar") (DESIGN.md › Buttons). */
 export const botaoBloco =
-  'inline-flex min-h-[3.25rem] w-full items-center justify-center rounded-full py-2 text-center leading-tight bg-bloco-texto px-[1.625rem] font-semibold text-bloco-botao-texto transition-[background-color,transform] duration-150 hover:bg-bloco-texto-suave active:scale-[0.98] motion-reduce:transition-none lg:w-auto lg:shrink-0 lg:whitespace-nowrap';
+  'inline-flex min-h-[3.25rem] w-full items-center justify-center rounded-full py-2 text-center leading-tight bg-bloco-texto px-[1.625rem] font-semibold text-bloco-botao-texto transition-[background-color,transform] duration-150 hover:bg-bloco-texto-suave active:scale-[0.98] motion-reduce:transition-none';
 
 /** Opção de um grupo de rádio (Gasto/Entrada, Tema): o input fica dentro, escondido. */
 export const opcaoRadio =
@@ -35,7 +35,7 @@ export const tituloPagina = `${tituloTela} mb-4 max-lg:text-[min(1.75rem,13vw)] 
 /** Largura do Início, de Lançamentos, de Ajustes, do cabeçalho e do aviso de exemplo: todos alinham nas bordas (e, no celular, com a pílula). */
 export const larguraInicio = 'mx-auto w-full max-w-[592px] px-4 lg:max-w-[1200px] lg:px-8';
 
-/** Tela de coluna única (primeiro saldo, erro de armazenamento): a coluna do celular, centralizada em qualquer largura. */
+/** Tela de coluna única (página não encontrada, carregando): a coluna do celular, centralizada em qualquer largura. */
 export const colunaTela = 'mx-auto flex w-full max-w-[480px] flex-col px-6 pt-8 md:max-w-[560px] md:px-8';
 
 /** Lista dentro do cartão de uma seção de Ajustes: a folga das linhas não soma ao espaço entre os blocos. */

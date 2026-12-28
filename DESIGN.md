@@ -287,7 +287,7 @@ Cada cor de estado tem três papéis, que não podem ser trocados entre si: **pr
 - **Marca de fim da régua**: `night-line-strong` fica em 2,9:1 contra o trilho, mas o traço passa 4px acima e abaixo dele, onde tem 4,2:1 contra o fundo. No claro são 3,1:1 e 3,6:1.
 
 ### Bloco principal
-Cores do cartão principal do Início. O fundo é `radial-gradient(circle at 88% 0%, luz, bloco 62%)`. Todo texto passa de 4,5:1 também sobre a luz, a parte mais clara do degradê.
+Cores do cartão principal do Início, que aparece também no primeiro saldo, com a pergunta no lugar do número. No máximo um por tela. O fundo é `radial-gradient(circle at 88% 0%, luz, bloco 62%)`. Todo texto passa de 4,5:1 também sobre a luz, a parte mais clara do degradê.
 
 | Token | Claro | Escuro | Menor contraste (fundo, luz e trilho do bloco) |
 |---|---|---|---|
@@ -318,7 +318,7 @@ Cinco tons só para o ícone de categoria (Fase 3): **âmbar**, **oliva**, **azu
 ### Named Rules
 **The Coral Rule.** O grana.app não tem vermelho. Todo alerta, valor negativo e erro usa coral. Se aparecer um `#FF0000`, um `red-500` ou equivalente, isso é um bug.
 
-**The One Purple Block Rule.** O cartão principal do Início é o único lugar do app com degradê e com botão branco. É uma exceção registrada: ela dá ao número do dia um palco que nenhum outro bloco tem. Um segundo cartão roxo, outro degradê ou outro botão branco tiram a força do primeiro.
+**The One Purple Block Rule.** O cartão principal é o único lugar do app com degradê e com botão branco, e aparece no máximo uma vez por tela: no Início, com o número do dia, e no primeiro saldo, com a pergunta que leva a ele. É uma exceção registrada: ela dá à pergunta e à resposta um palco que nenhum outro bloco tem. Um segundo cartão roxo na mesma tela, outro degradê ou outro botão branco tiram a força do primeiro.
 
 **The Three Roles Rule.** Preenchimento, tinta e tonalidade não se trocam. Não existe texto em `menta`, `ambar` ou `coral` no tema claro (falham 4,5:1 como texto pequeno) nem texto sobre esses preenchimentos; texto colorido usa sempre a variante `-ink`.
 
@@ -344,7 +344,7 @@ Bricolage é variável (eixos `wght` 200–800, `opsz` 12–96, `wdth` 75–100)
 - **Body** (Figtree 400, 1rem, 1,5): texto corrido, com no máximo 60ch.
 - **Body strong** (Figtree 600): botões e destaques dentro de frase.
 - **Label** (Figtree 600, 0,8125rem, +0,01em, em caixa normal): selos de estado, rótulos de campo, legendas da régua, navegação.
-- **Valor em destaque** (Bricolage 700, 2,5rem, `"opsz" 96`): só o campo de valor de Lançamentos. É o único número em display dessa tela. O saldo de Ajustes usa a mesma fonte em 2rem.
+- **Valor em destaque** (Bricolage 700, 2,5rem, `"opsz" 96`): o campo de valor de Lançamentos e o do primeiro saldo. É o único número em display dessas telas. O saldo de Ajustes usa a mesma fonte em 2rem.
 - **Amount** (Figtree 600, 1rem, `font-variant-numeric: tabular-nums`): valores em listas e tabelas, alinhados à direita. Antes de lançar, verifique se a versão hospedada do Figtree tem a feature `tnum`; se não tiver, use `font-feature-settings: "tnum"` com uma família de fallback que a tenha.
 
 ### Named Rules
@@ -366,7 +366,11 @@ Abaixo de 1024px é uma coluna só, com margem de 16px e no máximo 592px, na or
 
 **Lançamentos: a grade do Início.** A partir de 1024px, a mesma largura, margem, 12 colunas e 16px entre os blocos: o formulário em 5 colunas e o histórico em 7. O formulário acompanha a rolagem, a 24px do topo, só quando cabe inteiro na altura da janela; se não couber (janela baixa, fonte grande, muitas categorias), rola com a página, para "Salvar" nunca ficar fora de alcance. A medida é feita em JavaScript, porque o CSS não conhece a altura do formulário; se ele crescer e deixar de caber com a página rolada (categorias, erro), a página rola junto e ele continua no mesmo lugar da tela. Abaixo de 1024px, uma coluna com margem de 16px e máximo de 592px, na ordem: título, formulário (16px abaixo dele), histórico.
 
-**Ajustes: duas colunas iguais.** A mesma largura e margem do Início. A partir de 1024px, duas colunas iguais com 16px entre elas: à esquerda, Saldo, Contas fixas e Metas de economia; à direita, Categorias, Seus dados (CSV) e Tema. Abaixo disso, uma coluna com margem de 16px e máximo de 592px, na mesma ordem. Cada seção é um cartão só, com 16px entre eles. As telas de aviso (erro de armazenamento, página não encontrada) são uma coluna de até 480px (560px em `md`), centralizada na janela.
+**Ajustes: duas colunas iguais.** A mesma largura e margem do Início. A partir de 1024px, duas colunas iguais com 16px entre elas: à esquerda, Saldo, Contas fixas e Metas de economia; à direita, Categorias, Seus dados (CSV) e Tema. Abaixo disso, uma coluna com margem de 16px e máximo de 592px, na mesma ordem. Cada seção é um cartão só, com 16px entre eles.
+
+**Primeiro saldo: uma coluna.** Centralizada, com margem de 16px e máximo de 592px (640px a partir de 1024px), e dois cartões a 16px um do outro: o cartão principal com a pergunta, o campo e "Começar"; e um cartão comum com o exemplo e o link para `/sobre`. Quem já registrou algo sem informar o saldo vê só o link, sem cartão. Em 390 × 844, "Começar" termina a no máximo 500px do topo, para continuar à vista com o teclado aberto. Sem luz que segue o mouse e sem animação de entrada.
+
+As telas de aviso (erro de armazenamento, página não encontrada) são uma coluna de até 480px (560px em `md`), centralizada na janela.
 
 O cartão principal segue sempre esta ordem: rótulo → número do dia → "dos R$ X por dia" → régua → estado com a frase → "Registrar gasto" → aviso, só no apertado. Em Lançamentos, os campos ficam a 16px um do outro no celular e a 20px a partir de 1024px; em 390 × 844, com as 8 categorias iniciais e sem a faixa de exemplo, "Salvar" aparece inteiro acima da navegação. Em Ajustes, os blocos de um cartão e os campos ficam a 20px um do outro.
 
@@ -408,7 +412,7 @@ Bordas de 1px aparecem só onde há interação (campos) ou separação de lista
 - **Shape:** pílula (`rounded.pill`), com 52px de altura mínima e largura total na coluna mobile.
 - **Primary:** fundo `violeta` com texto branco em Figtree 600 (7,3:1). No escuro, o fundo vira `violeta-night` e o texto, `night-ink` (7,2:1).
 - **Hover / Focus:** o hover escurece para `violeta-deep` (no escuro, `violeta-night-hover`). O foco ganha um anel de 3px em `violeta` com 2px de afastamento (no escuro, `violeta-night`). No aviso de Desfazer, que tem o fundo invertido, o anel usa a cor da página (`paper` / `night`; 16,2:1 e 17,6:1), porque o violeta ficaria abaixo de 3:1. O pressionado aplica `scale(0.98)` por 120ms.
-- **No cartão principal:** "Registrar gasto" é branco com texto `bloco` (15,9:1), 52px de altura mínima, à direita do estado a partir de 1024px e em largura total abaixo disso. O hover vai para `bloco-suave`, e o foco de tudo o que está no cartão é um anel de 3px em `bloco-numero`. É o único botão branco do app.
+- **No cartão principal:** "Registrar gasto" é branco com texto `bloco` (15,9:1), 52px de altura mínima, à direita do estado a partir de 1024px e em largura total abaixo disso. O hover vai para `bloco-suave`, e o foco de tudo o que está no cartão é um anel de 3px em `bloco-numero`. No primeiro saldo, "Começar" é o mesmo botão, em largura total em qualquer tela. São os únicos botões brancos do app.
 - **Secondary:** fundo `violeta-tint` e texto `violeta-ink` (no escuro, `night-raised` e `violeta-night-ink`). Serve para ações de apoio ("Importar CSV", "Nova conta").
 - **Ghost:** só texto em `violeta` com sublinhado no hover, para ações terciárias dentro de cartões.
 - **Disabled:** opacidade de 0,45, com `aria-disabled` e motivo explicado em texto próximo. Nunca use um botão desabilitado sem dizer por quê.
@@ -438,13 +442,13 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 - **Cartões do Início:** `rounded.xl` (26px), 24px de respiro, sem sombra e sem borda, com o título dentro do cartão.
 - **Cartões de Lançamentos e de Ajustes:** iguais aos do Início, com 20px de respiro abaixo de 1024px. Em Ajustes, cada seção é um cartão: título, texto de apoio, lista e, no fim, o botão da seção em largura total.
 - **Formulário no lugar (Ajustes):** "Nova conta", "Nova meta" e "Nova categoria" (secundários) dão lugar ao formulário dentro do próprio cartão, embaixo da lista e separado por 1px em `line`. Ao editar, ele abre no lugar da linha. Abre com foco no primeiro campo; salvar ou cancelar devolve o foco ao botão que o abriu. Nunca é um diálogo.
-- **Cartão principal:** degradê do bloco, `rounded.xl`, 24px de respiro. É o único cartão com degradê (The One Purple Block Rule).
+- **Cartão principal (Início e primeiro saldo):** degradê do bloco, `rounded.xl`, 24px de respiro. É o único cartão com degradê (The One Purple Block Rule).
 - **Aviso apertado:** fica dentro do cartão principal, depois de "Registrar gasto" (na tela e no DOM) e na largura toda do cartão, para o botão aparecer inteiro acima da pílula sem rolar: fundo `bloco-trilho`, cantos de 14px, título em `bloco-apertado`, texto branco e uma ação sublinhada ("Ver onde ajustar"). Ele nunca aparece sem um próximo passo.
 
 ### Inputs / Fields
 - **Style:** fundo `surface`, borda de 1px em `line-strong` (4,0:1), `rounded.md`, 52px de altura mínima e rótulo `label` sempre visível acima do campo. Não use placeholder como rótulo.
 - **Campo de valor:** usa teclado numérico (`inputmode="decimal"`), o prefixo "R$" fica fixo dentro do campo em `ink-muted` e o valor é formatado com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })` ao perder o foco.
-- **Campo de valor em destaque (só em Lançamentos):** é o que a tela pede. Caixa de 84px de altura mínima, cantos de 22px, fundo `paper` (`night` no escuro) e borda de 1px em `line-strong`. O rótulo "Valor" fica dentro, no alto; embaixo, "R$" em 20px `ink-muted` e o número em Bricolage 700, 40px, `ink`, na mesma linha de base. Valores longos encolhem até caber ("R$ 1.234.567,89" cabe em 360px), sem mudar a altura. A caixa inteira leva ao campo. Foco, erro, teclado e formatação são os do campo comum, e a tela não abre com o foco nele.
+- **Campo de valor em destaque (Lançamentos e primeiro saldo):** é o que a tela pede. Caixa de 84px de altura mínima, cantos de 22px, fundo `paper` (`night` no escuro) e borda de 1px em `line-strong`. O rótulo "Valor" fica dentro, no alto; embaixo, "R$" em 20px `ink-muted` e o número em Bricolage 700, 40px, `ink`, na mesma linha de base. Valores longos encolhem até caber ("R$ 1.234.567,89" cabe em 360px), sem mudar a altura. A caixa inteira leva ao campo. Foco, erro, teclado e formatação são os do campo comum, e a tela não abre com o foco nele. No primeiro saldo, sobre o cartão roxo: fundo `bloco-trilho`, borda, rótulo, "R$" e o "0,00" vazio em `bloco-suave`, número em `bloco-numero`, foco no anel de 3px em `bloco-numero` e erro (borda, ícone e mensagem) em `bloco-apertado`.
 - **Rótulo ao lado:** só a Data de Lançamentos, com o rótulo à esquerda e o campo à direita. Se não couberem, o campo desce.
 - **Gasto ou Entrada:** um controle só, numa pílula com fundo `paper` e 4px de respiro, em duas metades de 48px. A marca da escolhida tem fundo `violeta-tint`, texto `violeta-ink` e borda de 1px na cor da ação. É um grupo de rádio nativo; "Tipo" é a legenda, só para leitor de tela.
 - **Aviso de salvo:** `circle-check` de 16px e o texto em `menta-ink`, embaixo de "Salvar", num lugar já reservado (`role="status"`). Com uma data que não é a de hoje, diz onde o lançamento ficou, porque a linha pode estar além das que aparecem: "Lançamento salvo em 03/11" ou, em outro ano, "Lançamento salvo em 30/11/2025".

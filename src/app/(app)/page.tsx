@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CalendarCheck, Sprout } from 'lucide-react';
-import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
+import { ERRO_VALOR } from '@/components/CampoValor';
+import { CampoValorDestaque } from '@/components/CampoValorDestaque';
 import { useDesfazer } from '@/components/Desfazer';
 import { NumeroDoDia } from '@/components/NumeroDoDia';
 import { OndeMaisGastei } from '@/components/OndeMaisGastei';
@@ -12,7 +13,7 @@ import { PainelMes } from '@/components/PainelMes';
 import { ReguaFolego } from '@/components/ReguaFolego';
 import { SeloEstado } from '@/components/SeloEstado';
 import { UltimosLancamentos } from '@/components/UltimosLancamentos';
-import { botaoBloco, botaoFantasma, botaoPrimario, cartaoInicio, colunaTela, larguraInicio, paddingInferiorMain, tituloSecao, tituloTela } from '@/components/estilos';
+import { botaoBloco, botaoFantasma, botaoSecundario, cartaoInicio, colunaTela, larguraInicio, paddingInferiorMain, tituloSecao, tituloTela } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { temDadosProprios } from '@/lib/landing/exemplo';
 import { useHidratado } from '@/lib/dados/useHidratado';
@@ -83,6 +84,14 @@ export default function Inicio() {
   return ajuste === null ? <PrimeiroSaldo /> : <Folego />;
 }
 
+function LinkSobre() {
+  return (
+    <Link href="/sobre" className="inline-flex min-h-12 items-center self-center rounded-[10px] px-2 text-center text-sm text-texto-suave underline underline-offset-4 hover:text-texto">
+      O que é o grana.app?
+    </Link>
+  );
+}
+
 function PrimeiroSaldo() {
   const definirSaldo = useGrana((s) => s.definirSaldo);
   const carregarDemo = useGrana((s) => s.carregarDemo);
@@ -98,33 +107,34 @@ function PrimeiroSaldo() {
   }
 
   return (
-    <main className={`${colunaTela} gap-8 lg:pt-10 ${paddingInferiorMain}`}>
-      <div className="flex flex-col gap-3">
-        <h1 className={tituloTela}>Quanto você tem hoje?</h1>
-        <p className="text-texto-suave">
-          Some o que está na conta e na carteira. A gente divide pelo resto do mês e te diz quanto dá para gastar por dia.
-        </p>
+    <main className={`mx-auto flex w-full max-w-[592px] flex-col gap-4 px-4 pt-2 lg:max-w-[640px] lg:pt-7 ${paddingInferiorMain}`}>
+      {/* O cartão principal do Início, com a pergunta no lugar do número: depois de "Começar", ele vira a resposta. */}
+      <div className="bloco-principal flex flex-col gap-5 rounded-[26px] p-6">
+        <div className="flex flex-col gap-2">
+          <h1 className={`${tituloTela} text-bloco-texto`}>Quanto você tem hoje?</h1>
+          <p className="text-bloco-texto-suave">
+            Some o que está na conta e na carteira. A gente divide pelo resto do mês e te diz quanto dá para gastar por dia.
+          </p>
+        </div>
+        <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
+          <CampoValorDestaque id="saldo-inicial" label="Saldo atual" valor={texto} erro={erro} noBloco onChange={(t) => { setTexto(t); setErro(null); }} />
+          <button type="submit" className={botaoBloco}>
+            Começar
+          </button>
+        </form>
       </div>
-      <form onSubmit={enviar} noValidate className="flex flex-col gap-6">
-        <CampoValor id="saldo-inicial" label="Saldo atual" valor={texto} erro={erro} onChange={(t) => { setTexto(t); setErro(null); }} />
-        <button type="submit" className={botaoPrimario}>
-          Começar
-        </button>
-      </form>
-      <div className="flex flex-col items-center gap-1 text-center">
-        {/* O exemplo troca tudo: quem já registrou algo sem informar o saldo não vê essa opção. */}
-        {!temDados && (
-          <>
-            <p className="text-sm text-texto-suave">Quer ver como funciona antes?</p>
-            <button type="button" onClick={carregarDemo} className={botaoFantasma}>
-              Ver com dados de exemplo
-            </button>
-          </>
-        )}
-        <Link href="/sobre" className="inline-flex min-h-12 items-center px-2 text-sm text-texto-suave underline underline-offset-4 hover:text-texto">
-          O que é o grana.app?
-        </Link>
-      </div>
+      {/* O exemplo troca tudo: quem já registrou algo sem informar o saldo não vê essa opção, só o link. */}
+      {temDados ? (
+        <LinkSobre />
+      ) : (
+        <div className={`${cartaoInicio} flex flex-col gap-3 pb-3`}>
+          <p>Quer ver como funciona antes?</p>
+          <button type="button" onClick={carregarDemo} className={botaoSecundario}>
+            Ver com dados de exemplo
+          </button>
+          <LinkSobre />
+        </div>
+      )}
     </main>
   );
 }
@@ -214,7 +224,7 @@ function Folego() {
                 <p className="text-bloco-texto">{fraseContexto(r)}</p>
               </div>
             )}
-            <Link href="/lancamentos" className={`${botaoBloco} lg:ml-auto`}>
+            <Link href="/lancamentos" className={`${botaoBloco} lg:ml-auto lg:w-auto lg:shrink-0 lg:whitespace-nowrap`}>
               Registrar gasto
             </Link>
           </div>

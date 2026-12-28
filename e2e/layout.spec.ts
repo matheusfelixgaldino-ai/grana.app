@@ -191,11 +191,11 @@ test.describe('aviso de exclusão de categoria aparece inteiro', () => {
 });
 
 test.describe('telas de coluna única no desktop', () => {
-  test('primeiro saldo: até 560px, centrado na janela', async ({ page }) => {
+  test('primeiro saldo: até 640px, centrado na janela', async ({ page }) => {
     await abrir(page, '/', { largura: 'desktop' });
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const main = await caixaDe(page.getByRole('main'));
-    expect(main.width).toBeLessThanOrEqual(560);
+    expect(main.width).toBeLessThanOrEqual(640);
     expect(Math.abs(main.x + main.width / 2 - 720)).toBeLessThanOrEqual(2);
   });
   test('erro de armazenamento: até 560px, centrado na janela (não há navegação)', async ({ page }) => {
