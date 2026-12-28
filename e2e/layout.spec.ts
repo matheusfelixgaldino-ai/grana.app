@@ -147,15 +147,20 @@ test.describe('descrição longa (80 caracteres sem espaço) quebra a linha em 1
 
 test.describe('toast de desfazer', () => {
   const toast = (page: Page) => page.getByRole('status', { name: 'Aviso' }).locator('> div');
-  test('notebook: centrado na janela, perto da borda de baixo', async ({ page }) => {
-    await semear(page, estadoDemo());
-    await abrir(page, '/lancamentos', { largura: 'notebook' });
-    await page.getByRole('button', { name: /^Remover / }).first().click();
-    await expect(toast(page)).toContainText('removido');
-    const t = await caixaDe(toast(page));
-    expect(t.y + t.height).toBeLessThanOrEqual(768 - 24);
-    expect(Math.abs(t.x + t.width / 2 - 512)).toBeLessThanOrEqual(2);
-  });
+  for (const [width, height] of [[1024, 768], [1366, 700], [1440, 900]])
+    test(`${width} x ${height}: na borda direita do conteúdo, perto da borda de baixo, sem encostar no formulário`, async ({ page }) => {
+      await semear(page, estadoDemo());
+      await abrir(page, '/lancamentos', { largura: { width, height } });
+      await page.getByRole('button', { name: /^Remover / }).first().click();
+      await expect(toast(page)).toContainText('removido');
+      const t = await caixaDe(toast(page));
+      expect(height - (t.y + t.height)).toBeCloseTo(32, 0);
+      expect(t.width).toBeCloseTo(448, 0);
+      const historico = await caixaDe(page.getByRole('region', { name: 'Histórico' }));
+      expect(t.x + t.width).toBeCloseTo(historico.x + historico.width, 0);
+      const form = await caixaDe(page.locator('main form'));
+      expect(t.x).toBeGreaterThan(form.x + form.width);
+    });
   test('celular: continua acima da pílula de navegação', async ({ page }) => {
     await semear(page, estadoDemo());
     await abrir(page, '/lancamentos', { largura: 'celular' });

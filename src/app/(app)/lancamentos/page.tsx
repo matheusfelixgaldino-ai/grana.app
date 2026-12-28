@@ -17,6 +17,7 @@ import { ID_OUTROS } from '@/lib/categorias/catalogo';
 import { categoriaDe, ehGastoVariavel, sugerirCategoria } from '@/lib/categorias/regras';
 import { botaoFantasma, botaoPrimario, cartaoLancamentos, larguraInicio, paddingInferiorMain, tituloTela } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
+import { dataComAno } from '@/lib/dados/porDia';
 import { useHidratado } from '@/lib/dados/useHidratado';
 import { useHoje } from '@/lib/dados/useHoje';
 import { parseValorBRL } from '@/lib/dinheiro';
@@ -107,7 +108,8 @@ function Conteudo() {
     setAviso(
       foraDoFiltro
         ? `${tipo === 'entrada' ? 'Entrada salva' : `Salvo em ${nome}`}. O histórico está mostrando só ${filtro.nome}.`
-        : 'Lançamento salvo',
+        : // Com outra data, a linha pode ficar além das que aparecem: o aviso diz em que dia ela está.
+          `Lançamento salvo${data === hoje ? '' : ` em ${dataComAno(data, hoje)}`}`,
     );
   }
 

@@ -67,6 +67,29 @@ describe('Lançamentos', () => {
     expect(screen.getByLabelText('Valor')).toHaveValue('');
   });
 
+  it.each([
+    ['2026-11-03', 'Lançamento salvo em 03/11'],
+    ['2025-11-30', 'Lançamento salvo em 30/11/2025'],
+    ['2026-12-08', 'Lançamento salvo'],
+  ])('com a data %s, o aviso diz "%s" e o campo continua nela', async (data, aviso) => {
+    render(<Lancamentos />);
+    await userEvent.type(screen.getByLabelText('Valor'), '10');
+    fireEvent.change(screen.getByLabelText('Data'), { target: { value: data } });
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+    expect(screen.getByText(aviso)).toHaveAttribute('role', 'status');
+    expect(screen.getByLabelText('Data')).toHaveValue(data);
+  });
+
+  it('fora do filtro, o aviso não ganha a data', async () => {
+    busca = new URLSearchParams('categoria=comida');
+    render(<Lancamentos />);
+    await userEvent.type(screen.getByLabelText('Valor'), '10');
+    fireEvent.change(screen.getByLabelText('Data'), { target: { value: '2026-11-03' } });
+    await userEvent.click(screen.getByRole('radio', { name: 'Mercado' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+    expect(screen.getByText('Salvo em Mercado. O histórico está mostrando só Comida.')).toBeInTheDocument();
+  });
+
   it('entrada aparece com +; lista ordenada por data desc', async () => {
     semear({
       ajuste: AJUSTE,
