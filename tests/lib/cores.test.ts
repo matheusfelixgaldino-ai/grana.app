@@ -41,6 +41,8 @@ const PARES: [number, string, string[]][] = [
   [3, 'apertado-fill', ['linha', 'fundo', 'superficie', 'apertado-tint']],
   [3, 'linha-forte', ['fundo', 'superficie']],
   [3, 'foco', ['fundo', 'superficie', 'secundario-fundo', 'apertado-tint']],
+  // Aviso de Desfazer: fundo invertido, com o texto e o anel de foco na cor da página
+  [4.5, 'fundo', ['texto']],
   // Bloco principal (próxima etapa)
   ...['bloco-numero', 'bloco-texto-suave', 'bloco-folgado', 'bloco-limite', 'bloco-apertado'].map(
     (cor): [number, string, string[]] => [4.5, cor, BLOCO],

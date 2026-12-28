@@ -141,7 +141,7 @@ export function DesfazerProvider({ children }: { children: ReactNode }) {
                 oferta.desfazer();
                 fechar();
               }}
-              className="min-h-12 shrink-0 rounded-full px-4 font-semibold underline-offset-4 hover:underline"
+              className="min-h-12 shrink-0 rounded-full px-4 font-semibold underline-offset-4 hover:underline focus-visible:outline-fundo"
             >
               Desfazer
             </button>
