@@ -36,9 +36,9 @@ export async function semear(page: Page, estado: Estado) {
   }, valor);
 }
 
-/** `movimento`: com animações; o padrão é `prefers-reduced-motion: reduce`, que mostra tudo pronto. */
-export async function abrir(page: Page, rota: string, { largura, tema = 'light', movimento = false }: { largura: Largura | { width: number; height: number }; tema?: Tema; movimento?: boolean }) {
-  await page.clock.setFixedTime(AGORA);
+/** `agora`: outro dia, no lugar de AGORA. `movimento`: com animações; o padrão é `prefers-reduced-motion: reduce`, que mostra tudo pronto. */
+export async function abrir(page: Page, rota: string, { largura, tema = 'light', movimento = false, agora = AGORA }: { largura: Largura | { width: number; height: number }; tema?: Tema; movimento?: boolean; agora?: Date }) {
+  await page.clock.setFixedTime(agora);
   await page.setViewportSize(typeof largura === 'string' ? LARGURAS[largura] : largura);
   await page.emulateMedia({ colorScheme: tema, reducedMotion: movimento ? 'no-preference' : 'reduce' });
   await page.goto(rota);

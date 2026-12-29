@@ -7,12 +7,13 @@ import { SecaoCSV } from '@/components/SecaoCSV';
 import { SecaoCategorias } from '@/components/SecaoCategorias';
 import { SecaoMetas } from '@/components/SecaoMetas';
 import { SecaoTema } from '@/components/SecaoTema';
+import { CaixaNegativo } from '@/components/CaixaNegativo';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { larguraEmEm } from '@/components/CampoValorDestaque';
 import { botaoSecundario, larguraInicio, paddingInferiorMain, tituloPagina } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { useHidratado } from '@/lib/dados/useHidratado';
-import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
+import { formatarBRL, parseSaldoBRL } from '@/lib/dinheiro';
 import { saldoAtual } from '@/lib/folego/calculo';
 
 export default function Ajustes() {
@@ -46,16 +47,18 @@ export default function Ajustes() {
 function SecaoSaldo() {
   const { ajuste, lancamentos, definirSaldo, demo } = useGrana();
   const [texto, setTexto] = useState('');
+  const [noNegativo, setNoNegativo] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [saiuDoExemplo, setSaiuDoExemplo] = useState(false);
 
   function enviar(e: FormEvent) {
     e.preventDefault();
-    const centavos = parseValorBRL(texto);
+    const centavos = parseSaldoBRL(texto, noNegativo);
     if (centavos === null) return setErro(ERRO_VALOR);
     setSaiuDoExemplo(demo);
     definirSaldo(centavos);
     setTexto('');
+    setNoNegativo(false);
   }
 
   return (
@@ -64,7 +67,10 @@ function SecaoSaldo() {
         {ajuste && (
           <SaldoEmDestaque rotulo={demo ? 'Saldo do exemplo' : 'Saldo atual'} centavos={saldoAtual(ajuste, lancamentos)} />
         )}
-        <CampoValor id="novo-saldo" label="Novo saldo" valor={texto} erro={erro} onChange={(t) => { setTexto(t); setErro(null); }} />
+        <div className="flex flex-col gap-1">
+          <CampoValor id="novo-saldo" label="Novo saldo" saldo valor={texto} erro={erro} onChange={(t) => { setTexto(t); setErro(null); }} />
+          <CaixaNegativo id="novo-saldo-negativo" marcada={noNegativo} onChange={setNoNegativo} />
+        </div>
         {/* Informar o saldo no exemplo é começar de verdade: a faixa de exemplo não fica sobre dados reais (#3). */}
         {demo && (
           <p id="saldo-sai-do-exemplo" className="text-sm text-texto-suave">

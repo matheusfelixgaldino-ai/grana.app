@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CalendarCheck, Sprout } from 'lucide-react';
 import { ERRO_VALOR } from '@/components/CampoValor';
+import { CaixaNegativo } from '@/components/CaixaNegativo';
 import { CampoValorDestaque } from '@/components/CampoValorDestaque';
 import { useDesfazer } from '@/components/Desfazer';
 import { NumeroDoDia } from '@/components/NumeroDoDia';
@@ -19,7 +20,7 @@ import { temDadosProprios } from '@/lib/landing/exemplo';
 import { useHidratado } from '@/lib/dados/useHidratado';
 import { formatarDataCurta, nomeDoMes, ultimoDiaDoMes, type DataISO } from '@/lib/datas';
 import { useHoje } from '@/lib/dados/useHoje';
-import { formatarBRL, parseValorBRL } from '@/lib/dinheiro';
+import { formatarBRL, parseSaldoBRL } from '@/lib/dinheiro';
 import { calcularFolego, contasPendentes, metasLevamOResto } from '@/lib/folego/calculo';
 import { descricaoGuardar, metasPendentes, puladaNoMes } from '@/lib/metas/calculo';
 import type { ContaPendente, Meta, ResumoFolego } from '@/lib/folego/tipos';
@@ -34,7 +35,12 @@ const dias = (n: number) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
 
 function fraseContexto(r: ResumoFolego, temAtraso: boolean): string {
   if (metasLevamOResto(r)) return 'Suas metas levam o que sobra do mês. Se precisar desse dinheiro, dá para pular uma este mês.';
-  if (r.disponivel <= 0) return `As contas ${temAtraso ? 'a pagar' : 'do mês'} já passam do seu saldo.`;
+  // Sem contas, quem está em zero ou no negativo é o próprio saldo: a frase não culpa contas que não existem.
+  if (r.disponivel <= 0 && r.contasPendentes === 0) {
+    return `Seu saldo está ${r.saldo < 0 ? 'no negativo' : 'em zero'}. Quando entrar dinheiro, registre em Lançamentos e o número muda.`;
+  }
+  if (r.disponivel === 0) return `As contas ${temAtraso ? 'a pagar' : 'do mês'} levam todo o seu saldo.`;
+  if (r.disponivel < 0) return `As contas ${temAtraso ? 'a pagar' : 'do mês'} já passam do seu saldo.`;
   if (r.diasFaltando > 0) return `No ritmo atual, o dinheiro acaba ${dias(r.diasFaltando)} antes do fim do mês.`;
   if (r.diasSobra > 0) return `No ritmo atual, ${r.diasSobra === 1 ? 'sobra' : 'sobram'} ${dias(r.diasSobra)} no fim do mês.`;
   return 'No ritmo atual, o dinheiro chega certinho ao fim do mês.';
@@ -51,13 +57,13 @@ function textoVencimento({ venceEm, atrasada }: ContaPendente, hoje: DataISO): s
 }
 
 /** Aviso antes de guardar uma contribuição maior do que sobra depois das contas (sobra pode ser zero ou negativa). */
-function textoAvisoGuardar(valor: number, sobra: number): string {
+function textoAvisoGuardar(valor: number, sobra: number, temContas: boolean): string {
   const guardar = `Guardar ${formatarBRL(valor)} agora`;
   if (sobra > 0) {
     return `Depois das contas, ${sobra === 100 ? 'sobra' : 'sobram'} ${formatarBRL(sobra)}. ${guardar} deixa faltando ${formatarBRL(valor - sobra)} para fechar o mês.`;
   }
-  if (sobra === 0) return `Depois das contas, não sobra nada. ${guardar} deixa faltando ${formatarBRL(valor)} para fechar o mês.`;
-  return `As contas já passam do seu saldo em ${formatarBRL(-sobra)}. ${guardar} aumenta o que falta para ${formatarBRL(valor - sobra)}.`;
+  if (sobra === 0) return `${temContas ? 'Depois das contas, não sobra nada' : 'Seu saldo está em zero'}. ${guardar} deixa faltando ${formatarBRL(valor)} para fechar o mês.`;
+  return `${temContas ? 'As contas já passam do seu saldo' : 'Seu saldo está negativo'} em ${formatarBRL(-sobra)}. ${guardar} aumenta o que falta para ${formatarBRL(valor - sobra)}.`;
 }
 
 /**
@@ -111,11 +117,12 @@ function PrimeiroSaldo() {
   const carregarDemo = useGrana((s) => s.carregarDemo);
   const temDados = useGrana(temDadosProprios);
   const [texto, setTexto] = useState('');
+  const [noNegativo, setNoNegativo] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
   function enviar(e: FormEvent) {
     e.preventDefault();
-    const centavos = parseValorBRL(texto);
+    const centavos = parseSaldoBRL(texto, noNegativo);
     if (centavos === null) return setErro(ERRO_VALOR);
     definirSaldo(centavos);
   }
@@ -131,7 +138,10 @@ function PrimeiroSaldo() {
           </p>
         </div>
         <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
-          <CampoValorDestaque id="saldo-inicial" label="Saldo atual" valor={texto} erro={erro} noBloco onChange={(t) => { setTexto(t); setErro(null); }} />
+          <div className="flex flex-col gap-1">
+            <CampoValorDestaque id="saldo-inicial" label="Saldo atual" saldo valor={texto} erro={erro} noBloco onChange={(t) => { setTexto(t); setErro(null); }} />
+            <CaixaNegativo id="saldo-inicial-negativo" marcada={noNegativo} onChange={setNoNegativo} noBloco />
+          </div>
           <button type="submit" className={botaoBloco}>
             Começar
           </button>
@@ -377,7 +387,7 @@ function Folego() {
                         }}
                       >
                         <p ref={avisoGuardar} tabIndex={-1} className="max-w-[60ch] text-[0.875rem] focus:outline-none">
-                          {textoAvisoGuardar(m.valorMensal, sobraDepoisDasContas)}
+                          {textoAvisoGuardar(m.valorMensal, sobraDepoisDasContas, pendentes.length > 0)}
                         </p>
                         <div className="-mx-2 flex flex-wrap items-center justify-end gap-x-4">
                           <button

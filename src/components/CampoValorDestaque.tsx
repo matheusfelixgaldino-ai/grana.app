@@ -30,7 +30,7 @@ const CORES = {
  * O valor que a tela pede (DESIGN.md › Campo de valor em destaque): rótulo dentro, número em display. `noBloco`: sobre
  * o cartão roxo, no primeiro saldo.
  */
-export function CampoValorDestaque({ id, label, valor, onChange, erro, noBloco = false }: Omit<PropsCampoValor, 'ref' | 'dica'> & { noBloco?: boolean }) {
+export function CampoValorDestaque({ id, label, valor, onChange, erro, saldo, noBloco = false }: Omit<PropsCampoValor, 'ref' | 'dica'> & { noBloco?: boolean }) {
   const cor = CORES[noBloco ? 'bloco' : 'comum'];
   const campo = useRef<HTMLInputElement>(null);
   const idErro = `${id}-erro`;
@@ -52,7 +52,7 @@ export function CampoValorDestaque({ id, label, valor, onChange, erro, noBloco =
             aria-invalid={erro ? true : undefined}
             aria-describedby={erro ? idErro : undefined}
             className={`valor-destaque min-w-0 flex-1 bg-transparent font-display font-bold outline-none ${cor.numero}`}
-            {...entradaDeValor(valor, onChange)}
+            {...entradaDeValor(valor, onChange, saldo)}
           />
         </div>
       </div>

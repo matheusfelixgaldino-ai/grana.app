@@ -84,7 +84,7 @@ PWA mobile-first em Next.js 16 (App Router), React 19 e TypeScript, com Tailwind
 ## Entrada de dados (v1)
 
 - **Dados de exemplo**: na primeira tela, "Ver com dados de exemplo" abre o app com um mês realista (no limite, ~95% de cobertura). Uma faixa no topo avisa e "Começar com meus dados" apaga tudo.
-- **Lançamento manual**: saldo, gastos, entradas e contas fixas.
+- **Lançamento manual**: saldo, gastos, entradas e contas fixas. O saldo pode ser zero ou negativo (com o sinal ou a caixa "Estou no negativo"); os outros valores são sempre maiores que zero.
 - **CSV**: importação e exportação. Seus dados ficam no seu aparelho e saem quando você quiser.
   - Formato: cabeçalho `data;tipo;descricao;valor;categoria` (a coluna `categoria` é opcional: arquivos antigos sem ela entram com os gastos em "Outros"); separador `;` (na importação, `,` também vale); datas `AAAA-MM-DD` ou `DD/MM/AAAA`; tipo `gasto` ou `entrada`; valor `1234,56` (aceita `1.234,56`). A exportação sai em UTF-8 com BOM, para abrir certo no Excel, e com o nome `grana-AAAA-MM-DD.csv`.
   - Antes de gravar, a importação mostra quantas linhas estão prontas, quais têm erro (com o número da linha) e quantas já existem (mesma data, tipo, valor e descrição; duas compras iguais no mesmo dia continuam sendo duas). Arquivos acima de 2 MB são recusados; arquivos salvos pelo Excel em Windows-1252 também são lidos.

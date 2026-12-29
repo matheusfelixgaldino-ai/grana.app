@@ -82,6 +82,25 @@ test('a tela não anima nem segue o mouse; "Começar" traz a entrada do Início'
   expect(await animadas()).toBeGreaterThan(5);
 });
 
+for (const tema of ['light', 'dark'] as Tema[])
+  test(`"Estou no negativo": no cartão roxo, com 48px, contraste e foco do bloco (${tema === 'dark' ? 'escuro' : 'claro'})`, async ({ page }) => {
+    await abrir(page, '/', { largura: 'celular', tema });
+    const marcar = page.getByRole('checkbox', { name: 'Estou no negativo' });
+    const rotulo = page.locator('label', { has: marcar });
+    expect((await caixa(rotulo)).height).toBeGreaterThanOrEqual(48);
+    await expect(rotulo).toHaveCSS('color', await token(page, '--bloco-texto'));
+    await page.getByLabel('Saldo atual').fill('50');
+    await page.keyboard.press('Tab');
+    await expect(marcar).toBeFocused();
+    await expect(marcar).toHaveCSS('outline-color', await token(page, '--bloco-numero'));
+    await page.keyboard.press('Space');
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice']).analyze();
+    expect(violations.map((v) => v.id)).toEqual([]);
+    await comecar(page).click();
+    await expect(page.getByText('Faltam 50 reais para fechar o mês')).toBeAttached();
+    await expect(page.getByText(/^Seu saldo está no negativo\./)).toBeVisible();
+  });
+
 for (const [nome, z] of [['360px', 1], ['360px com fonte a 200%', 2]] as const)
   test(`${nome}: valor longo e erro cabem`, async ({ page }) => {
     if (z > 1) {
