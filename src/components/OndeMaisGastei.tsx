@@ -14,7 +14,7 @@ import { FraseOrcamento } from './FraseOrcamento';
 
 const porcento = (parte: number) => `${Math.round(parte * 100)}% dos gastos`;
 
-/** Segunda linha de cada categoria: a parte dos gastos ou, com orçamento, a frase dele (Fase 4). A barra compara categorias, não o orçamento. */
+/** Segunda linha de cada categoria: a parte dos gastos ou, com orçamento, a frase dele (Fase 4). */
 function Detalhe({ parte, orcamento }: { parte: number; orcamento: ResumoOrcamento | null }) {
   if (!orcamento) return <span className="text-[0.8125rem] text-texto-suave">{porcento(parte)}</span>;
   return (
@@ -39,16 +39,17 @@ export function OndeMaisGastei({
   className?: string;
 }) {
   const [todas, setTodas] = useState(false);
-  const comOrcamento = itens.map((i) => ({
-    ...i,
-    orcamento: i.categoria.orcamento ? resumirOrcamento(i.categoria.orcamento, i.total, hoje) : null,
-  }));
+  const maior = itens[0]?.total ?? 0;
+  const comOrcamento = itens.map((i) => {
+    const orcamento = i.categoria.orcamento ? resumirOrcamento(i.categoria.orcamento, i.total, hoje) : null;
+    // Uma proporção só, para o tamanho na tela e para a animação: a parte usada do orçamento ou, sem ele, a comparação com a maior.
+    return { ...i, orcamento, barra: orcamento ? Math.min(orcamento.parteUsada, 1) : i.total / maior };
+  });
   // As maiores, mais toda categoria com aviso de orçamento: um aviso nunca fica escondido em "Ver todas".
   const resumida = comOrcamento.filter((i, n) => n < limite || (i.orcamento && i.orcamento.estado !== 'sem-aviso'));
   const visiveis = todas ? comOrcamento : resumida;
-  const maior = itens[0]?.total ?? 0;
   const lista = useRef<HTMLUListElement>(null);
-  useBarras(lista, new Map(itens.map((i) => [i.categoria.id, i.total / maior])));
+  useBarras(lista, new Map(comOrcamento.map((i) => [i.categoria.id, i.barra])));
 
   return (
     <section aria-labelledby="onde-mais-foi" className={`${cartaoInicio} flex flex-col gap-3 ${className}`}>
@@ -67,7 +68,7 @@ export function OndeMaisGastei({
       ) : (
         <>
           <ul ref={lista} id="onde-mais-foi-lista" className="flex flex-col divide-y divide-linha">
-            {visiveis.map(({ categoria, total, parte, orcamento }) => (
+            {visiveis.map(({ categoria, total, parte, orcamento, barra }) => (
               <li key={categoria.id}>
                 <Link
                   href={`/lancamentos?categoria=${encodeURIComponent(categoria.id)}#historico`}
@@ -80,14 +81,15 @@ export function OndeMaisGastei({
                       <span className="valor ml-auto font-semibold">{formatarBRL(total)}</span>
                     </span>
                     <Detalhe parte={parte} orcamento={orcamento} />
-                    {/* Sem trilho: compara com a maior categoria do mês. O valor já está escrito (DESIGN.md › Gráficos). */}
-                    <span
-                      aria-hidden="true"
-                      data-parte="barra"
-                      data-barra={categoria.id}
-                      className="mt-2 block h-2 min-w-1 rounded-r-[4px] bg-serie"
-                      style={{ width: `${(total / maior) * 100}%` }}
-                    />
+                    {/* O trilho é o orçamento inteiro; sem trilho, a barra compara com a maior categoria do mês. Os valores já estão escritos (DESIGN.md › Gráficos). */}
+                    <span aria-hidden="true" data-parte={orcamento ? 'trilho' : undefined} className={`mt-2 block rounded-r-[4px] ${orcamento ? 'bg-linha' : ''}`}>
+                      <span
+                        data-parte="barra"
+                        data-barra={categoria.id}
+                        className="block h-2 min-w-1 rounded-r-[4px] bg-serie"
+                        style={{ width: `${barra * 100}%` }}
+                      />
+                    </span>
                   </span>
                 </Link>
               </li>

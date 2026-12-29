@@ -225,8 +225,21 @@ for (const tema of ['light', 'dark'] as const)
       expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
     });
 
-test('barras: a maior vai do fim do ícone ao fim do valor, e as outras são proporcionais', async ({ page }) => {
+test('barra com orçamento: trilho até o fim do valor e a parte usada em cima dele', async ({ page }) => {
   await semear(page, estadoDemo());
+  await abrir(page, '/', { largura: 'celular' });
+  const linha = page.getByRole('region', { name: 'Onde mais foi este mês' }).getByRole('listitem').filter({ has: page.locator('[data-parte="trilho"]') });
+  await expect(linha).toHaveCount(1);
+  const [gasto, orcamento] = (await linha.innerText()).match(/[\d.]+,\d\d/g)!.map((v) => Number(v.replace(/\D/g, '')));
+  const [trilho, barra, valor] = [(await linha.locator('[data-parte="trilho"]').boundingBox())!, (await linha.locator('[data-barra]').boundingBox())!, (await linha.locator('.valor').boundingBox())!];
+  expect(Math.abs(trilho.x + trilho.width - (valor.x + valor.width))).toBeLessThanOrEqual(1);
+  expect([trilho.height, barra.height, barra.x]).toEqual([8, 8, trilho.x]);
+  expect(Math.abs(barra.width / trilho.width - gasto / orcamento)).toBeLessThan(0.01);
+});
+
+test('barras sem orçamento: a maior vai do fim do ícone ao fim do valor, e as outras são proporcionais', async ({ page }) => {
+  const demo = estadoDemo();
+  await semear(page, { ...demo, categorias: demo.categorias!.map((c) => ({ ...c, orcamento: undefined })) });
   await abrir(page, '/', { largura: 'celular' });
   const itens = page.getByRole('region', { name: 'Onde mais foi este mês' }).getByRole('listitem');
   const medidas = await itens.evaluateAll((ls) =>

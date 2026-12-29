@@ -208,10 +208,10 @@ describe('Início: listas e ordem dos blocos', () => {
       screen.getByRole('meter'),
       screen.getByText('Folgado'),
       screen.getByRole('link', { name: 'Registrar gasto' }),
+      screen.getByRole('heading', { name: 'Ainda vence este mês' }),
       screen.getByRole('heading', { name: 'Onde mais foi este mês' }),
       screen.getByRole('heading', { name: 'Seu mês, dia a dia' }),
       screen.getByRole('heading', { name: 'Últimos lançamentos' }),
-      screen.getByRole('heading', { name: 'Ainda vence este mês' }),
     ];
     const todos = [...container.querySelectorAll('*')];
     const pos = ordem.map((el) => todos.indexOf(el));
@@ -296,6 +296,20 @@ describe('Início: listas e ordem dos blocos', () => {
         render(<Inicio />);
         expect(textos()[0]).toMatch(/^Comida.*R\$ 60,00de R\$ 200,00$/);
         expect(textos()[0]).not.toMatch(/dos gastos/);
+      });
+
+      it('a barra mostra quanto do orçamento foi usado, com trilho e no máximo 100%; sem orçamento, compara com a maior', () => {
+        // Comida: 60 de 66,67 (90%). Mercado: 30 de 25 (120%). Transporte, sem orçamento: 10 dos 60 da maior.
+        semear({ ajuste: AJUSTE, lancamentos: mes, categorias: comOrcamento({ comida: 6667, mercado: 2500 }) });
+        render(<Inicio />);
+        const barra = (id: string) => secao().querySelector<HTMLElement>(`[data-barra="${id}"]`)!;
+        const trilho = (id: string) => barra(id).closest('[data-parte="trilho"]');
+        expect(parseFloat(barra('comida').style.width)).toBeCloseTo(90, 1);
+        expect(trilho('comida')).not.toBeNull();
+        expect(barra('mercado').style.width).toBe('100%');
+        expect(trilho('mercado')).not.toBeNull();
+        expect(parseFloat(barra('transporte').style.width)).toBeCloseTo(16.67, 1);
+        expect(trilho('transporte')).toBeNull();
       });
 
       it('indo rápido: frase neutra com ícone; passou: frase em coral com ícone', () => {

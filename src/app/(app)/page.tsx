@@ -247,14 +247,17 @@ function Folego() {
     <main className={`${larguraInicio} pt-2 lg:pt-7 ${paddingInferiorMain}`}>
       <h1 className={`${tituloTela} mb-5 lg:text-[2rem]`}>Seu fôlego</h1>
 
-      {/* 12 colunas a partir de 1024px (7 + 5, com o painel do mês inteiro entre as duas linhas); abaixo disso, uma coluna na mesma ordem (DESIGN.md › Layout). */}
-      <div ref={grade} className="flex flex-col gap-4 lg:grid lg:grid-cols-12">
-        <div data-testid="cartao-principal" {...luzDoCartao} className="bloco-principal flex flex-col rounded-[26px] p-6 lg:col-span-7">
+      {/*
+        12 colunas a partir de 1024px: o principal em 7, com a altura do próprio conteúdo, ao lado de duas linhas de 5 (contas
+        e "Onde mais foi"); o resto na largura toda. Abaixo disso, uma coluna na mesma ordem (DESIGN.md › Layout).
+      */}
+      <div ref={grade} className="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
+        <div data-testid="cartao-principal" {...luzDoCartao} className="bloco-principal flex flex-col rounded-[26px] p-6 lg:col-span-7 lg:row-span-2 lg:self-start">
           <NumeroDoDia resumo={r} />
           <div className="mt-[22px]">
             <ReguaFolego resumo={r} fimDoMes={ultimoDiaDoMes(hoje)} noBloco />
           </div>
-          <div className="mt-auto flex flex-col gap-5 pt-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-5 pt-5 lg:flex-row lg:items-end lg:justify-between">
             {r.estado && (
               <div className="flex min-w-0 flex-col gap-0.5">
                 <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -295,10 +298,7 @@ function Folego() {
           )}
         </div>
 
-        <OndeMaisGastei itens={ondeMaisGastei(lancamentos, categorias, hoje)} hoje={hoje} temMetas={temMetas} className="lg:col-span-5" />
-        <PainelMes resumo={r} ajuste={ajuste!} lancamentos={lancamentos} hoje={hoje} temMetas={temMetas} className="lg:col-span-12" />
-        <UltimosLancamentos lancamentos={lancamentos} categorias={categorias} hoje={hoje} className="lg:col-span-7" />
-        <section aria-labelledby="vence-este-mes" className={`${cartaoInicio} flex flex-col gap-3 lg:col-span-5 lg:self-start`}>
+        <section aria-labelledby="vence-este-mes" className={`${cartaoInicio} flex flex-col gap-3 lg:col-span-5`}>
           <h2 id="vence-este-mes" ref={tituloVence} tabIndex={-1} className={`${tituloSecao} focus:outline-none`}>
             {temAtraso ? 'Ainda falta pagar' : 'Ainda vence este mês'}
           </h2>
@@ -424,6 +424,10 @@ function Folego() {
             </ul>
           )}
         </section>
+
+        <OndeMaisGastei itens={ondeMaisGastei(lancamentos, categorias, hoje)} hoje={hoje} temMetas={temMetas} className="lg:col-span-5" />
+        <PainelMes resumo={r} ajuste={ajuste!} lancamentos={lancamentos} hoje={hoje} temMetas={temMetas} className="lg:col-span-12" />
+        <UltimosLancamentos lancamentos={lancamentos} categorias={categorias} hoje={hoje} className="lg:col-span-12" />
       </div>
     </main>
   );

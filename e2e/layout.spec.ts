@@ -10,34 +10,41 @@ const ANTES = new Date(AGORA.getTime() - 3600_000).toISOString();
 
 test.describe('Início', () => {
   for (const largura of ['notebook', 'desktop'] as const)
-    test(`${largura}: grade de 12 colunas: 7 + 5, o painel do mês inteiro e 7 + 5`, async ({ page }) => {
-      await semear(page, estadoDemo());
-      await abrir(page, '/', { largura });
-      const caixa = async (nome: string) => (await page.getByRole('region', { name: nome }).boundingBox())!;
-      const principal = (await page.getByTestId('cartao-principal').boundingBox())!;
-      const [onde, painel, ultimos, vence] = [await caixa('Onde mais foi este mês'), await caixa('Seu mês, dia a dia'), await caixa('Últimos lançamentos'), await caixa('Ainda vence este mês')];
-      const util = Math.min(page.viewportSize()!.width, 1200) - 64;
-      const coluna = (util - 11 * 16) / 12;
-      for (const c of [principal, ultimos]) expect(Math.abs(c.width - (7 * coluna + 6 * 16))).toBeLessThanOrEqual(1);
-      for (const c of [onde, vence]) expect(Math.abs(c.width - (5 * coluna + 4 * 16))).toBeLessThanOrEqual(1);
-      expect(Math.abs(onde.x - (principal.x + principal.width) - 16)).toBeLessThanOrEqual(1);
-      expect(Math.abs(onde.y - principal.y)).toBeLessThanOrEqual(1);
-      expect(Math.abs(painel.width - util)).toBeLessThanOrEqual(1);
-      expect(Math.abs(painel.y - (principal.y + principal.height) - 16)).toBeLessThanOrEqual(1);
-      expect(Math.abs(ultimos.y - (painel.y + painel.height) - 16)).toBeLessThanOrEqual(1);
-      expect(Math.abs(vence.y - ultimos.y)).toBeLessThanOrEqual(1);
-      // "Ainda vence" tem a altura do próprio conteúdo, não a da linha.
-      expect(vence.height).toBeLessThan(ultimos.height);
-      // "Registrar gasto" fica à direita do estado.
-      const estado = (await page.getByText('No limite', { exact: true }).boundingBox())!;
-      expect((await page.getByRole('link', { name: 'Registrar gasto' }).boundingBox())!.x).toBeGreaterThan(estado.x + estado.width);
-    });
+    for (const quantas of [1, 5])
+      test(`${largura}, ${quantas} conta(s) pendente(s): principal à esquerda, contas e onde mais foi à direita, o resto embaixo`, async ({ page }) => {
+        const demo = estadoDemo();
+        const conta = (i: number) => ({ id: `c${i}`, descricao: `Conta ${i}`, valor: 1000, diaVencimento: 20 + i });
+        await semear(page, { ...demo, contas: Array.from({ length: quantas }, (_, i) => conta(i)) });
+        await abrir(page, '/', { largura });
+        const caixa = async (nome: string) => (await page.getByRole('region', { name: nome }).boundingBox())!;
+        const principal = (await page.getByTestId('cartao-principal').boundingBox())!;
+        const [vence, onde, painel, ultimos] = [await caixa('Ainda vence este mês'), await caixa('Onde mais foi este mês'), await caixa('Seu mês, dia a dia'), await caixa('Últimos lançamentos')];
+        const util = Math.min(page.viewportSize()!.width, 1200) - 64;
+        const coluna = (util - 11 * 16) / 12;
+        const perto = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThanOrEqual(1);
+        perto(principal.width, 7 * coluna + 6 * 16);
+        for (const c of [vence, onde]) {
+          perto(c.width, 5 * coluna + 4 * 16);
+          perto(c.x, principal.x + principal.width + 16);
+        }
+        perto(vence.y, principal.y);
+        perto(onde.y, vence.y + vence.height + 16);
+        perto(painel.y, Math.max(principal.y + principal.height, onde.y + onde.height) + 16);
+        perto(ultimos.y, painel.y + painel.height + 16);
+        for (const c of [painel, ultimos]) perto(c.width, util);
+        // O principal tem a altura do próprio conteúdo: nem estica, nem abre um vazio entre a régua e o estado.
+        const [regua, estado] = [(await page.getByRole('meter').first().boundingBox())!, (await page.getByText('No limite', { exact: true }).or(page.getByText('Folgado', { exact: true })).first().boundingBox())!];
+        expect(estado.y - (regua.y + regua.height)).toBeLessThan(80);
+        expect(principal.height).toBeLessThan(420);
+        // "Registrar gasto" fica à direita do estado.
+        expect((await page.getByRole('link', { name: 'Registrar gasto' }).boundingBox())!.x).toBeGreaterThan(estado.x + estado.width);
+      });
 
   for (const largura of ['celular', 'tablet'] as const)
-    test(`${largura}: uma coluna, na ordem principal, onde mais foi, seu mês, últimos, ainda vence`, async ({ page }) => {
+    test(`${largura}: uma coluna, na ordem principal, ainda vence, onde mais foi, seu mês, últimos`, async ({ page }) => {
       await semear(page, estadoDemo());
       await abrir(page, '/', { largura });
-      const blocos = [page.getByTestId('cartao-principal'), ...['Onde mais foi este mês', 'Seu mês, dia a dia', 'Últimos lançamentos', 'Ainda vence este mês'].map((name) => page.getByRole('region', { name }))];
+      const blocos = [page.getByTestId('cartao-principal'), ...['Ainda vence este mês', 'Onde mais foi este mês', 'Seu mês, dia a dia', 'Últimos lançamentos'].map((name) => page.getByRole('region', { name }))];
       let fim = 0;
       for (const b of blocos) {
         const c = (await b.boundingBox())!;
@@ -139,7 +146,8 @@ test.describe('descrição longa (80 caracteres sem espaço) quebra a linha em 1
       // Inteira, sem reticências: quebra em mais de uma linha dentro da coluna.
       const corte = await texto.evaluate((e) => e.scrollWidth - e.clientWidth);
       expect(corte).toBeLessThanOrEqual(0);
-      expect((await caixaDe(texto)).height).toBeGreaterThan(30);
+      // No Início, a partir de 1024px, "Últimos lançamentos" ocupa a largura toda, e 80 caracteres cabem numa linha.
+      if (rota === '/lancamentos') expect((await caixaDe(texto)).height).toBeGreaterThan(30);
     });
 });
 
@@ -274,7 +282,7 @@ test.describe('categoria no registro e no histórico', () => {
 
 test.describe('Onde mais foi este mês no Início', () => {
   for (const largura of ['notebook', 'desktop'] as const)
-    test(`${largura}: à direita do cartão principal, com "Ainda vence" embaixo`, async ({ page }) => {
+    test(`${largura}: à direita do cartão principal, embaixo de "Ainda vence"`, async ({ page }) => {
       await semear(page, demoComCategoriaLonga());
       await abrir(page, '/', { largura });
       await semScrollHorizontal(page);
@@ -282,9 +290,10 @@ test.describe('Onde mais foi este mês no Início', () => {
       const secao = await caixaDe(page.getByRole('heading', { name: 'Onde mais foi este mês' }));
       const registrar = await caixaDe(page.getByRole('link', { name: 'Registrar gasto' }));
       expect(secao.x).toBeGreaterThan(registrar.x + registrar.width);
-      expect(secao.y - principal.y).toBeLessThanOrEqual(32);
       const contas = await caixaDe(page.getByRole('heading', { name: 'Ainda vence este mês' }));
-      expect(contas.y).toBeGreaterThan(secao.y);
+      expect(contas.x).toBe(secao.x);
+      expect(contas.y - principal.y).toBeLessThanOrEqual(32);
+      expect(secao.y).toBeGreaterThan(contas.y);
     });
 
   test('celular: depois de "Registrar gasto"; nome de 24 caracteres sem rolagem horizontal', async ({ page }) => {
