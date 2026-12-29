@@ -100,6 +100,16 @@ PWA mobile-first em Next.js 16 (App Router), React 19 e TypeScript, com Tailwind
 
 - **Open Finance**: conectar contas bancárias para preencher o saldo e os gastos automaticamente. Não faz parte da v1.
 
+## Como usei IA
+
+Fiz este projeto com o Claude Code, e a maior parte do código foi escrita com ele. Por isso, muitos commits trazem o Claude como coautor.
+
+**O que ficou comigo:** escolher o problema e o público, decidir o que entra em cada versão, escolher a direção visual, revisar os PRs e fazer cada merge.
+
+**Como trabalhei:** cada etapa começou com um pedido escrito, com regras, limites e critérios de pronto. Cada uma virou um PR, com testes automáticos e prints de antes e depois.
+
+**Um exemplo:** numa análise que pedi à IA, apareceu um erro. Uma conta fixa não paga sumia na virada do mês, e o app mostrava R$ 12,90 por dia quando, na verdade, faltavam R$ 200,00. Priorizei a correção e aprovei a regra nova: cada conta vale uma vez por mês, até ser paga. A correção está no [PR #30](https://github.com/matheusfelixgaldino-ai/grana.app/pull/30), com testes para esse caso.
+
 ## Status
 
 - **Fase 1 (MVP), concluída:** R$ por dia, régua de fôlego, lançamentos, contas fixas, CSV e dados de exemplo.
