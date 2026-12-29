@@ -1,15 +1,19 @@
-import { beforeEach, describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { useGrana } from '@/lib/dados/store';
-import { calcularFolego, contasPendentes, saldoAtual } from '@/lib/folego/calculo';
+import { sugerirCategoria } from '@/lib/categorias/regras';
+import { calcularFolego, contasPendentes } from '@/lib/folego/calculo';
+import { saldoAtual } from '@/lib/folego/saldo';
 import { metasPendentes, totalGuardado } from '@/lib/metas/calculo';
 import { CATEGORIAS_INICIAIS } from '@/lib/categorias/catalogo';
 import { leituraFalhou } from '@/lib/dados/store';
 
+const HOJE = '2026-12-08';
 const VAZIO = { ajuste: null, contas: [], metas: [], lancamentos: [], demo: false, categorias: CATEGORIAS_INICIAIS };
 
 beforeEach(() => {
   useGrana.setState(VAZIO);
 });
+afterEach(() => vi.useRealTimers());
 
 describe('useGrana', () => {
   it('definirSaldo grava o valor e o instante', () => {
@@ -67,7 +71,7 @@ describe('useGrana', () => {
     useGrana.getState().definirSaldo(12345);
     const gravado = JSON.parse(localStorage.getItem('grana:v1')!);
     expect(gravado.state.ajuste.valor).toBe(12345);
-    expect(gravado.version).toBe(2);
+    expect(gravado.version).toBe(3);
     expect(gravado.state.categorias).toEqual(CATEGORIAS_INICIAIS);
 
     useGrana.setState(VAZIO);
@@ -111,6 +115,17 @@ describe('useGrana', () => {
     useGrana.getState().carregarDemo();
     expect(JSON.parse(localStorage.getItem('grana:v1')!).state.demo).toBe(true);
   });
+  it('importar um CSV antigo não troca a categoria que a pessoa escolheu à mão', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-10T12:00:00-03:00') });
+    const s = useGrana.getState();
+    s.adicionarLancamento({ tipo: 'gasto', valor: 1000, data: '2026-12-10', descricao: 'Padaria', categoriaId: 'lazer' });
+    vi.setSystemTime(new Date('2026-12-11T12:00:00-03:00'));
+    s.importarLancamentos([{ tipo: 'gasto', valor: 900, data: '2026-06-10', descricao: 'Padaria', categoria: 'Comida' }]);
+    const { lancamentos, categorias } = useGrana.getState();
+    expect(sugerirCategoria('Padaria', lancamentos, categorias)).toBe('lazer');
+    expect(sugerirCategoria('Padaria', [...lancamentos].reverse(), categorias)).toBe('lazer');
+  });
+
   it('importarLancamentos depois do saldo: o histórico não sai do saldo de novo', () => {
     useGrana.getState().definirSaldo(150000);
     useGrana.getState().importarLancamentos([
@@ -119,7 +134,7 @@ describe('useGrana', () => {
     ]);
     const { ajuste, lancamentos } = useGrana.getState();
     expect(lancamentos).toHaveLength(2);
-    expect(saldoAtual(ajuste!, lancamentos)).toBe(150000);
+    expect(saldoAtual(ajuste!, lancamentos, HOJE)).toBe(150000);
   });
 
   it('adicionarConta já paga este mês: registra o pagamento sem tirar de novo do saldo', () => {
@@ -127,7 +142,7 @@ describe('useGrana', () => {
     useGrana.getState().adicionarConta({ descricao: 'Aluguel', valor: 90000, diaVencimento: 5 }, { pagaEm: '2026-12-05' });
     const { ajuste, contas, lancamentos } = useGrana.getState();
     expect(contasPendentes(contas, lancamentos, '2026-12-08')).toEqual([]);
-    expect(saldoAtual(ajuste!, lancamentos)).toBe(150000);
+    expect(saldoAtual(ajuste!, lancamentos, HOJE)).toBe(150000);
     expect(lancamentos[0]).toMatchObject({ contaFixaId: contas[0].id, data: '2026-12-05', valor: 90000 });
   });
 
@@ -290,7 +305,7 @@ describe('metas de economia (Fase 5)', () => {
     useGrana.getState().definirSaldo(150000);
     useGrana.getState().adicionarMeta({ nome: 'Viagem', valorMensal: 10000, alvo: 300000 }, { guardadaEm: HOJE });
     const { ajuste, metas, lancamentos } = useGrana.getState();
-    expect(saldoAtual(ajuste!, lancamentos)).toBe(150000);
+    expect(saldoAtual(ajuste!, lancamentos, HOJE)).toBe(150000);
     expect(metasPendentes(metas, lancamentos, HOJE)).toEqual([]);
     expect(lancamentos[0]).toMatchObject({ tipo: 'gasto', valor: 10000, data: HOJE, descricao: 'Guardar para Viagem', metaId: metas[0].id });
   });
@@ -370,7 +385,7 @@ describe('metas de economia (Fase 5)', () => {
     useGrana.getState().adicionarMeta({ nome: 'Viagem', valorMensal: 10000 });
     const gravado = JSON.parse(localStorage.getItem('grana:v1')!);
     expect(gravado.state.metas).toHaveLength(1);
-    expect(gravado.version).toBe(2);
+    expect(gravado.version).toBe(3);
   });
 });
 
@@ -450,5 +465,100 @@ describe('sair do exemplo (issue #3)', () => {
     useGrana.getState().carregarDemo();
     useGrana.getState().apagarTudo();
     expect(useGrana.getState().origemExemplo).toBeNull();
+  });
+});
+
+describe('contas mês a mês (versão 3)', () => {
+  afterEach(() => vi.useRealTimers());
+  const em = (dia: string) => vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${dia}T12:00:00-03:00`) });
+  const ajuste = { valor: 100000, definidoEm: '2026-11-10T10:00:00.000Z' };
+  const conta = { id: 'aluguel', descricao: 'Aluguel', valor: 60000, diaVencimento: 30 };
+
+  it('conta nova conta a partir do mês atual; "Já paguei este mês" grava o mês quitado', () => {
+    em('2026-12-28');
+    useGrana.getState().adicionarConta({ descricao: 'Luz', valor: 100, diaVencimento: 5 }, { pagaEm: '2026-12-05' });
+    expect(useGrana.getState().contas[0].desde).toBe('2026-12');
+    expect(useGrana.getState().lancamentos[0]).toMatchObject({ mesConta: '2026-12', data: '2026-12-05' });
+  });
+
+  it.each([1, 2])('migra da versão %i: contas contam do mês em que a migração roda, sem criar atraso nem perder dados', async (version) => {
+    em('2027-01-05');
+    const lancamentos = [{ id: 'a', tipo: 'gasto', valor: 440, data: '2026-11-12', descricao: 'Ônibus', criadoEm: '2026-11-12T10:00:00.000Z' }];
+    const metas = [{ id: 'viagem', nome: 'Viagem', valorMensal: 100 }];
+    localStorage.setItem('grana:v1', JSON.stringify({ state: { ajuste, contas: [conta], metas, lancamentos, demo: false, categorias: version === 1 ? undefined : CATEGORIAS_INICIAIS }, version }));
+    await useGrana.persist.rehydrate();
+    expect(leituraFalhou()).toBe(false);
+    const s = useGrana.getState();
+    expect(s.contas).toEqual([{ ...conta, desde: '2027-01' }]);
+    expect([s.ajuste, s.metas, s.lancamentos, s.categorias]).toEqual([ajuste, metas, lancamentos, CATEGORIAS_INICIAIS]);
+    expect(contasPendentes(s.contas, s.lancamentos, '2027-01-05').map((p) => p.mes)).toEqual(['2027-01']);
+    // Gravado já na versão nova: em fevereiro, `desde` continua em janeiro.
+    em('2027-02-05');
+    await useGrana.persist.rehydrate();
+    expect(useGrana.getState().contas[0].desde).toBe('2027-01');
+  });
+});
+
+describe('foraDoSaldo: o que nunca mexe no saldo', () => {
+  afterEach(() => vi.useRealTimers());
+  const em = (dia: string) => vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${dia}T12:00:00-03:00`) });
+
+  it('importar um CSV com datas depois do dia do saldo não muda o saldo, nem quando elas chegam, nem com saldo novo', () => {
+    em('2026-12-10');
+    const s = useGrana.getState();
+    s.definirSaldo(100000);
+    s.importarLancamentos(['2026-12-05', '2026-12-15', '2026-12-28'].map((data) => ({ tipo: 'gasto', valor: 5000, data, descricao: 'Mercado' })));
+    const { ajuste, lancamentos } = useGrana.getState();
+    expect(lancamentos.every((l) => l.foraDoSaldo)).toBe(true);
+    for (const hoje of ['2026-12-10', '2026-12-15', '2026-12-31']) {
+      expect(calcularFolego({ ajuste: ajuste!, contas: [], lancamentos, hoje })).toMatchObject({ saldo: 100000, reservados: 0, disponivel: 100000 });
+    }
+    em('2026-12-12');
+    s.definirSaldo(80000);
+    expect(saldoAtual(useGrana.getState().ajuste!, lancamentos, '2026-12-31')).toBe(80000);
+  });
+
+  it('a marca não depende de haver saldo: CSV importado antes dele também fica de fora', () => {
+    em('2026-12-10');
+    useGrana.getState().importarLancamentos([{ tipo: 'gasto', valor: 5000, data: '2026-12-15', descricao: 'Mercado' }]);
+    useGrana.getState().definirSaldo(100000);
+    const { ajuste, lancamentos } = useGrana.getState();
+    expect(saldoAtual(ajuste!, lancamentos, '2026-12-20')).toBe(100000);
+  });
+
+  it('"Já paguei este mês", meta já guardada e "Já tinha saído do saldo" levam a marca; pagar e guardar agora, não', () => {
+    em('2026-12-10');
+    const s = useGrana.getState();
+    s.definirSaldo(100000);
+    s.adicionarConta({ descricao: 'Luz', valor: 100, diaVencimento: 5 }, { pagaEm: '2026-12-05' });
+    s.adicionarMeta({ nome: 'Viagem', valorMensal: 200 }, { guardadaEm: '2026-12-10' });
+    const [luz] = useGrana.getState().contas;
+    em('2026-12-11');
+    s.marcarContaPaga(luz.id, '2026-12-11', { mes: '2026-11', jaSaiuDoSaldo: true });
+    s.marcarContaPaga(luz.id, '2026-12-11', { mes: '2026-10' });
+    s.marcarMetaGuardada(useGrana.getState().metas[0].id, '2026-12-11');
+    const { ajuste, lancamentos } = useGrana.getState();
+    expect(lancamentos.map((l) => l.foraDoSaldo)).toEqual([true, true, true, undefined, undefined]);
+    expect(saldoAtual(ajuste!, lancamentos, '2026-12-11')).toBe(100000 - 100 - 200);
+  });
+
+  it.each([1, 2])('migra da versão %i: só o registrado exatamente 1 ms antes do saldo ganha a marca', async (version) => {
+    em('2027-01-05');
+    const ajuste = { valor: 100000, definidoEm: '2026-12-10T15:00:00.000Z' };
+    const l = (id: string, criadoEm: string) => ({ id, tipo: 'gasto', valor: 440, data: '2026-12-09', descricao: id, criadoEm });
+    const lancamentos = [l('csv', '2026-12-10T14:59:59.999Z'), l('antes', '2026-12-10T14:59:59.998Z'), l('junto', '2026-12-10T15:00:00.000Z'), l('depois', '2026-12-11T10:00:00.000Z')];
+    localStorage.setItem('grana:v1', JSON.stringify({ state: { ajuste, contas: [], metas: [], lancamentos, demo: false, categorias: CATEGORIAS_INICIAIS }, version }));
+    await useGrana.persist.rehydrate();
+    const s = useGrana.getState();
+    expect(s.lancamentos).toEqual([{ ...lancamentos[0], foraDoSaldo: true }, ...lancamentos.slice(1)]);
+    expect(s.ajuste).toEqual(ajuste);
+    expect(saldoAtual(s.ajuste!, s.lancamentos, '2027-01-05')).toBe(100000 - 440);
+  });
+
+  it('migra sem saldo informado: nada ganha a marca', async () => {
+    const lancamentos = [{ id: 'a', tipo: 'gasto', valor: 440, data: '2026-12-09', descricao: 'a', criadoEm: '2026-12-09T10:00:00.000Z' }];
+    localStorage.setItem('grana:v1', JSON.stringify({ state: { ajuste: null, contas: [], metas: [], lancamentos, demo: false, categorias: CATEGORIAS_INICIAIS }, version: 2 }));
+    await useGrana.persist.rehydrate();
+    expect(useGrana.getState().lancamentos).toEqual(lancamentos);
   });
 });

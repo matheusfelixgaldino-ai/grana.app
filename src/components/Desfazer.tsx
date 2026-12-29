@@ -29,7 +29,8 @@ function devolverFoco(aviso: HTMLElement | null) {
 
 /** `'remocao'` quando a ação tira algo da lista; o padrão é uma ação de outro tipo (pular, guardar, tirar orçamento). */
 export type TipoAcao = 'remocao' | 'outra';
-type Oferecer = (mensagem: string, desfazer: () => void, tipo?: TipoAcao) => void;
+/** `manterFoco`: a tela já escolheu onde o foco fica, também pelo teclado; o aviso não o puxa. */
+type Oferecer = (mensagem: string, desfazer: () => void, tipo?: TipoAcao, manterFoco?: boolean) => void;
 const Contexto = createContext<Oferecer | null>(null);
 
 /** Texto do aviso que junta ações: "removidos" só se todas forem remoções; senão, neutro, dizendo que o Desfazer vale para todas. */
@@ -65,10 +66,10 @@ export function DesfazerProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const oferecer = useCallback<Oferecer>((mensagem, desfazer, tipo = 'outra') => {
+  const oferecer = useCallback<Oferecer>((mensagem, desfazer, tipo = 'outra', manterFoco = false) => {
     seq.current += 1;
     setPausado(false);
-    const focar = viaTeclado.current;
+    const focar = viaTeclado.current && !manterFoco;
     // Ação com o aviso ainda na tela: agrupa num aviso só, e o Desfazer devolve todas (ninguém perde a chance de desfazer).
     // Um aviso só evita empilhar caixas sobre o conteúdo em 390px e mantém uma única região de status.
     setOferta((anterior) => {

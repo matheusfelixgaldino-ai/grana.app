@@ -5,14 +5,14 @@ import { AcoesNovo } from '@/components/AcoesForm';
 import { Campo } from '@/components/Campo';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { useHoje } from '@/lib/dados/useHoje';
-import { mesDe } from '@/lib/datas';
+import { dataNoMes, mesDe } from '@/lib/datas';
 import { parseValorBRL } from '@/lib/dinheiro';
 import type { ContaFixa } from '@/lib/folego/tipos';
 import { useAbrirNoLugar } from '@/lib/movimento/inicio';
 
 interface Props {
   /** `pagaEm`: a data do vencimento deste mês, se a conta já saiu do saldo informado. */
-  onSalvar(conta: Omit<ContaFixa, 'id'>, pagaEm: string | undefined): void;
+  onSalvar(conta: Omit<ContaFixa, 'id' | 'desde'>, pagaEm: string | undefined): void;
   onCancelar(): void;
 }
 
@@ -49,7 +49,7 @@ export function FormConta({ onSalvar, onCancelar }: Props) {
       primeiro.current?.focus();
       return;
     }
-    const pagaEm = podeTerPago && jaPaga ? `${mesDe(hoje)}-${String(diaN).padStart(2, '0')}` : undefined;
+    const pagaEm = podeTerPago && jaPaga ? dataNoMes(mesDe(hoje), diaN) : undefined;
     onSalvar({ descricao: descricao.trim(), valor: centavos!, diaVencimento: diaN }, pagaEm);
   }
 

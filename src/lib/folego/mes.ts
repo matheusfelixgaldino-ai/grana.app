@@ -1,5 +1,6 @@
 import { diasEntre, hojeLocal, mesDe, somarDias, ultimoDiaDoMes, type DataISO } from '@/lib/datas';
 import { ehGastoVariavel } from '@/lib/categorias/regras';
+import { efeitoNoSaldo } from './saldo';
 import type { AjusteSaldo, Lancamento, ResumoFolego } from './tipos';
 
 /** O mês dia a dia, para o painel do Início (DESIGN.md › Gráficos). Só lê o que calcularFolego já decidiu. */
@@ -29,17 +30,15 @@ export function lancamentosDoMes(lancamentos: Lancamento[], hoje: DataISO): Lanc
 
 /**
  * Do dia 1, ou do primeiro dia com dados, até hoje. O saldo de hoje é `saldo` (o de calcularFolego); o de cada
- * dia anterior desfaz o que tem data posterior a ele, inclusive contas fixas e metas, se esse saldo já o conta:
- * o registrado depois do saldo informado (saiu dele) ou com data até o dia em que ele foi informado (já vinha
- * nele). Um gasto futuro registrado antes do saldo não está em dia nenhum.
+ * dia anterior desfaz o que tem data posterior a ele, inclusive contas fixas e metas, se esse saldo já o conta
+ * (efeitoNoSaldo). O que ainda está por vir e o que nunca mexe no saldo não estão em dia nenhum.
  */
 export function diasDoMes(e: { ajuste: AjusteSaldo; lancamentos: Lancamento[]; hoje: DataISO; saldo: number }): DiaDoMes[] {
   const primeiro = primeiroDiaComDados(e.ajuste, e.lancamentos, e.hoje);
   const diaUm = `${mesDe(e.hoje)}-01`;
   const inicio = primeiro > diaUm ? primeiro : diaUm;
-  const definidoEm = Date.parse(e.ajuste.definidoEm);
-  const diaInformado = hojeLocal(new Date(definidoEm));
-  const noSaldo = new Set(e.lancamentos.filter((l) => Date.parse(l.criadoEm) > definidoEm || l.data <= diaInformado));
+  const efeito = efeitoNoSaldo(e.ajuste);
+  const noSaldo = new Set(e.lancamentos.filter((l) => l.data <= e.hoje && efeito(l) !== 'nunca'));
   return Array.from({ length: diasEntre(inicio, e.hoje) + 1 }, (_, i) => {
     const data = somarDias(inicio, i);
     let gasto = 0;

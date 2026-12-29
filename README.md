@@ -26,7 +26,8 @@ Telas com os dados de exemplo num dia 15 de dezembro: a de cima em 1280px, as ou
 É o número principal do app, o primeiro que você vê ao abrir.
 
 ```
-disponível            = saldo − contas fixas a vencer no mês − metas ainda não guardadas nem puladas no mês
+disponível            = saldo − contas fixas a pagar (do mês e atrasadas) − gastos agendados para este mês
+                        − metas ainda não guardadas nem puladas no mês
 cota do dia           = (disponível + gastos de hoje) ÷ dias restantes do mês
 ainda dá para gastar  = cota do dia − gastos de hoje
 ```
@@ -35,6 +36,10 @@ ainda dá para gastar  = cota do dia − gastos de hoje
 > **R$ 87,40** /dia
 
 Um gasto de hoje sai inteiro da cota de hoje (gastou R$ 50 de uma cota de R$ 86,96? Ainda dá para gastar R$ 36,96), e a partir de amanhã é diluído no resto do mês. Se passar da cota, o app mostra quanto passou. Se as contas do mês passarem do saldo, o número passa a mostrar quanto falta para fechar o mês ("Faltam R$ 100,00 para fechar o mês"), e assim o aviso não depende só da cor.
+
+**Conta não paga não some na virada do mês.** Cada conta fixa vale uma vez por mês, desde o mês em que foi criada, até ser paga. Com R$ 1.000,00 e um aluguel de R$ 600,00 que venceu em 30/12 sem ser pago, em 01/01 há dois aluguéis a pagar, e o app diz que faltam R$ 200,00. Pagar quita o mês da linha tocada. Se o dinheiro já não estava no saldo, "Já tinha saído do saldo" quita sem descontar de novo.
+
+**Data futura só mexe no saldo no dia.** Com R$ 1.000,00 em 10/12 e um gasto de R$ 300,00 marcado para 20/12, o saldo continua R$ 1.000,00, mas os R$ 300,00 já ficam reservados: o app mostra R$ 31,81 por dia, e não R$ 45,45. No dia 20 o valor sai do saldo sem contar como gasto de hoje. Uma entrada futura só conta quando chega.
 
 ### 🌬️ Régua de fôlego
 
@@ -82,11 +87,11 @@ PWA mobile-first em Next.js 16 (App Router), React 19 e TypeScript, com Tailwind
 ## Entrada de dados (v1)
 
 - **Dados de exemplo**: na primeira tela, "Ver com dados de exemplo" abre o app com um mês realista (no limite, ~95% de cobertura). Uma faixa no topo avisa e "Começar com meus dados" apaga tudo.
-- **Lançamento manual**: saldo, gastos, entradas e contas fixas.
+- **Lançamento manual**: saldo, gastos, entradas e contas fixas. O saldo pode ser zero ou negativo (com o sinal ou a caixa "Estou no negativo"); os outros valores são sempre maiores que zero.
 - **CSV**: importação e exportação. Seus dados ficam no seu aparelho e saem quando você quiser.
   - Formato: cabeçalho `data;tipo;descricao;valor;categoria` (a coluna `categoria` é opcional: arquivos antigos sem ela entram com os gastos em "Outros"); separador `;` (na importação, `,` também vale); datas `AAAA-MM-DD` ou `DD/MM/AAAA`; tipo `gasto` ou `entrada`; valor `1234,56` (aceita `1.234,56`). A exportação sai em UTF-8 com BOM, para abrir certo no Excel, e com o nome `grana-AAAA-MM-DD.csv`.
   - Antes de gravar, a importação mostra quantas linhas estão prontas, quais têm erro (com o número da linha) e quantas já existem (mesma data, tipo, valor e descrição; duas compras iguais no mesmo dia continuam sendo duas). Arquivos acima de 2 MB são recusados; arquivos salvos pelo Excel em Windows-1252 também são lidos.
-  - Importar não mexe no saldo: o que vem do arquivo entra como histórico (alimenta o ritmo), porque o saldo que você informou já reflete esses gastos e entradas. Se o saldo mudou, atualize em Ajustes.
+  - Importar nunca mexe no saldo, nem com datas futuras: o que vem do arquivo entra como histórico (alimenta o ritmo), porque o saldo que você informou já reflete esses gastos e entradas. Se o saldo mudou, atualize em Ajustes.
   - Categoria pelo nome, sem diferenciar maiúsculas e acentos (`saude` casa com Saúde). Um nome que não existe cria a categoria; no máximo 20 por importação, e o resto entra em "Outros". A revisão mostra as categorias novas antes de gravar.
   - Orçamentos e metas não vão no arquivo (issue #14). O dinheiro guardado para uma meta sai como gasto comum, sem categoria, como o pagamento de conta fixa.
   - Ao exportar, os pagamentos de contas fixas saem como **gastos comuns**: o CSV não guarda o vínculo com a conta fixa. Ao reimportar, não marcam a conta como paga no mês e passam a entrar no ritmo de gastos (como qualquer gasto variável).

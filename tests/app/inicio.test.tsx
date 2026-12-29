@@ -558,7 +558,7 @@ describe('Início: listas e ordem dos blocos', () => {
     });
 
     it('contas pagas, só a meta passa do saldo: a frase fala só das metas', () => {
-      semear({ ajuste: { ...AJUSTE, valor: 5000 }, contas: [ALUGUEL], metas: [VIAGEM], lancamentos: [{ id: 'p', tipo: 'gasto', valor: 90000, data: '2026-12-02', descricao: 'Aluguel', criadoEm: '2026-11-30T00:00:00-03:00', contaFixaId: 'aluguel' }] });
+      semear({ ajuste: { ...AJUSTE, valor: 5000 }, contas: [ALUGUEL], metas: [VIAGEM], lancamentos: [{ id: 'p', tipo: 'gasto', valor: 90000, data: '2026-12-02', descricao: 'Aluguel', criadoEm: '2026-12-02T09:00:00-03:00', contaFixaId: 'aluguel', foraDoSaldo: true }] });
       render(<Inicio />);
       expect(screen.getByText(FRASE_METAS)).toBeInTheDocument();
     });
@@ -588,5 +588,29 @@ describe('Início: listas e ordem dos blocos', () => {
       render(<Inicio />);
       expect(within(vence()).queryByText(/Guardar para|meta/)).toBeNull();
     });
+  });
+});
+
+describe('Início: gasto agendado para este mês', () => {
+  const agendar = (valor: number) => useGrana.getState().adicionarLancamento({ tipo: 'gasto', valor, data: '2026-12-20', descricao: 'Presente' });
+  const META: Meta = { id: 'viagem', nome: 'Viagem', valorMensal: 8000 };
+
+  it('sai do R$ por dia, mas não do saldo; a sobra para as metas também o desconta', async () => {
+    semear({ ajuste: { ...AJUSTE, valor: 10000 }, metas: [META] });
+    agendar(5000);
+    render(<Inicio />);
+    await userEvent.click(screen.getByRole('button', { name: /^Marcar como guardado/ }));
+    expect(screen.getByText('Depois dos gastos agendados, sobram R$ 50,00. Guardar R$ 80,00 agora deixa faltando R$ 30,00 para fechar o mês.')).toBeInTheDocument();
+  });
+
+  it.each([
+    [[], 12000, 'Os gastos agendados já passam do seu saldo.'],
+    [[], 10000, 'Os gastos agendados levam todo o seu saldo.'],
+    [[ALUGUEL], 12000, 'As contas do mês e os gastos agendados já passam do seu saldo.'],
+  ])('a frase diz o que passa do saldo', (contas, valor, frase) => {
+    semear({ ajuste: { ...AJUSTE, valor: 10000 }, contas });
+    agendar(valor);
+    render(<Inicio />);
+    expect(screen.getByText(frase)).toBeInTheDocument();
   });
 });

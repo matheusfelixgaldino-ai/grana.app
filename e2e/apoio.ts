@@ -28,7 +28,7 @@ export function estadoDemo(): Estado {
 
 /** Grava o estado persistido uma vez por aba (navegações seguintes mantêm o que o usuário fez). */
 export async function semear(page: Page, estado: Estado) {
-  const valor = JSON.stringify({ state: { demo: false, ...estado, categorias: estado.categorias ?? CATEGORIAS_INICIAIS }, version: 2 });
+  const valor = JSON.stringify({ state: { demo: false, ...estado, categorias: estado.categorias ?? CATEGORIAS_INICIAIS }, version: 3 });
   await page.addInitScript((v) => {
     if (sessionStorage.getItem('grana:semeado')) return;
     localStorage.setItem('grana:v1', v);
@@ -36,9 +36,9 @@ export async function semear(page: Page, estado: Estado) {
   }, valor);
 }
 
-/** `movimento`: com animações; o padrão é `prefers-reduced-motion: reduce`, que mostra tudo pronto. */
-export async function abrir(page: Page, rota: string, { largura, tema = 'light', movimento = false }: { largura: Largura | { width: number; height: number }; tema?: Tema; movimento?: boolean }) {
-  await page.clock.setFixedTime(AGORA);
+/** `agora`: outro dia, no lugar de AGORA. `movimento`: com animações; o padrão é `prefers-reduced-motion: reduce`, que mostra tudo pronto. */
+export async function abrir(page: Page, rota: string, { largura, tema = 'light', movimento = false, agora = AGORA }: { largura: Largura | { width: number; height: number }; tema?: Tema; movimento?: boolean; agora?: Date }) {
+  await page.clock.setFixedTime(agora);
   await page.setViewportSize(typeof largura === 'string' ? LARGURAS[largura] : largura);
   await page.emulateMedia({ colorScheme: tema, reducedMotion: movimento ? 'no-preference' : 'reduce' });
   await page.goto(rota);

@@ -77,7 +77,7 @@ describe('diasDoMes', () => {
     expect(primeiroDiaComDados({ valor: 0, definidoEm: '2026-12-20T08:00:00-03:00' }, [], '2026-12-10')).toBe('2026-12-10');
   });
 
-  it('lançamento com data futura: hoje segue o saldo da régua, e os dias anteriores o desfazem', () => {
+  it('lançamento com data futura: ela ainda não chegou, então nem hoje nem os dias anteriores o contam', () => {
     const { dias, r } = montar('2026-12-10', [lanc('2026-12-09', 100), lanc('2026-12-15', 5000)]);
     expect(dias.at(-1)).toMatchObject({ dia: 10, gasto: 0, saldo: r.saldo });
     expect(por(dias, 9)).toEqual([100, 99900]);
@@ -86,13 +86,21 @@ describe('diasDoMes', () => {
 
   // Saldo de R$ 1.000,00 informado em 10/12; R$ 100,00 em 05/12, registrado no dia; R$ 500,00 com data 28/12.
   it.each([
-    ['registrado antes do saldo, ainda por vir: não conta em dia nenhum', '2026-12-09', '2026-12-15', { 5: 100000, 9: 100000, 12: 100000, 15: 100000 }],
-    ['registrado depois do saldo: sai só de hoje', '2026-12-11', '2026-12-15', { 5: 100000, 9: 100000, 12: 100000, 15: 50000 }],
-    ['registrado antes do saldo, com a data já passada: continua fora', '2026-12-09', '2026-12-30', { 9: 100000, 12: 100000, 20: 100000, 25: 100000, 30: 100000 }],
+    ['ainda por vir, registrado antes do saldo: não conta em dia nenhum', '2026-12-09', '2026-12-15', { 5: 100000, 9: 100000, 12: 100000, 15: 100000 }],
+    ['ainda por vir, registrado depois do saldo: também não', '2026-12-11', '2026-12-15', { 5: 100000, 9: 100000, 12: 100000, 15: 100000 }],
+    ['com a data já passada, registrado antes do saldo: sai no dia dele', '2026-12-09', '2026-12-30', { 9: 100000, 12: 100000, 20: 100000, 27: 100000, 28: 50000, 30: 50000 }],
+    ['com a data já passada, registrado depois do saldo: sai no dia dele', '2026-12-11', '2026-12-30', { 9: 100000, 12: 100000, 27: 100000, 28: 50000, 30: 50000 }],
   ])('gasto com data futura %s', (_nome, registrado, hoje, esperado) => {
     const { dias, r } = montar(hoje, [lanc('2026-12-05', 10000), lanc('2026-12-28', 50000, { criadoEm: `${registrado}T12:00:00-03:00` })], 100000, { desde: '2026-12-10' });
     expect(Object.fromEntries(Object.keys(esperado).map((d) => [d, por(dias, Number(d))[1]]))).toEqual(esperado);
     expect(dias.at(-1)!.saldo).toBe(r.saldo);
+  });
+
+  it.each(['2026-12-28', '2027-01-05', '2027-01-08'])('conta atrasada que já tinha saído do saldo não desenha queda no dia do toque (saldo informado em %s)', (informado) => {
+    const ajuste = { valor: 100000, definidoEm: `${informado}T08:00:00-03:00` };
+    const pagamento = lanc('2027-01-05', 60000, { contaFixaId: 'aluguel', mesConta: '2026-12', foraDoSaldo: true });
+    const dias = diasDoMes({ ajuste, lancamentos: [lanc('2026-12-20', 1000, { foraDoSaldo: true }), pagamento], hoje: '2027-01-09', saldo: 100000 });
+    expect(dias.map((d) => d.saldo)).toEqual(Array(9).fill(100000));
   });
 
   it('a soma dos gastos do mês é o total de "Onde mais foi este mês"', () => {

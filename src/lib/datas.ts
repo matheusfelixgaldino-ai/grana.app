@@ -45,6 +45,18 @@ export function mesDe(data: DataISO): string {
   return data.slice(0, 7);
 }
 
+/** 'AAAA-MM' seguinte. */
+export function mesSeguinte(mes: string): string {
+  return mesDe(somarDias(ultimoDiaDoMes(`${mes}-01`), 1));
+}
+
+/** O dia `dia` (1–31) do mês 'AAAA-MM'. Num mês mais curto, o último dia dele: dia 31 em fevereiro é 28 ou 29. */
+export function dataNoMes(mes: string, dia: number): DataISO {
+  const data = `${mes}-${pad(dia)}`;
+  const ultimo = ultimoDiaDoMes(`${mes}-01`);
+  return data < ultimo ? data : ultimo;
+}
+
 /** Último dia do mês anterior ao de `data`. */
 export function fimDoMesAnterior(data: DataISO): DataISO {
   return somarDias(`${mesDe(data)}-01`, -1);

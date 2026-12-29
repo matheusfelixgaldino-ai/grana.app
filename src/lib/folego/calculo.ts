@@ -1,27 +1,33 @@
-import { diasEntre, diasRestantesNoMes, hojeLocal, mesDe, somarDias, type DataISO } from '@/lib/datas';
+import { dataNoMes, diasEntre, diasRestantesNoMes, hojeLocal, mesDe, mesSeguinte, somarDias, type DataISO } from '@/lib/datas';
 import { CONFIG_FOLEGO, type ConfigFolego } from './config';
+import { foiAgendado, saldoAtual, totalReservado } from './saldo';
 import { metasPendentes } from '@/lib/metas/calculo';
 import { ehGastoVariavel } from '@/lib/categorias/regras';
-import type { AjusteSaldo, ContaFixa, Estado, Lancamento, Meta, ResumoFolego } from './tipos';
+import type { AjusteSaldo, ContaFixa, ContaPendente, Estado, Lancamento, Meta, ResumoFolego } from './tipos';
 
 /** Gasto do dia a dia: a mesma regra das categorias e dos orçamentos, para régua e resumo nunca divergirem. */
 const variavel = ehGastoVariavel;
 
-/** Saldo informado + entradas − gastos registrados depois dele. */
-export function saldoAtual(ajuste: AjusteSaldo, lancamentos: Lancamento[]): number {
-  const desde = Date.parse(ajuste.definidoEm);
-  return lancamentos
-    .filter((l) => Date.parse(l.criadoEm) > desde)
-    .reduce((s, l) => s + (l.tipo === 'entrada' ? l.valor : -l.valor), ajuste.valor);
-}
-
-/** Contas fixas sem pagamento registrado no mês de `hoje`, vencidas ou não. */
-export function contasPendentes(contas: ContaFixa[], lancamentos: Lancamento[], hoje: DataISO): ContaFixa[] {
-  const mes = mesDe(hoje);
+/**
+ * Uma pendência por conta e por mês não pago, de `desde` até o mês de `hoje`, vencida ou não: virar o mês não apaga
+ * uma dívida. Primeiro os atrasos de meses anteriores, do mais antigo ao mais novo; depois o mês atual, na ordem das contas.
+ */
+export function contasPendentes(contas: ContaFixa[], lancamentos: Lancamento[], hoje: DataISO): ContaPendente[] {
+  const mesAtual = mesDe(hoje);
+  const chave = (contaId: string, mes: string) => `${contaId}|${mes}`;
   const pagas = new Set(
-    lancamentos.filter((l) => l.tipo === 'gasto' && l.contaFixaId && mesDe(l.data) === mes).map((l) => l.contaFixaId),
+    lancamentos.flatMap((l) => (l.tipo === 'gasto' && l.contaFixaId ? [chave(l.contaFixaId, l.mesConta ?? mesDe(l.data))] : [])),
   );
-  return contas.filter((c) => !pagas.has(c.id));
+  const pendentes: ContaPendente[] = [];
+  for (const conta of contas) {
+    for (let mes = conta.desde ?? mesAtual; mes <= mesAtual; mes = mesSeguinte(mes)) {
+      if (!pagas.has(chave(conta.id, mes))) {
+        pendentes.push({ conta, mes, venceEm: dataNoMes(mes, conta.diaVencimento), atrasada: mes < mesAtual });
+      }
+    }
+  }
+  const atrasadas = pendentes.filter((p) => p.atrasada).sort((a, b) => a.venceEm.localeCompare(b.venceEm));
+  return [...atrasadas, ...pendentes.filter((p) => !p.atrasada)];
 }
 
 /**
@@ -58,11 +64,12 @@ export function ritmoDiario(
 
 /**
  * Gastos variáveis com data de hoje. Todos já saíram do saldo: os registrados depois do ajuste
- * foram descontados dele, e os anteriores já estavam fora do valor informado.
+ * foram descontados dele, e os anteriores já estavam fora do valor informado. Os agendados num dia anterior não
+ * contam: já estavam reservados, e contá-los diria que a pessoa passou da cota.
  */
 export function gastoDeHoje(lancamentos: Lancamento[], hoje: DataISO): number {
   return lancamentos
-    .filter((l) => variavel(l) && l.data === hoje)
+    .filter((l) => variavel(l) && l.data === hoje && !foiAgendado(l))
     .reduce((s, l) => s + l.valor, 0);
 }
 
@@ -76,12 +83,14 @@ export function calcularFolego(
   e: { ajuste: AjusteSaldo; contas: ContaFixa[]; lancamentos: Lancamento[]; hoje: DataISO; metas?: Meta[] },
   config: ConfigFolego = CONFIG_FOLEGO,
 ): ResumoFolego {
-  const saldo = saldoAtual(e.ajuste, e.lancamentos);
-  const pendentes = contasPendentes(e.contas, e.lancamentos, e.hoje).reduce((s, c) => s + c.valor, 0);
+  const saldo = saldoAtual(e.ajuste, e.lancamentos, e.hoje);
+  const reservados = totalReservado(e.ajuste, e.lancamentos, e.hoje);
+  const pendentes = contasPendentes(e.contas, e.lancamentos, e.hoje).reduce((s, p) => s + p.conta.valor, 0);
   const metas = metasPendentes(e.metas ?? [], e.lancamentos, e.hoje).reduce((s, m) => s + m.valorMensal, 0);
-  // A meta sai antes do R$ por dia, mas nunca leva mais do que sobra depois das contas:
+  // A meta sai antes do R$ por dia, mas nunca leva mais do que sobra depois das contas e dos reservados:
   // é dinheiro que a pessoa escolheu separar, não uma dívida (spec › Fase 5 › Pular este mês).
-  const disponivel = saldo - pendentes - Math.min(metas, Math.max(0, saldo - pendentes));
+  const sobra = saldo - pendentes - reservados;
+  const disponivel = sobra - Math.min(metas, Math.max(0, sobra));
   const diasRestantes = diasRestantesNoMes(e.hoje);
   const dias = diasDeDados(e.ajuste, e.lancamentos, e.hoje, config.janelaRitmoDias);
   const ritmo = ritmoDiario(e.lancamentos, e.hoje, config.janelaRitmoDias, dias);
@@ -99,6 +108,7 @@ export function calcularFolego(
     saldo,
     contasPendentes: pendentes,
     metasPendentes: metas,
+    reservados,
     disponivel,
     diasRestantes,
     cotaDoDia,
@@ -115,7 +125,10 @@ export function calcularFolego(
   };
 }
 
+/** Sobra depois das contas e do que está reservado, antes das metas. Pode ser negativa. */
+export const sobraDepoisDasContas = (r: ResumoFolego) => r.saldo - r.contasPendentes - r.reservados;
+
 /** As contas cabem no saldo, mas as metas pendentes levam todo o resto: o dia fica em zero, sem dívida. */
 export function metasLevamOResto(r: ResumoFolego): boolean {
-  return r.metasPendentes > 0 && r.disponivel === 0 && r.saldo - r.contasPendentes > 0;
+  return r.metasPendentes > 0 && r.disponivel === 0 && sobraDepoisDasContas(r) > 0;
 }
