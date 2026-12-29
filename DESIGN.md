@@ -454,7 +454,7 @@ O selo resume o fôlego em uma palavra e sempre tem ícone, rótulo e cor ao mes
 - **Cartões do Início e do exemplo no primeiro saldo:** 24px de respiro, sem sombra e sem borda, com o título dentro do cartão.
 - **Cartões de Lançamentos e de Ajustes:** iguais aos do Início, com 20px de respiro abaixo de 1024px. Em Ajustes, cada seção é um cartão: título, texto de apoio, lista e, no fim, o botão da seção em largura total.
 - **Formulário no lugar (Ajustes):** "Nova conta", "Nova meta" e "Nova categoria" (secundários) dão lugar ao formulário dentro do próprio cartão, embaixo da lista e separado por 1px em `line`. Ao editar, ele abre no lugar da linha. "Cancelar" fica ao lado de salvar; na edição, embaixo, com "Excluir" do outro lado. Abre com foco no primeiro campo, uma vez (voltar à tela com ele aberto não puxa o foco); salvar ou cancelar devolve o foco ao botão que o abriu. Nunca é um diálogo.
-- **Cartão principal (Início, primeiro saldo e abertura de `/sobre`):** degradê do bloco, `rounded.xl`, 24px de respiro. É o único cartão com degradê (The One Purple Block Rule).
+- **Cartão principal (Início, primeiro saldo e abertura de `/sobre`):** degradê do bloco, `rounded.xl`, 24px de respiro (40px em `/sobre` a partir de 1024px). É o único cartão com degradê (The One Purple Block Rule).
 - **Aviso apertado:** fica dentro do cartão principal, depois de "Registrar gasto" (na tela e no DOM) e na largura toda do cartão, para o botão aparecer inteiro acima da pílula sem rolar: fundo `bloco-trilho`, cantos de 14px, título em `bloco-apertado`, texto branco e uma ação sublinhada ("Ver onde ajustar"). Ele nunca aparece sem um próximo passo.
 
 ### Inputs / Fields

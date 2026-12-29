@@ -145,13 +145,10 @@ function rolar(caixa: HTMLElement, valor: HTMLElement, partida: Casas | Parada, 
   atual = esta;
 }
 
-/** O último número que a abertura de /sobre mostrou; null = a página acabou de carregar. Separado da memória do Início. */
-let naAbertura: number | null = null;
-
 /** Em /sobre, o número rola do zero uma vez, ao abrir a página; depois, quem digita vê o novo num fade de 200ms. */
 function apresentar(caixa: HTMLElement, valor: HTMLElement, centavos: number, cor: string, base: string) {
-  const antes = naAbertura;
-  naAbertura = centavos;
+  const antes = memoria.numeroNaApresentacao;
+  memoria.numeroNaApresentacao = centavos;
   if (antes === centavos) return;
   atual?.parar();
   if (!podeAnimar()) return;

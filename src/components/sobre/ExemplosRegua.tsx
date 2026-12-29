@@ -16,7 +16,7 @@ const EXEMPLOS: { estado: Estado; frase: string }[] = [
 export function ExemplosRegua() {
   return (
     // A partir de 1024px, três colunas com as linhas alinhadas entre si (subgrid): uma legenda que quebra não desalinha.
-    <ul className="grid gap-8 lg:grid-cols-3 lg:grid-rows-[auto_auto_auto] lg:gap-x-10 lg:gap-y-4">
+    <ul className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:grid-rows-[auto_auto_auto] lg:gap-x-10 lg:gap-y-4">
       {EXEMPLOS.map(({ estado, frase }) => (
         <li key={estado} className="flex flex-col items-start gap-4 lg:row-span-3 lg:grid lg:grid-rows-subgrid lg:justify-items-start">
           <SeloEstado estado={estado} />

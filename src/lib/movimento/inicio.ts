@@ -13,6 +13,8 @@ interface Memoria {
   entrouEm: number;
   /** O último número que o Início mostrou, em centavos, e a classe da cor dele. */
   numero: { centavos: number; cor: string } | null;
+  /** O último número que a abertura de /sobre mostrou, separado do Início; null = a página acabou de carregar. */
+  numeroNaApresentacao: number | null;
   regua: number | null;
   barras: Map<string, number> | null;
   /** O que já cresceu ao entrar na tela. */
@@ -20,7 +22,7 @@ interface Memoria {
   /** Lançamentos salvos pelo formulário desde a última vez que o Início apareceu. */
   registrados: string[];
 }
-const nova = (): Memoria => ({ entrou: false, entrouEm: -Infinity, numero: null, regua: null, barras: null, vistos: new Set(), registrados: [] });
+const nova = (): Memoria => ({ entrou: false, entrouEm: -Infinity, numero: null, numeroNaApresentacao: null, regua: null, barras: null, vistos: new Set(), registrados: [] });
 export const memoria = nova();
 /** Como se a página tivesse acabado de carregar (testes). */
 export const esquecer = () => void Object.assign(memoria, nova());

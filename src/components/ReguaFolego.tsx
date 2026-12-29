@@ -94,10 +94,11 @@ export function ReguaFolego({ resumo: r, fimDoMes, noBloco = false }: { resumo: 
       </div>
       <div
         aria-hidden="true"
-        className={`mt-2.5 flex items-center justify-between gap-3 text-[0.8125rem] font-semibold leading-[1.3] ${suave}`}
+        className={`mt-2.5 flex items-center justify-between gap-3 text-[0.8125rem] font-semibold leading-[1.3] ${noBloco ? '' : 'flex-wrap gap-y-1'} ${suave}`}
       >
         <span>hoje</span>
-        <span className={corLegenda}>{legenda(r, estado)}</span>
+        {/* Em /sobre, com fonte muito grande no celular, as três partes não cabem lado a lado e descem. */}
+        <span className={`${corLegenda} ${noBloco ? '' : 'grow basis-28 text-center'}`}>{legenda(r, estado)}</span>
         <span className="inline-flex items-center gap-1">
           <Calendar size={14} strokeWidth={2} aria-hidden="true" />
           {formatarDataCurta(fimDoMes)}

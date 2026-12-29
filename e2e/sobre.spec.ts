@@ -105,6 +105,12 @@ test.describe('fonte do navegador a 200%', () => {
       // Nenhuma palavra dos títulos passa do respiro do cartão.
       for (const titulo of await page.getByRole('heading').all())
         expect(await titulo.evaluate((t) => t.scrollWidth - t.clientWidth), await titulo.innerText()).toBeLessThanOrEqual(1);
+      // Nem a régua, com a legenda dela.
+      for (const exemplo of await page.getByRole('region', { name: 'Até onde o dinheiro chega' }).getByRole('listitem').all())
+        expect(await exemplo.evaluate((li) => {
+          const respiro = li.closest('section')!.getBoundingClientRect().right - parseFloat(getComputedStyle(li.closest('section')!).paddingRight);
+          return Math.max(...[li, ...li.querySelectorAll('p, span')].map((e) => e.getBoundingClientRect().right)) - respiro;
+        })).toBeLessThanOrEqual(1);
       // O pior caso: um valor longo nas duas lacunas (o campo cresce com o texto).
       await page.getByLabel('Quanto você tem hoje, em reais').fill('1.000.000,00');
       await page.getByLabel('Contas que ainda vencem este mês, em reais (opcional)').fill('1.000.000,00');
@@ -227,8 +233,15 @@ test('o tema escolhido em /sobre vale na página e no app', async ({ page }) => 
 test('o número rola do zero uma vez, ao abrir; ao digitar, só um fade; os blocos não se mexem', async ({ page }) => {
   // Cada camada de rolagem que entrou na página, desde o começo.
   await page.addInitScript(() => {
-    const w = window as unknown as { rolagens: number };
+    const w = window as unknown as { rolagens: number; animadas: unknown[] };
     w.rolagens = 0;
+    // As animações pedidas, para não depender de lê-las enquanto ainda rodam.
+    w.animadas = [];
+    const { animate } = Element.prototype;
+    Element.prototype.animate = function (quadros, opcoes) {
+      w.animadas.push([(opcoes as KeyframeAnimationOptions).duration, Object.keys((quadros as Keyframe[])[0])]);
+      return animate.call(this, quadros, opcoes);
+    };
     new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
       if ((n as HTMLElement).dataset?.parte === 'rolagem') w.rolagens++;
     }))).observe(document, { childList: true, subtree: true });
@@ -243,10 +256,11 @@ test('o número rola do zero uma vez, ao abrir; ao digitar, só um fade; os bloc
   await expect(page.locator('[data-parte="rolagem"]')).toHaveCount(0);
   await expect(valor(page)).toHaveCSS('opacity', '1');
 
+  const animadas = () => page.evaluate(() => (window as unknown as { animadas: unknown[] }).animadas);
+  const antes = (await animadas()).length;
   await page.getByLabel('Quanto você tem hoje, em reais').fill('1.700');
-  const fade = await page.evaluate(() => document.getAnimations().filter((a) => !(a instanceof CSSTransition)).map((a) => [a.effect!.getTiming().duration, Object.keys((a.effect as KeyframeEffect).getKeyframes()[0]).includes('opacity')]));
-  expect(fade).toEqual([[200, true]]);
   await expect(valor(page)).toHaveText('R$79,41');
+  expect((await animadas()).slice(antes)).toEqual([[200, ['opacity']]]);
 
   // Ir ao app e voltar não repete.
   await page.getByRole('link', { name: 'Abrir o app' }).first().click();
