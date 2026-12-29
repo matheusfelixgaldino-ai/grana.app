@@ -38,7 +38,7 @@ describe('Ajustes', () => {
     const { container } = render(<Ajustes />);
     expect(screen.getByText('Saldo do exemplo')).toBeInTheDocument();
     const botao = screen.getByRole('button', { name: 'Atualizar saldo' });
-    expect(botao).toHaveAccessibleDescription('Informar o seu saldo encerra o exemplo. O que você lançou ou mudou nele fica; o resto sai.');
+    expect(botao).toHaveAccessibleDescription('Informar o seu saldo encerra o exemplo. O que você criou nele fica, e as mudanças nas categorias também; o resto sai.');
     expect(await axe(container)).toHaveNoViolations();
     await userEvent.type(screen.getByLabelText('Novo saldo'), '800,00');
     await userEvent.click(botao);
@@ -96,12 +96,13 @@ describe('Ajustes', () => {
     expect(useGrana.getState().contas).toEqual([]);
   });
 
-  it('remover conta oferece Desfazer', async () => {
+  it('excluir conta, dentro da edição, oferece Desfazer', async () => {
     semear({ ajuste: AJUSTE, contas: [ALUGUEL] });
     render(<Ajustes />);
-    await userEvent.click(screen.getByRole('button', { name: 'Remover Aluguel' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Editar Aluguel' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Excluir conta' }));
     expect(useGrana.getState().contas).toEqual([]);
-    expect(screen.getByRole('status', { name: 'Aviso' })).toHaveTextContent('"Aluguel" removida');
+    expect(screen.getByRole('status', { name: 'Aviso' })).toHaveTextContent('"Aluguel" excluída');
     await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
     expect(useGrana.getState().contas).toEqual([ALUGUEL]);
   });

@@ -46,6 +46,8 @@ interface EstadoGrana {
   restaurarLancamento(l: Lancamento): void;
   /** A conta vale a partir do mês atual. `pagaEm`: a conta já foi paga este mês, antes do saldo informado (não sai do saldo de novo). */
   adicionarConta(c: Omit<ContaFixa, 'id' | 'desde'>, opcoes?: { pagaEm?: DataISO }): void;
+  /** Vale para os meses ainda não pagos, atrasos inclusive; o `desde` e os pagamentos feitos não mudam. Valor ≤ 0 é ignorado. */
+  editarConta(id: string, dados: Omit<ContaFixa, 'id' | 'desde'>): void;
   removerConta(id: string): void;
   restaurarConta(c: ContaFixa): void;
   /**
@@ -164,6 +166,8 @@ export const useGrana = create<EstadoGrana>()(
             : [];
           return { contas: [...s.contas, conta], lancamentos: [...s.lancamentos, ...pagamento] };
         }),
+      editarConta: (id, dados) =>
+        set((s) => (dados.valor > 0 ? { contas: s.contas.map((c) => (c.id === id ? { ...c, ...dados } : c)) } : s)),
       removerConta: (id) => set((s) => ({ contas: s.contas.filter((c) => c.id !== id) })),
       restaurarConta: (c) => set((s) => (s.contas.some((x) => x.id === c.id) ? s : { contas: [...s.contas, c] })),
       marcarContaPaga: (contaId, hoje, { mes = mesDe(hoje), jaSaiuDoSaldo = false } = {}) => {
