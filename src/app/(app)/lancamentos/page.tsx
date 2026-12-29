@@ -21,6 +21,7 @@ import { dataComAno } from '@/lib/dados/porDia';
 import { useHidratado } from '@/lib/dados/useHidratado';
 import { useHoje } from '@/lib/dados/useHoje';
 import { parseValorBRL } from '@/lib/dinheiro';
+import { ficaReservado } from '@/lib/folego/saldo';
 import { encurtar } from '@/lib/texto';
 import type { Lancamento } from '@/lib/folego/tipos';
 import { anotarRegistro, esquecerRegistro } from '@/lib/movimento/inicio';
@@ -105,11 +106,12 @@ function Conteudo() {
     setEscolha(null);
     const foraDoFiltro = filtro && (tipo === 'entrada' || categoriaId !== filtro.id);
     const nome = categorias.find((c) => c.id === categoriaId)?.nome;
+    const reservado = ficaReservado({ tipo, data }, hoje);
     setAviso(
       foraDoFiltro
-        ? `${tipo === 'entrada' ? 'Entrada salva' : `Salvo em ${nome}`}. O histórico está mostrando só ${filtro.nome}.`
+        ? `${tipo === 'entrada' ? 'Entrada salva' : `Salvo em ${nome}`}. O histórico está mostrando só ${filtro.nome}.${reservado ? ` O valor fica reservado até ${dataComAno(data, hoje)}.` : ''}`
         : // Com outra data, a linha pode ficar além das que aparecem: o aviso diz em que dia ela está.
-          `Lançamento salvo${data === hoje ? '' : ` em ${dataComAno(data, hoje)}`}`,
+          `Lançamento salvo${data === hoje ? '' : ` em ${dataComAno(data, hoje)}`}${reservado ? '. O valor fica reservado até lá.' : ''}`,
     );
   }
 

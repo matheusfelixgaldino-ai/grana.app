@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { CONFIG_FOLEGO } from '@/lib/folego/config';
 import type { AjusteSaldo, ContaFixa, Lancamento, Meta } from '@/lib/folego/tipos';
-import { calcularFolego, contasPendentes, estadoFolego, ritmoDiario, saldoAtual, metasLevamOResto } from '@/lib/folego/calculo';
+import { calcularFolego, contasPendentes, estadoFolego, ritmoDiario, metasLevamOResto } from '@/lib/folego/calculo';
+import { saldoAtual } from '@/lib/folego/saldo';
 import { somarDias } from '@/lib/datas';
 
 const HOJE = '2026-12-08'; // 24 dias restantes
@@ -12,14 +13,15 @@ function lanc(tipo: Lancamento['tipo'], data: string, valor: number): Lancamento
   return { id: `l${++seq}`, tipo, data, valor, descricao: tipo, criadoEm: ANTES_DO_AJUSTE };
 }
 const gasto = (data: string, valor: number) => lanc('gasto', data, valor);
+const importado = (data: string, valor: number): Lancamento => ({ ...gasto(data, valor), criadoEm: `${HOJE}T09:00:00-03:00`, foraDoSaldo: true });
 const entrada = (data: string, valor: number) => lanc('entrada', data, valor);
 
 /** Dias atrás do i-ésimo de n gastos: hoje para o primeiro, 29 dias atrás para o último (histórico de 30 dias). */
 const espalhar = (i: number, n: number) => (n === 1 ? 0 : Math.round((i * 29) / (n - 1)));
 
-/** n gastos que somam `total`, espalhados pela janela de 30 dias, criados antes do ajuste (não mexem no saldo). */
+/** n gastos que somam `total`, espalhados pela janela de 30 dias, importados de um CSV hoje (não mexem no saldo). */
 function gastos(total: number, n: number): Lancamento[] {
-  return Array.from({ length: n }, (_, i) => gasto(somarDias(HOJE, -espalhar(i, n)), total / n));
+  return Array.from({ length: n }, (_, i) => importado(somarDias(HOJE, -espalhar(i, n)), total / n));
 }
 
 const aluguel: ContaFixa = { id: 'aluguel', descricao: 'Aluguel', valor: 90000, diaVencimento: 10 };
@@ -125,7 +127,11 @@ describe('cota do dia', () => {
 
   it('gasto de hoje registrado antes de atualizar o saldo: já saiu do saldo e conta no gasto de hoje', () => {
     // O saldo informado já não tem os R$ 50; somá-los de volta dá o dinheiro do começo do dia.
-    const r = calcularFolego({ ...base, lancamentos: [gasto(HOJE, 5000)] }); // criadoEm antes do ajuste
+    const r = calcularFolego({
+      ...base,
+      ajuste: { ...ajuste, definidoEm: `${HOJE}T12:00:00-03:00` },
+      lancamentos: [{ ...gasto(HOJE, 5000), criadoEm: `${HOJE}T09:00:00-03:00` }],
+    });
     expect(r.disponivel).toBe(210000);
     expect(r.gastoHoje).toBe(5000);
     expect(r.cotaDoDia).toBe(8958); // floor(215000 / 24)
@@ -210,13 +216,13 @@ describe('saldoAtual', () => {
       { ...gasto('2026-12-05', 3000), criadoEm: '2026-12-05T13:00:00-03:00' },
       { ...entrada('2026-12-06', 50000), criadoEm: '2026-12-06T09:00:00-03:00' },
     ];
-    expect(saldoAtual(aj, l)).toBe(147000);
+    expect(saldoAtual(aj, l, HOJE)).toBe(147000);
   });
 
   it('compara instantes, não texto (fusos diferentes)', () => {
     const aj = { valor: 100000, definidoEm: '2026-12-05T15:00:00.000Z' }; // 12:00 em Brasília
     const l = [{ ...gasto('2026-12-05', 2000), criadoEm: '2026-12-05T11:30:00-03:00' }]; // antes
-    expect(saldoAtual(aj, l)).toBe(100000);
+    expect(saldoAtual(aj, l, HOJE)).toBe(100000);
   });
 });
 
@@ -233,7 +239,7 @@ describe('dias de dados (ritmo nos primeiros dias)', () => {
   });
 
   it('3 dias: divide por 3, não por 30 (sem falsa folga)', () => {
-    const r = comAjuste('2026-12-06', [gasto('2026-12-06', 3000), gasto('2026-12-07', 3000), gasto(HOJE, 3000)]);
+    const r = comAjuste('2026-12-06', [importado('2026-12-06', 3000), importado('2026-12-07', 3000), importado(HOJE, 3000)]);
     expect(r.diasDeDados).toBe(3);
     expect(r.ritmoDiario).toBe(3000);
     expect(r.estimativa).toBe(true);

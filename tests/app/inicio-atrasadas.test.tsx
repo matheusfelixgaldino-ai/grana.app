@@ -4,7 +4,8 @@ import { axe } from 'vitest-axe';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Inicio from '@/app/(app)/page';
 import { useGrana } from '@/lib/dados/store';
-import { saldoAtual } from '@/lib/folego/calculo';
+import { hojeLocal } from '@/lib/datas';
+import { saldoAtual } from '@/lib/folego/saldo';
 import type { ContaFixa } from '@/lib/folego/tipos';
 import { renderNoApp as render } from '../helpers/render';
 import { semear } from '../helpers/dados';
@@ -14,7 +15,7 @@ const ALUGUEL: ContaFixa = { id: 'aluguel', descricao: 'Aluguel', valor: 60000, 
 const em = (dia: string) => vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${dia}T12:00:00-03:00`) });
 const itens = (nome: string) => within(screen.getByRole('region', { name: nome })).getAllByRole('listitem');
 const botao = (name: string | RegExp) => screen.getByRole('button', { name });
-const saldo = () => saldoAtual(ajuste, useGrana.getState().lancamentos);
+const saldo = () => saldoAtual(ajuste, useGrana.getState().lancamentos, hojeLocal());
 
 beforeEach(() => em('2027-01-01'));
 afterEach(() => vi.useRealTimers());

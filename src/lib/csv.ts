@@ -8,7 +8,7 @@ import { categoriaDe, ehGastoVariavel, normalizarNome } from '@/lib/categorias/r
  * Linha válida do CSV: o que vira lançamento ao importar (sem vínculo com conta fixa nem com meta).
  * `categoria` é o nome (de uma categoria existente ou de uma das `categoriasNovas`); o store resolve o id.
  */
-export type NovoLancamento = Omit<Lancamento, 'id' | 'criadoEm' | 'contaFixaId' | 'categoriaId' | 'metaId'> & { categoria?: string };
+export type NovoLancamento = Omit<Lancamento, 'id' | 'criadoEm' | 'contaFixaId' | 'categoriaId' | 'metaId' | 'mesConta' | 'foraDoSaldo'> & { categoria?: string };
 
 export interface ResultadoImportacao {
   validas: NovoLancamento[];

@@ -21,7 +21,7 @@ import { useHidratado } from '@/lib/dados/useHidratado';
 import { formatarDataCurta, nomeDoMes, ultimoDiaDoMes, type DataISO } from '@/lib/datas';
 import { useHoje } from '@/lib/dados/useHoje';
 import { formatarBRL, parseSaldoBRL } from '@/lib/dinheiro';
-import { calcularFolego, contasPendentes, metasLevamOResto } from '@/lib/folego/calculo';
+import { calcularFolego, contasPendentes, metasLevamOResto, sobraDepoisDasContas } from '@/lib/folego/calculo';
 import { descricaoGuardar, metasPendentes, puladaNoMes } from '@/lib/metas/calculo';
 import type { ContaPendente, Meta, ResumoFolego } from '@/lib/folego/tipos';
 import { useEntrada } from '@/lib/movimento/inicio';
@@ -33,14 +33,21 @@ const acaoSuave = 'inline-flex min-h-12 items-center rounded-[10px] px-2 text-[0
 
 const dias = (n: number) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
 
+/** O que sai do saldo antes do R$ por dia: "contas do mês", "gastos agendados" ou os dois. Vazio = nada. */
+function compromissos(r: ResumoFolego, contas: string): string[] {
+  return [r.contasPendentes > 0 && `as ${contas}`, r.reservados > 0 && 'os gastos agendados'].filter((p): p is string => Boolean(p));
+}
+const maiuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
 function fraseContexto(r: ResumoFolego, temAtraso: boolean): string {
   if (metasLevamOResto(r)) return 'Suas metas levam o que sobra do mês. Se precisar desse dinheiro, dá para pular uma este mês.';
+  const saem = maiuscula(compromissos(r, temAtraso ? 'contas a pagar' : 'contas do mês').join(' e '));
   // Sem contas, quem está em zero ou no negativo é o próprio saldo: a frase não culpa contas que não existem.
-  if (r.disponivel <= 0 && r.contasPendentes === 0) {
+  if (r.disponivel <= 0 && !saem) {
     return `Seu saldo está ${r.saldo < 0 ? 'no negativo' : 'em zero'}. Quando entrar dinheiro, registre em Lançamentos e o número muda.`;
   }
-  if (r.disponivel === 0) return `As contas ${temAtraso ? 'a pagar' : 'do mês'} levam todo o seu saldo.`;
-  if (r.disponivel < 0) return `As contas ${temAtraso ? 'a pagar' : 'do mês'} já passam do seu saldo.`;
+  if (r.disponivel === 0) return `${saem} levam todo o seu saldo.`;
+  if (r.disponivel < 0) return `${saem} já passam do seu saldo.`;
   if (r.diasFaltando > 0) return `No ritmo atual, o dinheiro acaba ${dias(r.diasFaltando)} antes do fim do mês.`;
   if (r.diasSobra > 0) return `No ritmo atual, ${r.diasSobra === 1 ? 'sobra' : 'sobram'} ${dias(r.diasSobra)} no fim do mês.`;
   return 'No ritmo atual, o dinheiro chega certinho ao fim do mês.';
@@ -56,14 +63,17 @@ function textoVencimento({ venceEm, atrasada }: ContaPendente, hoje: DataISO): s
   return `venceu em ${formatarDataCurta(venceEm)}${venceEm <= umAnoAtras ? `/${venceEm.slice(0, 4)}` : ''}`;
 }
 
-/** Aviso antes de guardar uma contribuição maior do que sobra depois das contas (sobra pode ser zero ou negativa). */
-function textoAvisoGuardar(valor: number, sobra: number, temContas: boolean): string {
+/** Aviso antes de guardar uma contribuição maior do que sobra depois das contas e dos gastos agendados (sobra pode ser zero ou negativa). */
+function textoAvisoGuardar(valor: number, r: ResumoFolego): string {
+  const sobra = sobraDepoisDasContas(r);
+  const saem = compromissos(r, 'contas');
+  const depois = `Depois ${(saem.length ? saem : ['as contas']).map((p) => `d${p}`).join(' e ')}`;
   const guardar = `Guardar ${formatarBRL(valor)} agora`;
   if (sobra > 0) {
-    return `Depois das contas, ${sobra === 100 ? 'sobra' : 'sobram'} ${formatarBRL(sobra)}. ${guardar} deixa faltando ${formatarBRL(valor - sobra)} para fechar o mês.`;
+    return `${depois}, ${sobra === 100 ? 'sobra' : 'sobram'} ${formatarBRL(sobra)}. ${guardar} deixa faltando ${formatarBRL(valor - sobra)} para fechar o mês.`;
   }
-  if (sobra === 0) return `${temContas ? 'Depois das contas, não sobra nada' : 'Seu saldo está em zero'}. ${guardar} deixa faltando ${formatarBRL(valor)} para fechar o mês.`;
-  return `${temContas ? 'As contas já passam do seu saldo' : 'Seu saldo está negativo'} em ${formatarBRL(-sobra)}. ${guardar} aumenta o que falta para ${formatarBRL(valor - sobra)}.`;
+  if (sobra === 0) return `${saem.length ? `${depois}, não sobra nada` : 'Seu saldo está em zero'}. ${guardar} deixa faltando ${formatarBRL(valor)} para fechar o mês.`;
+  return `${saem.length ? `${maiuscula(saem.join(' e '))} já passam do seu saldo` : 'Seu saldo está negativo'} em ${formatarBRL(-sobra)}. ${guardar} aumenta o que falta para ${formatarBRL(valor - sobra)}.`;
 }
 
 /**
@@ -193,7 +203,7 @@ function Folego() {
   }
 
   // Guardar mais do que sobra depois das contas deixaria o mês no negativo: avisa antes, na própria linha.
-  const sobraDepoisDasContas = r.saldo - r.contasPendentes;
+  const sobra = sobraDepoisDasContas(r);
   const [confirmando, setConfirmando] = useState<string | null>(null);
   const avisoGuardar = useRef<HTMLParagraphElement>(null);
   const botoesGuardar = useRef(new Map<string, HTMLButtonElement | null>());
@@ -210,14 +220,14 @@ function Folego() {
     }
   }, [confirmando]);
   /** O aviso só vale enquanto a condição vale: se o dinheiro mudar e a meta passar a caber, ele some. */
-  const avisoAberto = (m: Meta) => confirmando === m.id && m.valorMensal > sobraDepoisDasContas;
+  const avisoAberto = (m: Meta) => confirmando === m.id && m.valorMensal > sobra;
 
   function guardar(m: Meta) {
-    if (m.valorMensal > sobraDepoisDasContas && !avisoAberto(m)) {
+    if (m.valorMensal > sobra && !avisoAberto(m)) {
       setConfirmando(m.id);
       return;
     }
-    const falta = m.valorMensal - sobraDepoisDasContas;
+    const falta = m.valorMensal - sobra;
     setConfirmando(null);
     const id = marcarMetaGuardada(m.id, hoje);
     tituloVence.current?.focus();
@@ -387,7 +397,7 @@ function Folego() {
                         }}
                       >
                         <p ref={avisoGuardar} tabIndex={-1} className="max-w-[60ch] text-[0.875rem] focus:outline-none">
-                          {textoAvisoGuardar(m.valorMensal, sobraDepoisDasContas, pendentes.length > 0)}
+                          {textoAvisoGuardar(m.valorMensal, r)}
                         </p>
                         <div className="-mx-2 flex flex-wrap items-center justify-end gap-x-4">
                           <button

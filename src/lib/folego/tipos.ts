@@ -9,12 +9,14 @@ export interface Lancamento {
   valor: number;
   data: DataISO;
   descricao: string;
-  /** Instante ISO em que foi registrado; decide se entra no saldo. */
+  /** Instante ISO em que foi registrado; com a data, decide se já estava no saldo informado (saldo.ts). */
   criadoEm: string;
   /** Presente quando o gasto é o pagamento de uma conta fixa. */
   contaFixaId?: string;
   /** Mês ('AAAA-MM') que este pagamento de conta fixa quita. Sem ele (pagamentos antigos), vale o mês da data. */
   mesConta?: string;
+  /** Nunca mexe no saldo: CSV importado e o que a pessoa disse que já tinha saído dele. */
+  foraDoSaldo?: true;
   /** Presente quando o gasto é o valor guardado para uma meta de economia (Fase 5). */
   metaId?: string;
   /** Só em gastos. Sem ela, ou com uma categoria excluída, o gasto conta como "Outros". */
@@ -67,6 +69,8 @@ export interface ResumoFolego {
   contasPendentes: number;
   /** Contribuições de metas ainda não guardadas nem puladas neste mês. */
   metasPendentes: number;
+  /** Gastos agendados para este mês: saem do disponível, mas do saldo só no dia. */
+  reservados: number;
   disponivel: number;
   diasRestantes: number;
   /**
@@ -74,7 +78,7 @@ export interface ResumoFolego {
    * Só faz sentido com disponivel > 0.
    */
   cotaDoDia: number;
-  /** Gastos variáveis de hoje já descontados do saldo (registrados depois do ajuste). */
+  /** Gastos variáveis de hoje, já fora do saldo. Os agendados antes de hoje não contam. */
   gastoHoje: number;
   /** Dias com dados usados no ritmo (1…janela). */
   diasDeDados: number;

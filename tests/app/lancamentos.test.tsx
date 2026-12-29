@@ -71,6 +71,8 @@ describe('Lançamentos', () => {
     ['2026-11-03', 'Lançamento salvo em 03/11'],
     ['2025-11-30', 'Lançamento salvo em 30/11/2025'],
     ['2026-12-08', 'Lançamento salvo'],
+    ['2026-12-20', 'Lançamento salvo em 20/12. O valor fica reservado até lá.'],
+    ['2027-01-05', 'Lançamento salvo em 05/01/2027'],
   ])('com a data %s, o aviso diz "%s" e o campo continua nela', async (data, aviso) => {
     render(<Lancamentos />);
     await userEvent.type(screen.getByLabelText('Valor'), '10');

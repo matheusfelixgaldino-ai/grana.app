@@ -5,7 +5,8 @@ import { axe } from 'vitest-axe';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import Ajustes from '@/app/(app)/ajustes/page';
 import { useGrana } from '@/lib/dados/store';
-import { contasPendentes, saldoAtual } from '@/lib/folego/calculo';
+import { contasPendentes } from '@/lib/folego/calculo';
+import { saldoAtual } from '@/lib/folego/saldo';
 import { AJUSTE, ALUGUEL, congelarHoje, semear } from '../helpers/dados';
 
 beforeEach(() => {
@@ -79,7 +80,7 @@ describe('Ajustes', () => {
     await userEvent.click(within(secao).getByRole('button', { name: 'Adicionar conta' }));
     const { ajuste, contas, lancamentos } = useGrana.getState();
     expect(contasPendentes(contas, lancamentos, '2026-12-08')).toEqual([]);
-    expect(saldoAtual(ajuste!, lancamentos)).toBe(300000);
+    expect(saldoAtual(ajuste!, lancamentos, '2026-12-08')).toBe(300000);
     expect(lancamentos[0]).toMatchObject({ data: '2026-12-05', contaFixaId: contas[0].id });
   });
 

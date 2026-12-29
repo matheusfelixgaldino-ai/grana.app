@@ -12,9 +12,10 @@ import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
 import { larguraEmEm } from '@/components/CampoValorDestaque';
 import { botaoSecundario, larguraInicio, paddingInferiorMain, tituloPagina } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
+import { useHoje } from '@/lib/dados/useHoje';
 import { useHidratado } from '@/lib/dados/useHidratado';
 import { formatarBRL, parseSaldoBRL } from '@/lib/dinheiro';
-import { saldoAtual } from '@/lib/folego/calculo';
+import { saldoAtual } from '@/lib/folego/saldo';
 
 export default function Ajustes() {
   const hidratado = useHidratado();
@@ -46,6 +47,7 @@ export default function Ajustes() {
 
 function SecaoSaldo() {
   const { ajuste, lancamentos, definirSaldo, demo } = useGrana();
+  const hoje = useHoje();
   const [texto, setTexto] = useState('');
   const [noNegativo, setNoNegativo] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -65,7 +67,7 @@ function SecaoSaldo() {
     <CartaoSecao id="secao-saldo" titulo="Saldo">
       <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
         {ajuste && (
-          <SaldoEmDestaque rotulo={demo ? 'Saldo do exemplo' : 'Saldo atual'} centavos={saldoAtual(ajuste, lancamentos)} />
+          <SaldoEmDestaque rotulo={demo ? 'Saldo do exemplo' : 'Saldo atual'} centavos={saldoAtual(ajuste, lancamentos, hoje)} />
         )}
         <div className="flex flex-col gap-1">
           <CampoValor id="novo-saldo" label="Novo saldo" saldo valor={texto} erro={erro} onChange={(t) => { setTexto(t); setErro(null); }} />

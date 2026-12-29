@@ -53,6 +53,7 @@ export function resumoExemplo(estado: Estado): ResumoFolego {
     saldo: disponivel,
     contasPendentes: 0,
     metasPendentes: 0,
+    reservados: 0,
     disponivel,
     diasRestantes,
     cotaDoDia: cota,

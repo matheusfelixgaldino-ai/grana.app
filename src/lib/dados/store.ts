@@ -29,8 +29,7 @@ interface EstadoGrana {
   adicionarLancamento(l: NovoLancamentoStore): void;
   adicionarLancamentos(ls: NovoLancamentoStore[]): void;
   /**
-   * Importa histórico (CSV). Se já há saldo informado, os lançamentos entram como anteriores a ele:
-   * alimentam o ritmo, mas não saem do saldo de novo.
+   * Importa histórico (CSV): os lançamentos alimentam o ritmo, mas nunca mexem no saldo, em nenhuma data.
    */
   importarLancamentos(ls: LinhaCSV[], categoriasNovas?: string[]): void;
   removerLancamento(id: string): void;
@@ -88,9 +87,6 @@ const metaSemVazios = (m: Meta): Meta =>
   Object.fromEntries(Object.entries(m).filter(([, v]) => v !== undefined && !(Array.isArray(v) && v.length === 0))) as unknown as Meta;
 const positivoOuAusente = (v: number | undefined) => v === undefined || v > 0;
 const novo = (l: NovoLancamentoStore, criadoEm = agora()): Lancamento => ({ ...l, id: crypto.randomUUID(), criadoEm });
-/** Instante logo antes do saldo informado: o que já estava refletido no valor digitado. */
-const antesDoAjuste = (ajuste: AjusteSaldo | null) =>
-  ajuste ? new Date(Date.parse(ajuste.definidoEm) - 1).toISOString() : agora();
 
 /** Falha ao ler o armazenamento do navegador (JSON corrompido). Bloqueio total aparece como `persist` ausente. */
 let falhaLeitura = false;
@@ -121,7 +117,7 @@ export const useGrana = create<EstadoGrana>()(
       adicionarLancamentos: (ls) => set((s) => ({ lancamentos: [...s.lancamentos, ...ls.map((l) => novo(l))] })),
       importarLancamentos: (ls, categoriasNovas = []) =>
         set((s) => {
-          const criadoEm = antesDoAjuste(s.ajuste);
+          const criadoEm = agora();
           // Categorias que o CSV trouxe e o aparelho não tinha: ícone de etiqueta e tom ardósia, como "Outros".
           const criadas: Categoria[] = categoriasNovas
             .filter((nome) => !s.categorias.some((c) => normalizarNome(c.nome) === normalizarNome(nome)))
@@ -130,7 +126,7 @@ export const useGrana = create<EstadoGrana>()(
           const porNome = new Map(categorias.map((c) => [normalizarNome(c.nome), c.id]));
           const lancamentos = ls.map(({ categoria, ...l }) => {
             const categoriaId = categoria ? porNome.get(normalizarNome(categoria)) : undefined;
-            return novo(categoriaId ? { ...l, categoriaId } : l, criadoEm);
+            return novo({ ...l, ...(categoriaId && { categoriaId }), foraDoSaldo: true }, criadoEm);
           });
           return { categorias, lancamentos: [...s.lancamentos, ...lancamentos] };
         }),
@@ -141,7 +137,7 @@ export const useGrana = create<EstadoGrana>()(
         set((s) => {
           const conta: ContaFixa = { ...c, id: crypto.randomUUID(), desde: mesDe(hojeLocal()) };
           const pagamento = opcoes?.pagaEm
-            ? [novo({ tipo: 'gasto', valor: c.valor, data: opcoes.pagaEm, descricao: c.descricao, contaFixaId: conta.id, mesConta: mesDe(opcoes.pagaEm) }, antesDoAjuste(s.ajuste))]
+            ? [novo({ tipo: 'gasto', valor: c.valor, data: opcoes.pagaEm, descricao: c.descricao, contaFixaId: conta.id, mesConta: mesDe(opcoes.pagaEm), foraDoSaldo: true })]
             : [];
           return { contas: [...s.contas, conta], lancamentos: [...s.lancamentos, ...pagamento] };
         }),
@@ -150,10 +146,10 @@ export const useGrana = create<EstadoGrana>()(
       marcarContaPaga: (contaId, hoje, { mes = mesDe(hoje), jaSaiuDoSaldo = false } = {}) => {
         const conta = get().contas.find((c) => c.id === contaId);
         if (!conta) return undefined;
-        const pagamento = novo(
-          { tipo: 'gasto', valor: conta.valor, data: hoje, descricao: conta.descricao, contaFixaId: conta.id, mesConta: mes },
-          jaSaiuDoSaldo ? antesDoAjuste(get().ajuste) : agora(),
-        );
+        const pagamento = novo({
+          tipo: 'gasto', valor: conta.valor, data: hoje, descricao: conta.descricao, contaFixaId: conta.id, mesConta: mes,
+          ...(jaSaiuDoSaldo && { foraDoSaldo: true as const }),
+        });
         set((s) => ({ lancamentos: [...s.lancamentos, pagamento] }));
         return pagamento.id;
       },
@@ -162,7 +158,7 @@ export const useGrana = create<EstadoGrana>()(
           if (!(m.valorMensal > 0) || !positivoOuAusente(m.alvo)) return s;
           const meta = metaSemVazios({ ...m, id: crypto.randomUUID() });
           const guardado = opcoes?.guardadaEm
-            ? [novo({ tipo: 'gasto', valor: meta.valorMensal, data: opcoes.guardadaEm, descricao: descricaoGuardar(meta.nome), metaId: meta.id }, antesDoAjuste(s.ajuste))]
+            ? [novo({ tipo: 'gasto', valor: meta.valorMensal, data: opcoes.guardadaEm, descricao: descricaoGuardar(meta.nome), metaId: meta.id, foraDoSaldo: true })]
             : [];
           return { metas: [...s.metas, meta], lancamentos: [...s.lancamentos, ...guardado] };
         }),
@@ -236,13 +232,19 @@ export const useGrana = create<EstadoGrana>()(
       /**
        * v1 → v2: ganha as categorias iniciais; os gastos antigos ficam sem categoria ("Outros").
        * v2 → v3: as contas passam a contar do mês em que a migração roda, para ninguém ganhar dívidas antigas.
+       * Antes, "não mexe no saldo" era ter sido registrado exatamente 1 ms antes dele: agora é a marca `foraDoSaldo`.
        */
       migrate: (persistido, versao) => {
         let estado = (persistido ?? {}) as DadosPersistidos;
         if (versao < 2) estado = { ...estado, categorias: CATEGORIAS_INICIAIS };
         if (versao < 3) {
           const desde = mesDe(hojeLocal());
-          estado = { ...estado, contas: (estado.contas ?? []).map((c) => ({ ...c, desde })) };
+          const umMsAntes = estado.ajuste ? Date.parse(estado.ajuste.definidoEm) - 1 : null;
+          estado = {
+            ...estado,
+            contas: (estado.contas ?? []).map((c) => ({ ...c, desde })),
+            lancamentos: (estado.lancamentos ?? []).map((l) => (Date.parse(l.criadoEm) === umMsAntes ? { ...l, foraDoSaldo: true } : l)),
+          };
         }
         return estado;
       },
