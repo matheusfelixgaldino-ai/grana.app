@@ -26,7 +26,7 @@ Telas com os dados de exemplo num dia 15 de dezembro: a de cima em 1280px, as ou
 É o número principal do app, o primeiro que você vê ao abrir.
 
 ```
-disponível            = saldo − contas fixas a vencer no mês − metas ainda não guardadas nem puladas no mês
+disponível            = saldo − contas fixas a pagar (do mês e atrasadas) − metas ainda não guardadas nem puladas no mês
 cota do dia           = (disponível + gastos de hoje) ÷ dias restantes do mês
 ainda dá para gastar  = cota do dia − gastos de hoje
 ```
@@ -35,6 +35,8 @@ ainda dá para gastar  = cota do dia − gastos de hoje
 > **R$ 87,40** /dia
 
 Um gasto de hoje sai inteiro da cota de hoje (gastou R$ 50 de uma cota de R$ 86,96? Ainda dá para gastar R$ 36,96), e a partir de amanhã é diluído no resto do mês. Se passar da cota, o app mostra quanto passou. Se as contas do mês passarem do saldo, o número passa a mostrar quanto falta para fechar o mês ("Faltam R$ 100,00 para fechar o mês"), e assim o aviso não depende só da cor.
+
+**Conta não paga não some na virada do mês.** Cada conta fixa vale uma vez por mês, desde o mês em que foi criada, até ser paga. Com R$ 1.000,00 e um aluguel de R$ 600,00 que venceu em 30/12 sem ser pago, em 01/01 há dois aluguéis a pagar, e o app diz que faltam R$ 200,00. Pagar quita o mês da linha tocada. Se o dinheiro já não estava no saldo, "Já tinha saído do saldo" quita sem descontar de novo.
 
 ### 🌬️ Régua de fôlego
 

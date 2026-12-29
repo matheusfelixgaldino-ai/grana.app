@@ -13,6 +13,8 @@ export interface Lancamento {
   criadoEm: string;
   /** Presente quando o gasto é o pagamento de uma conta fixa. */
   contaFixaId?: string;
+  /** Mês ('AAAA-MM') que este pagamento de conta fixa quita. Sem ele (pagamentos antigos), vale o mês da data. */
+  mesConta?: string;
   /** Presente quando o gasto é o valor guardado para uma meta de economia (Fase 5). */
   metaId?: string;
   /** Só em gastos. Sem ela, ou com uma categoria excluída, o gasto conta como "Outros". */
@@ -25,6 +27,18 @@ export interface ContaFixa {
   valor: number;
   /** 1–31 */
   diaVencimento: number;
+  /** Primeiro mês ('AAAA-MM') em que ela conta: cada mês não pago desde então é uma pendência. Sem ele, só o mês atual. */
+  desde?: string;
+}
+
+/** Uma conta fixa num mês ainda não pago. */
+export interface ContaPendente {
+  conta: ContaFixa;
+  /** 'AAAA-MM' */
+  mes: string;
+  venceEm: DataISO;
+  /** É de um mês anterior ao de hoje. */
+  atrasada: boolean;
 }
 
 /**

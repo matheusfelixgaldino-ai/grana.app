@@ -28,7 +28,7 @@ export function estadoDemo(): Estado {
 
 /** Grava o estado persistido uma vez por aba (navegações seguintes mantêm o que o usuário fez). */
 export async function semear(page: Page, estado: Estado) {
-  const valor = JSON.stringify({ state: { demo: false, ...estado, categorias: estado.categorias ?? CATEGORIAS_INICIAIS }, version: 2 });
+  const valor = JSON.stringify({ state: { demo: false, ...estado, categorias: estado.categorias ?? CATEGORIAS_INICIAIS }, version: 3 });
   await page.addInitScript((v) => {
     if (sessionStorage.getItem('grana:semeado')) return;
     localStorage.setItem('grana:v1', v);

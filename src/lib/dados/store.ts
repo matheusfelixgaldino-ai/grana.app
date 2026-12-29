@@ -36,11 +36,15 @@ interface EstadoGrana {
   removerLancamento(id: string): void;
   /** Desfaz uma remoção: devolve o lançamento como era (mesmo id e criadoEm). */
   restaurarLancamento(l: Lancamento): void;
-  /** `pagaEm`: a conta já foi paga este mês, antes do saldo informado (não sai do saldo de novo). */
-  adicionarConta(c: Omit<ContaFixa, 'id'>, opcoes?: { pagaEm?: DataISO }): void;
+  /** A conta vale a partir do mês atual. `pagaEm`: a conta já foi paga este mês, antes do saldo informado (não sai do saldo de novo). */
+  adicionarConta(c: Omit<ContaFixa, 'id' | 'desde'>, opcoes?: { pagaEm?: DataISO }): void;
   removerConta(id: string): void;
   restaurarConta(c: ContaFixa): void;
-  marcarContaPaga(contaId: string, hoje: DataISO): void;
+  /**
+   * Quita um mês da conta (`mes`; o padrão é o de `hoje`), com a data de hoje, e devolve o id do pagamento (para o
+   * Desfazer). `jaSaiuDoSaldo`: o dinheiro já não estava no saldo, então não é descontado de novo.
+   */
+  marcarContaPaga(contaId: string, hoje: DataISO, opcoes?: { mes?: string; jaSaiuDoSaldo?: boolean }): string | undefined;
   /** `guardadaEm`: já guardou este mês, antes do saldo informado (não sai do saldo de novo). Valor ≤ 0 não cria. */
   adicionarMeta(m: Omit<Meta, 'id' | 'pulados'>, opcoes?: { guardadaEm?: DataISO }): void;
   /** Vale na hora e não mexe no que já foi guardado. `alvo: undefined` tira o alvo. */
@@ -135,24 +139,23 @@ export const useGrana = create<EstadoGrana>()(
         set((s) => (s.lancamentos.some((x) => x.id === l.id) ? s : { lancamentos: [...s.lancamentos, l] })),
       adicionarConta: (c, opcoes) =>
         set((s) => {
-          const conta = { ...c, id: crypto.randomUUID() };
+          const conta: ContaFixa = { ...c, id: crypto.randomUUID(), desde: mesDe(hojeLocal()) };
           const pagamento = opcoes?.pagaEm
-            ? [novo({ tipo: 'gasto', valor: c.valor, data: opcoes.pagaEm, descricao: c.descricao, contaFixaId: conta.id }, antesDoAjuste(s.ajuste))]
+            ? [novo({ tipo: 'gasto', valor: c.valor, data: opcoes.pagaEm, descricao: c.descricao, contaFixaId: conta.id, mesConta: mesDe(opcoes.pagaEm) }, antesDoAjuste(s.ajuste))]
             : [];
           return { contas: [...s.contas, conta], lancamentos: [...s.lancamentos, ...pagamento] };
         }),
       removerConta: (id) => set((s) => ({ contas: s.contas.filter((c) => c.id !== id) })),
       restaurarConta: (c) => set((s) => (s.contas.some((x) => x.id === c.id) ? s : { contas: [...s.contas, c] })),
-      marcarContaPaga: (contaId, hoje) => {
+      marcarContaPaga: (contaId, hoje, { mes = mesDe(hoje), jaSaiuDoSaldo = false } = {}) => {
         const conta = get().contas.find((c) => c.id === contaId);
-        if (!conta) return;
-        get().adicionarLancamento({
-          tipo: 'gasto',
-          valor: conta.valor,
-          data: hoje,
-          descricao: conta.descricao,
-          contaFixaId: conta.id,
-        });
+        if (!conta) return undefined;
+        const pagamento = novo(
+          { tipo: 'gasto', valor: conta.valor, data: hoje, descricao: conta.descricao, contaFixaId: conta.id, mesConta: mes },
+          jaSaiuDoSaldo ? antesDoAjuste(get().ajuste) : agora(),
+        );
+        set((s) => ({ lancamentos: [...s.lancamentos, pagamento] }));
+        return pagamento.id;
       },
       adicionarMeta: (m, opcoes) =>
         set((s) => {
@@ -228,12 +231,20 @@ export const useGrana = create<EstadoGrana>()(
     }),
     {
       name: 'grana:v1',
-      version: 2,
+      version: 3,
       partialize: ({ ajuste, contas, metas, lancamentos, demo, categorias, origemExemplo }) => ({ ajuste, contas, metas, lancamentos, demo, categorias, origemExemplo }),
-      /** v1 → v2: ganha as categorias iniciais; os gastos antigos ficam sem categoria ("Outros"). */
+      /**
+       * v1 → v2: ganha as categorias iniciais; os gastos antigos ficam sem categoria ("Outros").
+       * v2 → v3: as contas passam a contar do mês em que a migração roda, para ninguém ganhar dívidas antigas.
+       */
       migrate: (persistido, versao) => {
-        const estado = (persistido ?? {}) as DadosPersistidos;
-        return versao < 2 ? { ...estado, categorias: CATEGORIAS_INICIAIS } : estado;
+        let estado = (persistido ?? {}) as DadosPersistidos;
+        if (versao < 2) estado = { ...estado, categorias: CATEGORIAS_INICIAIS };
+        if (versao < 3) {
+          const desde = mesDe(hojeLocal());
+          estado = { ...estado, contas: (estado.contas ?? []).map((c) => ({ ...c, desde })) };
+        }
+        return estado;
       },
       onRehydrateStorage: () => (_estado, erro) => {
         falhaLeitura = Boolean(erro);

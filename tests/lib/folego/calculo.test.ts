@@ -193,12 +193,12 @@ describe('contasPendentes', () => {
     const pagaDez = { ...gasto('2026-12-05', 90000), contaFixaId: 'aluguel' };
     const pagaNov = { ...gasto('2026-11-10', 90000), contaFixaId: 'aluguel' };
     expect(contasPendentes([aluguel], [pagaDez], HOJE)).toEqual([]);
-    expect(contasPendentes([aluguel], [pagaNov], HOJE)).toEqual([aluguel]);
+    expect(contasPendentes([aluguel], [pagaNov], HOJE).map((p) => p.conta)).toEqual([aluguel]);
   });
 
   it('conta vencida e não paga continua pendente', () => {
     const luz: ContaFixa = { id: 'luz', descricao: 'Luz', valor: 15000, diaVencimento: 5 };
-    expect(contasPendentes([luz], [], HOJE)).toEqual([luz]);
+    expect(contasPendentes([luz], [], HOJE).map((p) => p.conta)).toEqual([luz]);
   });
 });
 
