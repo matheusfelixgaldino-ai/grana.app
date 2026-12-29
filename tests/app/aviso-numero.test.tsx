@@ -1,8 +1,10 @@
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { Activity } from 'react';
+import { cleanup, fireEvent, render as renderSolto, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Inicio from '@/app/(app)/page';
 import Lancamentos from '@/app/(app)/lancamentos/page';
+import { DesfazerProvider } from '@/components/Desfazer';
 import type { ContaFixa, Meta } from '@/lib/folego/tipos';
 import { AJUSTE, ALUGUEL, congelarHoje, semear } from '../helpers/dados';
 import { renderNoApp as render } from '../helpers/render';
@@ -72,4 +74,38 @@ it('fora do filtro, o aviso diz onde ficou e o número', async () => {
   render(<Lancamentos />);
   await salvar({ valor: '10' });
   expect(screen.getByText('Salvo em Outros. O histórico está mostrando só Comida. Ainda dá para gastar hoje R$ 115,00.')).toBeInTheDocument();
+});
+
+it('o aviso sai quando o número dele deixa de valer: depois de editar ou remover', async () => {
+  semear({ ajuste: AJUSTE });
+  render(<Lancamentos />);
+  await salvar({ valor: '50' });
+  expect(screen.getByText(/^Lançamento salvo\. Ainda dá/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: /^Editar Gasto/ }));
+  const valor = screen.getAllByLabelText('Valor')[1];
+  await userEvent.clear(valor);
+  await userEvent.type(valor, '5');
+  await userEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }));
+  expect(screen.queryByText(/^Lançamento salvo/)).toBeNull();
+  await salvar({ valor: '10' });
+  expect(screen.getByText(/^Lançamento salvo\. Ainda dá/)).toBeInTheDocument();
+  await userEvent.click(screen.getAllByRole('button', { name: 'Remover Gasto' })[0]);
+  expect(screen.queryByText(/^Lançamento salvo/)).toBeNull();
+});
+
+it('voltar à tela com o aviso ainda válido não rola a página de novo', async () => {
+  const rolar = vi.fn();
+  Element.prototype.scrollIntoView = rolar;
+  try {
+    semear({ ajuste: AJUSTE });
+    const tela = (visivel: boolean) => <DesfazerProvider><Activity mode={visivel ? 'visible' : 'hidden'}><Lancamentos /></Activity></DesfazerProvider>;
+    const { rerender } = renderSolto(tela(true));
+    await salvar({ valor: '50' });
+    expect(rolar).toHaveBeenCalledTimes(1);
+    rerender(tela(false));
+    rerender(tela(true));
+    expect(rolar).toHaveBeenCalledTimes(1);
+  } finally {
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
+  }
 });

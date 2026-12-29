@@ -26,8 +26,10 @@ export function categoriaDosCampos({ escolha, descricao }: ValoresLancamento, la
   return { sugerida, categoriaId: escolha ?? sugerida ?? ID_OUTROS };
 }
 
+export const nomeDoTipo = (tipo: Lancamento['tipo']) => (tipo === 'gasto' ? 'Gasto' : 'Entrada');
+
 /** Descrição vazia vira o nome do tipo. */
-export const descricaoDosCampos = ({ descricao, tipo }: ValoresLancamento) => descricao.trim() || (tipo === 'gasto' ? 'Gasto' : 'Entrada');
+export const descricaoDosCampos = ({ descricao, tipo }: ValoresLancamento) => descricao.trim() || nomeDoTipo(tipo);
 
 interface Props {
   valores: ValoresLancamento;

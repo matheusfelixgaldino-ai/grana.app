@@ -171,4 +171,37 @@ describe('editar no histórico', () => {
     expect(screen.getByText('Lançamento salvo em 08/11. Para ver, toque em "Mostrar mais antigos".')).toHaveAttribute('role', 'status');
     expect(screen.getByRole('heading', { name: 'Histórico' })).toHaveFocus();
   });
+
+  it('o dia da borda aparece inteiro: a linha que sai de vista por isso também é avisada', async () => {
+    // 18 dias com 1 gasto e 5 gastos em 10/11: aparecem 23 linhas, e tirar uma encolhe a lista para 22.
+    const dias = Array.from({ length: 18 }, (_, i) => l(`d${i}`, { descricao: `Dia ${i}`, data: somarDias(HOJE, -i) }));
+    const borda = Array.from({ length: 5 }, (_, i) => l(`b${i}`, { descricao: `Borda ${i}`, data: '2026-11-10' }));
+    const antigos = Array.from({ length: 3 }, (_, i) => l(`a${i}`, { descricao: `Antigo ${i}`, data: '2026-11-07' }));
+    semear({ ajuste: AJUSTE, lancamentos: [...dias, ...borda, ...antigos] });
+    render(<Lancamentos />);
+    await abrirCafe('Editar Dia 3, R$\u00a07,50');
+    fireEvent.change(form('Editar Dia 3').getByLabelText('Data'), { target: { value: '2026-11-08' } });
+    await salvar();
+    const linha = screen.queryByRole('button', { name: /^Editar Dia 3/ });
+    const aviso = () => screen.queryByText(/^Lançamento salvo em 08\/11/);
+    expect(linha).toBeNull();
+    expect(aviso()).toBeInTheDocument();
+    // Seguida a instrução, a frase sai.
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar mais antigos' }));
+    expect(screen.getByRole('button', { name: /^Editar Dia 3/ })).toBeInTheDocument();
+    expect(aviso()).toBeNull();
+  });
+
+  it('sem descrição própria, o nome acompanha a troca de tipo; com ela, fica', async () => {
+    semear({ ajuste: AJUSTE, lancamentos: [l('e', { tipo: 'entrada', descricao: 'Entrada', categoriaId: undefined }), CAFE] });
+    render(<Lancamentos />);
+    await abrirCafe('Editar Entrada, R$\u00a07,50');
+    await userEvent.click(form('Editar Entrada').getByRole('radio', { name: 'Gasto' }));
+    expect(form('Editar Entrada').getByLabelText('Descrição')).toHaveValue('Gasto');
+    await salvar();
+    expect(salvo('e')).toMatchObject({ tipo: 'gasto', descricao: 'Gasto', categoriaId: 'outros' });
+    await abrirCafe();
+    await userEvent.click(form().getByRole('radio', { name: 'Entrada' }));
+    expect(form().getByLabelText('Descrição')).toHaveValue('Café');
+  });
 });

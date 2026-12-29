@@ -29,9 +29,12 @@ test('pelo teclado: pagar dezembro deixa janeiro, com o foco no título e o Desf
   await expect(page.getByRole('heading', { name: 'Ainda vence este mês' })).toBeFocused();
   await expect(page.getByText('"Aluguel" de dezembro marcada como paga')).toBeVisible();
   await expect(page.getByText('Faltam 200 reais para fechar o mês')).toBeAttached();
-  await page.keyboard.press('Tab'); // a conta de janeiro
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Desfazer' })).toBeFocused();
+  // A conta de janeiro, os cartões de baixo e, por fim, o aviso, que espera enquanto a pessoa anda pelo Tab.
+  const desfazer = page.getByRole('button', { name: 'Desfazer' });
+  await expect(async () => {
+    await page.keyboard.press('Tab');
+    await expect(desfazer).toBeFocused({ timeout: 200 });
+  }).toPass({ intervals: [0] });
   await page.keyboard.press('Enter');
   await expect(page.getByRole('region', { name: 'Ainda falta pagar' }).getByRole('listitem')).toHaveCount(2);
 });

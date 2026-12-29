@@ -52,13 +52,14 @@ export function Historico({
     focar.current = null;
   }, [limite]);
   function mostrarMais() {
+    setNota(null);
     focar.current = todos[visiveis.length].id;
     setLimite(visiveis.length + POR_VEZ);
   }
 
   /** Id da linha em edição: uma por vez. */
   const [editando, setEditando] = useState<string | null>(null);
-  /** Onde ficou a linha que saiu de vista ao ser editada; vale até o próximo registro. */
+  /** Onde ficou a linha que saiu de vista ao ser editada; vale até a próxima ação no histórico ou o próximo registro. */
   const [nota, setNota] = useState<{ texto: string; salvo: string | null } | null>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
   /** A linha que acabou de fechar: o foco volta para ela, no dia em que estiver, ou para o título, se ela saiu de vista. */
@@ -103,7 +104,7 @@ export function Historico({
                     lancamento={l}
                     categorias={categorias}
                     onSalvar={(dados) => {
-                      const onde = onEditar(l, dados, Math.max(limite, visiveis.length));
+                      const onde = onEditar(l, dados, limite);
                       setNota(onde ? { texto: onde, salvo } : null);
                       fechar(l.id);
                     }}
@@ -120,7 +121,7 @@ export function Historico({
                       aria-label={`Editar ${l.descricao}, ${formatarBRL(l.valor)}`}
                       aria-describedby={`detalhe-${l.id}`}
                       onClick={() => abrir(l.id)}
-                      className="absolute inset-y-0 right-0 -left-2 rounded-[14px] transition-colors duration-150 hover:bg-fundo"
+                      className="absolute inset-y-0 -right-1 -left-2 rounded-[14px] transition-colors duration-150 hover:bg-fundo"
                     />
                     {/* Com fonte muito grande, o valor desce para a linha de baixo. */}
                     <div className="pointer-events-none relative min-w-0 flex-[1_1_7.5rem]">
@@ -131,7 +132,10 @@ export function Historico({
                       {formatarBRL(l.valor)}
                     </span>
                   </div>
-                  <BotaoRemover nome={l.descricao} onRemover={() => onRemover(l)} />
+                  <BotaoRemover nome={l.descricao} onRemover={() => {
+                      setNota(null);
+                      onRemover(l);
+                    }} />
                 </li>
               ),
             )}

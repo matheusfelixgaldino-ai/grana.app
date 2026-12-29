@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent } from 'react';
 import { AcoesEdicao } from '@/components/AcoesForm';
-import { CamposLancamento, categoriaDosCampos, descricaoDosCampos, type ValoresLancamento } from '@/components/CamposLancamento';
+import { CamposLancamento, categoriaDosCampos, descricaoDosCampos, nomeDoTipo, type ValoresLancamento } from '@/components/CamposLancamento';
 import { ERRO_VALOR } from '@/components/CampoValor';
 import { ResumoLancamento } from '@/components/ResumoLancamento';
 import { ID_OUTROS, type Categoria } from '@/lib/categorias/catalogo';
@@ -74,7 +74,12 @@ export function FormEditarLancamento({ lancamento: l, categorias, onSalvar, onCa
       <CamposLancamento
         valores={valores}
         onMudar={(dados) => {
-          setValores((v) => ({ ...v, ...dados }));
+          setValores((v) => ({
+            ...v,
+            // Salvo sem descrição, o nome é o do tipo, e acompanha a troca: um gasto não fica chamado "Entrada".
+            ...(dados.tipo && v.descricao === nomeDoTipo(v.tipo) && { descricao: nomeDoTipo(dados.tipo) }),
+            ...dados,
+          }));
           setErros((x) => ({ ...x, ...('valor' in dados && { valor: undefined }), ...('data' in dados && { data: undefined }) }));
         }}
         categorias={categorias}

@@ -54,7 +54,7 @@ function numeroAgora(hoje: DataISO): string {
 }
 
 function Conteudo() {
-  const { lancamentos, categorias, adicionarLancamento, editarLancamento, removerLancamento, restaurarLancamento } = useGrana();
+  const { ajuste, contas, metas, lancamentos, categorias, adicionarLancamento, editarLancamento, removerLancamento, restaurarLancamento } = useGrana();
   const oferecerDesfazer = useDesfazer();
   const idFiltro = useSearchParams()?.get('categoria');
   const filtro = categorias.find((c) => c.id === idFiltro) ?? null;
@@ -72,15 +72,21 @@ function Conteudo() {
     if (data === hojeAnterior) mudar({ data: hoje });
   }
   const [erro, setErro] = useState<string | null>(null);
-  const [aviso, setAviso] = useState('');
+  /** O aviso traz o número do dia: vale enquanto nada de que ele depende mudar (edição, remoção, Desfazer, virada do dia…). */
+  const [avisado, setAvisado] = useState<{ texto: string; base: unknown[] } | null>(null);
+  const aviso = avisado && [ajuste, contas, metas, lancamentos, hoje].every((x, i) => x === avisado.base[i]) ? avisado.texto : '';
   const [salvo, setSalvo] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const campoValor = useRef<HTMLInputElement>(null);
   useFocoAoRegistrar(campoValor);
   const avisoSalvo = useRef<HTMLParagraphElement>(null);
   // No celular, o aviso fica embaixo do "Salvar", atrás da pílula de navegação: rola só o que falta para ele aparecer.
+  // Uma vez por registro: voltar à tela com o aviso ainda ali não rola de novo.
+  const avisoVisto = useRef<string | null>(null);
   useEffect(() => {
-    if (aviso) avisoSalvo.current?.scrollIntoView?.({ block: 'nearest' }); // ausente no jsdom
+    if (!aviso || avisoVisto.current === salvo) return;
+    avisoVisto.current = salvo;
+    avisoSalvo.current?.scrollIntoView?.({ block: 'nearest' }); // ausente no jsdom
   }, [aviso, salvo]);
   const cabe = useCabeNaJanela(form, 24);
   // O link do Início leva a #historico (orçamento e lista), mas ele só existe depois da hidratação: rola ao montar com o filtro.
@@ -97,7 +103,7 @@ function Conteudo() {
     const centavos = parseValorBRL(valores.valor);
     if (centavos === null) {
       setErro(ERRO_VALOR);
-      setAviso('');
+      setAvisado(null);
       return;
     }
     adicionarLancamento({
@@ -117,7 +123,8 @@ function Conteudo() {
         `Lançamento salvo${data === hoje ? '' : ` em ${dataComAno(data, hoje)}`}${reservado ? '. O valor fica reservado até lá.' : ''}`
       : `${foraDoFiltro(novo)}${reservado ? ` O valor fica reservado até ${dataComAno(data, hoje)}.` : ''}`;
     const numero = numeroAgora(hoje);
-    setAviso(numero ? `${onde.replace(/\.$/, '')}. ${numero}` : onde);
+    const s = useGrana.getState();
+    setAvisado({ texto: numero ? `${onde.replace(/\.$/, '')}. ${numero}` : onde, base: [s.ajuste, s.contas, s.metas, s.lancamentos, hoje] });
   }
 
   /** Onde foi parar um lançamento que o filtro não mostra. */
