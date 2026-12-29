@@ -94,6 +94,7 @@ test('voltar à tela em outro dia: a data acompanha, e o aviso conta a partir do
   await semear(page, semFaixa());
   await abrir(page, ROTA, { largura: 'notebook' });
   await nav(page).getByRole('link', { name: 'Ajustes' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Ajustes' })).toBeVisible();
   await page.clock.setFixedTime(new Date('2026-12-16T09:00:00-03:00'));
   await nav(page).getByRole('link', { name: 'Lançamentos' }).click();
   await expect(page.getByLabel('Data')).toHaveValue('2026-12-16');
