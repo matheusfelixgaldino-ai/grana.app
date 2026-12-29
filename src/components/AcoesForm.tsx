@@ -15,7 +15,7 @@ export function AcoesNovo({ salvar, onCancelar }: { salvar: string; onCancelar()
 }
 
 /** Ao editar: salvar na largura toda e, embaixo, "Cancelar" e "Excluir" (se der para excluir). */
-export function AcoesEdicao({ salvar, onCancelar, excluir, onExcluir }: { salvar: string; onCancelar(): void; excluir: string; onExcluir?(): void }) {
+export function AcoesEdicao({ salvar, onCancelar, excluir, onExcluir }: { salvar: string; onCancelar(): void; excluir?: string; onExcluir?(): void }) {
   return (
     <div className="flex flex-col gap-2">
       <button type="submit" className={botaoPrimario}>

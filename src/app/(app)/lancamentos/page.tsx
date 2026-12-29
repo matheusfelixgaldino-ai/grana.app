@@ -4,20 +4,17 @@ import { Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode }
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { CircleCheck } from 'lucide-react';
-import { Campo } from '@/components/Campo';
+import { CamposLancamento, categoriaDosCampos, descricaoDosCampos, type ValoresLancamento } from '@/components/CamposLancamento';
 import { useDesfazer } from '@/components/Desfazer';
 import { ERRO_VALOR } from '@/components/CampoValor';
-import { CampoValorDestaque } from '@/components/CampoValorDestaque';
 import { Historico } from '@/components/Historico';
 import { IconeCategoria } from '@/components/IconeCategoria';
 import { OrcamentoCategoria } from '@/components/OrcamentoCategoria';
-import { SeletorCategoria } from '@/components/SeletorCategoria';
-import { SeletorTipo } from '@/components/SeletorTipo';
-import { ID_OUTROS } from '@/lib/categorias/catalogo';
-import { categoriaDe, ehGastoVariavel, sugerirCategoria } from '@/lib/categorias/regras';
+import { categoriaDe, ehGastoVariavel } from '@/lib/categorias/regras';
 import { botaoFantasma, botaoPrimario, cartaoLancamentos, larguraInicio, paddingInferiorMain, tituloPagina } from '@/components/estilos';
-import { useGrana } from '@/lib/dados/store';
-import { dataComAno } from '@/lib/dados/porDia';
+import { maisRecentes } from '@/lib/dados/ordenar';
+import { useGrana, type EdicaoLancamento } from '@/lib/dados/store';
+import { dataComAno, primeirosDias } from '@/lib/dados/porDia';
 import { useHidratado } from '@/lib/dados/useHidratado';
 import { useHoje } from '@/lib/dados/useHoje';
 import type { DataISO } from '@/lib/datas';
@@ -57,27 +54,22 @@ function numeroAgora(hoje: DataISO): string {
 }
 
 function Conteudo() {
-  const { lancamentos, categorias, adicionarLancamento, removerLancamento, restaurarLancamento } = useGrana();
+  const { lancamentos, categorias, adicionarLancamento, editarLancamento, removerLancamento, restaurarLancamento } = useGrana();
   const oferecerDesfazer = useDesfazer();
   const idFiltro = useSearchParams()?.get('categoria');
   const filtro = categorias.find((c) => c.id === idFiltro) ?? null;
-  const visiveis = filtro
-    ? lancamentos.filter((l) => ehGastoVariavel(l) && categoriaDe(l, categorias).id === filtro.id)
-    : lancamentos;
-  const [tipo, setTipo] = useState<Lancamento['tipo']>('gasto');
-  const [valor, setValor] = useState('');
-  const [descricao, setDescricao] = useState('');
-  /** null enquanto a pessoa não toca numa categoria: aí vale a sugestão pela descrição, ou "Outros". */
-  const [escolha, setEscolha] = useState<string | null>(null);
-  const sugerida = escolha === null ? sugerirCategoria(descricao, lancamentos, categorias) : null;
-  const categoriaId = escolha ?? sugerida ?? ID_OUTROS;
+  const noFiltro = (l: Lancamento) => !filtro || (ehGastoVariavel(l) && categoriaDe(l, categorias).id === filtro.id);
+  const visiveis = lancamentos.filter(noFiltro);
   const hoje = useHoje();
-  const [data, setData] = useState(hoje);
+  const [valores, setValores] = useState<ValoresLancamento>({ tipo: 'gasto', valor: '', descricao: '', escolha: null, data: hoje });
+  const mudar = (dados: Partial<ValoresLancamento>) => setValores((v) => ({ ...v, ...dados }));
+  const { tipo, data } = valores;
+  const { sugerida, categoriaId } = categoriaDosCampos(valores, lancamentos, categorias);
   // Virada do dia com o app aberto: a data que ainda era "hoje" acompanha; uma data escolhida fica.
   const [hojeAnterior, setHojeAnterior] = useState(hoje);
   if (hoje !== hojeAnterior) {
     setHojeAnterior(hoje);
-    if (data === hojeAnterior) setData(hoje);
+    if (data === hojeAnterior) mudar({ data: hoje });
   }
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState('');
@@ -102,7 +94,7 @@ function Conteudo() {
 
   function salvar(e: FormEvent) {
     e.preventDefault();
-    const centavos = parseValorBRL(valor);
+    const centavos = parseValorBRL(valores.valor);
     if (centavos === null) {
       setErro(ERRO_VALOR);
       setAviso('');
@@ -112,24 +104,33 @@ function Conteudo() {
       tipo,
       valor: centavos,
       data,
-      descricao: descricao.trim() || (tipo === 'gasto' ? 'Gasto' : 'Entrada'),
+      descricao: descricaoDosCampos(valores),
       ...(tipo === 'gasto' && { categoriaId }),
     });
-    const { id } = useGrana.getState().lancamentos.at(-1)!;
-    anotarRegistro(id);
-    setSalvo(id);
-    setValor('');
-    setDescricao('');
-    setEscolha(null);
-    const foraDoFiltro = filtro && (tipo === 'entrada' || categoriaId !== filtro.id);
-    const nome = categorias.find((c) => c.id === categoriaId)?.nome;
-    const reservado = ficaReservado({ tipo, data }, hoje);
-    const onde = foraDoFiltro
-        ? `${tipo === 'entrada' ? 'Entrada salva' : `Salvo em ${nome}`}. O histórico está mostrando só ${filtro.nome}.${reservado ? ` O valor fica reservado até ${dataComAno(data, hoje)}.` : ''}`
-        : // Com outra data, a linha pode ficar além das que aparecem: o aviso diz em que dia ela está.
-          `Lançamento salvo${data === hoje ? '' : ` em ${dataComAno(data, hoje)}`}${reservado ? '. O valor fica reservado até lá.' : ''}`;
+    const novo = useGrana.getState().lancamentos.at(-1)!;
+    anotarRegistro(novo.id);
+    setSalvo(novo.id);
+    mudar({ valor: '', descricao: '', escolha: null });
+    const reservado = ficaReservado(novo, hoje);
+    const onde = noFiltro(novo)
+      ? // Com outra data, a linha pode ficar além das que aparecem: o aviso diz em que dia ela está.
+        `Lançamento salvo${data === hoje ? '' : ` em ${dataComAno(data, hoje)}`}${reservado ? '. O valor fica reservado até lá.' : ''}`
+      : `${foraDoFiltro(novo)}${reservado ? ` O valor fica reservado até ${dataComAno(data, hoje)}.` : ''}`;
     const numero = numeroAgora(hoje);
     setAviso(numero ? `${onde.replace(/\.$/, '')}. ${numero}` : onde);
+  }
+
+  /** Onde foi parar um lançamento que o filtro não mostra. */
+  const foraDoFiltro = (l: Lancamento) =>
+    `${ehGastoVariavel(l) ? `Salvo em ${categoriaDe(l, categorias).nome}` : 'Entrada salva'}. O histórico está mostrando só ${filtro?.nome}.`;
+
+  function editar(l: Lancamento, dados: EdicaoLancamento, limite: number): string | null {
+    editarLancamento(l.id, dados);
+    const agora = useGrana.getState().lancamentos;
+    const novo = agora.find((x) => x.id === l.id)!;
+    if (!noFiltro(novo)) return foraDoFiltro(novo);
+    if (primeirosDias(maisRecentes(agora.filter(noFiltro)), limite).includes(novo)) return null;
+    return `Lançamento salvo em ${dataComAno(novo.data, hoje)}. Para ver, toque em "Mostrar mais antigos".`;
   }
 
   function remover(l: Lancamento) {
@@ -145,6 +146,7 @@ function Conteudo() {
       hoje={hoje}
       salvo={salvo}
       onRemover={remover}
+      onEditar={editar}
       vazio={
         filtro
           ? `Nenhum gasto em ${filtro.nome} ainda. Quando você registrar um, ele aparece aqui.`
@@ -162,19 +164,24 @@ function Conteudo() {
         <div className="lg:col-span-5">
           {/* A partir de 1024px acompanha a rolagem, se couber inteiro: senão o "Salvar" ficaria fora da tela. */}
           <form ref={form} onSubmit={salvar} noValidate className={`${cartaoLancamentos} flex flex-col gap-3 lg:gap-5 ${cabe ? 'lg:sticky lg:top-[24px]' : ''}`}>
-            <SeletorTipo valor={tipo} onChange={setTipo} />
-            <CampoValorDestaque ref={campoValor} id="valor" label="Valor" valor={valor} erro={erro} onChange={(t) => { setValor(t); setErro(null); }} />
-            <Campo id="descricao" label="Descrição" value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Mercado, ônibus, bico…" />
-            {tipo === 'gasto' && (
-              <SeletorCategoria categorias={categorias} valor={categoriaId} sugerida={sugerida} onChange={setEscolha} />
-            )}
-            {/* No celular, na mesma linha: é o que deixa "Salvar" acima da pílula com a faixa de exemplo. Se não couberem, "Salvar" desce. */}
-            <div className="flex flex-wrap items-center gap-3 lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-5">
-              <Campo id="data" label="Data" type="date" emLinha className="max-w-full" value={data} onChange={(e) => setData(e.target.value || hoje)} />
-              <button type="submit" className={`${botaoPrimario} max-lg:w-auto max-lg:flex-[1_1_5.5rem] max-lg:px-4`}>
-                Salvar
-              </button>
-            </div>
+            <CamposLancamento
+              valores={valores}
+              onMudar={(dados) => {
+                mudar(dados);
+                if ('valor' in dados) setErro(null);
+              }}
+              categorias={categorias}
+              categoriaId={categoriaId}
+              sugerida={sugerida}
+              erros={{ valor: erro }}
+              refValor={campoValor}
+              dataPadrao={hoje}
+              acao={
+                <button type="submit" className={`${botaoPrimario} max-lg:w-auto max-lg:flex-[1_1_5.5rem] max-lg:px-4`}>
+                  Salvar
+                </button>
+              }
+            />
             <p
               ref={avisoSalvo}
               role="status"

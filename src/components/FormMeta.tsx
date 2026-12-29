@@ -4,12 +4,9 @@ import { useId, useRef, useState, type FormEvent } from 'react';
 import { AcoesEdicao, AcoesNovo } from '@/components/AcoesForm';
 import { Campo } from '@/components/Campo';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
-import { parseValorBRL } from '@/lib/dinheiro';
+import { emReais, parseValorBRL } from '@/lib/dinheiro';
 import type { Meta } from '@/lib/folego/tipos';
 import { useAbrirNoLugar } from '@/lib/movimento/inicio';
-
-const emReais = (centavos?: number) =>
-  centavos ? (centavos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
 
 export interface DadosMeta {
   nome: string;

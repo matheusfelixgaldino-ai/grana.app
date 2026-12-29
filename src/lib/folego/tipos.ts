@@ -11,6 +11,8 @@ export interface Lancamento {
   descricao: string;
   /** Instante ISO em que foi registrado; com a data, decide se já estava no saldo informado (saldo.ts). */
   criadoEm: string;
+  /** Instante ISO em que a pessoa mudou a data pela última vez; sem ele, a data é a do registro. */
+  dataMudouEm?: string;
   /** Presente quando o gasto é o pagamento de uma conta fixa. */
   contaFixaId?: string;
   /** Mês ('AAAA-MM') que este pagamento de conta fixa quita. Sem ele (pagamentos antigos), vale o mês da data. */

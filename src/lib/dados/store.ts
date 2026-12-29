@@ -13,6 +13,9 @@ import type { NovoLancamento as LinhaCSV } from '@/lib/csv';
 
 export type NovoLancamentoStore = Omit<Lancamento, 'id' | 'criadoEm'>;
 
+/** O que se pode mudar num lançamento; o que não vier fica como está. */
+export type EdicaoLancamento = Partial<Pick<Lancamento, 'tipo' | 'valor' | 'data' | 'descricao' | 'categoriaId'>>;
+
 interface EstadoGrana {
   ajuste: AjusteSaldo | null;
   contas: ContaFixa[];
@@ -32,6 +35,12 @@ interface EstadoGrana {
    * Importa histórico (CSV): os lançamentos alimentam o ritmo, mas nunca mexem no saldo, em nenhuma data.
    */
   importarLancamentos(ls: LinhaCSV[], categoriasNovas?: string[]): void;
+  /**
+   * Corrige um lançamento sem mudar o id, o criadoEm nem o foraDoSaldo: se ele mexe no saldo é a regra de saldo.ts que
+   * decide, com a data nova. Pagamento de conta e guardado para meta só mudam de valor e data, e a data do guardado fica
+   * no mesmo mês. Valor ≤ 0 ou data de outro mês no guardado: nada muda.
+   */
+  editarLancamento(id: string, dados: EdicaoLancamento): void;
   removerLancamento(id: string): void;
   /** Desfaz uma remoção: devolve o lançamento como era (mesmo id e criadoEm). */
   restaurarLancamento(l: Lancamento): void;
@@ -88,6 +97,19 @@ const metaSemVazios = (m: Meta): Meta =>
 const positivoOuAusente = (v: number | undefined) => v === undefined || v > 0;
 const novo = (l: NovoLancamentoStore, criadoEm = agora()): Lancamento => ({ ...l, id: crypto.randomUUID(), criadoEm });
 
+function editado(l: Lancamento, dados: EdicaoLancamento): Lancamento {
+  const { valor = l.valor, data = l.data } = dados;
+  if (!(valor > 0) || (l.metaId && mesDe(data) !== mesDe(l.data))) return l;
+  const novoLancamento: Lancamento = { ...l, valor, data, ...(data !== l.data && { dataMudouEm: agora() }) };
+  if (l.contaFixaId) return { ...novoLancamento, mesConta: l.mesConta ?? mesDe(l.data) };
+  if (l.metaId) return novoLancamento;
+  const { tipo = l.tipo, descricao = l.descricao } = dados;
+  // Entrada não tem categoria; quem deixa de ser entrada começa em "Outros".
+  const categoriaId = dados.categoriaId ?? l.categoriaId ?? (l.tipo === 'entrada' ? ID_OUTROS : undefined);
+  delete novoLancamento.categoriaId;
+  return { ...novoLancamento, tipo, descricao, ...(tipo === 'gasto' && categoriaId && { categoriaId }) };
+}
+
 /** Falha ao ler o armazenamento do navegador (JSON corrompido). Bloqueio total aparece como `persist` ausente. */
 let falhaLeitura = false;
 const ouvintesFalha = new Set<() => void>();
@@ -130,6 +152,7 @@ export const useGrana = create<EstadoGrana>()(
           });
           return { categorias, lancamentos: [...s.lancamentos, ...lancamentos] };
         }),
+      editarLancamento: (id, dados) => set((s) => ({ lancamentos: s.lancamentos.map((l) => (l.id === id ? editado(l, dados) : l)) })),
       removerLancamento: (id) => set((s) => ({ lancamentos: s.lancamentos.filter((l) => l.id !== id) })),
       restaurarLancamento: (l) =>
         set((s) => (s.lancamentos.some((x) => x.id === l.id) ? s : { lancamentos: [...s.lancamentos, l] })),

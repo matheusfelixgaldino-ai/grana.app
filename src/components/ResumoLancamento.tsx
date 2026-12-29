@@ -11,7 +11,16 @@ import type { Lancamento } from '@/lib/folego/tipos';
  * Sem categoria: entradas ganham um "+" em menta, a cor das entradas; pagamentos de conta fixa, um ícone neutro;
  * dinheiro guardado para uma meta, o cofrinho, também neutro.
  */
-export function ResumoLancamento({ lancamento: l, categorias }: { lancamento: Lancamento; categorias: Categoria[] }) {
+export function ResumoLancamento({
+  lancamento: l,
+  categorias,
+  idDetalhe,
+}: {
+  lancamento: Lancamento;
+  categorias: Categoria[];
+  /** Id da segunda linha, para o botão da linha usá-la como descrição acessível. */
+  idDetalhe?: string;
+}) {
   const categoria = ehGastoVariavel(l) ? categoriaDe(l, categorias) : null;
   const entrada = l.tipo === 'entrada';
   return (
@@ -36,7 +45,7 @@ export function ResumoLancamento({ lancamento: l, categorias }: { lancamento: La
       )}
       <div className="flex min-w-0 flex-col">
         <span className="font-semibold [overflow-wrap:anywhere]">{l.descricao}</span>
-        <span className="text-[0.8125rem] text-texto-suave [overflow-wrap:anywhere]">
+        <span id={idDetalhe} className="text-[0.8125rem] text-texto-suave [overflow-wrap:anywhere]">
           {categoria ? categoria.nome : entrada ? 'Entrada' : l.metaId ? 'Meta' : 'Conta fixa'}
         </span>
       </div>
