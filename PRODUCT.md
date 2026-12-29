@@ -55,6 +55,8 @@ Orçamentos por categoria (Fase 4): opcionais, um valor por mês numa categoria.
 
 Metas de economia (Fase 5): a contribuição mensal funciona como uma conta fixa sem dia ("Guardar para Viagem: R$ 100,00 por mês") e **sai antes da divisão do R$ por dia** enquanto está pendente no mês. "Marcar como guardado" registra um gasto ligado à meta, fora do ritmo, das categorias e dos orçamentos; guardar não muda o número do dia, porque o saldo e o pendente caem juntos. Para renda irregular, "Pular este mês" tira a contribuição do mês (com Desfazer) e ela volta no mês seguinte. O valor-alvo é opcional e mostra quanto já foi guardado, somando todos os meses. As metas ficam em Ajustes › Metas de economia; no Início, só para quem tem meta, a meta pendente aparece em "Ainda vence este mês". No histórico, o guardado aparece como "Meta". No CSV, sai como gasto comum, sem o vínculo com a meta (issue #14).
 
+Registro rápido: "Registrar gasto", no Início, abre Lançamentos com o foco no Valor; basta digitar e tocar em "Salvar". O aviso de salvo já traz o novo número do dia, decidido pela mesma regra do Início (`src/lib/folego/leitura.ts`).
+
 Entrada de dados na v1: **lançamento manual** (gastos, entradas, contas fixas e saldo) e **importação e exportação de CSV**. Os dados ficam no aparelho do usuário. Open Finance é só uma ideia futura e não faz parte da v1.
 
 Tema: sem escolha, o app segue o tema claro ou escuro do aparelho. A pessoa pode fixar um dos dois pelos botões de sol e lua no topo de qualquer tela do app, e em Ajustes › Tema também pode voltar a "Igual ao aparelho". A escolha vale em todas as páginas, fica só neste navegador e não faz parte dos dados: apagar ou importar dados não a muda.

@@ -101,7 +101,7 @@ test('voltar à tela em outro dia: a data acompanha, e o aviso conta a partir do
   await page.getByLabel('Data').fill('2026-12-15');
   await page.getByLabel('Valor').fill('10');
   await salvar(page).click();
-  await expect(page.getByText('Lançamento salvo em 15/12', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Lançamento salvo em 15\/12\. Você pode gastar hoje/)).toBeVisible();
 });
 
 test.describe('Valor em destaque', () => {

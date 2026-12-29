@@ -84,7 +84,7 @@ describe('Início', () => {
     expect(screen.getByText('Apertado')).toBeInTheDocument();
     expect(screen.getByText('No ritmo atual, o dinheiro acaba 3 dias antes do fim do mês.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver onde ajustar' })).toHaveAttribute('href', '/lancamentos');
-    expect(screen.getByRole('link', { name: 'Registrar gasto' })).toHaveAttribute('href', '/lancamentos');
+    expect(screen.getByRole('link', { name: 'Registrar gasto' })).toHaveAttribute('href', '/lancamentos#registrar');
 
     const contas = screen.getByRole('region', { name: 'Ainda vence este mês' });
     expect(within(contas).getByText('Aluguel')).toBeInTheDocument();

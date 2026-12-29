@@ -20,8 +20,12 @@ import { useGrana } from '@/lib/dados/store';
 import { dataComAno } from '@/lib/dados/porDia';
 import { useHidratado } from '@/lib/dados/useHidratado';
 import { useHoje } from '@/lib/dados/useHoje';
+import type { DataISO } from '@/lib/datas';
 import { parseValorBRL } from '@/lib/dinheiro';
+import { calcularFolego } from '@/lib/folego/calculo';
+import { lerNumeroDoDia } from '@/lib/folego/leitura';
 import { ficaReservado } from '@/lib/folego/saldo';
+import { useFocoAoRegistrar } from '@/lib/registrar';
 import { encurtar } from '@/lib/texto';
 import type { Lancamento } from '@/lib/folego/tipos';
 import { anotarRegistro, esquecerRegistro } from '@/lib/movimento/inicio';
@@ -44,6 +48,12 @@ export default function Lancamentos() {
       <Conteudo />
     </Suspense>
   );
+}
+
+/** O número do Início logo depois de salvar, pela mesma regra dele. Sem saldo informado, não há número. */
+function numeroAgora(hoje: DataISO): string {
+  const { ajuste, contas, metas, lancamentos } = useGrana.getState();
+  return ajuste ? lerNumeroDoDia(calcularFolego({ ajuste, contas, metas, lancamentos, hoje })).aviso : '';
 }
 
 function Conteudo() {
@@ -73,6 +83,13 @@ function Conteudo() {
   const [aviso, setAviso] = useState('');
   const [salvo, setSalvo] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
+  const campoValor = useRef<HTMLInputElement>(null);
+  useFocoAoRegistrar(campoValor);
+  const avisoSalvo = useRef<HTMLParagraphElement>(null);
+  // No celular, o aviso fica embaixo do "Salvar", atrás da pílula de navegação: rola só o que falta para ele aparecer.
+  useEffect(() => {
+    if (aviso) avisoSalvo.current?.scrollIntoView?.({ block: 'nearest' }); // ausente no jsdom
+  }, [aviso, salvo]);
   const cabe = useCabeNaJanela(form, 24);
   // O link do Início leva a #historico (orçamento e lista), mas ele só existe depois da hidratação: rola ao montar com o filtro.
   const temFiltro = filtro !== null;
@@ -107,12 +124,12 @@ function Conteudo() {
     const foraDoFiltro = filtro && (tipo === 'entrada' || categoriaId !== filtro.id);
     const nome = categorias.find((c) => c.id === categoriaId)?.nome;
     const reservado = ficaReservado({ tipo, data }, hoje);
-    setAviso(
-      foraDoFiltro
+    const onde = foraDoFiltro
         ? `${tipo === 'entrada' ? 'Entrada salva' : `Salvo em ${nome}`}. O histórico está mostrando só ${filtro.nome}.${reservado ? ` O valor fica reservado até ${dataComAno(data, hoje)}.` : ''}`
         : // Com outra data, a linha pode ficar além das que aparecem: o aviso diz em que dia ela está.
-          `Lançamento salvo${data === hoje ? '' : ` em ${dataComAno(data, hoje)}`}${reservado ? '. O valor fica reservado até lá.' : ''}`,
-    );
+          `Lançamento salvo${data === hoje ? '' : ` em ${dataComAno(data, hoje)}`}${reservado ? '. O valor fica reservado até lá.' : ''}`;
+    const numero = numeroAgora(hoje);
+    setAviso(numero ? `${onde.replace(/\.$/, '')}. ${numero}` : onde);
   }
 
   function remover(l: Lancamento) {
@@ -144,18 +161,22 @@ function Conteudo() {
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-12">
         <div className="lg:col-span-5">
           {/* A partir de 1024px acompanha a rolagem, se couber inteiro: senão o "Salvar" ficaria fora da tela. */}
-          <form ref={form} onSubmit={salvar} noValidate className={`${cartaoLancamentos} flex flex-col gap-4 lg:gap-5 ${cabe ? 'lg:sticky lg:top-[24px]' : ''}`}>
+          <form ref={form} onSubmit={salvar} noValidate className={`${cartaoLancamentos} flex flex-col gap-3 lg:gap-5 ${cabe ? 'lg:sticky lg:top-[24px]' : ''}`}>
             <SeletorTipo valor={tipo} onChange={setTipo} />
-            <CampoValorDestaque id="valor" label="Valor" valor={valor} erro={erro} onChange={(t) => { setValor(t); setErro(null); }} />
+            <CampoValorDestaque ref={campoValor} id="valor" label="Valor" valor={valor} erro={erro} onChange={(t) => { setValor(t); setErro(null); }} />
             <Campo id="descricao" label="Descrição" value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Mercado, ônibus, bico…" />
             {tipo === 'gasto' && (
               <SeletorCategoria categorias={categorias} valor={categoriaId} sugerida={sugerida} onChange={setEscolha} />
             )}
-            <Campo id="data" label="Data" type="date" emLinha value={data} onChange={(e) => setData(e.target.value || hoje)} />
-            <button type="submit" className={botaoPrimario}>
-              Salvar
-            </button>
+            {/* No celular, na mesma linha: é o que deixa "Salvar" acima da pílula com a faixa de exemplo. Se não couberem, "Salvar" desce. */}
+            <div className="flex flex-wrap items-center gap-3 lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-5">
+              <Campo id="data" label="Data" type="date" emLinha className="max-w-full" value={data} onChange={(e) => setData(e.target.value || hoje)} />
+              <button type="submit" className={`${botaoPrimario} max-lg:w-auto max-lg:flex-[1_1_5.5rem] max-lg:px-4`}>
+                Salvar
+              </button>
+            </div>
             <p
+              ref={avisoSalvo}
               role="status"
               className={`-my-2 flex min-h-5 items-start gap-1.5 text-[0.8125rem] font-semibold text-folgado-ink ${aviso ? 'opacity-100 transition-opacity duration-200' : 'opacity-0'}`}
             >

@@ -24,6 +24,7 @@ import { formatarBRL, parseSaldoBRL } from '@/lib/dinheiro';
 import { calcularFolego, contasPendentes, metasLevamOResto, sobraDepoisDasContas } from '@/lib/folego/calculo';
 import { descricaoGuardar, metasPendentes, puladaNoMes } from '@/lib/metas/calculo';
 import type { ContaPendente, Meta, ResumoFolego } from '@/lib/folego/tipos';
+import { REGISTRAR } from '@/lib/registrar';
 import { useEntrada } from '@/lib/movimento/inicio';
 import { luzDoCartao } from '@/lib/movimento/luz';
 import { encurtar } from '@/lib/texto';
@@ -269,7 +270,7 @@ function Folego() {
                 <p className="text-bloco-texto">{fraseContexto(r, temAtraso)}</p>
               </div>
             )}
-            <Link href="/lancamentos" className={`${botaoBloco} lg:ml-auto lg:w-auto lg:shrink-0 lg:whitespace-nowrap`}>
+            <Link href={REGISTRAR} className={`${botaoBloco} lg:ml-auto lg:w-auto lg:shrink-0 lg:whitespace-nowrap`}>
               Registrar gasto
             </Link>
           </div>
