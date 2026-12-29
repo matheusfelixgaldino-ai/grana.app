@@ -50,7 +50,7 @@ const PONTOS = [
 const ALT_MES =
   '"Seu mês, dia a dia", com os dados de exemplo: a linha do saldo até hoje e, tracejada, a previsão até o fim do mês; embaixo, os gastos de cada dia em colunas, com a linha da média.';
 const ALT_INICIO =
-  'Início do grana.app no celular, com os dados de exemplo: ainda dá para gastar hoje R$ 14,19, dos R$ 26,09 por dia. Abaixo, a régua de fôlego no limite, o botão Registrar gasto e o começo de "Onde mais foi este mês".';
+  'Início do grana.app no celular, com os dados de exemplo: ainda dá para gastar hoje R$ 14,19, dos R$ 26,09 por dia. Abaixo, a régua de fôlego no limite, o botão Registrar gasto e o começo de "Ainda vence este mês".';
 
 /** Larguras exibidas (atributo `sizes`): o respiro do cartão e as margens da página saem da janela. */
 const NO_CELULAR = '(max-width: 27rem) calc(100vw - 5rem), 22rem';
@@ -118,7 +118,7 @@ export default function Sobre() {
               <div className="captura hidden lg:block">
                 <Captura
                   nome="inicio-computador"
-                  alt={'Início do grana.app no computador, com os dados de exemplo: ainda dá para gastar hoje R$ 14,19, dos R$ 26,09 por dia, com a régua de fôlego no limite. Ao lado, "Onde mais foi este mês": Mercado, Comida e Transporte. Embaixo, o começo de "Seu mês, dia a dia".'}
+                  alt={'Início do grana.app no computador, com os dados de exemplo: ainda dá para gastar hoje R$ 14,19, dos R$ 26,09 por dia, com a régua de fôlego no limite. Ao lado, "Ainda vence este mês", com Streaming e Academia, e "Onde mais foi este mês": Mercado, Comida e Transporte.'}
                   tamanhos="(min-width: 1200px) 1056px, calc(100vw - 9rem)"
                 />
               </div>
