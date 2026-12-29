@@ -8,7 +8,7 @@ export const botaoSecundario =
 export const botaoFantasma =
   'inline-flex min-h-12 items-center rounded-[10px] px-2 font-semibold text-acao underline-offset-4 hover:underline';
 
-/** Botão branco: só no cartão roxo, no Início ("Registrar gasto") e no primeiro saldo ("Começar") (DESIGN.md › Buttons). */
+/** Botão branco: só no cartão roxo do Início ("Registrar gasto"), do primeiro saldo ("Começar") e de /sobre ("Abrir o app") (DESIGN.md › Buttons). */
 export const botaoBloco =
   'inline-flex min-h-[3.25rem] w-full items-center justify-center rounded-full py-2 text-center leading-tight bg-bloco-texto px-[1.625rem] font-semibold text-bloco-botao-texto transition-[background-color,transform] duration-150 hover:bg-bloco-texto-suave active:scale-[0.98] motion-reduce:transition-none';
 
@@ -32,7 +32,7 @@ export const paddingInferiorMain = 'pb-[calc(7rem+env(safe-area-inset-bottom))] 
 /** Título de Lançamentos e de Ajustes. Com fonte a 200% em 360px, a palavra é mais larga que a tela: para de crescer em 13vw. */
 export const tituloPagina = `${tituloTela} mb-4 max-lg:text-[min(1.75rem,13vw)] lg:mb-5 lg:text-[2rem]`;
 
-/** Largura do Início, de Lançamentos, de Ajustes, do cabeçalho e do aviso de exemplo: todos alinham nas bordas (e, no celular, com a pílula). */
+/** Largura do Início, de Lançamentos, de Ajustes, de /sobre, do cabeçalho e do aviso de exemplo: todos alinham nas bordas (e, no celular, com a pílula). */
 export const larguraInicio = 'mx-auto w-full max-w-[592px] px-4 lg:max-w-[1200px] lg:px-8';
 
 /** Tela de coluna única (página não encontrada, carregando): a coluna do celular, centralizada em qualquer largura. */

@@ -121,11 +121,11 @@ test('armazenamento todo bloqueado: a página abre no tema do aparelho, sem exce
 
 test('/sobre: as capturas e a faixa seguem o tema escolhido, não o do aparelho', async ({ page }) => {
   const pedidas: string[] = [];
-  page.on('request', (r) => { if (/sobre%2F|sobre\/(inicio|lancamentos)/.test(r.url())) pedidas.push(decodeURIComponent(r.url())); });
+  page.on('request', (r) => { if (/sobre%2F|sobre\/(inicio|mes|lancamentos)/.test(r.url())) pedidas.push(decodeURIComponent(r.url())); });
   await escolher(page, 'escuro');
   await abrir(page, '/sobre', { largura: 'celular' });
   const imagens = page.locator('.captura img:visible');
-  await expect(imagens).toHaveCount(2);
+  await expect(imagens).toHaveCount(3);
   for (const i of await imagens.all()) {
     await i.scrollIntoViewIfNeeded();
     await expect(i).toHaveAttribute('src', /escuro/);

@@ -1,9 +1,9 @@
 'use client';
 
 import { useRef, useState, type FormEvent } from 'react';
+import { AcoesNovo } from '@/components/AcoesForm';
 import { Campo } from '@/components/Campo';
 import { CampoValor, ERRO_VALOR } from '@/components/CampoValor';
-import { botaoFantasma, botaoPrimario } from '@/components/estilos';
 import { useHoje } from '@/lib/dados/useHoje';
 import { mesDe } from '@/lib/datas';
 import { parseValorBRL } from '@/lib/dinheiro';
@@ -89,15 +89,7 @@ export function FormConta({ onSalvar, onCancelar }: Props) {
           </div>
         </div>
       )}
-      {/* Com fonte muito grande, "Cancelar" desce. */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <button type="submit" className={`${botaoPrimario} flex-[1_1_10rem]`}>
-          Adicionar conta
-        </button>
-        <button type="button" onClick={onCancelar} className={`${botaoFantasma} -mr-2`}>
-          Cancelar
-        </button>
-      </div>
+      <AcoesNovo salvar="Adicionar conta" onCancelar={onCancelar} />
     </form>
   );
 }

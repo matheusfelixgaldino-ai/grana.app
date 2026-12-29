@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, type RefObject } from 'react';
 import { deslocamentos, duracaoTotal, DURACAO, ENTRE_DIGITOS, lerCurva, type Caractere } from './casas';
-import { curva, memoria, podeAnimar } from './inicio';
+import { animar, curva, memoria, podeAnimar } from './inicio';
 
 /** Posição de cada casa, da direita para a esquerda: 0 e 1 são os centavos. Fração = no meio do caminho entre dois dígitos. */
 type Casas = number[];
@@ -145,12 +145,27 @@ function rolar(caixa: HTMLElement, valor: HTMLElement, partida: Casas | Parada, 
   atual = esta;
 }
 
+/** Em /sobre, o número rola do zero uma vez, ao abrir a página; depois, quem digita vê o novo num fade de 200ms. */
+function apresentar(caixa: HTMLElement, valor: HTMLElement, centavos: number, cor: string, base: string) {
+  const antes = memoria.numeroNaApresentacao;
+  memoria.numeroNaApresentacao = centavos;
+  if (antes === centavos) return;
+  atual?.parar();
+  if (!podeAnimar()) return;
+  if (antes === null) rolar(caixa, valor, casasDe(0), { base, de: cor, para: cor });
+  else animar(caixa.parentElement!, [{ opacity: 0 }, { opacity: 1 }], 200);
+}
+
 /**
  * O número do dia rola do zero na entrada e, depois, do último valor que o Início mostrou, também na volta de outra
- * tela. `base` são as classes da fonte; `cor`, a classe da cor.
+ * tela. `base` são as classes da fonte; `cor`, a classe da cor. `naApresentacao`: a abertura de /sobre.
  */
-export function useNumeroRolando(caixa: RefObject<HTMLElement | null>, valor: RefObject<HTMLElement | null>, centavos: number, cor: string, base: string) {
+export function useNumeroRolando(caixa: RefObject<HTMLElement | null>, valor: RefObject<HTMLElement | null>, centavos: number, cor: string, base: string, naApresentacao = false) {
   useLayoutEffect(() => {
+    if (naApresentacao) {
+      if (caixa.current && valor.current) apresentar(caixa.current, valor.current, centavos, cor, base);
+      return;
+    }
     const antes = memoria.numero;
     memoria.numero = { centavos, cor };
     if (antes?.centavos === centavos || !caixa.current || !valor.current) return;
@@ -158,5 +173,5 @@ export function useNumeroRolando(caixa: RefObject<HTMLElement | null>, valor: Re
     const noMeio = atual?.parar();
     if (!podeAnimar()) return;
     rolar(caixa.current, valor.current, noMeio ?? casasDe(antes?.centavos ?? 0), { base, de: antes?.cor ?? cor, para: cor });
-  }, [caixa, valor, centavos, cor, base]);
+  }, [caixa, valor, centavos, cor, base, naApresentacao]);
 }
