@@ -10,11 +10,18 @@ import type { AjusteSaldo, Lancamento } from './tipos';
  */
 export type EfeitoNoSaldo = 'informado' | 'na-data' | 'nunca';
 
+/**
+ * "Já tinha saído do saldo" numa conta atrasada: a data é a do toque, e o dinheiro saiu antes, num dia que o app não
+ * sabe. Por isso não há dia do mês em que o saldo tenha caído por causa dela.
+ */
+const saiuAntesDaData = (l: Lancamento) => !!l.foraDoSaldo && !!l.mesConta && l.mesConta < mesDe(l.data);
+
 /** O valor digitado já inclui o que foi registrado antes dele com data até aquele dia; o que tem data posterior, não. */
 export function efeitoNoSaldo(ajuste: AjusteSaldo): (l: Lancamento) => EfeitoNoSaldo {
   const definidoEm = Date.parse(ajuste.definidoEm);
   const diaInformado = hojeLocal(new Date(definidoEm));
   return (l) => {
+    if (saiuAntesDaData(l)) return 'nunca';
     if (l.data <= diaInformado && (l.foraDoSaldo || Date.parse(l.criadoEm) <= definidoEm)) return 'informado';
     return l.foraDoSaldo ? 'nunca' : 'na-data';
   };

@@ -51,8 +51,12 @@ export function validarNome(nome: string, categorias: Categoria[], ignorarId?: s
   return null;
 }
 
-/** `a` foi registrado depois de `b`, ou junto (importação: mesmo criadoEm) com data igual ou mais recente. */
+/**
+ * `a` vale mais que `b` para a sugestão. O que a pessoa registrou à mão vence o que veio de um CSV (gasto do dia a dia
+ * com `foraDoSaldo`), que pode ser antigo. Entre iguais, o registrado depois; se foi junto, o de data mais recente.
+ */
 function maisNovo(a: Lancamento, b: Lancamento): boolean {
+  if (!a.foraDoSaldo !== !b.foraDoSaldo) return !a.foraDoSaldo;
   const diferenca = Date.parse(a.criadoEm) - Date.parse(b.criadoEm);
   return diferenca !== 0 ? diferenca > 0 : a.data >= b.data;
 }

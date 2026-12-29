@@ -96,6 +96,13 @@ describe('diasDoMes', () => {
     expect(dias.at(-1)!.saldo).toBe(r.saldo);
   });
 
+  it.each(['2026-12-28', '2027-01-05', '2027-01-08'])('conta atrasada que já tinha saído do saldo não desenha queda no dia do toque (saldo informado em %s)', (informado) => {
+    const ajuste = { valor: 100000, definidoEm: `${informado}T08:00:00-03:00` };
+    const pagamento = lanc('2027-01-05', 60000, { contaFixaId: 'aluguel', mesConta: '2026-12', foraDoSaldo: true });
+    const dias = diasDoMes({ ajuste, lancamentos: [lanc('2026-12-20', 1000, { foraDoSaldo: true }), pagamento], hoje: '2027-01-09', saldo: 100000 });
+    expect(dias.map((d) => d.saldo)).toEqual(Array(9).fill(100000));
+  });
+
   it('a soma dos gastos do mês é o total de "Onde mais foi este mês"', () => {
     for (let i = 0; i < 40; i++) {
       const hoje = somarDias('2026-12-01', i);

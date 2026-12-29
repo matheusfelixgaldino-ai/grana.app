@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { useGrana } from '@/lib/dados/store';
+import { sugerirCategoria } from '@/lib/categorias/regras';
 import { calcularFolego, contasPendentes } from '@/lib/folego/calculo';
 import { saldoAtual } from '@/lib/folego/saldo';
 import { metasPendentes, totalGuardado } from '@/lib/metas/calculo';
@@ -12,6 +13,7 @@ const VAZIO = { ajuste: null, contas: [], metas: [], lancamentos: [], demo: fals
 beforeEach(() => {
   useGrana.setState(VAZIO);
 });
+afterEach(() => vi.useRealTimers());
 
 describe('useGrana', () => {
   it('definirSaldo grava o valor e o instante', () => {
@@ -113,6 +115,17 @@ describe('useGrana', () => {
     useGrana.getState().carregarDemo();
     expect(JSON.parse(localStorage.getItem('grana:v1')!).state.demo).toBe(true);
   });
+  it('importar um CSV antigo não troca a categoria que a pessoa escolheu à mão', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-10T12:00:00-03:00') });
+    const s = useGrana.getState();
+    s.adicionarLancamento({ tipo: 'gasto', valor: 1000, data: '2026-12-10', descricao: 'Padaria', categoriaId: 'lazer' });
+    vi.setSystemTime(new Date('2026-12-11T12:00:00-03:00'));
+    s.importarLancamentos([{ tipo: 'gasto', valor: 900, data: '2026-06-10', descricao: 'Padaria', categoria: 'Comida' }]);
+    const { lancamentos, categorias } = useGrana.getState();
+    expect(sugerirCategoria('Padaria', lancamentos, categorias)).toBe('lazer');
+    expect(sugerirCategoria('Padaria', [...lancamentos].reverse(), categorias)).toBe('lazer');
+  });
+
   it('importarLancamentos depois do saldo: o histórico não sai do saldo de novo', () => {
     useGrana.getState().definirSaldo(150000);
     useGrana.getState().importarLancamentos([

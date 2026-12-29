@@ -279,7 +279,11 @@ function Folego() {
               <h2 id="aviso-apertado" className="font-semibold text-bloco-apertado">
                 Seu fôlego está curto
               </h2>
-              <p>Dá para ajustar: olhe os gastos recentes e o que ainda {temAtraso ? 'falta pagar' : 'vence este mês'}.</p>
+              <p>
+                {contas.length === 0 && !temMetas
+                  ? 'Dá para ajustar: olhe os gastos recentes.'
+                  : `Dá para ajustar: olhe os gastos recentes e o que ainda ${temAtraso ? 'falta pagar' : 'vence este mês'}.`}
+              </p>
               <Link
                 href="/lancamentos"
                 className="-ml-2 inline-flex min-h-12 items-center self-start rounded-[10px] px-2 font-semibold underline underline-offset-4"

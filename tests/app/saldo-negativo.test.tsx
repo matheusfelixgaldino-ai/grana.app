@@ -48,6 +48,12 @@ for (const { tela, Pagina, ajuste, campo, botao } of TELAS)
     });
   });
 
+it('sem contas nem metas, o aviso do apertado não manda olhar o que vence', () => {
+  semear({ ajuste: { ...AJUSTE, valor: -5000 }, contas: [], metas: [] });
+  render(<Inicio />);
+  expect(screen.getByText('Dá para ajustar: olhe os gastos recentes.')).toBeInTheDocument();
+});
+
 it('Ajustes: depois de atualizar, a caixa volta desmarcada', async () => {
   semear({ ajuste: AJUSTE });
   render(<Ajustes />);
