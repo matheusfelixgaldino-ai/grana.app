@@ -136,6 +136,46 @@ describe('editar no histórico', () => {
     expect(salvo()).toMatchObject({ data: '2026-11-30', mesConta: '2026-12', contaFixaId: 'aluguel' });
   });
 
+  it('pagamento de conta: depois do fim do mês atual é erro no campo, com foco, e nada é salvo', async () => {
+    // Conta de novembro: o limite segue o mês de hoje, não o da conta.
+    const pago = l('cafe', { descricao: 'Aluguel', categoriaId: undefined, contaFixaId: 'aluguel', data: '2026-11-07', mesConta: '2026-11' });
+    semear({ ajuste: AJUSTE, lancamentos: [pago] });
+    render(<Lancamentos />);
+    await abrirCafe('Editar Aluguel, R$\u00a07,50');
+    const data = form('Editar Aluguel').getByLabelText('Data');
+    expect(data).toHaveAttribute('max', '2026-12-31');
+    expect(data).not.toHaveAttribute('min');
+    fireEvent.change(data, { target: { value: '2027-01-01' } });
+    await salvar();
+    expect(data).toHaveAccessibleDescription('Escolha uma data até 31/12: a conta já está marcada como paga');
+    expect(data).toHaveFocus();
+    expect(salvo()).toEqual(pago);
+    fireEvent.change(data, { target: { value: '2026-12-31' } });
+    await salvar();
+    expect(salvo()).toMatchObject({ data: '2026-12-31', mesConta: '2026-11' });
+  });
+
+  it('pagamento de conta: o dia e o mês do limite acompanham o mês atual', async () => {
+    vi.setSystemTime(new Date('2027-02-10T12:00:00-03:00'));
+    semear({ ajuste: AJUSTE, lancamentos: [l('cafe', { descricao: 'Aluguel', categoriaId: undefined, contaFixaId: 'aluguel', data: '2027-02-09' })] });
+    render(<Lancamentos />);
+    await abrirCafe('Editar Aluguel, R$\u00a07,50');
+    const data = form('Editar Aluguel').getByLabelText('Data');
+    fireEvent.change(data, { target: { value: '2027-03-01' } });
+    await salvar();
+    expect(data).toHaveAccessibleDescription('Escolha uma data até 28/02: a conta já está marcada como paga');
+  });
+
+  it('gasto comum pode ir para o mês que vem', async () => {
+    semear({ ajuste: AJUSTE, lancamentos: [CAFE] });
+    render(<Lancamentos />);
+    await abrirCafe();
+    expect(form().getByLabelText('Data')).not.toHaveAttribute('max');
+    fireEvent.change(form().getByLabelText('Data'), { target: { value: '2027-01-01' } });
+    await salvar();
+    expect(salvo().data).toBe('2027-01-01');
+  });
+
   it('guardado para meta: outro mês é erro no campo, com o mês certo', async () => {
     semear({ ajuste: AJUSTE, lancamentos: [l('cafe', { descricao: 'Guardar para Viagem', categoriaId: undefined, metaId: 'viagem' })] });
     render(<Lancamentos />);

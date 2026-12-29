@@ -42,6 +42,21 @@ test('sair da vista: a frase aparece junto do título, que recebe o foco', async
   await expect(page.getByRole('heading', { name: 'Histórico' })).toBeFocused();
 });
 
+test('pagamento de conta: data no mês que vem é erro no campo Data, com o foco nele, e a edição continua aberta', async ({ page }) => {
+  await semear(page, meu());
+  await abrir(page, '/lancamentos', { largura: 'celular' });
+  await historico(page).getByRole('button', { name: /^Editar Celular/ }).first().click();
+  const data = form(page).getByLabel('Data');
+  await data.fill('2027-01-01');
+  await form(page).getByRole('button', { name: 'Salvar alterações' }).click();
+  await expect(data).toBeFocused();
+  await expect(data).toHaveAccessibleDescription('Escolha uma data até 31/12: a conta já está marcada como paga');
+  await semRolagem(page);
+  await data.fill('2026-12-31');
+  await form(page).getByRole('button', { name: 'Salvar alterações' }).click();
+  await expect(page.getByRole('list', { name: '31/12' }).getByRole('button', { name: /^Editar Celular/ })).toBeFocused();
+});
+
 test('linha e lixeira: 48px de toque, separadas', async ({ page }) => {
   await semear(page, meu());
   await abrir(page, '/lancamentos', { largura: { width: 360, height: 740 } });

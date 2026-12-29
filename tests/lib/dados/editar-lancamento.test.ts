@@ -128,3 +128,35 @@ describe('editarLancamento: pagamento de conta e valor guardado', () => {
     expect(so()).not.toHaveProperty('mesConta');
   });
 });
+
+describe('editarLancamento: data do pagamento de conta, até o fim do mês atual', () => {
+  // Hoje é 08/12; o aluguel de dezembro foi pago hoje, com novembro já quitado.
+  const deNovembro = pagamento({ id: 'nov', mesConta: '2026-11' });
+  const deDezembro = pagamento({ data: HOJE, criadoEm: '2026-12-08T10:00:00-03:00', mesConta: '2026-12' });
+  const semearPago = (l: Lancamento) => semear({ ajuste, contas: [ALUGUEL], lancamentos: [l, l === deDezembro ? deNovembro : { ...deDezembro, id: 'dez' }] });
+
+  it('o último dia do mês atual é aceito', () => {
+    semearPago(deDezembro);
+    editar({ data: '2026-12-31' });
+    expect(so()).toMatchObject({ data: '2026-12-31', mesConta: '2026-12' });
+  });
+  it('dia 1º do mês seguinte é recusado: nem o lançamento nem o número do dia mudam', () => {
+    semearPago(deDezembro);
+    const antes = folego();
+    editar({ data: '2027-01-01', valor: 100 });
+    expect(so()).toEqual(deDezembro);
+    expect(folego()).toEqual(antes);
+  });
+  it('pagamento de um mês anterior pode ser corrigido: o limite é o mês de hoje, não o da conta', () => {
+    semearPago({ ...deNovembro, id: 'g' });
+    editar({ data: '2026-12-02', valor: 61000 });
+    expect(so()).toMatchObject({ data: '2026-12-02', valor: 61000, mesConta: '2026-11' });
+    editar({ data: '2026-10-30' });
+    expect(so()).toMatchObject({ data: '2026-10-30', mesConta: '2026-11' });
+  });
+  it('gasto comum continua aceitando o mês seguinte', () => {
+    semear({ ajuste, lancamentos: [gasto()] });
+    editar({ data: '2027-01-01' });
+    expect(so().data).toBe('2027-01-01');
+  });
+});

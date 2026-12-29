@@ -8,7 +8,8 @@ import { ResumoLancamento } from '@/components/ResumoLancamento';
 import { ID_OUTROS, type Categoria } from '@/lib/categorias/catalogo';
 import { categoriaDe } from '@/lib/categorias/regras';
 import type { EdicaoLancamento } from '@/lib/dados/store';
-import { mesDe, nomeDoMes, ultimoDiaDoMes } from '@/lib/datas';
+import { useHoje } from '@/lib/dados/useHoje';
+import { formatarDataCurta, mesDe, nomeDoMes, ultimoDiaDoMes } from '@/lib/datas';
 import { emReais, parseValorBRL } from '@/lib/dinheiro';
 import type { Lancamento } from '@/lib/folego/tipos';
 import { useAbrirNoLugar } from '@/lib/movimento/inicio';
@@ -31,18 +32,22 @@ export function FormEditarLancamento({ lancamento: l, categorias, onSalvar, onCa
   const campoValor = useRef<HTMLInputElement>(null);
   const campoData = useRef<HTMLInputElement>(null);
   useAbrirNoLugar(form, campoValor);
+  const hoje = useHoje();
   const { categoriaId } = categoriaDosCampos(valores, [], categorias);
   // O guardado conta para a meta no mês da data dele: em outro mês, a meta voltaria a ficar pendente.
-  const limites = l.metaId ? { min: `${mesDe(l.data)}-01`, max: ultimoDiaDoMes(l.data) } : undefined;
+  // O pagamento vai até o fim do mês de hoje: depois disso, a conta ficaria quitada sem o dinheiro sair deste mês.
+  const limites = l.metaId
+    ? { min: `${mesDe(l.data)}-01`, max: ultimoDiaDoMes(l.data), erro: `Escolha um dia de ${nomeDoMes(l.data)}: esse valor conta para a meta nesse mês` }
+    : l.contaFixaId
+      ? { min: undefined, max: ultimoDiaDoMes(hoje), erro: `Escolha uma data até ${formatarDataCurta(ultimoDiaDoMes(hoje))}: a conta já está marcada como paga` }
+      : undefined;
 
   function salvar(e: FormEvent) {
     e.preventDefault();
     const centavos = parseValorBRL(valores.valor);
     const novos = {
       valor: centavos === null ? ERRO_VALOR : undefined,
-      data: limites && (valores.data < limites.min || valores.data > limites.max)
-        ? `Escolha um dia de ${nomeDoMes(l.data)}: esse valor conta para a meta nesse mês`
-        : undefined,
+      data: limites && ((limites.min && valores.data < limites.min) || valores.data > limites.max) ? limites.erro : undefined,
     };
     setErros(novos);
     if (novos.valor) return campoValor.current?.focus();
@@ -87,7 +92,7 @@ export function FormEditarLancamento({ lancamento: l, categorias, onSalvar, onCa
         sugerida={null}
         erros={erros}
         refValor={campoValor}
-        edicao={{ refData: campoData, soValorEData, limites }}
+        edicao={{ refData: campoData, soValorEData, limites: limites && { min: limites.min, max: limites.max } }}
         dataPadrao={l.data}
       />
       <AcoesEdicao salvar="Salvar alterações" onCancelar={onCancelar} />

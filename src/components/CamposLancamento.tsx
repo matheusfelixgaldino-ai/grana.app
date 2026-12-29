@@ -44,7 +44,7 @@ interface Props {
     refData: Ref<HTMLInputElement>;
     /** Pagamento de conta fixa e valor guardado para meta: só valor e data. */
     soValorEData: boolean;
-    limites?: { min: DataISO; max: DataISO };
+    limites?: { min?: DataISO; max: DataISO };
   };
   /** Se o campo de data for esvaziado. */
   dataPadrao: DataISO;

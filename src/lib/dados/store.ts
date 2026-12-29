@@ -2,7 +2,7 @@
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { hojeLocal, mesDe, type DataISO } from '@/lib/datas';
+import { hojeLocal, mesDe, ultimoDiaDoMes, type DataISO } from '@/lib/datas';
 import { gerarDemo } from './demo';
 import { dadosDaPessoa, type OrigemExemplo } from './exemplo';
 import type { AjusteSaldo, ContaFixa, Lancamento, Meta } from '@/lib/folego/tipos';
@@ -38,7 +38,7 @@ interface EstadoGrana {
   /**
    * Corrige um lançamento sem mudar o id, o criadoEm nem o foraDoSaldo: se ele mexe no saldo é a regra de saldo.ts que
    * decide, com a data nova. Pagamento de conta e guardado para meta só mudam de valor e data, e a data do guardado fica
-   * no mesmo mês. Valor ≤ 0 ou data de outro mês no guardado: nada muda.
+   * no mesmo mês; a do pagamento vai até o fim do mês atual. Valor ≤ 0 ou data fora do limite: nada muda.
    */
   editarLancamento(id: string, dados: EdicaoLancamento): void;
   removerLancamento(id: string): void;
@@ -102,6 +102,8 @@ const novo = (l: NovoLancamentoStore, criadoEm = agora()): Lancamento => ({ ...l
 function editado(l: Lancamento, dados: EdicaoLancamento): Lancamento {
   const { valor = l.valor, data = l.data } = dados;
   if (!(valor > 0) || (l.metaId && mesDe(data) !== mesDe(l.data))) return l;
+  // Num mês seguinte, a conta ficaria quitada sem o dinheiro sair deste mês.
+  if (l.contaFixaId && data > ultimoDiaDoMes(hojeLocal())) return l;
   const novoLancamento: Lancamento = { ...l, valor, data, ...(data !== l.data && { dataMudouEm: agora() }) };
   if (l.contaFixaId) return { ...novoLancamento, mesConta: l.mesConta ?? mesDe(l.data) };
   if (l.metaId) return novoLancamento;

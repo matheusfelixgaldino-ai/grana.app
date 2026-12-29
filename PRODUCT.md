@@ -57,7 +57,7 @@ Metas de economia (Fase 5): a contribuição mensal funciona como uma conta fixa
 
 Registro rápido: "Registrar gasto", no Início, abre Lançamentos com o foco no Valor; basta digitar e tocar em "Salvar". O aviso de salvo já traz o novo número do dia, decidido pela mesma regra do Início (`src/lib/folego/leitura.ts`).
 
-Editar lançamento: tocar numa linha do histórico abre o formulário no lugar dela, para mudar tipo, valor, descrição, categoria e data sem apagar. Se o lançamento mexe no saldo, quem decide é a mesma regra de sempre, com a data nova. Pagamento de conta fixa e valor guardado para meta só mudam de valor e data, e continuam ligados à conta e à meta: o pagamento segue quitando o mesmo mês, e o guardado não sai do mês em que conta.
+Editar lançamento: tocar numa linha do histórico abre o formulário no lugar dela, para mudar tipo, valor, descrição, categoria e data sem apagar. Se o lançamento mexe no saldo, quem decide é a mesma regra de sempre, com a data nova. Pagamento de conta fixa e valor guardado para meta só mudam de valor e data, e continuam ligados à conta e à meta: o pagamento segue quitando o mesmo mês, e o guardado não sai do mês em que conta. A data do pagamento vai até o último dia do mês atual, seja qual for o mês da conta: ela já está marcada como paga, e uma data no mês que vem devolveria o dinheiro ao número deste mês. Datas passadas continuam valendo, e gasto comum pode ir para o mês que vem.
 
 Entrada de dados na v1: **lançamento manual** (gastos, entradas, contas fixas e saldo) e **importação e exportação de CSV**. Os dados ficam no aparelho do usuário. Open Finance é só uma ideia futura e não faz parte da v1.
 
