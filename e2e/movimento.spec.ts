@@ -45,6 +45,14 @@ async function registrar(page: Page, valor: string) {
   await expect(page.getByText('Lançamento salvo')).toBeVisible();
 }
 
+/** O painel fica abaixo da primeira tela e só se anima ao ser visto: rola até ele e volta ao topo. */
+const verOPainel = async (page: Page) => {
+  await page.getByRole('region', { name: 'Seu mês, dia a dia' }).evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await expect.poll(async () => de(await feitas(page), 'coluna').length).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await page.evaluate(() => scrollTo(0, 0));
+};
+
 test.beforeEach(({ page }) => anotar(page));
 
 for (const [nome, largura] of [['celular', 'celular'], ['notebook', 'notebook']] as const)
@@ -113,6 +121,7 @@ test('voltar de outra tela não repete a entrada', async ({ page }) => {
   await semear(page, estadoDemo());
   await abrir(page, '/', { largura: 'desktop', movimento: true });
   await parado(page);
+  await verOPainel(page);
   await limpar(page);
   for (const tela of ['Lançamentos', 'Ajustes']) {
     await ir(page, tela);
@@ -129,6 +138,7 @@ test('voltar depois de registrar: o número rola do último valor, a linha chega
   await semear(page, estadoDemo());
   await abrir(page, '/', { largura: 'desktop', movimento: true });
   await parado(page);
+  await verOPainel(page);
   await expect(numero(page)).toHaveText('R$14,19');
   await limpar(page);
   await ir(page, 'Lançamentos');
@@ -161,7 +171,8 @@ test('voltar depois de registrar: o número rola do último valor, a linha chega
 test('a barra parte do tamanho anterior, mesmo na largura mínima, e nunca passa do cartão', async ({ page }) => {
   const hoje = estadoDemo();
   const comida = hoje.lancamentos.find((l) => l.categoriaId === 'comida')!;
-  await semear(page, { ...hoje, lancamentos: [{ ...comida, valor: 500 }] });
+  // Sem orçamento: a barra de Comida encolhe quando outra categoria passa a ser a maior.
+  await semear(page, { ...hoje, categorias: hoje.categorias!.map((c) => ({ ...c, orcamento: undefined })), lancamentos: [{ ...comida, valor: 500 }] });
   // Segura cada animação no primeiro quadro, o de maior escala.
   await page.addInitScript(() => {
     const original = Element.prototype.animate;
@@ -190,6 +201,27 @@ test('a barra parte do tamanho anterior, mesmo na largura mínima, e nunca passa
   expect(agora[0]).toBeCloseTo(cheia, 0);
   expect(agora[1]).toBe(4);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('com orçamento, a barra anima com a mesma proporção que mostra', async ({ page }) => {
+  const demo = estadoDemo();
+  const comida = demo.lancamentos.find((l) => l.categoriaId === 'comida')!;
+  await semear(page, {
+    ...demo,
+    categorias: demo.categorias!.map((c) => ({ ...c, orcamento: c.id === 'comida' ? 10_000 : undefined })),
+    lancamentos: [{ ...comida, valor: 4_000 }],
+  });
+  await abrir(page, '/', { largura: 'desktop', movimento: true });
+  await parado(page);
+  await limpar(page);
+  await ir(page, 'Lançamentos');
+  await page.locator('main form').getByText('Comida', { exact: true }).click();
+  await registrar(page, '40,00');
+  await ir(page, 'Início');
+  await expect(numero(page)).toBeVisible();
+  // De 40% para 80% do orçamento: começa na metade do tamanho novo.
+  const [barra] = de(await feitas(page), 'barra');
+  expect(parseFloat(/scaleX\(([\d.]+)\)/.exec(String(barra.quadros[0].transform))![1])).toBeCloseTo(0.5, 1);
 });
 
 test('imprimir sem rolar: o painel e as barras saem prontos', async ({ page }) => {

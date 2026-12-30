@@ -63,16 +63,16 @@ describe('Lançamentos', () => {
     expect(item).not.toHaveTextContent('08/12');
     const valor = within(item).getByText('−R$ 45,90');
     expect(valor).toHaveClass('valor');
-    expect(screen.getByText('Lançamento salvo')).toHaveAttribute('role', 'status');
+    expect(screen.getByText('Lançamento salvo. Ainda dá para gastar hoje R$ 79,10.')).toHaveAttribute('role', 'status');
     expect(screen.getByLabelText('Valor')).toHaveValue('');
   });
 
   it.each([
-    ['2026-11-03', 'Lançamento salvo em 03/11'],
-    ['2025-11-30', 'Lançamento salvo em 30/11/2025'],
-    ['2026-12-08', 'Lançamento salvo'],
-    ['2026-12-20', 'Lançamento salvo em 20/12. O valor fica reservado até lá.'],
-    ['2027-01-05', 'Lançamento salvo em 05/01/2027'],
+    ['2026-11-03', 'Lançamento salvo em 03/11. Você pode gastar hoje R$ 124,58 por dia.'],
+    ['2025-11-30', 'Lançamento salvo em 30/11/2025. Você pode gastar hoje R$ 124,58 por dia.'],
+    ['2026-12-08', 'Lançamento salvo. Ainda dá para gastar hoje R$ 115,00.'],
+    ['2026-12-20', 'Lançamento salvo em 20/12. O valor fica reservado até lá. Você pode gastar hoje R$ 124,58 por dia.'],
+    ['2027-01-05', 'Lançamento salvo em 05/01/2027. Você pode gastar hoje R$ 125,00 por dia.'],
   ])('com a data %s, o aviso diz "%s" e o campo continua nela', async (data, aviso) => {
     render(<Lancamentos />);
     await userEvent.type(screen.getByLabelText('Valor'), '10');
@@ -89,7 +89,7 @@ describe('Lançamentos', () => {
     fireEvent.change(screen.getByLabelText('Data'), { target: { value: '2026-11-03' } });
     await userEvent.click(screen.getByRole('radio', { name: 'Mercado' }));
     await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
-    expect(screen.getByText('Salvo em Mercado. O histórico está mostrando só Comida.')).toBeInTheDocument();
+    expect(screen.getByText('Salvo em Mercado. O histórico está mostrando só Comida. Você pode gastar hoje R$ 124,58 por dia.')).toBeInTheDocument();
   });
 
   it('entrada aparece com +; lista ordenada por data desc', async () => {
@@ -450,7 +450,7 @@ describe('Lançamentos', () => {
       render(<Lancamentos />);
       await userEvent.type(screen.getByLabelText('Valor'), '5');
       await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
-      expect(screen.getByText('Salvo em Outros. O histórico está mostrando só Comida.')).toBeInTheDocument();
+      expect(screen.getByText('Salvo em Outros. O histórico está mostrando só Comida. Ainda dá para gastar hoje R$ 120,00.')).toBeInTheDocument();
     });
 
     it('salvar uma entrada com o filtro ativo também avisa', async () => {
@@ -459,7 +459,7 @@ describe('Lançamentos', () => {
       await userEvent.click(screen.getByRole('radio', { name: 'Entrada' }));
       await userEvent.type(screen.getByLabelText('Valor'), '5');
       await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
-      expect(screen.getByText('Entrada salva. O histórico está mostrando só Comida.')).toBeInTheDocument();
+      expect(screen.getByText('Entrada salva. O histórico está mostrando só Comida. Você pode gastar hoje R$ 125,20 por dia.')).toBeInTheDocument();
     });
 
     it('categoria que não existe: mostra tudo, sem filtro', () => {

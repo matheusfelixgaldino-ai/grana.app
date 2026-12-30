@@ -76,7 +76,7 @@ function SecaoSaldo() {
         {/* Informar o saldo no exemplo é começar de verdade: a faixa de exemplo não fica sobre dados reais (#3). */}
         {demo && (
           <p id="saldo-sai-do-exemplo" className="text-sm text-texto-suave">
-            Informar o seu saldo encerra o exemplo. O que você lançou ou mudou nele fica; o resto sai.
+            Informar o seu saldo encerra o exemplo. O que você criou nele fica, e as mudanças nas categorias também; o resto sai.
           </p>
         )}
         <button type="submit" aria-describedby={demo ? 'saldo-sai-do-exemplo' : undefined} className={botaoSecundario}>

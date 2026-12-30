@@ -1,7 +1,7 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { DesfazerProvider, useDesfazer } from '@/components/Desfazer';
+import { DesfazerProvider, DURACAO_DESFAZER_MS, useDesfazer } from '@/components/Desfazer';
 import { useGrana } from '@/lib/dados/store';
 
 /** Um botão por ação, para oferecer o Desfazer como as telas oferecem. */
@@ -102,4 +102,27 @@ describe('Desfazer ao sair do exemplo (issue #3)', () => {
     act(() => useGrana.getState().definirSaldo(1000));
     expect(screen.getByRole('button', { name: 'Desfazer' })).toBeInTheDocument();
   });
+});
+
+it('cada Tab renova o prazo: quem vai pelo teclado até "Desfazer" não perde o aviso no caminho', () => {
+  vi.useFakeTimers();
+  try {
+    function Pagar() {
+      const oferecer = useDesfazer();
+      return <button onClick={() => oferecer('Conta paga', () => {}, 'outra', true)}>Pagar</button>;
+    }
+    render(<DesfazerProvider><Pagar /></DesfazerProvider>);
+    fireEvent.click(screen.getByRole('button', { name: 'Pagar' }));
+    const passar = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+    for (let i = 0; i < 3; i++) {
+      passar(DURACAO_DESFAZER_MS - 1000);
+      fireEvent.keyDown(document.body, { key: 'Tab' });
+    }
+    expect(screen.getByText('Conta paga')).toBeInTheDocument();
+    // Parou de andar: o prazo de sempre.
+    passar(DURACAO_DESFAZER_MS);
+    expect(screen.queryByText('Conta paga')).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
 });

@@ -26,7 +26,7 @@ export function Campo({ id, label, erro, dica, prefixo, emLinha = false, classNa
         {label}
       </label>
       <div
-        className={`flex min-h-[3.25rem] items-stretch gap-2 rounded-[14px] border bg-superficie px-4 focus-within:border-2 focus-within:border-foco focus-within:px-[15px] focus-within:shadow-[0_0_0_3px_var(--secundario-fundo)] ${emLinha ? 'max-w-full basis-[11.5rem]' : ''} ${
+        className={`flex min-h-[3.25rem] items-stretch gap-2 rounded-[14px] border bg-superficie px-4 focus-within:border-2 focus-within:border-foco focus-within:px-[15px] focus-within:shadow-[0_0_0_3px_var(--secundario-fundo)] ${emLinha ? 'max-w-full min-w-[min(9.5rem,100%)] lg:basis-[11.5rem]' : ''} ${
           erro ? 'border-apertado-ink' : 'border-linha-forte'
         }`}
       >

@@ -50,21 +50,20 @@ test('390: uma coluna com margem de 16px, na ordem de sempre', async ({ page }) 
   }
 });
 
-test('conta fixa: linha de 64px, ícone de 40px, remover de 48px pelo ícone e Desfazer', async ({ page }) => {
+test('conta fixa: linha de 64px, ícone de 40px, editar de 48px, excluir na edição e Desfazer', async ({ page }) => {
   await semear(page, semFaixa());
   await abrir(page, ROTA, { largura: 'celular' });
   const linha = contas(page).getByRole('listitem').filter({ hasText: 'Streaming' });
   expect((await caixa(linha)).height).toBeGreaterThanOrEqual(64);
   const icone = await caixa(linha.locator('span[aria-hidden]').first());
   expect([icone.width, icone.height]).toEqual([40, 40]);
-  const remover = linha.getByRole('button', { name: 'Remover Streaming' });
-  const b = await caixa(remover);
-  expect([b.width, b.height]).toEqual([48, 48]);
-  await expect(remover).toHaveText('');
+  const editar = linha.getByRole('button', { name: 'Editar Streaming' });
+  expect((await caixa(editar)).height).toBeGreaterThanOrEqual(48);
   const antes = await contas(page).getByRole('listitem').allInnerTexts();
-  await remover.click();
+  await editar.click();
+  await contas(page).getByRole('button', { name: 'Excluir conta' }).click();
   await expect(linha).toHaveCount(0);
-  await expect(page.getByText('"Streaming" removida')).toBeVisible();
+  await expect(page.getByText('"Streaming" excluída')).toBeVisible();
   await page.getByRole('button', { name: 'Desfazer' }).click();
   expect((await contas(page).getByRole('listitem').allInnerTexts()).sort()).toEqual(antes.sort());
 });
@@ -219,7 +218,8 @@ test('360px: toques de 44px ou mais em toda a tela, com os formulários abertos'
 
 const CENAS: [string, (page: Page) => Promise<unknown>][] = [
   ['"Nova conta" aberta com erros', async (p) => { await contas(p).getByRole('button', { name: 'Nova conta' }).click(); await contas(p).getByRole('button', { name: 'Adicionar conta' }).click(); }],
-  ['conta removida, com o Desfazer', (p) => p.getByRole('button', { name: 'Remover Celular' }).click()],
+  ['conta em edição', (p) => p.getByRole('button', { name: 'Editar Celular' }).click()],
+  ['conta excluída, com o Desfazer', async (p) => { await p.getByRole('button', { name: 'Editar Celular' }).click(); await p.getByRole('button', { name: 'Excluir conta' }).click(); }],
   ['saldo com erro', (p) => p.getByRole('button', { name: 'Atualizar saldo' }).click()],
 ];
 for (const [nome, preparar] of CENAS)

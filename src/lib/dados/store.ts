@@ -2,7 +2,7 @@
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { hojeLocal, mesDe, type DataISO } from '@/lib/datas';
+import { hojeLocal, mesDe, ultimoDiaDoMes, type DataISO } from '@/lib/datas';
 import { gerarDemo } from './demo';
 import { dadosDaPessoa, type OrigemExemplo } from './exemplo';
 import type { AjusteSaldo, ContaFixa, Lancamento, Meta } from '@/lib/folego/tipos';
@@ -12,6 +12,9 @@ import { nomeLivre, normalizarNome } from '@/lib/categorias/regras';
 import type { NovoLancamento as LinhaCSV } from '@/lib/csv';
 
 export type NovoLancamentoStore = Omit<Lancamento, 'id' | 'criadoEm'>;
+
+/** O que se pode mudar num lançamento; o que não vier fica como está. */
+export type EdicaoLancamento = Partial<Pick<Lancamento, 'tipo' | 'valor' | 'data' | 'descricao' | 'categoriaId'>>;
 
 interface EstadoGrana {
   ajuste: AjusteSaldo | null;
@@ -32,11 +35,19 @@ interface EstadoGrana {
    * Importa histórico (CSV): os lançamentos alimentam o ritmo, mas nunca mexem no saldo, em nenhuma data.
    */
   importarLancamentos(ls: LinhaCSV[], categoriasNovas?: string[]): void;
+  /**
+   * Corrige um lançamento sem mudar o id, o criadoEm nem o foraDoSaldo: se ele mexe no saldo é a regra de saldo.ts que
+   * decide, com a data nova. Pagamento de conta e guardado para meta só mudam de valor e data, e a data do guardado fica
+   * no mesmo mês; a do pagamento vai até o fim do mês atual. Valor ≤ 0 ou data fora do limite: nada muda.
+   */
+  editarLancamento(id: string, dados: EdicaoLancamento): void;
   removerLancamento(id: string): void;
   /** Desfaz uma remoção: devolve o lançamento como era (mesmo id e criadoEm). */
   restaurarLancamento(l: Lancamento): void;
   /** A conta vale a partir do mês atual. `pagaEm`: a conta já foi paga este mês, antes do saldo informado (não sai do saldo de novo). */
   adicionarConta(c: Omit<ContaFixa, 'id' | 'desde'>, opcoes?: { pagaEm?: DataISO }): void;
+  /** Vale para os meses ainda não pagos, atrasos inclusive; o `desde` e os pagamentos feitos não mudam. Valor ≤ 0 é ignorado. */
+  editarConta(id: string, dados: Omit<ContaFixa, 'id' | 'desde'>): void;
   removerConta(id: string): void;
   restaurarConta(c: ContaFixa): void;
   /**
@@ -88,6 +99,21 @@ const metaSemVazios = (m: Meta): Meta =>
 const positivoOuAusente = (v: number | undefined) => v === undefined || v > 0;
 const novo = (l: NovoLancamentoStore, criadoEm = agora()): Lancamento => ({ ...l, id: crypto.randomUUID(), criadoEm });
 
+function editado(l: Lancamento, dados: EdicaoLancamento): Lancamento {
+  const { valor = l.valor, data = l.data } = dados;
+  if (!(valor > 0) || (l.metaId && mesDe(data) !== mesDe(l.data))) return l;
+  // Num mês seguinte, a conta ficaria quitada sem o dinheiro sair deste mês.
+  if (l.contaFixaId && data > ultimoDiaDoMes(hojeLocal())) return l;
+  const novoLancamento: Lancamento = { ...l, valor, data, ...(data !== l.data && { dataMudouEm: agora() }) };
+  if (l.contaFixaId) return { ...novoLancamento, mesConta: l.mesConta ?? mesDe(l.data) };
+  if (l.metaId) return novoLancamento;
+  const { tipo = l.tipo, descricao = l.descricao } = dados;
+  // Entrada não tem categoria; quem deixa de ser entrada começa em "Outros".
+  const categoriaId = dados.categoriaId ?? l.categoriaId ?? (l.tipo === 'entrada' ? ID_OUTROS : undefined);
+  delete novoLancamento.categoriaId;
+  return { ...novoLancamento, tipo, descricao, ...(tipo === 'gasto' && categoriaId && { categoriaId }) };
+}
+
 /** Falha ao ler o armazenamento do navegador (JSON corrompido). Bloqueio total aparece como `persist` ausente. */
 let falhaLeitura = false;
 const ouvintesFalha = new Set<() => void>();
@@ -130,6 +156,7 @@ export const useGrana = create<EstadoGrana>()(
           });
           return { categorias, lancamentos: [...s.lancamentos, ...lancamentos] };
         }),
+      editarLancamento: (id, dados) => set((s) => ({ lancamentos: s.lancamentos.map((l) => (l.id === id ? editado(l, dados) : l)) })),
       removerLancamento: (id) => set((s) => ({ lancamentos: s.lancamentos.filter((l) => l.id !== id) })),
       restaurarLancamento: (l) =>
         set((s) => (s.lancamentos.some((x) => x.id === l.id) ? s : { lancamentos: [...s.lancamentos, l] })),
@@ -141,6 +168,8 @@ export const useGrana = create<EstadoGrana>()(
             : [];
           return { contas: [...s.contas, conta], lancamentos: [...s.lancamentos, ...pagamento] };
         }),
+      editarConta: (id, dados) =>
+        set((s) => (dados.valor > 0 ? { contas: s.contas.map((c) => (c.id === id ? { ...c, ...dados } : c)) } : s)),
       removerConta: (id) => set((s) => ({ contas: s.contas.filter((c) => c.id !== id) })),
       restaurarConta: (c) => set((s) => (s.contas.some((x) => x.id === c.id) ? s : { contas: [...s.contas, c] })),
       marcarContaPaga: (contaId, hoje, { mes = mesDe(hoje), jaSaiuDoSaldo = false } = {}) => {

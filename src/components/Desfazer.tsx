@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useGrana } from '@/lib/dados/store';
 
-/** Tempo do aviso na tela. Pausa enquanto o ponteiro ou o foco estão nele (WCAG 2.2.1). */
+/** Tempo do aviso na tela. Pausa enquanto o ponteiro ou o foco estão nele, e recomeça a cada Tab (WCAG 2.2.1). */
 export const DURACAO_DESFAZER_MS = 6000;
 
 interface Oferta {
@@ -49,6 +49,8 @@ export function useDesfazer() {
 export function DesfazerProvider({ children }: { children: ReactNode }) {
   const [oferta, setOferta] = useState<Oferta | null>(null);
   const [pausado, setPausado] = useState(false);
+  /** Cada Tab renova o prazo: o aviso é o último da tela, e quem anda pelo teclado passa por tudo antes de chegar nele. */
+  const [passos, setPassos] = useState(0);
   const seq = useRef(0);
   const viaTeclado = useRef(false);
   const aviso = useRef<HTMLDivElement>(null);
@@ -56,7 +58,10 @@ export function DesfazerProvider({ children }: { children: ReactNode }) {
 
   // Última forma de interação: teclado ou ponteiro.
   useEffect(() => {
-    const teclado = () => (viaTeclado.current = true);
+    const teclado = (e: KeyboardEvent) => {
+      viaTeclado.current = true;
+      if (e.key === 'Tab') setPassos((n) => n + 1);
+    };
     const ponteiro = () => (viaTeclado.current = false);
     document.addEventListener('keydown', teclado, true);
     document.addEventListener('pointerdown', ponteiro, true);
@@ -114,7 +119,7 @@ export function DesfazerProvider({ children }: { children: ReactNode }) {
     if (!oferta || pausado) return;
     const t = setTimeout(fechar, DURACAO_DESFAZER_MS);
     return () => clearTimeout(t);
-  }, [oferta, pausado, fechar]);
+  }, [oferta, pausado, passos, fechar]);
 
   return (
     <Contexto.Provider value={oferecer}>

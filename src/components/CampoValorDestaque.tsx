@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { MensagemErro } from './Campo';
 import { entradaDeValor, type PropsCampoValor } from './CampoValor';
 
@@ -30,15 +30,14 @@ const CORES = {
  * O valor que a tela pede (DESIGN.md › Campo de valor em destaque): rótulo dentro, número em display. `noBloco`: sobre
  * o cartão roxo, no primeiro saldo.
  */
-export function CampoValorDestaque({ id, label, valor, onChange, erro, saldo, noBloco = false }: Omit<PropsCampoValor, 'ref' | 'dica'> & { noBloco?: boolean }) {
+export function CampoValorDestaque({ id, label, valor, onChange, erro, saldo, noBloco = false, ref: campo }: Omit<PropsCampoValor, 'dica'> & { noBloco?: boolean }) {
   const cor = CORES[noBloco ? 'bloco' : 'comum'];
-  const campo = useRef<HTMLInputElement>(null);
   const idErro = `${id}-erro`;
   return (
     <div className="flex flex-col gap-1.5">
       {/* A caixa inteira leva ao campo, como um campo comum: o rótulo e o "R$" ficam dentro dela. */}
       <div
-        onClick={() => campo.current?.focus()}
+        onClick={(e) => e.currentTarget.querySelector('input')?.focus()}
         className={`@container flex min-h-[5.25rem] cursor-text flex-col justify-center rounded-[22px] border py-2 ${cor.caixa} ${erro ? cor.erro : cor.borda}`}
       >
         <label htmlFor={id} className={`block px-4 text-[0.8125rem] leading-[1.3] font-semibold ${cor.rotulo}`}>

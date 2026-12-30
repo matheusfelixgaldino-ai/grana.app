@@ -33,7 +33,8 @@ function sem<T extends object, K extends keyof T>(objeto: T, chave: K): T {
 /**
  * O que é da pessoa num app que está mostrando o exemplo (issue #3): tudo o que ela criou ou mudou,
  * sem nada do exemplo e sem lançamento ligado a algo do exemplo.
- * - Lançamentos e contas do exemplo saem (ids `demo-`). Pagar uma conta do exemplo é uma ação sobre ele, e sai junto.
+ * - Lançamentos e contas do exemplo saem (ids `demo-`). Pagar uma conta do exemplo, ou editar
+ *   algo dele, é uma ação sobre ele, e sai junto.
  * - Vínculos com o que a própria pessoa criou e excluiu ficam, como o app trata fora do exemplo: sem eles, um
  *   guardado numa meta ou uma conta paga passaria a contar como gasto do dia a dia e mudaria o número do dia.
  * - Metas: o exemplo não tem, então todas são da pessoa.

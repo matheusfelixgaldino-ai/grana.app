@@ -1,12 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { BotaoRemover } from '@/components/BotaoRemover';
+import { FormEditarLancamento } from '@/components/FormEditarLancamento';
 import { botaoFantasma, cartaoLancamentos, tituloSecao } from '@/components/estilos';
 import { ResumoLancamento } from '@/components/ResumoLancamento';
-import { ValorComRemover } from '@/components/ValorComRemover';
 import type { Categoria } from '@/lib/categorias/catalogo';
 import { maisRecentes } from '@/lib/dados/ordenar';
 import { agruparPorDia, primeirosDias, tituloDoDia } from '@/lib/dados/porDia';
+import type { EdicaoLancamento } from '@/lib/dados/store';
 import type { DataISO } from '@/lib/datas';
 import { formatarBRL } from '@/lib/dinheiro';
 import type { Lancamento } from '@/lib/folego/tipos';
@@ -22,6 +24,7 @@ export function Historico({
   salvo,
   vazio,
   onRemover,
+  onEditar,
   children,
 }: {
   lancamentos: Lancamento[];
@@ -31,6 +34,8 @@ export function Historico({
   salvo: string | null;
   vazio: string;
   onRemover(l: Lancamento): void;
+  /** Salva a edição. Com `limite` itens à mostra, se a linha não estiver entre eles, devolve a frase que diz onde ela está. */
+  onEditar(l: Lancamento, dados: EdicaoLancamento, limite: number): string | null;
   children?: ReactNode;
 }) {
   const [limite, setLimite] = useState(POR_VEZ);
@@ -47,16 +52,42 @@ export function Historico({
     focar.current = null;
   }, [limite]);
   function mostrarMais() {
+    setNota(null);
     focar.current = todos[visiveis.length].id;
     setLimite(visiveis.length + POR_VEZ);
+  }
+
+  /** Id da linha em edição: uma por vez. */
+  const [editando, setEditando] = useState<string | null>(null);
+  /** Onde ficou a linha que saiu de vista ao ser editada; vale até a próxima ação no histórico ou o próximo registro. */
+  const [nota, setNota] = useState<{ texto: string; salvo: string | null } | null>(null);
+  const titulo = useRef<HTMLHeadingElement>(null);
+  /** A linha que acabou de fechar: o foco volta para ela, no dia em que estiver, ou para o título, se ela saiu de vista. */
+  const voltarPara = useRef<string | null>(null);
+  useEffect(() => {
+    if (editando !== null || !voltarPara.current) return;
+    const linha = cartao.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(voltarPara.current)}"] [data-parte="editar"]`);
+    (linha ?? titulo.current)?.focus();
+    voltarPara.current = null;
+  }, [editando]);
+  function abrir(id: string) {
+    setNota(null);
+    setEditando(id);
+  }
+  function fechar(id: string) {
+    voltarPara.current = id;
+    setEditando(null);
   }
 
   return (
     <section ref={cartao} aria-labelledby="titulo-historico" className={`${cartaoLancamentos} flex flex-col gap-5`}>
       <div className="flex flex-col gap-1">
-        <h2 id="titulo-historico" className={tituloSecao}>
+        <h2 id="titulo-historico" ref={titulo} tabIndex={-1} className={`${tituloSecao} focus:outline-none`}>
           Histórico
         </h2>
+        <p role="status" className="text-[0.8125rem] font-semibold text-folgado-ink empty:-mt-1">
+          {nota?.salvo === salvo ? nota.texto : ''}
+        </p>
         {children}
       </div>
       {todos.length === 0 && <p className="-mt-2 max-w-[60ch] text-texto-suave">{vazio}</p>}
@@ -66,18 +97,48 @@ export function Historico({
             {tituloDoDia(data, hoje, true)}
           </h3>
           <ul aria-labelledby={`historico-${data}`} className="flex flex-col divide-y divide-linha">
-            {itens.map((l) => (
-              // Com fonte muito grande, o valor e o botão descem juntos para a linha de baixo.
-              <li key={l.id} data-parte="registro" data-id={l.id} tabIndex={-1} className="flex min-h-16 flex-wrap items-center gap-x-3 py-2">
-                <div className="min-w-0 flex-[1_1_7.5rem]">
-                  <ResumoLancamento lancamento={l} categorias={categorias} />
-                </div>
-                <ValorComRemover nome={l.descricao} onRemover={() => onRemover(l)} className={l.tipo === 'entrada' ? 'text-folgado-ink' : ''}>
-                  {l.tipo === 'gasto' ? '−' : '+'}
-                  {formatarBRL(l.valor)}
-                </ValorComRemover>
-              </li>
-            ))}
+            {itens.map((l) =>
+              editando === l.id ? (
+                <li key={l.id} data-id={l.id} className="py-4">
+                  <FormEditarLancamento
+                    lancamento={l}
+                    categorias={categorias}
+                    onSalvar={(dados) => {
+                      const onde = onEditar(l, dados, limite);
+                      setNota(onde ? { texto: onde, salvo } : null);
+                      fechar(l.id);
+                    }}
+                    onCancelar={() => fechar(l.id)}
+                  />
+                </li>
+              ) : (
+                <li key={l.id} data-parte="registro" data-id={l.id} tabIndex={-1} className="flex min-h-16 items-center gap-x-1 py-2">
+                  <div className="relative flex min-h-12 min-w-0 flex-1 flex-wrap items-center gap-x-3">
+                    {/* O botão cobre a linha, por baixo do texto: o nome dele é a ação, e o que está escrito segue como texto. */}
+                    <button
+                      type="button"
+                      data-parte="editar"
+                      aria-label={`Editar ${l.descricao}, ${formatarBRL(l.valor)}`}
+                      aria-describedby={`detalhe-${l.id}`}
+                      onClick={() => abrir(l.id)}
+                      className="absolute inset-y-0 -right-1 -left-2 rounded-[14px] transition-colors duration-150 hover:bg-fundo"
+                    />
+                    {/* Com fonte muito grande, o valor desce para a linha de baixo. */}
+                    <div className="pointer-events-none relative min-w-0 flex-[1_1_7.5rem]">
+                      <ResumoLancamento lancamento={l} categorias={categorias} idDetalhe={`detalhe-${l.id}`} />
+                    </div>
+                    <span className={`valor pointer-events-none relative ml-auto font-semibold whitespace-nowrap ${l.tipo === 'entrada' ? 'text-folgado-ink' : ''}`}>
+                      {l.tipo === 'gasto' ? '−' : '+'}
+                      {formatarBRL(l.valor)}
+                    </span>
+                  </div>
+                  <BotaoRemover nome={l.descricao} onRemover={() => {
+                      setNota(null);
+                      onRemover(l);
+                    }} />
+                </li>
+              ),
+            )}
           </ul>
         </div>
       ))}

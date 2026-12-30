@@ -46,5 +46,8 @@ export function totalReservado(ajuste: AjusteSaldo, lancamentos: Lancamento[], h
   return somar(lancamentos.filter((l) => ficaReservado(l, hoje) && efeito(l) === 'na-data'));
 }
 
-/** Registrado num dia anterior à própria data: quando ela chega, é um gasto planejado, e não um gasto de hoje. */
-export const foiAgendado = (l: Lancamento) => hojeLocal(new Date(l.criadoEm)) < l.data;
+/**
+ * A data foi escolhida num dia anterior a ela: quando ela chega, é um gasto planejado, e não um gasto de hoje. Vale a
+ * última escolha: um gasto de ontem corrigido hoje para a data de hoje é gasto de hoje.
+ */
+export const foiAgendado = (l: Lancamento) => hojeLocal(new Date(l.dataMudouEm ?? l.criadoEm)) < l.data;

@@ -1,7 +1,6 @@
 import { useRef, type CSSProperties } from 'react';
-import { formatarBRL, valorFalado } from '@/lib/dinheiro';
 import type { ResumoFolego } from '@/lib/folego/tipos';
-import { metasLevamOResto } from '@/lib/folego/calculo';
+import { lerNumeroDoDia } from '@/lib/folego/leitura';
 import { useNumeroRolando } from '@/lib/movimento/numero';
 
 function partes(centavos: number) {
@@ -13,72 +12,6 @@ function partes(centavos: number) {
 }
 
 const LARG = { moeda: 0.43, menos: 0.15, digito: 0.57, ponto: 0.2, centavos: 0.62 };
-
-interface Leitura {
-  rotulo: string;
-  frase: string;
-  centavos: number;
-  negativo: boolean;
-  alerta: boolean;
-  porDia: boolean;
-  /** Linha de apoio sob o número: de qual R$ por dia sai o que resta hoje. */
-  origem?: string;
-}
-
-/** Decide o que o número herói mostra (DESIGN.md › Número do dia). */
-function ler(r: ResumoFolego): Leitura {
-  if (r.disponivel < 0) {
-    return {
-      rotulo: 'Faltam para fechar o mês',
-      frase: `Faltam ${valorFalado(r.disponivel)} para fechar o mês`,
-      centavos: r.disponivel, negativo: true, alerta: true, porDia: false,
-    };
-  }
-  if (metasLevamOResto(r)) {
-    // Meta é escolha, não dívida: zero sem coral; a frase de contexto oferece pular.
-    const rotulo = 'Depois das metas, sobra para hoje';
-    return { rotulo, frase: `${rotulo} ${valorFalado(0)}`, centavos: 0, negativo: false, alerta: false, porDia: false };
-  }
-  if (r.disponivel === 0) {
-    const rotulo = 'Seu dinheiro do mês acabou';
-    return { rotulo, frase: rotulo, centavos: 0, negativo: false, alerta: true, porDia: false };
-  }
-  if (r.restanteHoje < 0) {
-    return {
-      rotulo: 'Você passou da cota de hoje em',
-      frase: `Você passou da cota de hoje em ${valorFalado(r.restanteHoje)}`,
-      centavos: r.restanteHoje, negativo: true, alerta: true, porDia: false,
-    };
-  }
-  if (r.restanteHoje === 0 && r.gastoHoje === 0) {
-    // Cota que arredonda para zero (menos de 1 centavo por dia), sem gasto hoje: ainda sobra algum dinheiro.
-    // Mostra o que sobra até o fim do mês, sem dizer que a cota foi usada nem que o dinheiro acabou (issue #4).
-    const rotulo = 'Sobra até o fim do mês';
-    return {
-      rotulo,
-      frase: `${rotulo} ${valorFalado(r.disponivel)}, menos de ${valorFalado(1)} por dia`,
-      centavos: r.disponivel, negativo: false, alerta: false, porDia: false,
-      origem: `menos de ${formatarBRL(1)} por dia`,
-    };
-  }
-  if (r.restanteHoje === 0) {
-    const rotulo = 'Você já usou a cota de hoje';
-    return { rotulo, frase: rotulo, centavos: 0, negativo: false, alerta: true, porDia: false };
-  }
-  if (r.gastoHoje > 0) {
-    return {
-      rotulo: 'Ainda dá para gastar hoje',
-      frase: `Ainda dá para gastar hoje ${valorFalado(r.restanteHoje)}, dos ${valorFalado(r.cotaDoDia)} por dia`,
-      centavos: r.restanteHoje, negativo: false, alerta: false, porDia: false,
-      origem: `dos ${formatarBRL(r.cotaDoDia)} por dia`,
-    };
-  }
-  return {
-    rotulo: 'Você pode gastar hoje',
-    frase: `Você pode gastar hoje ${valorFalado(r.restanteHoje)} por dia`,
-    centavos: r.restanteHoje, negativo: false, alerta: false, porDia: true,
-  };
-}
 
 /**
  * Largura do valor em em (da fonte do número), para o CSS encolher valores longos até caberem no cartão:
@@ -98,7 +31,7 @@ const FONTE_BLOCO = 'numero-bloco font-display whitespace-nowrap transition-colo
  * (`naApresentacao`), e nos dois rola até o valor (DESIGN.md › Movimento).
  */
 export function NumeroDoDia({ resumo, naApresentacao = false }: { resumo: ResumoFolego; naApresentacao?: boolean }) {
-  const l = ler(resumo);
+  const l = lerNumeroDoDia(resumo);
   const { inteiro, cent } = partes(l.centavos);
   const cor = l.alerta ? 'text-bloco-apertado' : 'text-bloco-numero';
   const medidas = { '--larg': larguraEmEm(inteiro, l.negativo), '--sobra': l.porDia ? '2.5rem' : '0rem' } as CSSProperties;

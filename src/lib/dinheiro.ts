@@ -6,6 +6,10 @@ export function formatarBRL(centavos: number): string {
   return formatador.format(centavos / 100);
 }
 
+/** "1.234,56", sem o "R$": o texto de um campo de valor já preenchido. Sem valor, vazio. */
+export const emReais = (centavos?: number) =>
+  centavos ? (centavos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
+
 const INTEIRO = /^(\d+|\d{1,3}(\.\d{3})+)$/;
 
 const semMoeda = (texto: string) => texto.replace(/R\$/g, '').replace(/[\s ]/g, '');
