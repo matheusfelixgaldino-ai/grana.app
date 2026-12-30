@@ -97,8 +97,8 @@ function ErroArmazenamento({ tipo }: { tipo: 'bloqueado' | 'ilegivel' }) {
         {tipo === 'ilegivel' && (
           <div className="flex flex-col gap-4 rounded-[22px] bg-superficie p-[20px]">
             <p>
-              Se você baixou uma cópia de segurança, restaure-a aqui: ela traz tudo de volta. Se só tem um CSV, ele recupera os
-              lançamentos, mas não o saldo, as contas, as metas nem os orçamentos.
+              Se você baixou uma cópia de segurança, restaure-a aqui: ela traz tudo de volta. Se só tem um CSV, apague os dados
+              daqui e importe o arquivo em Ajustes: voltam os lançamentos, mas não o saldo, as contas, as metas nem os orçamentos.
             </p>
             <RestaurarCopia
               titulo="h2"

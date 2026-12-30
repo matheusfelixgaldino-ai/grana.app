@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CircleAlert } from 'lucide-react';
 import { larguraInicio } from '@/components/estilos';
 import { useAvisoPreso } from '@/lib/alturaDoAviso';
@@ -26,13 +26,21 @@ export function AvisoGravacao() {
   const estado = useGravacao();
   const falhou = estado !== 'ok';
   const demo = useGrana((s) => s.demo);
-  const faixa = useRef<HTMLElement>(null);
+  const faixa = useRef<HTMLDivElement>(null);
   const preso = useAvisoPreso(faixa, falhou);
   /** Tentativas que falharam: o texto muda e é anunciado de novo a cada uma. */
   const [tentativas, setTentativas] = useState(0);
   if (!falhou && tentativas > 0) setTentativas(0);
 
+  /** A pessoa agiu na faixa e ela trocou de botões: o foco segue nela. */
+  const agiu = useRef(false);
+  useEffect(() => {
+    if (agiu.current && document.activeElement === document.body) faixa.current?.querySelector('button')?.focus();
+    agiu.current = false;
+  }, [estado, tentativas]);
+
   function agir(tentar: () => void) {
+    agiu.current = true;
     tentar();
     if (estadoGravacao() !== 'ok') return setTentativas((n) => n + 1);
     // A faixa some com o foco nela: ele vai para o conteúdo, que vem logo depois.
@@ -45,9 +53,10 @@ export function AvisoGravacao() {
   );
 
   return (
-    <aside
+    <div
       ref={faixa}
-      aria-label="Mudanças não salvas"
+      role={falhou ? 'complementary' : undefined}
+      aria-label={falhou ? 'Mudanças não salvas' : undefined}
       data-parte="aviso-gravacao"
       className={falhou ? `${preso ? 'sticky top-0 z-10' : ''} bg-apertado-tint text-apertado-ink` : 'sr-only'}
     >
@@ -74,6 +83,6 @@ export function AvisoGravacao() {
           </div>
         )}
       </div>
-    </aside>
+    </div>
   );
 }

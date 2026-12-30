@@ -7,7 +7,7 @@ import { gerarDemo } from './demo';
 import type { DadosCopia } from './copia';
 import { dadosDaPessoa } from './exemplo';
 import { migrar, VAZIO, VERSAO, type DadosPersistidos } from './formato';
-import { aplicarSemGravar, armazenamento, CHAVE_DADOS, conhecer, estadoGravacao, mudarGravacao, textoDeOutraAba } from './gravacao';
+import { aplicarSemGravar, armazenamento, avisarTroca, CHAVE_DADOS, conhecer, estadoGravacao, mudarGravacao, textoDeOutraAba, textoGravado } from './gravacao';
 import type { ContaFixa, Lancamento, Meta } from '@/lib/folego/tipos';
 import { descricaoGuardar } from '@/lib/metas/calculo';
 import { ID_OUTROS, type Categoria } from '@/lib/categorias/catalogo';
@@ -271,11 +271,13 @@ export const useGrana = create<EstadoGrana>()(
         const antes = soDados(get());
         const depois: DadosPersistidos = { ...VAZIO, ...dados };
         set(depois);
+        avisarTroca();
         return { antes, depois };
       },
       desfazerRestauracao: ({ antes, depois }) => {
         if (!mesmosDados(get(), depois)) return false;
         set(antes);
+        avisarTroca();
         return true;
       },
     }),
@@ -319,7 +321,11 @@ function adotar(texto: string): boolean {
 export function sincronizar() {
   if (!useGrana.persist?.hasHydrated()) return;
   const texto = textoDeOutraAba();
-  if (texto === null) return;
+  if (texto === null) {
+    // A outra aba voltou atrás: não há mais o que escolher, só o que salvar.
+    if (estadoGravacao() === 'conflito') mudarGravacao('falhou');
+    return;
+  }
   if (estadoGravacao() === 'ok') adotar(texto);
   else mudarGravacao('conflito');
 }
@@ -337,13 +343,16 @@ export function ficarComEstaAba() {
 
 /** Conflito: descarta o que só existe nesta aba e lê o que a outra salvou. */
 export function ficarComOutraAba() {
-  const texto = textoDeOutraAba();
-  if (texto === null || !adotar(texto)) return ficarComEstaAba();
-  mudarGravacao('ok');
+  const texto = textoGravado();
+  // Sem nada legível lá, o aviso continua: nunca grava o contrário do que a pessoa escolheu.
+  if (texto !== null && lerTexto(texto) && adotar(texto)) mudarGravacao('ok');
 }
 
 /** Dados ilegíveis: põe a cópia no lugar deles e abre o app. Se não der para gravar, nada muda, e devolve false. */
 export function restaurarSobreIlegiveis(dados: DadosCopia): boolean {
+  // Outra aba pode ter consertado os dados: aí o app abre com eles, e a cópia não passa por cima.
+  void useGrana.persist.rehydrate();
+  if (!leituraFalhou()) return true;
   const { antes } = useGrana.getState().restaurarCopia(dados);
   if (estadoGravacao() !== 'ok') {
     aplicarSemGravar(() => useGrana.setState(antes));

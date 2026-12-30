@@ -89,7 +89,8 @@ describe('lerCopia recusa o arquivo inteiro e diz o motivo', () => {
   it.each<[string, RegExp, (c: Copia) => void]>([
     ['versão que não é número', /danificada/, (c) => (c.versao = '3')],
     ['versão zero', /danificada/, (c) => (c.versao = 0)],
-    ['data da cópia inválida', /danificada/, (c) => (c.criadaEm = 'ontem')],
+    ['data da cópia inválida', /data que não existe/, (c) => (c.criadaEm = 'ontem')],
+    ['data da cópia em 31/02', /data que não existe/, (c) => (c.criadaEm = '2026-02-31T10:00:00.000Z')],
     ['sem dados', /danificada/, (c) => (c.dados = null)],
     ['lista que não é lista', /danificada/, (c) => (c.dados.lancamentos = {})],
     ['lista faltando', /danificada/, (c) => delete c.dados.contas],

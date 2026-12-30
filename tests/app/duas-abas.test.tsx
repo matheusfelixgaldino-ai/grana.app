@@ -27,6 +27,7 @@ beforeEach(async () => {
   busca = new URLSearchParams();
   congelarHoje();
   await act(() => useGrana.persist.rehydrate());
+  s().apagarTudo();
   semear({ ajuste: AJUSTE, contas: [ALUGUEL], metas: [{ id: 'viagem', nome: 'Viagem', valorMensal: 1000 }], lancamentos: [gasto('a', 'Pão'), gasto('b', 'Café')] });
 });
 afterEach(() => {
@@ -97,6 +98,41 @@ describe('texto digitado e ainda não salvo', () => {
     outraAbaGrava((e) => ({ lancamentos: [...e.lancamentos, gasto('c')] }));
     expect(screen.getAllByLabelText('Descrição').map((c) => (c as HTMLInputElement).value).sort()).toEqual(['Açaí', 'Pão doce']);
     expect(within(form).getByLabelText('Descrição')).toHaveFocus();
+  });
+
+  describe('edição aberta com o filtro Lazer', () => {
+    async function editar() {
+      busca = new URLSearchParams({ categoria: 'lazer' });
+      act(() => semear({ ajuste: AJUSTE, lancamentos: [gasto('a', 'Pão', { categoriaId: 'lazer' })] }));
+      render(<Lancamentos />);
+      await userEvent.click(screen.getByRole('button', { name: /^Editar Pão/ }));
+      const campo = within(screen.getByRole('form', { name: /^Editar/ })).getByLabelText('Descrição');
+      await userEvent.type(campo, ' doce');
+      return campo;
+    }
+    const sem = (chave: string, id: string) => (e: Record<string, unknown>) => ({ [chave]: (e[chave] as { id: string }[]).filter((x) => x.id !== id) });
+
+    it.each<[string, Parameters<typeof outraAbaGrava>[0]]>([
+      ['mudou de categoria', () => ({ lancamentos: [gasto('a', 'Pão', { categoriaId: 'comida' })] })],
+      ['mudou de data', () => ({ lancamentos: [gasto('a', 'Pão', { categoriaId: 'lazer', data: '2026-12-01' })] })],
+      ['ficou além dos que aparecem', () => ({ lancamentos: [gasto('a', 'Pão', { categoriaId: 'lazer', data: '2026-12-01' }), ...Array.from({ length: 30 }, (_, i) => gasto(`n${i}`, 'Novo', { categoriaId: 'lazer' }))] })],
+      ['a categoria foi excluída', sem('categorias', 'lazer')],
+    ])('%s: o texto e o foco ficam', async (_, mudar) => {
+      const campo = await editar();
+      outraAbaGrava(mudar);
+      expect(campo).toBeInTheDocument();
+      expect(campo).toHaveValue('Pão doce');
+      expect(campo).toHaveFocus();
+      expect(screen.queryByText(/^Este lançamento não existe mais/)).not.toBeInTheDocument();
+    });
+  });
+
+  it('primeiro saldo com texto digitado: "Ver com dados de exemplo" abre o exemplo', async () => {
+    act(() => semear({ ajuste: null, contas: [], metas: [], lancamentos: [] }));
+    render(<Inicio />);
+    await userEvent.type(screen.getByLabelText('Saldo atual'), '5');
+    await userEvent.click(screen.getByRole('button', { name: 'Ver com dados de exemplo' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Seu fôlego' })).toBeInTheDocument();
   });
 
   it('conta nova em Ajustes segue aberta', async () => {
@@ -236,6 +272,42 @@ describe('esta aba não consegue gravar e a outra grava', () => {
     expect(descricoes()).toEqual(esperado);
     expect(s().lancamentos.map((l) => l.descricao)).toEqual(esperado);
   });
+});
+
+it('conflito que se desfaz (a outra aba voltou atrás): escolher a outra nunca grava as daqui', async () => {
+  render(<Lancamentos />);
+  const original = localStorage.getItem('grana:v1')!;
+  const falha = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('cheio', 'QuotaExceededError');
+  });
+  act(() => s().adicionarLancamento({ tipo: 'gasto', valor: 500, data: '2026-12-08', descricao: 'Só daqui' }));
+  falha.mockRestore();
+  outraAbaGrava((e) => ({ lancamentos: [...e.lancamentos, gasto('c')] }));
+  localStorage.setItem('grana:v1', original);
+  await userEvent.click(screen.getByRole('button', { name: 'Ficar com as da outra aba' }));
+  expect(localStorage.getItem('grana:v1')).toBe(original);
+  expect(ids(s().lancamentos)).toEqual(['a', 'b']);
+});
+
+it('conta e meta já quitadas na outra aba não são pagas duas vezes', () => {
+  render(<Inicio />);
+  outraAbaGrava((e) => ({ lancamentos: [...e.lancamentos, gasto('p', 'Aluguel', { contaFixaId: 'aluguel', mesConta: '2026-12' }), gasto('g', 'Guardar', { metaId: 'viagem' })] }), { avisar: false });
+  // Sem mover o foco: a janela ainda não releu os dados.
+  act(() => {
+    const [pagar, guardar] = [screen.getByRole('button', { name: /Marcar como paga/ }), screen.getByRole('button', { name: /Marcar como guardad/ })];
+    pagar.click();
+    guardar.click();
+  });
+  expect(s().lancamentos).toHaveLength(4);
+});
+
+it('CSV conferido aqui e já importado na outra aba: não entra em dobro', async () => {
+  render(<Ajustes />);
+  await userEvent.upload(screen.getByLabelText('Importar CSV'), new File(['data;tipo;descricao;valor\n2026-12-07;gasto;Lanche;18,90\n'], 'x.csv'));
+  await screen.findByRole('button', { name: 'Importar 1 lançamento' });
+  outraAbaGrava((e) => ({ lancamentos: [...e.lancamentos, gasto('csv', 'Lanche', { valor: 1890, data: '2026-12-07', foraDoSaldo: true })] }), { avisar: false });
+  await userEvent.click(screen.getByRole('button', { name: 'Importar 1 lançamento' }));
+  expect(gravado().lancamentos).toHaveLength(3);
 });
 
 it('dados ilegíveis aqui e outra aba grava dados bons: o app abre', async () => {

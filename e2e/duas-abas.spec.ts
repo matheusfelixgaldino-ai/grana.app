@@ -57,3 +57,16 @@ test('texto digitado fica; o item em edição removido na outra aba fecha com av
   await expect(b.getByRole('form', { name: /^Editar/ })).toHaveCount(0);
   await expect(b.getByLabel('Descrição')).toHaveValue('Ainda digitando');
 });
+
+test('a outra aba restaura uma cópia: o "Desfazer" daqui fecha, para não misturar um item antigo', async ({ context, page }) => {
+  const [a, b] = await duasAbas(context, page, '/ajustes');
+  const [arquivo] = await Promise.all([b.waitForEvent('download'), b.getByRole('button', { name: 'Baixar cópia', exact: true }).click()]);
+  await b.getByLabel('Restaurar cópia').setInputFiles(await arquivo.path());
+  await a.getByRole('button', { name: 'Editar Celular' }).click();
+  await a.getByRole('button', { name: 'Excluir conta' }).click();
+  await expect(a.getByText('"Celular" excluída')).toBeVisible();
+  await b.getByRole('button', { name: 'Restaurar esta cópia' }).click();
+  await expect(a.getByText('"Celular" excluída')).toHaveCount(0);
+  await expect(a.getByRole('button', { name: 'Editar Celular' })).toBeVisible();
+  await expect(b.getByRole('button', { name: 'Desfazer' })).toBeVisible();
+});

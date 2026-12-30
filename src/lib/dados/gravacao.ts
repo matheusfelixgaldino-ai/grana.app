@@ -27,14 +27,34 @@ export function mudarGravacao(novo: EstadoGravacao) {
 let conhecido: string | null = null;
 export const conhecer = (texto: string) => void (conhecido = texto);
 
-/** O que outra aba gravou e esta ainda não leu. Vazio (dados do site apagados) não conta: não há o que ler. */
-export function textoDeOutraAba(): string | null {
+/** O que está gravado agora, seja de que aba for. null se não há nada ou se o navegador não deixa ler. */
+export function textoGravado(): string | null {
   try {
-    const texto = window.localStorage.getItem(CHAVE_DADOS);
-    return texto === conhecido ? null : texto;
+    return window.localStorage.getItem(CHAVE_DADOS);
   } catch {
     return null;
   }
+}
+
+const CANAL = 'grana:dados';
+/** Avisa as outras abas que os dados foram trocados de uma vez (cópia restaurada), e não somados. */
+export function avisarTroca() {
+  if (typeof BroadcastChannel === 'undefined') return;
+  const canal = new BroadcastChannel(CANAL);
+  canal.postMessage('troca');
+  canal.close();
+}
+export function ouvirTroca(avisar: () => void) {
+  if (typeof BroadcastChannel === 'undefined') return () => {};
+  const canal = new BroadcastChannel(CANAL);
+  canal.onmessage = avisar;
+  return () => canal.close();
+}
+
+/** O que outra aba gravou e esta ainda não leu. Vazio (dados do site apagados) não conta: não há o que ler. */
+export function textoDeOutraAba(): string | null {
+  const texto = textoGravado();
+  return texto === conhecido ? null : texto;
 }
 
 /** Muda o store sem gravar: o que veio de outra aba já está gravado, e regravar criaria um ciclo entre elas. */

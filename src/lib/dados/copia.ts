@@ -127,7 +127,7 @@ export function lerCopia(conteudo: string): LeituraDaCopia {
     const { versao, criadaEm, dados } = arquivo!;
     exigir(Number.isInteger(versao) && (versao as number) >= 1);
     exigir((versao as number) <= VERSAO, MAIS_NOVA);
-    exigir(typeof criadaEm === 'string' && !Number.isNaN(Date.parse(criadaEm)));
+    instante(criadaEm);
     const migrados = versao === VERSAO ? objeto(dados) : { ...VAZIO, ...migrar(objeto(dados), versao as number) };
     conferir(migrados as Objeto);
     const { ajuste, contas, metas, lancamentos, categorias } = migrados as DadosCopia;

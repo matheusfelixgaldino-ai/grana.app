@@ -67,6 +67,10 @@ function Conteudo() {
   const [ultimoFiltro, setUltimoFiltro] = useState<string | null>(null);
   if (filtro && filtro.id !== ultimoFiltro) setUltimoFiltro(filtro.id);
   const filtroSumiu = !filtro && idFiltro !== null && idFiltro === ultimoFiltro;
+  // O orçamento aberto saiu com o foco nele: vai para o título do histórico.
+  useEffect(() => {
+    if (filtroSumiu && document.activeElement === document.body) document.getElementById('titulo-historico')?.focus();
+  }, [filtroSumiu]);
   const noFiltro = (l: Lancamento) => !filtro || (ehGastoVariavel(l) && categoriaDe(l, categorias).id === filtro.id);
   const visiveis = lancamentos.filter(noFiltro);
   const hoje = useHoje();
@@ -223,12 +227,13 @@ function Conteudo() {
         </div>
 
         <div id="historico" className="flex scroll-mt-6 flex-col gap-4 lg:col-span-7">
-          {filtro ? (
-            <OrcamentoCategoria
-              key={filtro.id}
-              categoria={filtro}
-              historico={(definir) =>
-                historico(
+          {/* Uma posição só, com ou sem filtro: se a categoria sair em outra aba, o histórico não é remontado. */}
+          <OrcamentoCategoria
+            key={idFiltro ?? ''}
+            categoria={filtro}
+            historico={(definir) =>
+              historico(
+                filtro ? (
                   <>
                     <p className="flex items-center gap-2 pt-1 font-semibold">
                       <IconeCategoria categoria={filtro} tamanho="sm" />
@@ -240,17 +245,15 @@ function Conteudo() {
                       </Link>
                       {definir}
                     </div>
-                  </>,
-                )
-              }
-            />
-          ) : (
-            historico(
-              <p role="status" className="text-[0.8125rem] font-semibold text-texto-suave empty:-mt-1">
-                {filtroSumiu && 'Esta categoria não existe mais. Ela pode ter sido excluída em outra aba.'}
-              </p>,
-            )
-          )}
+                  </>
+                ) : (
+                  <p role="status" className="text-[0.8125rem] font-semibold text-texto-suave empty:-mt-1">
+                    {filtroSumiu && 'Esta categoria não existe mais. Ela pode ter sido excluída em outra aba.'}
+                  </p>
+                ),
+              )
+            }
+          />
         </div>
       </div>
     </main>

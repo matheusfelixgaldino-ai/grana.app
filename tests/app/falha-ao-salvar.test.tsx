@@ -1,11 +1,13 @@
-import { act, screen } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Lancamentos from '@/app/(app)/lancamentos/page';
+import { SecaoCSV } from '@/components/SecaoCSV';
 import { AvisoGravacao } from '@/components/AvisoGravacao';
 import { useGrana } from '@/lib/dados/store';
 import { AJUSTE, congelarHoje, semear } from '../helpers/dados';
+import { gasto, outraAbaGrava } from '../helpers/outra-aba';
 import { renderNoApp as render } from '../helpers/render';
 
 let busca = new URLSearchParams();
@@ -86,20 +88,49 @@ it('a próxima mudança que grava também tira o aviso', async () => {
   expect(gravado().lancamentos).toHaveLength(2);
 });
 
-it.each([
-  ['registro fora do filtro', 'comida', async () => registrar('10', 'Pão')],
-  ['edição que sai de vista', null, async () => {
+describe('com o filtro Lazer aberto', () => {
+  beforeEach(() => {
+    busca = new URLSearchParams({ categoria: 'lazer' });
+    semear({ ajuste: AJUSTE, lancamentos: [gasto('a', 'Antigo', { categoriaId: 'lazer' })] });
+  });
+  async function mudarParaComida() {
     await userEvent.click(screen.getByRole('button', { name: /^Editar Antigo/ }));
-    const form = screen.getByRole('form', { name: /^Editar/ });
-    await userEvent.click(form.querySelector<HTMLInputElement>('input[type="radio"][value="entrada"]') ?? form);
+    await userEvent.click(within(screen.getByRole('form', { name: /^Editar/ })).getByRole('radio', { name: 'Comida' }));
     await userEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }));
-  }],
-] as const)('nenhuma frase diz que salvou: %s', async (_, filtro, agir) => {
-  if (filtro) busca = new URLSearchParams({ categoria: 'lazer' });
-  semear({ ajuste: AJUSTE, lancamentos: [{ id: 'a', tipo: 'gasto', valor: 500, data: '2026-12-08', descricao: 'Antigo', criadoEm: '2026-12-08T09:00:00-03:00', categoriaId: 'lazer' }] });
-  const { container } = render(tela());
+  }
+
+  it('registro fora do filtro: não diz que salvou', async () => {
+    render(tela());
+    encher();
+    await registrar('10', 'Pão');
+    expect(screen.getByText(/^O gasto em \S+ ainda não foi salvo\. O histórico está mostrando só Lazer\./)).toBeInTheDocument();
+    expect(screen.queryByText(/salvo em/i)).not.toBeInTheDocument();
+  });
+
+  it('edição que sai de vista: não diz que salvou, nem depois de ficar com os dados da outra aba', async () => {
+    render(tela());
+    const cheio = encher();
+    await mudarParaComida();
+    expect(screen.getByText('O gasto em Comida ainda não foi salvo. O histórico está mostrando só Lazer.')).toBeInTheDocument();
+    cheio.mockRestore();
+    outraAbaGrava((e) => ({ lancamentos: [...e.lancamentos, gasto('b', 'Outro')] }));
+    act(() => void window.dispatchEvent(new StorageEvent('storage', { key: 'grana:v1' })));
+    await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Ficar com as da outra aba' }));
+    expect(screen.queryByText(/em Comida/)).not.toBeInTheDocument();
+  });
+});
+
+it('importar CSV sem conseguir gravar: não diz que importou', async () => {
+  render(<SecaoCSV />);
   encher();
-  await agir();
-  expect(screen.getByRole('alert')).toHaveTextContent(AVISO);
-  expect(container).not.toHaveTextContent(/lançamento salvo|entrada salva|salvo em/i);
+  await userEvent.upload(screen.getByLabelText('Importar CSV'), new File(['data;tipo;descricao;valor\n2026-12-07;gasto;Lanche;18,90\n'], 'x.csv'));
+  await userEvent.click(await screen.findByRole('button', { name: 'Importar 1 lançamento' }));
+  expect(screen.getByText('1 lançamento na tela, ainda não salvo neste aparelho')).toBeInTheDocument();
+  expect(screen.queryByText(/importado/)).not.toBeInTheDocument();
+});
+
+it('sem falha, não há região "Mudanças não salvas" para o leitor de tela', () => {
+  render(tela());
+  expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
 });

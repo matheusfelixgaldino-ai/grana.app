@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState, type Ref } from 'react';
 import { Download } from 'lucide-react';
 import { CartaoSecao } from '@/components/CartaoSecao';
 import { useFecharDesfazer } from '@/components/Desfazer';
@@ -12,7 +12,7 @@ import { dadosDaPessoa, resumoDaPessoa } from '@/lib/dados/exemplo';
 import { mesmosDados, useGrana, type Restauracao } from '@/lib/dados/store';
 import { useGravacao } from '@/lib/dados/useGravacao';
 
-type Feito = { tipo: 'baixada'; nome: string } | { tipo: 'restaurada'; dia: string; restauracao: Restauracao } | { tipo: 'desfeita' };
+type Feito = { tipo: 'baixada'; nome: string } | { tipo: 'restaurada'; dia: string; restauracao: Restauracao; gravada: boolean } | { tipo: 'desfeita' };
 
 /** Ajustes › Cópia de segurança: um arquivo com tudo, para trocar de aparelho ou recuperar os dados. */
 export function SecaoCopia() {
@@ -22,6 +22,15 @@ export function SecaoCopia() {
   const salvou = useGravacao() === 'ok';
   const [feito, setFeito] = useState<Feito | null>(null);
   const idMotivo = useId();
+  const podeDesfazer = feito?.tipo === 'restaurada' && mesmosDados(estado, feito.restauracao.depois);
+  // Restaurada com a gravação falhando: só vale dizer "restaurada" depois que ela for salva. Se a pessoa ficou com os
+  // dados de outra aba, a cópia foi descartada.
+  if (feito?.tipo === 'restaurada' && salvou && !feito.gravada) setFeito(podeDesfazer ? { ...feito, gravada: true } : null);
+  // "Desfazer" some com o foco nele: vai para a frase que diz o resultado.
+  const resultado = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (feito?.tipo === 'desfeita') resultado.current?.focus();
+  }, [feito]);
 
   const doExemplo = demo ? resumoDaPessoa(dadosDaPessoa(estado)) : '';
   const aqui = demo ? ['Dados de exemplo', ...(doExemplo ? [`O que é seu nele: ${doExemplo}`] : [])] : resumoDosDados(estado);
@@ -42,7 +51,7 @@ export function SecaoCopia() {
           onRestaurar={({ criadaEm, dados }) => {
             // Um "Desfazer" de antes traria um item antigo para os dados restaurados.
             fecharDesfazer();
-            setFeito({ tipo: 'restaurada', dia: diaDaCopia(criadaEm), restauracao: restaurarCopia(dados) });
+            setFeito({ tipo: 'restaurada', dia: diaDaCopia(criadaEm), restauracao: restaurarCopia(dados), gravada: false });
           }}
           baixarAtual={
             demo ? null : (
@@ -66,14 +75,15 @@ export function SecaoCopia() {
         </RestaurarCopia>
         {demo && (
           <p id={idMotivo} className="text-sm text-texto-suave">
-            Você está vendo dados de exemplo: não há o que copiar.
+            Dados de exemplo não entram na cópia. Comece com os seus para poder baixar.
           </p>
         )}
         <div className={`flex flex-col items-start ${feito ? '' : '-mt-4'}`}>
           <Resultado
             feito={feito}
             salvou={salvou}
-            podeDesfazer={feito?.tipo === 'restaurada' && mesmosDados(estado, feito.restauracao.depois)}
+            podeDesfazer={podeDesfazer}
+            refTexto={resultado}
             onDesfazer={(r) => {
               // Conferido de novo no store: outra aba pode ter gravado um instante antes.
               if (desfazerRestauracao(r)) setFeito({ tipo: 'desfeita' });
@@ -85,7 +95,7 @@ export function SecaoCopia() {
   );
 }
 
-function Resultado({ feito, salvou, podeDesfazer, onDesfazer }: { feito: Feito | null; salvou: boolean; podeDesfazer: boolean; onDesfazer(r: Restauracao): void }) {
+function Resultado({ feito, salvou, podeDesfazer, refTexto, onDesfazer }: { feito: Feito | null; salvou: boolean; podeDesfazer: boolean; refTexto: Ref<HTMLParagraphElement>; onDesfazer(r: Restauracao): void }) {
   let texto = '';
   if (feito?.tipo === 'baixada') texto = `Cópia pronta. Procure ${feito.nome} nos seus downloads.`;
   if (feito?.tipo === 'desfeita') texto = 'Restauração desfeita. Está tudo como antes.';
@@ -94,7 +104,7 @@ function Resultado({ feito, salvou, podeDesfazer, onDesfazer }: { feito: Feito |
   }
   return (
     <>
-      <p role="status" className={`font-semibold [overflow-wrap:anywhere] ${salvou ? 'text-folgado-ink' : 'text-apertado-ink'}`}>
+      <p ref={refTexto} tabIndex={-1} role="status" className={`font-semibold outline-none [overflow-wrap:anywhere] ${salvou || feito?.tipo === 'baixada' ? 'text-folgado-ink' : 'text-apertado-ink'}`}>
         {texto}
       </p>
       {feito?.tipo === 'restaurada' &&

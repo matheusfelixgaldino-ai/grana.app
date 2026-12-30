@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -84,7 +84,7 @@ describe('dados ilegíveis: guardar e recuperar', () => {
   it('não promete que o CSV recupera tudo', async () => {
     await abrir();
     expect(screen.queryByText(/recuperar tudo/)).not.toBeInTheDocument();
-    expect(screen.getByText('Se você baixou uma cópia de segurança, restaure-a aqui: ela traz tudo de volta. Se só tem um CSV, ele recupera os lançamentos, mas não o saldo, as contas, as metas nem os orçamentos.')).toBeInTheDocument();
+    expect(screen.getByText('Se você baixou uma cópia de segurança, restaure-a aqui: ela traz tudo de volta. Se só tem um CSV, apague os dados daqui e importe o arquivo em Ajustes: voltam os lançamentos, mas não o saldo, as contas, as metas nem os orçamentos.')).toBeInTheDocument();
   });
 
   it.each([false, true])('baixa o conteúdo bruto, como está (já confirmando o apagar: %s)', async (confirmando) => {
@@ -129,6 +129,18 @@ describe('dados ilegíveis: guardar e recuperar', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Não deu para salvar a cópia neste aparelho. Libere espaço e tente de novo. Nada mudou aqui.');
     expect(screen.queryByText('conteúdo do app')).not.toBeInTheDocument();
     expect(localStorage.getItem('grana:v1')).toBe(RUIM);
+  });
+
+  it('outra aba consertou os dados: restaurar abre o app com eles, sem gravar por cima', async () => {
+    await abrir();
+    await userEvent.upload(screen.getByLabelText('Restaurar cópia'), copia());
+    await screen.findByRole('button', { name: 'Restaurar esta cópia' });
+    const bons = JSON.stringify({ state: { ajuste: null, contas: [], metas: [], lancamentos: [gasto('bom')], demo: false, origemExemplo: null, categorias: CATEGORIAS_INICIAIS }, version: 3 });
+    localStorage.setItem('grana:v1', bons);
+    // fireEvent: o clique chega antes de o foco da janela reler os dados.
+    fireEvent.click(screen.getByRole('button', { name: 'Restaurar esta cópia' }));
+    expect(await screen.findByText('conteúdo do app')).toBeInTheDocument();
+    expect(localStorage.getItem('grana:v1')).toBe(bons);
   });
 
   it('outra aba consertou os dados: "Apagar" não os apaga', async () => {

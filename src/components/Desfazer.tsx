@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { ouvirTroca } from '@/lib/dados/gravacao';
 import { useGrana } from '@/lib/dados/store';
 
 /** Tempo do aviso na tela. Pausa enquanto o ponteiro ou o foco estão nele, e recomeça a cada Tab (WCAG 2.2.1). */
@@ -117,6 +118,9 @@ export function DesfazerProvider({ children }: { children: ReactNode }) {
     }),
     [fechar],
   );
+
+  // Outra aba restaurou uma cópia: o item que o aviso devolveria é dos dados de antes.
+  useEffect(() => ouvirTroca(fechar), [fechar]);
 
   useEffect(() => {
     if (!oferta || pausado) return;

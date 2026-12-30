@@ -7,7 +7,9 @@ import { botaoSecundario } from '@/components/estilos';
 import { decodificarCSV, exportarCSV, importarCSV, LIMITE_CATEGORIAS_NOVAS, type ResultadoImportacao } from '@/lib/csv';
 import { nomeDeOutros } from '@/lib/categorias/regras';
 import { baixar } from '@/lib/baixar';
-import { useGrana } from '@/lib/dados/store';
+import { sincronizar, useGrana } from '@/lib/dados/store';
+import { useGravacao } from '@/lib/dados/useGravacao';
+import type { Lancamento } from '@/lib/folego/tipos';
 import { hojeLocal } from '@/lib/datas';
 
 export const LIMITE_CSV_BYTES = 2 * 1024 * 1024;
@@ -17,13 +19,14 @@ const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um :
 type Estado =
   | { fase: 'parado' }
   | { fase: 'erro'; mensagem: string }
-  | { fase: 'revisando'; resultado: ResultadoImportacao }
-  | { fase: 'importado'; quantos: number };
+  | { fase: 'revisando'; texto: string; resultado: ResultadoImportacao }
+  | { fase: 'importado'; quantos: number; base: Lancamento[] };
 
 /** Ajustes › Planilha (CSV): exportar os lançamentos e importar com revisão antes de gravar. Não é a cópia de segurança. */
 export function SecaoCSV() {
   const { lancamentos, categorias, importarLancamentos } = useGrana();
   const [estado, setEstado] = useState<Estado>({ fase: 'parado' });
+  const salvou = useGravacao() === 'ok';
   const idArquivo = useId();
 
   async function escolher(e: ChangeEvent<HTMLInputElement>) {
@@ -32,12 +35,16 @@ export function SecaoCSV() {
     if (!arquivo) return;
     if (arquivo.size > LIMITE_CSV_BYTES) return setEstado({ fase: 'erro', mensagem: 'Arquivo muito grande (máx. 2 MB)' });
     const texto = decodificarCSV(await arquivo.arrayBuffer());
-    setEstado({ fase: 'revisando', resultado: importarCSV(texto, lancamentos, categorias) });
+    setEstado({ fase: 'revisando', texto, resultado: importarCSV(texto, lancamentos, categorias) });
   }
 
-  function importar(resultado: ResultadoImportacao) {
+  function importar(texto: string) {
+    // Confere de novo com o que há agora: outra aba pode ter importado o mesmo arquivo.
+    sincronizar();
+    const agora = useGrana.getState();
+    const resultado = importarCSV(texto, agora.lancamentos, agora.categorias);
     importarLancamentos(resultado.validas, resultado.categoriasNovas);
-    setEstado({ fase: 'importado', quantos: resultado.validas.length });
+    setEstado({ fase: 'importado', quantos: resultado.validas.length, base: useGrana.getState().lancamentos });
   }
 
   function exportar() {
@@ -75,15 +82,19 @@ export function SecaoCSV() {
               {estado.mensagem}
             </p>
           )}
-          {estado.fase === 'importado' && (
-            <p className="font-semibold text-folgado-ink">{plural(estado.quantos, 'lançamento importado', 'lançamentos importados')}</p>
+          {estado.fase === 'importado' && estado.base === lancamentos && (
+            <p className={`font-semibold ${salvou ? 'text-folgado-ink' : 'text-apertado-ink'}`}>
+              {salvou
+                ? plural(estado.quantos, 'lançamento importado', 'lançamentos importados')
+                : `${plural(estado.quantos, 'lançamento na tela, ainda não salvo', 'lançamentos na tela, ainda não salvos')} neste aparelho`}
+            </p>
           )}
           {estado.fase === 'revisando' && <Resumo r={estado.resultado} outros={nomeDeOutros(categorias)} />}
         </div>
 
         {estado.fase === 'revisando' && estado.resultado.validas.length > 0 && (
           <div className="flex flex-col gap-2">
-            <button type="button" onClick={() => importar(estado.resultado)} className={botaoSecundario}>
+            <button type="button" onClick={() => importar(estado.texto)} className={botaoSecundario}>
               Importar {plural(estado.resultado.validas.length, 'lançamento', 'lançamentos')}
             </button>
             <button

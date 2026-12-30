@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { CHAVE_DADOS } from './gravacao';
+import { CHAVE_DADOS, textoDeOutraAba } from './gravacao';
 import { leituraFalhou, sincronizar, useGrana } from './store';
 
 /**
@@ -19,7 +19,8 @@ export function useSincronia() {
       if (e.key === CHAVE_DADOS || e.key === null) ler();
     };
     const aoVoltar = () => {
-      if (document.visibilityState === 'visible' && !leituraFalhou()) sincronizar();
+      if (document.visibilityState !== 'visible') return;
+      if (!leituraFalhou() || textoDeOutraAba() !== null) ler();
     };
     window.addEventListener('storage', aoGravar);
     document.addEventListener('visibilitychange', aoVoltar);

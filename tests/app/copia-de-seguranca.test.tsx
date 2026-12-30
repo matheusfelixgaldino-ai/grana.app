@@ -13,6 +13,7 @@ import { gasto, gravado, outraAbaGrava } from '../helpers/outra-aba';
 import { renderNoApp } from '../helpers/render';
 
 const s = () => useGrana.getState();
+const ids = () => s().lancamentos.map((l) => l.id);
 const DA_COPIA: DadosCopia = {
   ajuste: { valor: 123456, definidoEm: '2026-11-01T10:00:00.000Z' },
   contas: [ALUGUEL, { ...ALUGUEL, id: 'luz', descricao: 'Luz' }, { ...ALUGUEL, id: 'net', descricao: 'Internet' }],
@@ -119,7 +120,7 @@ describe('restaurar', () => {
     expect(screen.getByText('Cópia de 20/11/2026 restaurada.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
     expect(gravado()).toEqual(antes);
-    expect(screen.getByText('Restauração desfeita. Está tudo como antes.')).toBeInTheDocument();
+    expect(screen.getByText('Restauração desfeita. Está tudo como antes.')).toHaveFocus();
   });
 
   it.each([true, false])('outra aba muda os dados depois: o Desfazer não apaga a mudança dela (evento chegou: %s)', async (avisar) => {
@@ -152,6 +153,11 @@ describe('restaurar', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Restaurar esta cópia' }));
     expect(screen.getByText('A cópia de 20/11/2026 está na tela, mas ainda não foi salva neste aparelho.')).toBeInTheDocument();
     expect(screen.queryByText(/restaurada/)).not.toBeInTheDocument();
+    vi.restoreAllMocks();
+    outraAbaGrava((e) => ({ lancamentos: [...e.lancamentos, gasto('b')] }));
+    await userEvent.click(screen.getByRole('button', { name: 'Ficar com as da outra aba' }));
+    expect(ids()).toEqual(['a', 'b']);
+    expect(screen.queryByText(/restaurada|mudaram depois/)).not.toBeInTheDocument();
   });
 });
 
@@ -188,7 +194,7 @@ describe('com os dados de exemplo abertos', () => {
     abrir();
     const botao = screen.getByRole('button', { name: 'Baixar cópia' });
     expect(botao).toHaveAttribute('aria-disabled', 'true');
-    expect(botao).toHaveAccessibleDescription('Você está vendo dados de exemplo: não há o que copiar.');
+    expect(botao).toHaveAccessibleDescription('Dados de exemplo não entram na cópia. Comece com os seus para poder baixar.');
     await userEvent.click(botao);
     expect(baixados).toHaveLength(0);
   });
