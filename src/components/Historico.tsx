@@ -9,6 +9,8 @@ import type { Categoria } from '@/lib/categorias/catalogo';
 import { maisRecentes } from '@/lib/dados/ordenar';
 import { agruparPorDia, primeirosDias, tituloDoDia } from '@/lib/dados/porDia';
 import type { EdicaoLancamento } from '@/lib/dados/store';
+import type { FraseDeSalvo } from '@/lib/dados/fraseDeSalvo';
+import { useGravacao } from '@/lib/dados/useGravacao';
 import type { DataISO } from '@/lib/datas';
 import { formatarBRL } from '@/lib/dinheiro';
 import type { Lancamento } from '@/lib/folego/tipos';
@@ -35,7 +37,7 @@ export function Historico({
   vazio: string;
   onRemover(l: Lancamento): void;
   /** Salva a edição. Com `limite` itens à mostra, se a linha não estiver entre eles, devolve a frase que diz onde ela está. */
-  onEditar(l: Lancamento, dados: EdicaoLancamento, limite: number): string | null;
+  onEditar(l: Lancamento, dados: EdicaoLancamento, limite: number): FraseDeSalvo | null;
   children?: ReactNode;
 }) {
   const [limite, setLimite] = useState(POR_VEZ);
@@ -60,7 +62,8 @@ export function Historico({
   /** Id da linha em edição: uma por vez. */
   const [editando, setEditando] = useState<string | null>(null);
   /** Onde ficou a linha que saiu de vista ao ser editada; vale até a próxima ação no histórico ou o próximo registro. */
-  const [nota, setNota] = useState<{ texto: string; salvo: string | null } | null>(null);
+  const [nota, setNota] = useState<{ frase: FraseDeSalvo; salvo: string | null } | null>(null);
+  const salvou = useGravacao() === 'ok';
   const titulo = useRef<HTMLHeadingElement>(null);
   /** A linha que acabou de fechar: o foco volta para ela, no dia em que estiver, ou para o título, se ela saiu de vista. */
   const voltarPara = useRef<string | null>(null);
@@ -85,8 +88,8 @@ export function Historico({
         <h2 id="titulo-historico" ref={titulo} tabIndex={-1} className={`${tituloSecao} focus:outline-none`}>
           Histórico
         </h2>
-        <p role="status" className="text-[0.8125rem] font-semibold text-folgado-ink empty:-mt-1">
-          {nota?.salvo === salvo ? nota.texto : ''}
+        <p role="status" className={`text-[0.8125rem] font-semibold empty:-mt-1 ${salvou ? 'text-folgado-ink' : 'text-apertado-ink'}`}>
+          {nota?.salvo === salvo ? nota.frase[salvou ? 'salvo' : 'semSalvar'] : ''}
         </p>
         {children}
       </div>
@@ -105,7 +108,7 @@ export function Historico({
                     categorias={categorias}
                     onSalvar={(dados) => {
                       const onde = onEditar(l, dados, limite);
-                      setNota(onde ? { texto: onde, salvo } : null);
+                      setNota(onde ? { frase: onde, salvo } : null);
                       fechar(l.id);
                     }}
                     onCancelar={() => fechar(l.id)}

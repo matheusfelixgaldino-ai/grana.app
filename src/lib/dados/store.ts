@@ -1,10 +1,11 @@
 'use client';
 
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import { hojeLocal, mesDe, ultimoDiaDoMes, type DataISO } from '@/lib/datas';
 import { gerarDemo } from './demo';
 import { dadosDaPessoa, type OrigemExemplo } from './exemplo';
+import { armazenamento, CHAVE_DADOS } from './gravacao';
 import type { AjusteSaldo, ContaFixa, Lancamento, Meta } from '@/lib/folego/tipos';
 import { descricaoGuardar } from '@/lib/metas/calculo';
 import { CATEGORIAS_INICIAIS, ID_OUTROS, type Categoria } from '@/lib/categorias/catalogo';
@@ -255,7 +256,8 @@ export const useGrana = create<EstadoGrana>()(
         set({ ajuste: null, contas: [], metas: [], lancamentos: [], demo: false, origemExemplo: null, categorias: CATEGORIAS_INICIAIS }),
     }),
     {
-      name: 'grana:v1',
+      name: CHAVE_DADOS,
+      storage: createJSONStorage(armazenamento),
       version: 3,
       partialize: ({ ajuste, contas, metas, lancamentos, demo, categorias, origemExemplo }) => ({ ajuste, contas, metas, lancamentos, demo, categorias, origemExemplo }),
       /**
@@ -284,3 +286,6 @@ export const useGrana = create<EstadoGrana>()(
     },
   ),
 );
+
+/** Grava de novo o que está na memória; se der certo, o aviso de falha sai (gravacao.ts). */
+export const tentarGravar = () => useGrana.setState({});
