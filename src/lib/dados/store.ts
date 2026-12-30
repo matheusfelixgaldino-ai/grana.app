@@ -4,11 +4,13 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { hojeLocal, mesDe, ultimoDiaDoMes, type DataISO } from '@/lib/datas';
 import { gerarDemo } from './demo';
-import { dadosDaPessoa, type OrigemExemplo } from './exemplo';
+import type { DadosCopia } from './copia';
+import { dadosDaPessoa } from './exemplo';
+import { migrar, VAZIO, VERSAO, type DadosPersistidos } from './formato';
 import { aplicarSemGravar, armazenamento, CHAVE_DADOS, conhecer, estadoGravacao, mudarGravacao, textoDeOutraAba } from './gravacao';
-import type { AjusteSaldo, ContaFixa, Lancamento, Meta } from '@/lib/folego/tipos';
+import type { ContaFixa, Lancamento, Meta } from '@/lib/folego/tipos';
 import { descricaoGuardar } from '@/lib/metas/calculo';
-import { CATEGORIAS_INICIAIS, ID_OUTROS, type Categoria } from '@/lib/categorias/catalogo';
+import { ID_OUTROS, type Categoria } from '@/lib/categorias/catalogo';
 import { nomeLivre, normalizarNome } from '@/lib/categorias/regras';
 import type { NovoLancamento as LinhaCSV } from '@/lib/csv';
 
@@ -17,17 +19,7 @@ export type NovoLancamentoStore = Omit<Lancamento, 'id' | 'criadoEm'>;
 /** O que se pode mudar num lançamento; o que não vier fica como está. */
 export type EdicaoLancamento = Partial<Pick<Lancamento, 'tipo' | 'valor' | 'data' | 'descricao' | 'categoriaId'>>;
 
-interface EstadoGrana {
-  ajuste: AjusteSaldo | null;
-  contas: ContaFixa[];
-  /** Metas de economia (Fase 5). Estados gravados antes delas não têm a chave: valem como []. */
-  metas: Meta[];
-  lancamentos: Lancamento[];
-  /** Dados de exemplo carregados ("ver com dados de exemplo"). */
-  demo: boolean;
-  /** Como o exemplo foi carregado, para separar depois o que é da pessoa (issue #3). null fora do exemplo. */
-  origemExemplo: OrigemExemplo | null;
-  categorias: Categoria[];
+interface EstadoGrana extends DadosPersistidos {
   /** No exemplo, informar o saldo é começar com os próprios dados: sai do exemplo levando o que é da pessoa. */
   definirSaldo(valor: number): void;
   adicionarLancamento(l: NovoLancamentoStore): void;
@@ -85,9 +77,16 @@ interface EstadoGrana {
   sairDoExemplo(levar: boolean): void;
   /** Apaga tudo do aparelho e volta à primeira tela. */
   apagarTudo(): void;
+  /** Troca tudo pelo que está na cópia e sai do exemplo. O que volta serve para desfazer. */
+  restaurarCopia(dados: DadosCopia): Restauracao;
+  /** Volta ao que era, só se nada mudou desde a restauração (aqui ou em outra aba). Devolve se voltou. */
+  desfazerRestauracao(r: Restauracao): boolean;
 }
 
-type DadosPersistidos = Pick<EstadoGrana, 'ajuste' | 'contas' | 'metas' | 'lancamentos' | 'demo' | 'categorias' | 'origemExemplo'>;
+export interface Restauracao {
+  antes: DadosPersistidos;
+  depois: DadosPersistidos;
+}
 
 const agora = () => new Date().toISOString();
 /** Sem chaves com undefined: "sem orçamento" é a ausência da propriedade, também no que é gravado. Orçamento ≤ 0 também vira ausência. */
@@ -124,36 +123,11 @@ export function ouvirFalhaLeitura(avisar: () => void) {
   return () => ouvintesFalha.delete(avisar);
 }
 
-const VERSAO = 3;
-const VAZIO: DadosPersistidos = {
-  ajuste: null,
-  contas: [],
-  metas: [],
-  lancamentos: [],
-  demo: false,
-  origemExemplo: null,
-  categorias: CATEGORIAS_INICIAIS,
-};
+const soDados = ({ ajuste, contas, metas, lancamentos, demo, categorias, origemExemplo }: DadosPersistidos): DadosPersistidos => ({ ajuste, contas, metas, lancamentos, demo, categorias, origemExemplo });
 
-/**
- * v1 → v2: ganha as categorias iniciais; os gastos antigos ficam sem categoria ("Outros").
- * v2 → v3: as contas passam a contar do mês em que a migração roda, para ninguém ganhar dívidas antigas.
- * Antes, "não mexe no saldo" era ter sido registrado exatamente 1 ms antes dele: agora é a marca `foraDoSaldo`.
- */
-function migrar(persistido: unknown, versao: number): DadosPersistidos {
-  let estado = (persistido ?? {}) as DadosPersistidos;
-  if (versao < 2) estado = { ...estado, categorias: CATEGORIAS_INICIAIS };
-  if (versao < 3) {
-    const desde = mesDe(hojeLocal());
-    const umMsAntes = estado.ajuste ? Date.parse(estado.ajuste.definidoEm) - 1 : null;
-    estado = {
-      ...estado,
-      contas: (estado.contas ?? []).map((c) => ({ ...c, desde })),
-      lancamentos: (estado.lancamentos ?? []).map((l) => (Date.parse(l.criadoEm) === umMsAntes ? { ...l, foraDoSaldo: true } : l)),
-    };
-  }
-  return estado;
-}
+/** Nada mudou entre os dois: toda mudança, daqui ou de outra aba, troca a referência do que mudou. */
+export const mesmosDados = (a: DadosPersistidos, b: DadosPersistidos) =>
+  (Object.keys(VAZIO) as (keyof DadosPersistidos)[]).every((chave) => a[chave] === b[chave]);
 
 /** Toda ação lê antes o que outra aba gravou: assim ela soma com os dados de lá, em vez de gravar por cima. */
 function comLeituraAntes<T extends object>(estado: T): T {
@@ -172,8 +146,8 @@ function comLeituraAntes<T extends object>(estado: T): T {
 
 /** Dados do usuário, só no aparelho (PRODUCT.md › Product Principles 5). */
 export const useGrana = create<EstadoGrana>()(
-  persist(
-    (set, get) => comLeituraAntes({
+  persist<EstadoGrana, [], [], DadosPersistidos>(
+    (set, get) => comLeituraAntes<EstadoGrana>({
       ...VAZIO,
       definirSaldo: (valor) =>
         set((s) => {
@@ -293,12 +267,23 @@ export const useGrana = create<EstadoGrana>()(
       sairDoExemplo: (levar) =>
         levar ? set((s) => ({ ...dadosDaPessoa(s), demo: false, origemExemplo: null })) : get().apagarTudo(),
       apagarTudo: () => set(VAZIO),
+      restaurarCopia: (dados) => {
+        const antes = soDados(get());
+        const depois: DadosPersistidos = { ...VAZIO, ...dados };
+        set(depois);
+        return { antes, depois };
+      },
+      desfazerRestauracao: ({ antes, depois }) => {
+        if (!mesmosDados(get(), depois)) return false;
+        set(antes);
+        return true;
+      },
     }),
     {
       name: CHAVE_DADOS,
       storage: createJSONStorage(armazenamento),
       version: VERSAO,
-      partialize: ({ ajuste, contas, metas, lancamentos, demo, categorias, origemExemplo }) => ({ ajuste, contas, metas, lancamentos, demo, categorias, origemExemplo }),
+      partialize: soDados,
       migrate: migrar,
       onRehydrateStorage: () => (_estado, erro) => {
         falhaLeitura = Boolean(erro);

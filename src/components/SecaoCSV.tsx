@@ -6,12 +6,11 @@ import { CartaoSecao } from '@/components/CartaoSecao';
 import { botaoSecundario } from '@/components/estilos';
 import { decodificarCSV, exportarCSV, importarCSV, LIMITE_CATEGORIAS_NOVAS, type ResultadoImportacao } from '@/lib/csv';
 import { nomeDeOutros } from '@/lib/categorias/regras';
+import { baixar } from '@/lib/baixar';
 import { useGrana } from '@/lib/dados/store';
 import { hojeLocal } from '@/lib/datas';
 
 export const LIMITE_CSV_BYTES = 2 * 1024 * 1024;
-/** O iOS Safari ainda lê o arquivo depois do clique: liberar o link na hora aborta o download. */
-export const DEMORA_LIBERAR_DOWNLOAD_MS = 10_000;
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
@@ -21,7 +20,7 @@ type Estado =
   | { fase: 'revisando'; resultado: ResultadoImportacao }
   | { fase: 'importado'; quantos: number };
 
-/** Ajustes › Seus dados (CSV): exportar tudo e importar com revisão antes de gravar. */
+/** Ajustes › Planilha (CSV): exportar os lançamentos e importar com revisão antes de gravar. Não é a cópia de segurança. */
 export function SecaoCSV() {
   const { lancamentos, categorias, importarLancamentos } = useGrana();
   const [estado, setEstado] = useState<Estado>({ fase: 'parado' });
@@ -42,25 +41,14 @@ export function SecaoCSV() {
   }
 
   function exportar() {
-    const url = URL.createObjectURL(new Blob([exportarCSV(lancamentos, categorias)], { type: 'text/csv;charset=utf-8' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `grana-${hojeLocal()}.csv`;
-    a.hidden = true;
-    // Na página no momento do clique: algumas versões do Safari ignoram clique em link solto.
-    document.body.append(a);
-    a.click();
-    setTimeout(() => {
-      a.remove();
-      URL.revokeObjectURL(url);
-    }, DEMORA_LIBERAR_DOWNLOAD_MS);
+    baixar(`grana-${hojeLocal()}.csv`, exportarCSV(lancamentos, categorias), 'text/csv');
   }
 
   return (
     <CartaoSecao
       id="secao-csv"
-      titulo="Seus dados (CSV)"
-      apoio="Seus dados ficam só neste aparelho. Exporte para guardar uma cópia ou abrir numa planilha; importe um CSV com as colunas data, tipo, descricao e valor. A coluna categoria é opcional."
+      titulo="Planilha (CSV)"
+      apoio="Só os lançamentos, para abrir numa planilha ou trazer um histórico. Não é uma cópia de segurança: saldo, contas, metas e orçamentos ficam de fora. Para importar, o arquivo precisa das colunas data, tipo, descricao e valor; categoria é opcional."
     >
       <div className="flex flex-col gap-4">
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">

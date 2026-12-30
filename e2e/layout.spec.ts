@@ -117,7 +117,7 @@ for (const largura of ['notebook', 'desktop'] as const) {
     const h1 = await caixaDe(page.getByRole('heading', { level: 1 }));
     // O título de cada seção fica dentro do cartão: quem alinha com o título da tela é o cartão.
     const cartaoDe = (name: string) => caixaDe(page.getByRole('region', { name, exact: true }));
-    const [saldo, contas, categorias, csv] = [await cartaoDe('Saldo'), await cartaoDe('Contas fixas'), await cartaoDe('Categorias'), await cartaoDe('Seus dados (CSV)')];
+    const [saldo, contas, categorias, csv] = [await cartaoDe('Saldo'), await cartaoDe('Contas fixas'), await cartaoDe('Categorias'), await cartaoDe('Planilha (CSV)')];
     expect(Math.abs(saldo.x - h1.x)).toBeLessThanOrEqual(1);
     expect(Math.abs(contas.x - h1.x)).toBeLessThanOrEqual(1);
     expect(csv.x).toBeGreaterThanOrEqual(saldo.x + saldo.width);

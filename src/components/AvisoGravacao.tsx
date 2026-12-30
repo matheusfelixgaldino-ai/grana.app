@@ -4,8 +4,9 @@ import { useRef, useState } from 'react';
 import { CircleAlert } from 'lucide-react';
 import { larguraInicio } from '@/components/estilos';
 import { useAvisoPreso } from '@/lib/alturaDoAviso';
+import { baixarCopia } from '@/lib/dados/baixarCopia';
 import { estadoGravacao } from '@/lib/dados/gravacao';
-import { ficarComEstaAba, ficarComOutraAba, tentarGravar } from '@/lib/dados/store';
+import { ficarComEstaAba, ficarComOutraAba, tentarGravar, useGrana } from '@/lib/dados/store';
 import { useGravacao } from '@/lib/dados/useGravacao';
 
 const acao = 'inline-flex min-h-11 items-center text-left font-semibold underline underline-offset-4';
@@ -24,6 +25,7 @@ const TEXTOS = {
 export function AvisoGravacao() {
   const estado = useGravacao();
   const falhou = estado !== 'ok';
+  const demo = useGrana((s) => s.demo);
   const faixa = useRef<HTMLElement>(null);
   const preso = useAvisoPreso(faixa, falhou);
   /** Tentativas que falharam: o texto muda e é anunciado de novo a cada uma. */
@@ -63,6 +65,12 @@ export function AvisoGravacao() {
             {estado === 'falhou' && botao('Tentar de novo', tentarGravar)}
             {estado === 'conflito' && botao('Ficar com as desta aba', ficarComEstaAba)}
             {estado === 'conflito' && botao('Ficar com as da outra aba', ficarComOutraAba)}
+            {/* O exemplo não entra em cópia (SecaoCopia.tsx). */}
+            {!demo && (
+              <button type="button" onClick={baixarCopia} className={acao}>
+                Baixar cópia
+              </button>
+            )}
           </div>
         )}
       </div>
