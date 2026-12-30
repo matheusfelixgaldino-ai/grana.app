@@ -7,14 +7,19 @@ import { botaoFantasma, cartaoLancamentos, tituloSecao } from '@/components/esti
 import { ResumoLancamento } from '@/components/ResumoLancamento';
 import type { Categoria } from '@/lib/categorias/catalogo';
 import { maisRecentes } from '@/lib/dados/ordenar';
+import { useItemAberto } from '@/lib/useItemAberto';
 import { agruparPorDia, primeirosDias, tituloDoDia } from '@/lib/dados/porDia';
-import type { EdicaoLancamento } from '@/lib/dados/store';
+import { useGrana, type EdicaoLancamento } from '@/lib/dados/store';
+import type { FraseDeSalvo } from '@/lib/dados/fraseDeSalvo';
+import { useGravacao } from '@/lib/dados/useGravacao';
 import type { DataISO } from '@/lib/datas';
 import { formatarBRL } from '@/lib/dinheiro';
 import type { Lancamento } from '@/lib/folego/tipos';
 import { useLinhaSalva } from '@/lib/movimento/inicio';
 
 const POR_VEZ = 20;
+
+const ITEM_REMOVIDO = 'Este lançamento não existe mais. Ele pode ter sido removido em outra aba.';
 
 /** O histórico em cartão, agrupado por dia (DESIGN.md › Linha de lançamento). `children` fica logo abaixo do título. */
 export function Historico({
@@ -34,13 +39,11 @@ export function Historico({
   salvo: string | null;
   vazio: string;
   onRemover(l: Lancamento): void;
-  /** Salva a edição. Com `limite` itens à mostra, se a linha não estiver entre eles, devolve a frase que diz onde ela está. */
-  onEditar(l: Lancamento, dados: EdicaoLancamento, limite: number): string | null;
+  /** Salva a edição. Com `limite` itens à mostra, se a linha não estiver entre eles, devolve a frase que diz onde ela está; `false` se o lançamento não existe mais. */
+  onEditar(l: Lancamento, dados: EdicaoLancamento, limite: number): FraseDeSalvo | null | false;
   children?: ReactNode;
 }) {
   const [limite, setLimite] = useState(POR_VEZ);
-  const todos = maisRecentes(lancamentos);
-  const visiveis = primeirosDias(todos, limite);
   const cartao = useRef<HTMLElement>(null);
   useLinhaSalva(cartao, salvo);
 
@@ -51,17 +54,31 @@ export function Historico({
     cartao.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(focar.current)}"]`)?.focus();
     focar.current = null;
   }, [limite]);
+
+  const gravados = useGrana((s) => s.lancamentos);
+  /** Onde ficou a linha que saiu de vista ao ser editada; vale até a próxima ação no histórico ou os lançamentos mudarem. */
+  const [nota, setNota] = useState<{ frase: FraseDeSalvo; base: Lancamento[] } | null>(null);
+  const salvou = useGravacao() === 'ok';
+  const titulo = useRef<HTMLHeadingElement>(null);
+  /** Id da linha em edição: uma por vez. */
+  const { aberto: editando, setAberto: setEditando, sumiu } = useItemAberto((id) => gravados.some((l) => l.id === id), () => titulo.current?.focus());
+  /**
+   * O lançamento como estava ao abrir a edição. Se outra aba mudar a data ou a categoria dele, ou trouxer muitos novos,
+   * a linha em edição fica onde está: o formulário não é remontado e o texto digitado não se perde.
+   */
+  const [original, setOriginal] = useState<Lancamento | null>(null);
+  const emEdicao = editando !== null && original?.id === editando ? original : null;
+  const naLista = lancamentos.map((l) => (l.id === editando && emEdicao ? emEdicao : l));
+  const todos = maisRecentes(emEdicao && !naLista.includes(emEdicao) ? [...naLista, emEdicao] : naLista);
+  const primeiros = primeirosDias(todos, limite);
+  const visiveis = emEdicao && !primeiros.includes(emEdicao) ? [...primeiros, emEdicao] : primeiros;
+
   function mostrarMais() {
     setNota(null);
     focar.current = todos[visiveis.length].id;
     setLimite(visiveis.length + POR_VEZ);
   }
 
-  /** Id da linha em edição: uma por vez. */
-  const [editando, setEditando] = useState<string | null>(null);
-  /** Onde ficou a linha que saiu de vista ao ser editada; vale até a próxima ação no histórico ou o próximo registro. */
-  const [nota, setNota] = useState<{ texto: string; salvo: string | null } | null>(null);
-  const titulo = useRef<HTMLHeadingElement>(null);
   /** A linha que acabou de fechar: o foco volta para ela, no dia em que estiver, ou para o título, se ela saiu de vista. */
   const voltarPara = useRef<string | null>(null);
   useEffect(() => {
@@ -70,9 +87,10 @@ export function Historico({
     (linha ?? titulo.current)?.focus();
     voltarPara.current = null;
   }, [editando]);
-  function abrir(id: string) {
+  function abrir(l: Lancamento) {
     setNota(null);
-    setEditando(id);
+    setOriginal(l);
+    setEditando(l.id);
   }
   function fechar(id: string) {
     voltarPara.current = id;
@@ -85,8 +103,11 @@ export function Historico({
         <h2 id="titulo-historico" ref={titulo} tabIndex={-1} className={`${tituloSecao} focus:outline-none`}>
           Histórico
         </h2>
-        <p role="status" className="text-[0.8125rem] font-semibold text-folgado-ink empty:-mt-1">
-          {nota?.salvo === salvo ? nota.texto : ''}
+        <p role="status" className={`text-[0.8125rem] font-semibold empty:-mt-1 ${salvou ? 'text-folgado-ink' : 'text-apertado-ink'}`}>
+          {nota?.base === gravados ? nota.frase[salvou ? 'salvo' : 'semSalvar'] : ''}
+        </p>
+        <p role="status" className="text-[0.8125rem] font-semibold text-texto-suave empty:-mt-1">
+          {sumiu && ITEM_REMOVIDO}
         </p>
         {children}
       </div>
@@ -105,7 +126,8 @@ export function Historico({
                     categorias={categorias}
                     onSalvar={(dados) => {
                       const onde = onEditar(l, dados, limite);
-                      setNota(onde ? { texto: onde, salvo } : null);
+                      if (onde === false) return; // o formulário fecha com o aviso (useItemAberto)
+                      setNota(onde ? { frase: onde, base: useGrana.getState().lancamentos } : null);
                       fechar(l.id);
                     }}
                     onCancelar={() => fechar(l.id)}
@@ -120,7 +142,7 @@ export function Historico({
                       data-parte="editar"
                       aria-label={`Editar ${l.descricao}, ${formatarBRL(l.valor)}`}
                       aria-describedby={`detalhe-${l.id}`}
-                      onClick={() => abrir(l.id)}
+                      onClick={() => abrir(l)}
                       className="absolute inset-y-0 -right-1 -left-2 rounded-[14px] transition-colors duration-150 hover:bg-fundo"
                     />
                     {/* Com fonte muito grande, o valor desce para a linha de baixo. */}

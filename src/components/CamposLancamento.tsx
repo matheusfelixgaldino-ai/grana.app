@@ -21,7 +21,9 @@ export interface ValoresLancamento {
   data: DataISO;
 }
 
-export function categoriaDosCampos({ escolha, descricao }: ValoresLancamento, lancamentos: Lancamento[], categorias: Categoria[]) {
+export function categoriaDosCampos({ escolha: tocada, descricao }: ValoresLancamento, lancamentos: Lancamento[], categorias: Categoria[]) {
+  // A escolhida pode ter sido excluída em outra aba.
+  const escolha = tocada === null || categorias.some((c) => c.id === tocada) ? tocada : ID_OUTROS;
   const sugerida = escolha === null ? sugerirCategoria(descricao, lancamentos, categorias) : null;
   return { sugerida, categoriaId: escolha ?? sugerida ?? ID_OUTROS };
 }

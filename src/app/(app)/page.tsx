@@ -15,7 +15,7 @@ import { ReguaFolego } from '@/components/ReguaFolego';
 import { SeloEstado } from '@/components/SeloEstado';
 import { UltimosLancamentos } from '@/components/UltimosLancamentos';
 import { botaoBloco, botaoFantasma, botaoSecundario, cartaoInicio, colunaTela, larguraInicio, paddingInferiorMain, tituloSecao, tituloTela } from '@/components/estilos';
-import { useGrana } from '@/lib/dados/store';
+import { sincronizar, useGrana } from '@/lib/dados/store';
 import { temDadosProprios } from '@/lib/landing/exemplo';
 import { useHidratado } from '@/lib/dados/useHidratado';
 import { formatarDataCurta, nomeDoMes, ultimoDiaDoMes, type DataISO } from '@/lib/datas';
@@ -104,6 +104,9 @@ function TudoEmDia({ destaque, frase }: { destaque: string; frase?: string }) {
 export default function Inicio() {
   const hidratado = useHidratado();
   const ajuste = useGrana((s) => s.ajuste);
+  const demo = useGrana((s) => s.demo);
+  /** Há texto no primeiro saldo: a tela não troca sozinha se o saldo chegar de outra aba. */
+  const [digitando, setDigitando] = useState(false);
 
   if (!hidratado) {
     return (
@@ -112,7 +115,7 @@ export default function Inicio() {
       </main>
     );
   }
-  return ajuste === null ? <PrimeiroSaldo /> : <Folego />;
+  return ajuste === null || digitando ? <PrimeiroSaldo jaInformado={ajuste !== null && !demo} onDigitar={setDigitando} /> : <Folego />;
 }
 
 function LinkSobre() {
@@ -123,7 +126,7 @@ function LinkSobre() {
   );
 }
 
-function PrimeiroSaldo() {
+function PrimeiroSaldo({ jaInformado, onDigitar }: { jaInformado: boolean; onDigitar(digitando: boolean): void }) {
   const definirSaldo = useGrana((s) => s.definirSaldo);
   const carregarDemo = useGrana((s) => s.carregarDemo);
   const temDados = useGrana(temDadosProprios);
@@ -135,6 +138,7 @@ function PrimeiroSaldo() {
     e.preventDefault();
     const centavos = parseSaldoBRL(texto, noNegativo);
     if (centavos === null) return setErro(ERRO_VALOR);
+    onDigitar(false);
     definirSaldo(centavos);
   }
 
@@ -150,7 +154,7 @@ function PrimeiroSaldo() {
         </div>
         <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
           <div className="flex flex-col gap-1">
-            <CampoValorDestaque id="saldo-inicial" label="Saldo atual" saldo valor={texto} erro={erro} noBloco onChange={(t) => { setTexto(t); setErro(null); }} />
+            <CampoValorDestaque id="saldo-inicial" label="Saldo atual" saldo valor={texto} erro={erro} noBloco onChange={(t) => { setTexto(t); setErro(null); onDigitar(t !== ''); }} />
             <CaixaNegativo id="saldo-inicial-negativo" marcada={noNegativo} onChange={setNoNegativo} noBloco />
           </div>
           <button type="submit" className={botaoBloco}>
@@ -159,12 +163,19 @@ function PrimeiroSaldo() {
         </form>
       </div>
       {/* O exemplo troca tudo: quem já registrou algo sem informar o saldo não vê essa opção, só o link. */}
-      {temDados ? (
+      {jaInformado ? (
+        <div className={`${cartaoInicio} flex flex-col gap-3`}>
+          <p role="status">Você já informou um saldo em outra aba ou em Ajustes. Tocar em &quot;Começar&quot; troca aquele por este.</p>
+          <button type="button" onClick={() => onDigitar(false)} className={botaoSecundario}>
+            Ficar com o saldo já informado
+          </button>
+        </div>
+      ) : temDados ? (
         <LinkSobre />
       ) : (
         <div className={`${cartaoInicio} flex flex-col gap-3 pb-3`}>
           <p>Quer ver como funciona antes?</p>
-          <button type="button" onClick={carregarDemo} className={botaoSecundario}>
+          <button type="button" onClick={() => { onDigitar(false); carregarDemo(); }} className={botaoSecundario}>
             Ver com dados de exemplo
           </button>
           <LinkSobre />
@@ -194,6 +205,10 @@ function Folego() {
   };
 
   function pagar({ conta, mes, venceEm, atrasada }: ContaPendente, jaSaiuDoSaldo = false) {
+    // Outra aba pode ter pago um instante antes: a linha some, sem pagar de novo.
+    sincronizar();
+    const agora = useGrana.getState();
+    if (!contasPendentes(agora.contas, agora.lancamentos, hoje).some((p) => p.conta.id === conta.id && p.mes === mes)) return;
     let id: string | undefined;
     tirarDaLista(() => {
       id = marcarContaPaga(conta.id, hoje, { mes, jaSaiuDoSaldo });
@@ -224,6 +239,9 @@ function Folego() {
   const avisoAberto = (m: Meta) => confirmando === m.id && m.valorMensal > sobra;
 
   function guardar(m: Meta) {
+    sincronizar();
+    const agora = useGrana.getState();
+    if (!metasPendentes(agora.metas, agora.lancamentos, hoje).some((p) => p.id === m.id)) return;
     if (m.valorMensal > sobra && !avisoAberto(m)) {
       setConfirmando(m.id);
       return;

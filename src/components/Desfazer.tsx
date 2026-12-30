@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { ouvirTroca } from '@/lib/dados/gravacao';
 import { useGrana } from '@/lib/dados/store';
 
 /** Tempo do aviso na tela. Pausa enquanto o ponteiro ou o foco estão nele, e recomeça a cada Tab (WCAG 2.2.1). */
@@ -32,6 +33,9 @@ export type TipoAcao = 'remocao' | 'outra';
 /** `manterFoco`: a tela já escolheu onde o foco fica, também pelo teclado; o aviso não o puxa. */
 type Oferecer = (mensagem: string, desfazer: () => void, tipo?: TipoAcao, manterFoco?: boolean) => void;
 const Contexto = createContext<Oferecer | null>(null);
+const ContextoFechar = createContext<() => void>(() => {});
+/** Fecha o aviso aberto sem desfazer: para quem troca todos os dados de uma vez. */
+export const useFecharDesfazer = () => useContext(ContextoFechar);
 
 /** Texto do aviso que junta ações: "removidos" só se todas forem remoções; senão, neutro, dizendo que o Desfazer vale para todas. */
 export function mensagemAgrupada(quantidade: number, soRemocoes: boolean): string {
@@ -115,6 +119,9 @@ export function DesfazerProvider({ children }: { children: ReactNode }) {
     [fechar],
   );
 
+  // Outra aba restaurou uma cópia: o item que o aviso devolveria é dos dados de antes.
+  useEffect(() => ouvirTroca(fechar), [fechar]);
+
   useEffect(() => {
     if (!oferta || pausado) return;
     const t = setTimeout(fechar, DURACAO_DESFAZER_MS);
@@ -123,7 +130,7 @@ export function DesfazerProvider({ children }: { children: ReactNode }) {
 
   return (
     <Contexto.Provider value={oferecer}>
-      {children}
+      <ContextoFechar.Provider value={fechar}>{children}</ContextoFechar.Provider>
       <div
         ref={aviso}
         role="status"

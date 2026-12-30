@@ -1,5 +1,6 @@
 import { AbrirExemplo } from "@/components/AbrirExemplo";
 import { AvisoDemo } from "@/components/AvisoDemo";
+import { AvisoGravacao } from "@/components/AvisoGravacao";
 import { DesfazerProvider } from "@/components/Desfazer";
 import { PortaoDados } from "@/components/PortaoDados";
 import { PularParaConteudo } from "@/components/PularParaConteudo";
@@ -13,8 +14,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <DesfazerProvider>
       <PortaoDados>
-        {/* Ordem do Tab = ordem visual: pular → aviso de exemplo → navegação → conteúdo. */}
+        {/* Ordem do Tab = ordem visual: pular → falha ao salvar → aviso de exemplo → navegação → conteúdo. */}
         <PularParaConteudo />
+        <AvisoGravacao />
         <AbrirExemplo />
         <AvisoDemo />
         <NavBar />

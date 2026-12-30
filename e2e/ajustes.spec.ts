@@ -8,7 +8,7 @@ const semFaixa = (): Estado => ({ ...demoMetas(), demo: false });
 const caixa = async (l: Locator) => (await l.boundingBox())!;
 const secao = (page: Page, nome: string) => page.getByRole('region', { name: nome });
 const contas = (page: Page) => secao(page, 'Contas fixas');
-const NOMES = ['Saldo', 'Contas fixas', 'Metas de economia', 'Categorias', 'Seus dados (CSV)', 'Tema'];
+const NOMES = ['Saldo', 'Contas fixas', 'Metas de economia', 'Categorias', 'Cópia de segurança', 'Planilha (CSV)', 'Tema'];
 async function semRolagem(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

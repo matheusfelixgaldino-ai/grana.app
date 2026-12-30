@@ -4,7 +4,7 @@ import { axe } from 'vitest-axe';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Ajustes from '@/app/(app)/ajustes/page';
 import { useGrana } from '@/lib/dados/store';
-import { DEMORA_LIBERAR_DOWNLOAD_MS } from '@/components/SecaoCSV';
+import { DEMORA_LIBERAR_DOWNLOAD_MS } from '@/lib/baixar';
 import { AJUSTE, congelarHoje, semear } from '../helpers/dados';
 import { renderNoApp as render } from '../helpers/render';
 
@@ -22,7 +22,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('Ajustes › Seus dados (CSV)', () => {
+describe('Ajustes › Planilha (CSV)', () => {
   it('importar: mostra o resumo e os erros e só grava ao confirmar', async () => {
     const { container } = render(<Ajustes />);
     await userEvent.upload(screen.getByLabelText('Importar CSV'), arquivo(CSV));

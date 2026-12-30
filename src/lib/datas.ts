@@ -12,6 +12,11 @@ function paraISO(d: Date): DataISO {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+/** 'AAAA-MM-DD' de um dia que existe no calendário: 31/02 não passa. */
+export function ehDataReal(texto: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(texto) && !Number.isNaN(Date.parse(`${texto}T00:00:00Z`)) && new Date(`${texto}T00:00:00Z`).toISOString().slice(0, 10) === texto;
+}
+
 /** Hoje no fuso local. Nunca derive de toISOString() (UTC vira o dia às 21h em Brasília). */
 export function hojeLocal(agora: Date = new Date()): DataISO {
   return paraISO(agora);

@@ -1,13 +1,16 @@
 'use client';
 
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import { hojeLocal, mesDe, ultimoDiaDoMes, type DataISO } from '@/lib/datas';
 import { gerarDemo } from './demo';
-import { dadosDaPessoa, type OrigemExemplo } from './exemplo';
-import type { AjusteSaldo, ContaFixa, Lancamento, Meta } from '@/lib/folego/tipos';
+import type { DadosCopia } from './copia';
+import { dadosDaPessoa } from './exemplo';
+import { migrar, VAZIO, VERSAO, type DadosPersistidos } from './formato';
+import { aplicarSemGravar, armazenamento, avisarTroca, CHAVE_DADOS, conhecer, estadoGravacao, mudarGravacao, textoDeOutraAba, textoGravado } from './gravacao';
+import type { ContaFixa, Lancamento, Meta } from '@/lib/folego/tipos';
 import { descricaoGuardar } from '@/lib/metas/calculo';
-import { CATEGORIAS_INICIAIS, ID_OUTROS, type Categoria } from '@/lib/categorias/catalogo';
+import { ID_OUTROS, type Categoria } from '@/lib/categorias/catalogo';
 import { nomeLivre, normalizarNome } from '@/lib/categorias/regras';
 import type { NovoLancamento as LinhaCSV } from '@/lib/csv';
 
@@ -16,17 +19,7 @@ export type NovoLancamentoStore = Omit<Lancamento, 'id' | 'criadoEm'>;
 /** O que se pode mudar num lançamento; o que não vier fica como está. */
 export type EdicaoLancamento = Partial<Pick<Lancamento, 'tipo' | 'valor' | 'data' | 'descricao' | 'categoriaId'>>;
 
-interface EstadoGrana {
-  ajuste: AjusteSaldo | null;
-  contas: ContaFixa[];
-  /** Metas de economia (Fase 5). Estados gravados antes delas não têm a chave: valem como []. */
-  metas: Meta[];
-  lancamentos: Lancamento[];
-  /** Dados de exemplo carregados ("ver com dados de exemplo"). */
-  demo: boolean;
-  /** Como o exemplo foi carregado, para separar depois o que é da pessoa (issue #3). null fora do exemplo. */
-  origemExemplo: OrigemExemplo | null;
-  categorias: Categoria[];
+interface EstadoGrana extends DadosPersistidos {
   /** No exemplo, informar o saldo é começar com os próprios dados: sai do exemplo levando o que é da pessoa. */
   definirSaldo(valor: number): void;
   adicionarLancamento(l: NovoLancamentoStore): void;
@@ -84,9 +77,16 @@ interface EstadoGrana {
   sairDoExemplo(levar: boolean): void;
   /** Apaga tudo do aparelho e volta à primeira tela. */
   apagarTudo(): void;
+  /** Troca tudo pelo que está na cópia e sai do exemplo. O que volta serve para desfazer. */
+  restaurarCopia(dados: DadosCopia): Restauracao;
+  /** Volta ao que era, só se nada mudou desde a restauração (aqui ou em outra aba). Devolve se voltou. */
+  desfazerRestauracao(r: Restauracao): boolean;
 }
 
-type DadosPersistidos = Pick<EstadoGrana, 'ajuste' | 'contas' | 'metas' | 'lancamentos' | 'demo' | 'categorias' | 'origemExemplo'>;
+export interface Restauracao {
+  antes: DadosPersistidos;
+  depois: DadosPersistidos;
+}
 
 const agora = () => new Date().toISOString();
 /** Sem chaves com undefined: "sem orçamento" é a ausência da propriedade, também no que é gravado. Orçamento ≤ 0 também vira ausência. */
@@ -123,17 +123,32 @@ export function ouvirFalhaLeitura(avisar: () => void) {
   return () => ouvintesFalha.delete(avisar);
 }
 
+const soDados = ({ ajuste, contas, metas, lancamentos, demo, categorias, origemExemplo }: DadosPersistidos): DadosPersistidos => ({ ajuste, contas, metas, lancamentos, demo, categorias, origemExemplo });
+
+/** Nada mudou entre os dois: toda mudança, daqui ou de outra aba, troca a referência do que mudou. */
+export const mesmosDados = (a: DadosPersistidos, b: DadosPersistidos) =>
+  (Object.keys(VAZIO) as (keyof DadosPersistidos)[]).every((chave) => a[chave] === b[chave]);
+
+/** Toda ação lê antes o que outra aba gravou: assim ela soma com os dados de lá, em vez de gravar por cima. */
+function comLeituraAntes<T extends object>(estado: T): T {
+  return Object.fromEntries(
+    Object.entries(estado).map(([chave, valor]) => [
+      chave,
+      typeof valor !== 'function'
+        ? valor
+        : (...args: unknown[]) => {
+            sincronizar();
+            return valor(...args);
+          },
+    ]),
+  ) as T;
+}
+
 /** Dados do usuário, só no aparelho (PRODUCT.md › Product Principles 5). */
 export const useGrana = create<EstadoGrana>()(
-  persist(
-    (set, get) => ({
-      ajuste: null,
-      contas: [],
-      metas: [],
-      lancamentos: [],
-      demo: false,
-      origemExemplo: null,
-      categorias: CATEGORIAS_INICIAIS,
+  persist<EstadoGrana, [], [], DadosPersistidos>(
+    (set, get) => comLeituraAntes<EstadoGrana>({
+      ...VAZIO,
       definirSaldo: (valor) =>
         set((s) => {
           const ajuste = { valor, definidoEm: agora() };
@@ -251,32 +266,27 @@ export const useGrana = create<EstadoGrana>()(
       },
       sairDoExemplo: (levar) =>
         levar ? set((s) => ({ ...dadosDaPessoa(s), demo: false, origemExemplo: null })) : get().apagarTudo(),
-      apagarTudo: () =>
-        set({ ajuste: null, contas: [], metas: [], lancamentos: [], demo: false, origemExemplo: null, categorias: CATEGORIAS_INICIAIS }),
+      apagarTudo: () => set(VAZIO),
+      restaurarCopia: (dados) => {
+        const antes = soDados(get());
+        const depois: DadosPersistidos = { ...VAZIO, ...dados };
+        set(depois);
+        avisarTroca();
+        return { antes, depois };
+      },
+      desfazerRestauracao: ({ antes, depois }) => {
+        if (!mesmosDados(get(), depois)) return false;
+        set(antes);
+        avisarTroca();
+        return true;
+      },
     }),
     {
-      name: 'grana:v1',
-      version: 3,
-      partialize: ({ ajuste, contas, metas, lancamentos, demo, categorias, origemExemplo }) => ({ ajuste, contas, metas, lancamentos, demo, categorias, origemExemplo }),
-      /**
-       * v1 → v2: ganha as categorias iniciais; os gastos antigos ficam sem categoria ("Outros").
-       * v2 → v3: as contas passam a contar do mês em que a migração roda, para ninguém ganhar dívidas antigas.
-       * Antes, "não mexe no saldo" era ter sido registrado exatamente 1 ms antes dele: agora é a marca `foraDoSaldo`.
-       */
-      migrate: (persistido, versao) => {
-        let estado = (persistido ?? {}) as DadosPersistidos;
-        if (versao < 2) estado = { ...estado, categorias: CATEGORIAS_INICIAIS };
-        if (versao < 3) {
-          const desde = mesDe(hojeLocal());
-          const umMsAntes = estado.ajuste ? Date.parse(estado.ajuste.definidoEm) - 1 : null;
-          estado = {
-            ...estado,
-            contas: (estado.contas ?? []).map((c) => ({ ...c, desde })),
-            lancamentos: (estado.lancamentos ?? []).map((l) => (Date.parse(l.criadoEm) === umMsAntes ? { ...l, foraDoSaldo: true } : l)),
-          };
-        }
-        return estado;
-      },
+      name: CHAVE_DADOS,
+      storage: createJSONStorage(armazenamento),
+      version: VERSAO,
+      partialize: soDados,
+      migrate: migrar,
       onRehydrateStorage: () => (_estado, erro) => {
         falhaLeitura = Boolean(erro);
         ouvintesFalha.forEach((avisar) => avisar());
@@ -284,3 +294,71 @@ export const useGrana = create<EstadoGrana>()(
     },
   ),
 );
+
+/** O estado que outra aba gravou, já na versão atual; null se não dá para ler. */
+function lerTexto(texto: string): DadosPersistidos | null {
+  try {
+    const { state, version } = JSON.parse(texto);
+    if (typeof state !== 'object' || state === null) return null;
+    return { ...VAZIO, ...(version === VERSAO ? state : migrar(state, version)) };
+  } catch {
+    return null;
+  }
+}
+
+/** Troca o que está na memória pelo que outra aba gravou, sem regravar. Ilegível: fica o que está aqui. */
+function adotar(texto: string): boolean {
+  const dados = lerTexto(texto);
+  conhecer(texto);
+  if (dados) aplicarSemGravar(() => useGrana.setState(dados));
+  return dados !== null;
+}
+
+/**
+ * Lê o que outra aba gravou desde a última leitura. Com mudanças daqui ainda sem salvar, nada é trocado: vira
+ * conflito, e a pessoa escolhe no aviso.
+ */
+export function sincronizar() {
+  if (!useGrana.persist?.hasHydrated()) return;
+  const texto = textoDeOutraAba();
+  if (texto === null) {
+    // A outra aba voltou atrás: não há mais o que escolher, só o que salvar.
+    if (estadoGravacao() === 'conflito') mudarGravacao('falhou');
+    return;
+  }
+  if (estadoGravacao() === 'ok') adotar(texto);
+  else mudarGravacao('conflito');
+}
+
+/** Grava de novo o que está na memória; se der certo, o aviso de falha sai (gravacao.ts). */
+export const tentarGravar = () => useGrana.setState({});
+
+/** Conflito: grava o que está nesta aba por cima do que a outra salvou. */
+export function ficarComEstaAba() {
+  const texto = textoDeOutraAba();
+  if (texto !== null) conhecer(texto);
+  mudarGravacao('falhou');
+  tentarGravar();
+}
+
+/** Conflito: descarta o que só existe nesta aba e lê o que a outra salvou. */
+export function ficarComOutraAba() {
+  const texto = textoGravado();
+  // Sem nada legível lá, o aviso continua: nunca grava o contrário do que a pessoa escolheu.
+  if (texto !== null && lerTexto(texto) && adotar(texto)) mudarGravacao('ok');
+}
+
+/** Dados ilegíveis: põe a cópia no lugar deles e abre o app. Se não der para gravar, nada muda, e devolve false. */
+export function restaurarSobreIlegiveis(dados: DadosCopia): boolean {
+  // Outra aba pode ter consertado os dados: aí o app abre com eles, e a cópia não passa por cima.
+  void useGrana.persist.rehydrate();
+  if (!leituraFalhou()) return true;
+  const { antes } = useGrana.getState().restaurarCopia(dados);
+  if (estadoGravacao() !== 'ok') {
+    aplicarSemGravar(() => useGrana.setState(antes));
+    mudarGravacao('ok');
+    return false;
+  }
+  void useGrana.persist.rehydrate();
+  return true;
+}
