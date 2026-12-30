@@ -114,3 +114,21 @@ test('360px com fonte a 200%: o aviso e a linha de Data e Salvar cabem', async (
     expect(c.x + c.width).toBeLessThanOrEqual(form.x + form.width);
   }
 });
+
+test('ano com 5 dígitos, digitado: erro no campo Data, com o foco nele, e nada é salvo; corrigido, salva', async ({ page }) => {
+  await semear(page, { ...estadoDemo(), demo: false });
+  await abrir(page, '/lancamentos', { largura: 'celular' });
+  const antes = await page.evaluate(() => localStorage.getItem('grana:v1'));
+  await page.getByLabel('Valor').fill('5,00');
+  await page.getByLabel('Descrição').fill('Ano errado');
+  await page.getByLabel('Data').fill('20266-12-15');
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await expect(page.getByLabel('Data')).toBeFocused();
+  await expect(page.getByLabel('Data')).toHaveAccessibleDescription('Confira o ano da data');
+  await expect(page.getByText('Confira o ano da data')).toBeInViewport();
+  expect(await page.evaluate(() => localStorage.getItem('grana:v1'))).toBe(antes);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await page.getByLabel('Data').fill('2026-12-15');
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^Editar Ano errado/ })).toBeVisible();
+});

@@ -91,3 +91,14 @@ test('360px com fonte a 200%: a edição cabe', async ({ page }) => {
     expect(c.x + c.width).toBeLessThanOrEqual(cartao.x + cartao.width);
   }
 });
+
+test('ano com 5 dígitos: erro no campo Data, com o foco nele, e a edição continua aberta', async ({ page }) => {
+  await semear(page, meu());
+  await abrir(page, '/lancamentos', { largura: 'celular' });
+  await primeiraLinha(page).click();
+  await form(page).getByLabel('Data').fill('20266-12-15');
+  await form(page).getByRole('button', { name: 'Salvar alterações' }).click();
+  await expect(form(page).getByLabel('Data')).toBeFocused();
+  await expect(form(page).getByLabel('Data')).toHaveAccessibleDescription('Confira o ano da data');
+  await semRolagem(page);
+});

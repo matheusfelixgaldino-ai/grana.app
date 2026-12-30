@@ -1,6 +1,7 @@
 import { ICONES, ID_OUTROS, TONS } from '@/lib/categorias/catalogo';
-import { ehDataReal, formatarDataCurta, hojeLocal } from '@/lib/datas';
+import { dataPorExtenso, ehDataReal, formatarDataCurta, hojeLocal } from '@/lib/datas';
 import { formatarBRL } from '@/lib/dinheiro';
+import type { Lancamento } from '@/lib/folego/tipos';
 import { migrar, VAZIO, VERSAO, type DadosPersistidos } from './formato';
 
 /** Tudo o que é da pessoa. O exemplo e o tema ficam fora. */
@@ -10,7 +11,7 @@ export interface Copia {
   criadaEm: string;
   dados: DadosCopia;
 }
-export type LeituraDaCopia = ({ ok: true } & Copia) | { ok: false; motivo: string };
+export type LeituraDaCopia = ({ ok: true } & Copia) | { ok: false; motivo: string; /** O lançamento cuja data causou a recusa. */ dataErradaEm?: Lancamento };
 
 const APP = 'grana.app';
 /** Bem acima do que cabe no localStorage (cerca de 5 MB): o arquivo de qualquer pessoa passa. */
@@ -33,13 +34,17 @@ const VALOR = 'Esta cópia tem um valor que não está em centavos inteiros.';
 const REPETIDO = 'Esta cópia tem um item repetido.';
 const SEM_OUTROS = 'Nesta cópia falta a categoria "Outros", que o app sempre tem.';
 const dataErrada = (v: unknown) => {
-  const dia = typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? ` (${formatarDataCurta(v.slice(0, 10))}/${v.slice(0, 4)})` : '';
-  return `Esta cópia tem uma data que não existe${dia}.`;
+  const dia = typeof v === 'string' && dataPorExtenso(v);
+  return `Esta cópia tem uma data que não existe${dia ? ` (${dia})` : ''}.`;
 };
 
-class Recusada extends Error {}
-const exigir = (certo: boolean, motivo = DANIFICADA) => {
-  if (!certo) throw new Recusada(motivo);
+class Recusada extends Error {
+  constructor(motivo: string, readonly dataErradaEm?: Lancamento) {
+    super(motivo);
+  }
+}
+const exigir = (certo: boolean, motivo = DANIFICADA, dataErradaEm?: Lancamento) => {
+  if (!certo) throw new Recusada(motivo, dataErradaEm);
 };
 
 type Objeto = Record<string, unknown>;
@@ -49,7 +54,6 @@ const objeto = (v: unknown): Objeto => {
 };
 const texto = (v: unknown) => exigir(typeof v === 'string');
 const centavos = (v: unknown, minimo = 1) => exigir(Number.isSafeInteger(v) && (v as number) >= minimo, VALOR);
-const dia = (v: unknown) => exigir(typeof v === 'string' && ehDataReal(v), dataErrada(v));
 const mes = (v: unknown) => exigir(typeof v === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(v), dataErrada(v));
 const instante = (v: unknown) =>
   exigir(typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v) && ehDataReal(v.slice(0, 10)) && !Number.isNaN(Date.parse(v)), dataErrada(v));
@@ -95,8 +99,8 @@ function conferir(d: Objeto) {
   lista(d.lancamentos, (l) => {
     exigir(l.tipo === 'gasto' || l.tipo === 'entrada');
     centavos(l.valor);
-    dia(l.data);
     texto(l.descricao);
+    exigir(typeof l.data === 'string' && ehDataReal(l.data), dataErrada(l.data), typeof l.data === 'string' ? (l as unknown as Lancamento) : undefined);
     instante(l.criadoEm);
     opcional(l.dataMudouEm, instante);
     opcional(l.mesConta, mes);
@@ -134,7 +138,8 @@ export function lerCopia(conteudo: string): LeituraDaCopia {
     return { ok: true, criadaEm: criadaEm as string, dados: { ajuste, contas, metas, lancamentos, categorias } };
   } catch (erro) {
     // A migração de uma cópia antiga adulterada pode quebrar no meio: também é recusa.
-    return { ok: false, motivo: erro instanceof Recusada ? erro.message : DANIFICADA };
+    if (!(erro instanceof Recusada)) return { ok: false, motivo: DANIFICADA };
+    return { ok: false, motivo: erro.message, ...(erro.dataErradaEm && { dataErradaEm: erro.dataErradaEm }) };
   }
 }
 

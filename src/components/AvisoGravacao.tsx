@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { CircleAlert } from 'lucide-react';
 import { larguraInicio } from '@/components/estilos';
 import { useAvisoPreso } from '@/lib/alturaDoAviso';
-import { baixarCopia } from '@/lib/dados/baixarCopia';
+import { baixarCopia, type CopiaBaixada } from '@/lib/dados/baixarCopia';
 import { estadoGravacao } from '@/lib/dados/gravacao';
-import { ficarComEstaAba, ficarComOutraAba, tentarGravar, useGrana } from '@/lib/dados/store';
+import { ficarComEstaAba, ficarComOutraAba, mesmosDados, tentarGravar, useGrana } from '@/lib/dados/store';
 import { useGravacao } from '@/lib/dados/useGravacao';
 
 const acao = 'inline-flex min-h-11 items-center text-left font-semibold underline underline-offset-4';
@@ -25,7 +25,10 @@ const TEXTOS = {
 export function AvisoGravacao() {
   const estado = useGravacao();
   const falhou = estado !== 'ok';
-  const demo = useGrana((s) => s.demo);
+  const dados = useGrana();
+  /** A última cópia baixada daqui, se não puder ser restaurada; vale enquanto os dados dela não mudarem. */
+  const [ruim, setRuim] = useState<(CopiaBaixada & { vez: number }) | null>(null);
+  if (ruim && (!falhou || !mesmosDados(dados, ruim.base))) setRuim(null);
   const faixa = useRef<HTMLDivElement>(null);
   const preso = useAvisoPreso(faixa, falhou);
   /** Tentativas que falharam: o texto muda e é anunciado de novo a cada uma. */
@@ -45,6 +48,10 @@ export function AvisoGravacao() {
     if (estadoGravacao() !== 'ok') return setTentativas((n) => n + 1);
     // A faixa some com o foco nela: ele vai para o conteúdo, que vem logo depois.
     document.getElementById('conteudo')?.focus({ preventScroll: true });
+  }
+  function baixar() {
+    const copia = baixarCopia();
+    setRuim((antes) => (copia.problema ? { ...copia, vez: (antes?.vez ?? 0) + 1 } : null));
   }
   const botao = (rotulo: string, tentar: () => void) => (
     <button type="button" onClick={() => agir(tentar)} className={acao}>
@@ -68,6 +75,11 @@ export function AvisoGravacao() {
               {TEXTOS[estado === 'conflito' ? 'conflito' : tentativas > 0 ? 'denovo' : 'falhou']}
             </p>
           )}
+          {falhou && ruim && (
+            <p key={`copia-${ruim.vez}`} className="mt-1 pl-6 font-semibold [overflow-wrap:anywhere]">
+              {ruim.problema}
+            </p>
+          )}
         </div>
         {falhou && (
           <div className="flex flex-wrap items-center gap-x-6">
@@ -75,8 +87,8 @@ export function AvisoGravacao() {
             {estado === 'conflito' && botao('Ficar com as desta aba', ficarComEstaAba)}
             {estado === 'conflito' && botao('Ficar com as da outra aba', ficarComOutraAba)}
             {/* O exemplo não entra em cópia (SecaoCopia.tsx). */}
-            {!demo && (
-              <button type="button" onClick={baixarCopia} className={acao}>
+            {!dados.demo && (
+              <button type="button" onClick={baixar} className={acao}>
                 Baixar cópia
               </button>
             )}

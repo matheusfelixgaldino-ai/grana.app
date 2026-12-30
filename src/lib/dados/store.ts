@@ -2,7 +2,7 @@
 
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { hojeLocal, mesDe, ultimoDiaDoMes, type DataISO } from '@/lib/datas';
+import { dataAceita, hojeLocal, mesDe, ultimoDiaDoMes, type DataISO } from '@/lib/datas';
 import { gerarDemo } from './demo';
 import type { DadosCopia } from './copia';
 import { dadosDaPessoa } from './exemplo';
@@ -22,6 +22,7 @@ export type EdicaoLancamento = Partial<Pick<Lancamento, 'tipo' | 'valor' | 'data
 interface EstadoGrana extends DadosPersistidos {
   /** No exemplo, informar o saldo é começar com os próprios dados: sai do exemplo levando o que é da pessoa. */
   definirSaldo(valor: number): void;
+  /** Data que não existe ou com ano fora de 2000 a 2100: nada muda. */
   adicionarLancamento(l: NovoLancamentoStore): void;
   adicionarLancamentos(ls: NovoLancamentoStore[]): void;
   /**
@@ -31,7 +32,8 @@ interface EstadoGrana extends DadosPersistidos {
   /**
    * Corrige um lançamento sem mudar o id, o criadoEm nem o foraDoSaldo: se ele mexe no saldo é a regra de saldo.ts que
    * decide, com a data nova. Pagamento de conta e guardado para meta só mudam de valor e data, e a data do guardado fica
-   * no mesmo mês; a do pagamento vai até o fim do mês atual. Valor ≤ 0 ou data fora do limite: nada muda.
+   * no mesmo mês; a do pagamento vai até o fim do mês atual. Valor ≤ 0, data fora do limite ou
+   * fora de 2000 a 2100: nada muda. Uma data inválida que já estava salva não prende o guardado ao mês dela.
    */
   editarLancamento(id: string, dados: EdicaoLancamento): void;
   removerLancamento(id: string): void;
@@ -101,11 +103,13 @@ const novo = (l: NovoLancamentoStore, criadoEm = agora()): Lancamento => ({ ...l
 
 function editado(l: Lancamento, dados: EdicaoLancamento): Lancamento {
   const { valor = l.valor, data = l.data } = dados;
-  if (!(valor > 0) || (l.metaId && mesDe(data) !== mesDe(l.data))) return l;
+  if (!(valor > 0) || !dataAceita(data)) return l;
+  const dataAnteriorVale = dataAceita(l.data);
+  if (l.metaId && dataAnteriorVale && mesDe(data) !== mesDe(l.data)) return l;
   // Num mês seguinte, a conta ficaria quitada sem o dinheiro sair deste mês.
   if (l.contaFixaId && data > ultimoDiaDoMes(hojeLocal())) return l;
   const novoLancamento: Lancamento = { ...l, valor, data, ...(data !== l.data && { dataMudouEm: agora() }) };
-  if (l.contaFixaId) return { ...novoLancamento, mesConta: l.mesConta ?? mesDe(l.data) };
+  if (l.contaFixaId) return { ...novoLancamento, mesConta: l.mesConta ?? mesDe(dataAnteriorVale ? l.data : data) };
   if (l.metaId) return novoLancamento;
   const { tipo = l.tipo, descricao = l.descricao } = dados;
   // Entrada não tem categoria; quem deixa de ser entrada começa em "Outros".
@@ -154,7 +158,7 @@ export const useGrana = create<EstadoGrana>()(
           const ajuste = { valor, definidoEm: agora() };
           return s.demo ? { ...dadosDaPessoa(s), ajuste, demo: false, origemExemplo: null } : { ajuste };
         }),
-      adicionarLancamento: (l) => set((s) => ({ lancamentos: [...s.lancamentos, novo(l)] })),
+      adicionarLancamento: (l) => set((s) => (dataAceita(l.data) ? { lancamentos: [...s.lancamentos, novo(l)] } : s)),
       adicionarLancamentos: (ls) => set((s) => ({ lancamentos: [...s.lancamentos, ...ls.map((l) => novo(l))] })),
       importarLancamentos: (ls, categoriasNovas = []) =>
         set((s) => {
