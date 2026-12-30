@@ -5,7 +5,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { hojeLocal, mesDe, ultimoDiaDoMes, type DataISO } from '@/lib/datas';
 import { gerarDemo } from './demo';
 import { dadosDaPessoa, type OrigemExemplo } from './exemplo';
-import { armazenamento, CHAVE_DADOS } from './gravacao';
+import { aplicarSemGravar, armazenamento, CHAVE_DADOS, conhecer, estadoGravacao, mudarGravacao, textoDeOutraAba } from './gravacao';
 import type { AjusteSaldo, ContaFixa, Lancamento, Meta } from '@/lib/folego/tipos';
 import { descricaoGuardar } from '@/lib/metas/calculo';
 import { CATEGORIAS_INICIAIS, ID_OUTROS, type Categoria } from '@/lib/categorias/catalogo';
@@ -124,17 +124,57 @@ export function ouvirFalhaLeitura(avisar: () => void) {
   return () => ouvintesFalha.delete(avisar);
 }
 
+const VERSAO = 3;
+const VAZIO: DadosPersistidos = {
+  ajuste: null,
+  contas: [],
+  metas: [],
+  lancamentos: [],
+  demo: false,
+  origemExemplo: null,
+  categorias: CATEGORIAS_INICIAIS,
+};
+
+/**
+ * v1 → v2: ganha as categorias iniciais; os gastos antigos ficam sem categoria ("Outros").
+ * v2 → v3: as contas passam a contar do mês em que a migração roda, para ninguém ganhar dívidas antigas.
+ * Antes, "não mexe no saldo" era ter sido registrado exatamente 1 ms antes dele: agora é a marca `foraDoSaldo`.
+ */
+function migrar(persistido: unknown, versao: number): DadosPersistidos {
+  let estado = (persistido ?? {}) as DadosPersistidos;
+  if (versao < 2) estado = { ...estado, categorias: CATEGORIAS_INICIAIS };
+  if (versao < 3) {
+    const desde = mesDe(hojeLocal());
+    const umMsAntes = estado.ajuste ? Date.parse(estado.ajuste.definidoEm) - 1 : null;
+    estado = {
+      ...estado,
+      contas: (estado.contas ?? []).map((c) => ({ ...c, desde })),
+      lancamentos: (estado.lancamentos ?? []).map((l) => (Date.parse(l.criadoEm) === umMsAntes ? { ...l, foraDoSaldo: true } : l)),
+    };
+  }
+  return estado;
+}
+
+/** Toda ação lê antes o que outra aba gravou: assim ela soma com os dados de lá, em vez de gravar por cima. */
+function comLeituraAntes<T extends object>(estado: T): T {
+  return Object.fromEntries(
+    Object.entries(estado).map(([chave, valor]) => [
+      chave,
+      typeof valor !== 'function'
+        ? valor
+        : (...args: unknown[]) => {
+            sincronizar();
+            return valor(...args);
+          },
+    ]),
+  ) as T;
+}
+
 /** Dados do usuário, só no aparelho (PRODUCT.md › Product Principles 5). */
 export const useGrana = create<EstadoGrana>()(
   persist(
-    (set, get) => ({
-      ajuste: null,
-      contas: [],
-      metas: [],
-      lancamentos: [],
-      demo: false,
-      origemExemplo: null,
-      categorias: CATEGORIAS_INICIAIS,
+    (set, get) => comLeituraAntes({
+      ...VAZIO,
       definirSaldo: (valor) =>
         set((s) => {
           const ajuste = { valor, definidoEm: agora() };
@@ -252,33 +292,14 @@ export const useGrana = create<EstadoGrana>()(
       },
       sairDoExemplo: (levar) =>
         levar ? set((s) => ({ ...dadosDaPessoa(s), demo: false, origemExemplo: null })) : get().apagarTudo(),
-      apagarTudo: () =>
-        set({ ajuste: null, contas: [], metas: [], lancamentos: [], demo: false, origemExemplo: null, categorias: CATEGORIAS_INICIAIS }),
+      apagarTudo: () => set(VAZIO),
     }),
     {
       name: CHAVE_DADOS,
       storage: createJSONStorage(armazenamento),
-      version: 3,
+      version: VERSAO,
       partialize: ({ ajuste, contas, metas, lancamentos, demo, categorias, origemExemplo }) => ({ ajuste, contas, metas, lancamentos, demo, categorias, origemExemplo }),
-      /**
-       * v1 → v2: ganha as categorias iniciais; os gastos antigos ficam sem categoria ("Outros").
-       * v2 → v3: as contas passam a contar do mês em que a migração roda, para ninguém ganhar dívidas antigas.
-       * Antes, "não mexe no saldo" era ter sido registrado exatamente 1 ms antes dele: agora é a marca `foraDoSaldo`.
-       */
-      migrate: (persistido, versao) => {
-        let estado = (persistido ?? {}) as DadosPersistidos;
-        if (versao < 2) estado = { ...estado, categorias: CATEGORIAS_INICIAIS };
-        if (versao < 3) {
-          const desde = mesDe(hojeLocal());
-          const umMsAntes = estado.ajuste ? Date.parse(estado.ajuste.definidoEm) - 1 : null;
-          estado = {
-            ...estado,
-            contas: (estado.contas ?? []).map((c) => ({ ...c, desde })),
-            lancamentos: (estado.lancamentos ?? []).map((l) => (Date.parse(l.criadoEm) === umMsAntes ? { ...l, foraDoSaldo: true } : l)),
-          };
-        }
-        return estado;
-      },
+      migrate: migrar,
       onRehydrateStorage: () => (_estado, erro) => {
         falhaLeitura = Boolean(erro);
         ouvintesFalha.forEach((avisar) => avisar());
@@ -287,5 +308,51 @@ export const useGrana = create<EstadoGrana>()(
   ),
 );
 
+/** O estado que outra aba gravou, já na versão atual; null se não dá para ler. */
+function lerTexto(texto: string): DadosPersistidos | null {
+  try {
+    const { state, version } = JSON.parse(texto);
+    if (typeof state !== 'object' || state === null) return null;
+    return { ...VAZIO, ...(version === VERSAO ? state : migrar(state, version)) };
+  } catch {
+    return null;
+  }
+}
+
+/** Troca o que está na memória pelo que outra aba gravou, sem regravar. Ilegível: fica o que está aqui. */
+function adotar(texto: string): boolean {
+  const dados = lerTexto(texto);
+  conhecer(texto);
+  if (dados) aplicarSemGravar(() => useGrana.setState(dados));
+  return dados !== null;
+}
+
+/**
+ * Lê o que outra aba gravou desde a última leitura. Com mudanças daqui ainda sem salvar, nada é trocado: vira
+ * conflito, e a pessoa escolhe no aviso.
+ */
+export function sincronizar() {
+  if (!useGrana.persist?.hasHydrated()) return;
+  const texto = textoDeOutraAba();
+  if (texto === null) return;
+  if (estadoGravacao() === 'ok') adotar(texto);
+  else mudarGravacao('conflito');
+}
+
 /** Grava de novo o que está na memória; se der certo, o aviso de falha sai (gravacao.ts). */
 export const tentarGravar = () => useGrana.setState({});
+
+/** Conflito: grava o que está nesta aba por cima do que a outra salvou. */
+export function ficarComEstaAba() {
+  const texto = textoDeOutraAba();
+  if (texto !== null) conhecer(texto);
+  mudarGravacao('falhou');
+  tentarGravar();
+}
+
+/** Conflito: descarta o que só existe nesta aba e lê o que a outra salvou. */
+export function ficarComOutraAba() {
+  const texto = textoDeOutraAba();
+  if (texto === null || !adotar(texto)) return ficarComEstaAba();
+  mudarGravacao('ok');
+}

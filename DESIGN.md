@@ -497,6 +497,10 @@ Faixa no topo das três telas enquanto o que a pessoa fez está só na tela, e n
 - **Fica até resolver:** não tem botão de fechar nem prazo; sai quando uma gravação dá certo. Fica presa no topo ao rolar, longe da pílula, e o formulário de Lançamentos prende abaixo dela. Se passar de 40% da altura da janela (fonte muito grande, celular deitado), rola com a página. `scroll-padding-top` impede que o item focado pare atrás dela.
 - **Texto:** "Não deu para salvar neste aparelho. Se você fechar o app agora, perde as últimas mudanças." Se "Tentar de novo" falha, vira "Ainda não deu para salvar. Libere espaço no aparelho e tente de novo, sem fechar o app." Fica numa região `role="alert"` sempre presente. Quando dá certo pelo botão, o foco vai para `#conteudo`.
 - **Sem "salvo" falso:** enquanto isso, o aviso de salvo de Lançamentos vira `circle-alert` em `coral-ink`, "Este lançamento ainda não foi salvo.", com o número do dia de sempre.
+- **Outra aba também mudou os dados:** o texto vira "Outra aba salvou mudanças, e as desta aba ainda não foram salvas. Escolha com quais ficar: as outras se perdem.", com "Ficar com as desta aba" e "Ficar com as da outra aba". Nada é trocado antes da escolha.
+
+### Item que sumiu em outra aba
+O formulário aberto no lugar da linha fecha, e uma frase em 13px peso 600 `ink-muted` (`role="status"`) aparece embaixo do título da seção: "Esta conta não existe mais. Ela pode ter sido excluída em outra aba." O foco, se estava no formulário, vai para o título do histórico ou para o botão "Nova…" da seção. No primeiro saldo, se o saldo chega de outra aba com um valor já digitado, a tela não troca: o segundo cartão explica e oferece "Ficar com o saldo já informado".
 
 ### Número do dia (assinatura)
 É quanto ainda dá para gastar hoje (cota do dia − gastos de hoje; fórmula no PRODUCT.md). A estrutura é um rótulo acima, em `body` e `bloco-suave`, o valor em `hero-number` (`bloco-numero`, verde-limão, nos dois temas) e, só quando ainda não houve gasto hoje, "/dia" em `label`.

@@ -5,6 +5,7 @@ import { FileWarning, LockKeyhole } from 'lucide-react';
 import { botaoPrimario, botaoSecundario, tituloTela } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
 import { useArmazenamento } from '@/lib/dados/useHidratado';
+import { useSincronia } from '@/lib/dados/useSincronia';
 
 /**
  * Só deixa o app aparecer se o armazenamento do navegador funciona. Sem isso, a tela ficaria
@@ -12,6 +13,7 @@ import { useArmazenamento } from '@/lib/dados/useHidratado';
  */
 export function PortaoDados({ children }: { children: ReactNode }) {
   const estado = useArmazenamento();
+  useSincronia();
   if (estado === 'bloqueado' || estado === 'ilegivel') return <ErroArmazenamento tipo={estado} />;
   return <>{children}</>;
 }

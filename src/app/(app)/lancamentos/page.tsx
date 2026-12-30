@@ -63,6 +63,10 @@ function Conteudo() {
   const oferecerDesfazer = useDesfazer();
   const idFiltro = useSearchParams()?.get('categoria');
   const filtro = categorias.find((c) => c.id === idFiltro) ?? null;
+  /** A categoria do filtro estava aberta e saiu dos dados: a tela volta a mostrar tudo e diz por quê. */
+  const [ultimoFiltro, setUltimoFiltro] = useState<string | null>(null);
+  if (filtro && filtro.id !== ultimoFiltro) setUltimoFiltro(filtro.id);
+  const filtroSumiu = !filtro && idFiltro !== null && idFiltro === ultimoFiltro;
   const noFiltro = (l: Lancamento) => !filtro || (ehGastoVariavel(l) && categoriaDe(l, categorias).id === filtro.id);
   const visiveis = lancamentos.filter(noFiltro);
   const hoje = useHoje();
@@ -147,10 +151,11 @@ function Conteudo() {
     return { salvo: `Salvo em ${categoria}${resto}`, semSalvar: `O gasto em ${categoria} ainda não foi salvo${resto}` };
   };
 
-  function editar(l: Lancamento, dados: EdicaoLancamento, limite: number): FraseDeSalvo | null {
+  function editar(l: Lancamento, dados: EdicaoLancamento, limite: number): FraseDeSalvo | null | false {
     editarLancamento(l.id, dados);
     const agora = useGrana.getState().lancamentos;
-    const novo = agora.find((x) => x.id === l.id)!;
+    const novo = agora.find((x) => x.id === l.id);
+    if (!novo) return false; // removido em outra aba um instante antes
     if (!noFiltro(novo)) return foraDoFiltro(novo);
     if (primeirosDias(maisRecentes(agora.filter(noFiltro)), limite).includes(novo)) return null;
     const resto = `em ${dataComAno(novo.data, hoje)}. Para ver, toque em "Mostrar mais antigos".`;
@@ -240,7 +245,11 @@ function Conteudo() {
               }
             />
           ) : (
-            historico()
+            historico(
+              <p role="status" className="text-[0.8125rem] font-semibold text-texto-suave empty:-mt-1">
+                {filtroSumiu && 'Esta categoria não existe mais. Ela pode ter sido excluída em outra aba.'}
+              </p>,
+            )
           )}
         </div>
       </div>

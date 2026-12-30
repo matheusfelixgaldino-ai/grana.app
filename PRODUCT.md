@@ -63,6 +63,8 @@ Entrada de dados na v1: **lançamento manual** (gastos, entradas, contas fixas e
 
 Guardar os dados: tudo fica no navegador, na chave `grana:v1`. Se gravar falhar (espaço cheio ou acesso bloqueado durante o uso), o que a pessoa fez continua na tela, e um aviso fica nas três telas até uma gravação dar certo; enquanto isso, nenhuma mensagem diz que salvou.
 
+Duas abas abertas: quando uma grava, as outras leem (na hora, ao voltar para a aba e antes de qualquer mudança), sem regravar o que leram. Lançamentos feitos em abas diferentes ficam todos. O que está digitado num formulário não se perde; se o item em edição foi removido na outra aba, o formulário fecha com um aviso. Se esta aba tem mudanças que não conseguiu salvar e a outra grava, nada é trocado sozinho: a pessoa escolhe com quais ficar. Dois ajustes no mesmo item, em abas diferentes: vale o último.
+
 Tema: sem escolha, o app segue o tema claro ou escuro do aparelho. A pessoa pode fixar um dos dois pelos botões de sol e lua no topo de qualquer tela do app, e em Ajustes › Tema também pode voltar a "Igual ao aparelho". A escolha vale em todas as páginas, fica só neste navegador e não faz parte dos dados: apagar ou importar dados não a muda.
 
 Terminologia oficial: "R$ por dia", "régua de fôlego", "cobertura", "folgado", "no limite", "apertado". O app é em português do Brasil, com valores em BRL (`R$ 1.234,56`).

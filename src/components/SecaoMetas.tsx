@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { CartaoSecao } from '@/components/CartaoSecao';
+import { ItemSumiu } from '@/components/ItemSumiu';
 import { FormMeta } from '@/components/FormMeta';
 import { useDesfazer } from '@/components/Desfazer';
 import { botaoFantasma, botaoSecundario, formNovo, listaSecao } from '@/components/estilos';
 import { useGrana } from '@/lib/dados/store';
+import { useItemAberto } from '@/lib/useItemAberto';
 import { useHoje } from '@/lib/dados/useHoje';
 import { formatarBRL, valorFalado } from '@/lib/dinheiro';
 import type { Meta } from '@/lib/folego/tipos';
@@ -38,8 +40,9 @@ export function SecaoMetas() {
   const oferecerDesfazer = useDesfazer();
   const hoje = useHoje();
   /** Id em edição, 'nova' para criar, ou null. */
-  const [aberto, setAberto] = useState<string | null>(null);
+  const existe = (id: string) => useGrana.getState().metas.some((x) => x.id === id);
   const botoes = useRef(new Map<string, HTMLButtonElement | null>());
+  const { aberto, setAberto, sumiu } = useItemAberto(existe, () => botoes.current.get('nova')?.focus());
   const focoPendente = useRef<string | null>(null);
 
   useEffect(() => {
@@ -71,6 +74,7 @@ export function SecaoMetas() {
       titulo="Metas de economia"
       apoio="Separe um valor todo mês para algo seu. Ele sai do cálculo antes do R$ por dia, como uma conta fixa."
     >
+      <ItemSumiu texto={sumiu && 'Esta meta não existe mais. Ela pode ter sido excluída em outra aba.'} />
       {metas.length > 0 && (
         <ul className={listaSecao}>
           {metas.map((m) => {
@@ -81,6 +85,8 @@ export function SecaoMetas() {
                     meta={m}
                     onSalvar={({ nome, valorMensal, alvo }) => {
                       editarMeta(m.id, { nome, valorMensal, alvo });
+                      // Excluída em outra aba um instante antes: o formulário fecha com o aviso.
+                      if (!existe(m.id)) return;
                       fechar(m.id);
                     }}
                     onCancelar={() => fechar(m.id)}

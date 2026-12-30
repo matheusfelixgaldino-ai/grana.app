@@ -1,12 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { CalendarCheck } from 'lucide-react';
 import { CartaoSecao } from '@/components/CartaoSecao';
+import { ItemSumiu } from '@/components/ItemSumiu';
 import { useDesfazer } from '@/components/Desfazer';
 import { botaoFantasma, botaoSecundario, formNovo, listaSecao, quadradoIcone } from '@/components/estilos';
 import { FormConta } from '@/components/FormConta';
 import { useGrana } from '@/lib/dados/store';
+import { useItemAberto } from '@/lib/useItemAberto';
 import { formatarBRL } from '@/lib/dinheiro';
 import type { ContaFixa } from '@/lib/folego/tipos';
 import { encurtar } from '@/lib/texto';
@@ -16,8 +18,9 @@ export function SecaoContas() {
   const { contas, adicionarConta, editarConta, removerConta, restaurarConta } = useGrana();
   const oferecerDesfazer = useDesfazer();
   /** Id em edição, 'nova' para criar, ou null. */
-  const [aberto, setAberto] = useState<string | null>(null);
+  const existe = (id: string) => useGrana.getState().contas.some((x) => x.id === id);
   const botoes = useRef(new Map<string, HTMLButtonElement | null>());
+  const { aberto, setAberto, sumiu } = useItemAberto(existe, () => botoes.current.get('nova')?.focus());
   const focoPendente = useRef<string | null>(null);
 
   useEffect(() => {
@@ -42,6 +45,7 @@ export function SecaoContas() {
 
   return (
     <CartaoSecao id="secao-contas" titulo="Contas fixas" apoio="Aluguel, internet, celular: o que sai todo mês. Elas são descontadas antes do R$ por dia.">
+      <ItemSumiu texto={sumiu && 'Esta conta não existe mais. Ela pode ter sido excluída em outra aba.'} />
       {contas.length > 0 && (
         <ul className={listaSecao}>
           {contas.map((c) =>
@@ -51,6 +55,8 @@ export function SecaoContas() {
                   conta={c}
                   onSalvar={(dados) => {
                     editarConta(c.id, dados);
+                    // Excluída em outra aba um instante antes: o formulário fecha com o aviso.
+                    if (!existe(c.id)) return;
                     fechar(c.id);
                   }}
                   onCancelar={() => fechar(c.id)}
