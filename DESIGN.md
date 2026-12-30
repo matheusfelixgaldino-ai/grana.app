@@ -596,6 +596,9 @@ Um cartão, antes de "Planilha (CSV)": "Baixar cópia" (`download`) e "Restaurar
 - **Depois:** a frase em `menta-ink` e "Desfazer" (fantasma) ficam no cartão, sem prazo, enquanto nada mudar. Se algo mudar, aqui ou em outra aba, uma linha diz que não dá mais para desfazer.
 - **Arquivo recusado:** `circle-alert` e o motivo em `coral-ink`, terminando com "Nada mudou aqui."
 
+### Dados ilegíveis
+Tela inteira no lugar do app quando o que está gravado não pode ser lido. De cima para baixo: "Tentar de novo" (primário); um cartão com o que cada arquivo recupera (a cópia, tudo; o CSV, só os lançamentos) e "Restaurar cópia", com a mesma confirmação de Ajustes; "Baixar os dados com problema" (o texto gravado, como está); e "Apagar dados deste navegador". Ao apagar, a confirmação traz de novo o botão de baixar, antes de "Apagar e começar do zero".
+
 ### Tema (Ajustes)
 A última seção da tela: um cartão com um grupo de rádio em pílulas separadas; a marcada tem borda na cor da ação e fundo `violeta-tint`. A partir de 1024px, as três ficam numa linha, com "Igual ao aparelho" mais larga (com fonte muito grande, quebram). Abaixo disso, ela ocupa a linha de cima; "Claro" e "Escuro", a de baixo. Muda o cabeçalho na hora, e o contrário também. É o caminho para voltar a seguir o aparelho.
 

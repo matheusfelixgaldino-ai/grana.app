@@ -97,3 +97,32 @@ for (const cena of ['parado', 'revisando', 'recusado'] as const)
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       expect(violations.map((v) => v.id)).toEqual([]);
     });
+
+test('dados ilegíveis: baixar o conteúdo bruto e restaurar uma cópia ali mesmo', async ({ page }) => {
+  await semear(page, completo());
+  const antes = await numero(page);
+  await abrir(page, '/ajustes', { largura: 'celular' });
+  const caminho = await baixar(page);
+  const RUIM = '{"state":{"ajuste":{"valor":30';
+  await page.evaluate((t) => localStorage.setItem('grana:v1', t), RUIM);
+  await page.reload();
+  const [bruto] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar os dados com problema' }).click()]);
+  expect(bruto.suggestedFilename()).toBe('grana-dados-com-problema-2026-12-15.txt');
+  expect(readFileSync(await bruto.path(), 'utf8')).toBe(RUIM);
+  await page.getByLabel('Restaurar cópia').setInputFiles(caminho);
+  await page.getByRole('button', { name: 'Restaurar esta cópia' }).press('Enter');
+  await expect(page.locator('#conteudo')).toBeFocused();
+  await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible();
+  expect(await numero(page)).toBe(antes);
+});
+
+for (const tema of ['light', 'dark'] as const)
+  test(`axe e fonte a 200%: dados ilegíveis, com a confirmação aberta (${tema})`, async ({ page }) => {
+    if (tema === 'light') await fonte200(page);
+    await page.addInitScript(() => localStorage.setItem('grana:v1', '{"state"'));
+    await abrir(page, '/', { largura: { width: 360, height: 740 }, tema });
+    await page.getByRole('button', { name: 'Apagar dados deste navegador' }).click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(violations.map((v) => v.id)).toEqual([]);
+  });

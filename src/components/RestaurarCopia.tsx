@@ -11,7 +11,9 @@ type Estado = { fase: 'parado' } | { fase: 'recusado'; motivo: string } | { fase
  * Escolher o arquivo, conferir e confirmar (DESIGN.md › Cópia de segurança). Nada muda antes de "Restaurar esta cópia".
  * `children`: o botão ao lado de "Restaurar cópia", que sai de cena durante a revisão.
  */
-export function RestaurarCopia({ aqui, baixarAtual, onEscolher, onRestaurar, children }: {
+export function RestaurarCopia({ titulo: Titulo = 'h3', aqui, baixarAtual, onEscolher, onRestaurar, children }: {
+  /** Nível do título da confirmação, abaixo do título de quem usa. */
+  titulo?: 'h2' | 'h3';
   /** O que existe no aparelho, para comparar com a cópia. */
   aqui: string[];
   /** Botão que guarda o que está aqui antes de trocar; null quando não há o que guardar. */
@@ -60,9 +62,9 @@ export function RestaurarCopia({ aqui, baixarAtual, onEscolher, onRestaurar, chi
     <div className="flex flex-col gap-4">
       {estado.fase === 'revisando' ? (
         <div className="flex flex-col gap-4">
-          <h3 ref={titulo} tabIndex={-1} className="font-semibold outline-none">
+          <Titulo ref={titulo} tabIndex={-1} className="font-semibold outline-none">
             Restaurar a cópia de {diaDaCopia(estado.copia.criadaEm)}?
-          </h3>
+          </Titulo>
           <div className="flex flex-wrap gap-3">
             <Lado titulo="Na cópia" linhas={resumoDosDados(estado.copia.dados)} />
             <Lado titulo="Aqui, hoje" linhas={aqui} />
@@ -79,7 +81,7 @@ export function RestaurarCopia({ aqui, baixarAtual, onEscolher, onRestaurar, chi
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <div className={`grid grid-cols-1 gap-3 ${children ? 'lg:grid-cols-2' : ''}`}>
           {children}
           <div>
             <input ref={arquivo} id={idArquivo} type="file" accept=".json,application/json" onChange={escolher} className="peer sr-only" />

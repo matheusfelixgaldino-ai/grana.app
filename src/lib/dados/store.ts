@@ -341,3 +341,15 @@ export function ficarComOutraAba() {
   if (texto === null || !adotar(texto)) return ficarComEstaAba();
   mudarGravacao('ok');
 }
+
+/** Dados ilegíveis: põe a cópia no lugar deles e abre o app. Se não der para gravar, nada muda, e devolve false. */
+export function restaurarSobreIlegiveis(dados: DadosCopia): boolean {
+  const { antes } = useGrana.getState().restaurarCopia(dados);
+  if (estadoGravacao() !== 'ok') {
+    aplicarSemGravar(() => useGrana.setState(antes));
+    mudarGravacao('ok');
+    return false;
+  }
+  void useGrana.persist.rehydrate();
+  return true;
+}
