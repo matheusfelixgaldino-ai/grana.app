@@ -17,6 +17,18 @@ export function ehDataReal(texto: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(texto) && !Number.isNaN(Date.parse(`${texto}T00:00:00Z`)) && new Date(`${texto}T00:00:00Z`).toISOString().slice(0, 10) === texto;
 }
 
+/** Anos que um lançamento registrado ou editado no app pode ter. */
+const LIMITES = { min: '2000-01-01', max: '2100-12-31' };
+
+/** Data que existe, com ano de 2000 a 2100. */
+export const dataAceita = (texto: string) => ehDataReal(texto) && texto >= LIMITES.min && texto <= LIMITES.max;
+
+/** 'DD/MM/AAAA' com o ano inteiro, mesmo que ele tenha mais de 4 dígitos; null se não é uma data. */
+export function dataPorExtenso(texto: string): string | null {
+  const partes = /^(\d{4,})-(\d{2})-(\d{2})(?!\d)/.exec(texto);
+  return partes && `${partes[3]}/${partes[2]}/${partes[1]}`;
+}
+
 /** Hoje no fuso local. Nunca derive de toISOString() (UTC vira o dia às 21h em Brasília). */
 export function hojeLocal(agora: Date = new Date()): DataISO {
   return paraISO(agora);

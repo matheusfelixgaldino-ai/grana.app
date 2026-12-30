@@ -28,6 +28,8 @@ export function categoriaDosCampos({ escolha: tocada, descricao }: ValoresLancam
   return { sugerida, categoriaId: escolha ?? sugerida ?? ID_OUTROS };
 }
 
+export const ERRO_ANO = 'Confira o ano da data';
+
 export const nomeDoTipo = (tipo: Lancamento['tipo']) => (tipo === 'gasto' ? 'Gasto' : 'Entrada');
 
 /** Descrição vazia vira o nome do tipo. */
@@ -41,9 +43,9 @@ interface Props {
   sugerida: string | null;
   erros: { valor?: string | null; data?: string | null };
   refValor: Ref<HTMLInputElement>;
+  refData: Ref<HTMLInputElement>;
   /** Na edição: ids próprios e o valor num campo comum (o número em destaque é um só por tela). */
   edicao?: {
-    refData: Ref<HTMLInputElement>;
     /** Pagamento de conta fixa e valor guardado para meta: só valor e data. */
     soValorEData: boolean;
     limites?: { min?: DataISO; max: DataISO };
@@ -55,13 +57,13 @@ interface Props {
 }
 
 /** Os campos de um lançamento, no registro e na edição. */
-export function CamposLancamento({ valores, onMudar, categorias, categoriaId, sugerida, erros, refValor, edicao, dataPadrao, acao }: Props) {
+export function CamposLancamento({ valores, onMudar, categorias, categoriaId, sugerida, erros, refValor, refData, edicao, dataPadrao, acao }: Props) {
   const id = (campo: string) => (edicao ? `editar-${campo}` : campo);
   const completo = !edicao?.soValorEData;
   const CampoDoValor = edicao ? CampoValor : CampoValorDestaque;
   const data = (
     <Campo
-      ref={edicao?.refData}
+      ref={refData}
       id={id('data')}
       label="Data"
       type="date"

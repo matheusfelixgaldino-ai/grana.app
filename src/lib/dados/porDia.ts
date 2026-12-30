@@ -3,7 +3,7 @@ import type { Lancamento } from '@/lib/folego/tipos';
 
 /** "03/11" e, fora do ano de hoje, "30/11/2025". */
 export function dataComAno(data: DataISO, hoje: DataISO): string {
-  const ano = data.slice(0, 4);
+  const [ano] = data.split('-');
   return ano === hoje.slice(0, 4) ? formatarDataCurta(data) : `${formatarDataCurta(data)}/${ano}`;
 }
 

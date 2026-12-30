@@ -4,7 +4,7 @@ import { Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode }
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { CircleAlert, CircleCheck } from 'lucide-react';
-import { CamposLancamento, categoriaDosCampos, descricaoDosCampos, type ValoresLancamento } from '@/components/CamposLancamento';
+import { CamposLancamento, ERRO_ANO, categoriaDosCampos, descricaoDosCampos, type ValoresLancamento } from '@/components/CamposLancamento';
 import { useDesfazer } from '@/components/Desfazer';
 import { ERRO_VALOR } from '@/components/CampoValor';
 import { Historico } from '@/components/Historico';
@@ -19,7 +19,7 @@ import type { FraseDeSalvo } from '@/lib/dados/fraseDeSalvo';
 import { useGravacao } from '@/lib/dados/useGravacao';
 import { useHidratado } from '@/lib/dados/useHidratado';
 import { useHoje } from '@/lib/dados/useHoje';
-import type { DataISO } from '@/lib/datas';
+import { dataAceita, type DataISO } from '@/lib/datas';
 import { parseValorBRL } from '@/lib/dinheiro';
 import { calcularFolego } from '@/lib/folego/calculo';
 import { lerNumeroDoDia } from '@/lib/folego/leitura';
@@ -84,7 +84,7 @@ function Conteudo() {
     setHojeAnterior(hoje);
     if (data === hojeAnterior) mudar({ data: hoje });
   }
-  const [erro, setErro] = useState<string | null>(null);
+  const [erros, setErros] = useState<{ valor?: string; data?: string }>({});
   /** O aviso traz o número do dia: vale enquanto nada de que ele depende mudar (edição, remoção, Desfazer, virada do dia…). */
   const [avisado, setAvisado] = useState<{ frase: FraseDeSalvo; base: unknown[] } | null>(null);
   const salvou = useGravacao() === 'ok';
@@ -93,6 +93,7 @@ function Conteudo() {
   const [salvo, setSalvo] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const campoValor = useRef<HTMLInputElement>(null);
+  const campoData = useRef<HTMLInputElement>(null);
   useFocoAoRegistrar(campoValor);
   const avisoSalvo = useRef<HTMLParagraphElement>(null);
   // No celular, o aviso fica embaixo do "Salvar", atrás da pílula de navegação: rola só o que falta para ele aparecer.
@@ -117,9 +118,11 @@ function Conteudo() {
   function salvar(e: FormEvent) {
     e.preventDefault();
     const centavos = parseValorBRL(valores.valor);
-    if (centavos === null) {
-      setErro(ERRO_VALOR);
+    const novos = { valor: centavos === null ? ERRO_VALOR : undefined, data: dataAceita(data) ? undefined : ERRO_ANO };
+    setErros(novos);
+    if (centavos === null || novos.data) {
       setAvisado(null);
+      if (novos.data) (novos.valor ? campoValor : campoData).current?.focus();
       return;
     }
     adicionarLancamento({
@@ -201,13 +204,14 @@ function Conteudo() {
               valores={valores}
               onMudar={(dados) => {
                 mudar(dados);
-                if ('valor' in dados) setErro(null);
+                setErros((x) => ({ ...x, ...('valor' in dados && { valor: undefined }), ...('data' in dados && { data: undefined }) }));
               }}
               categorias={categorias}
               categoriaId={categoriaId}
               sugerida={sugerida}
-              erros={{ valor: erro }}
+              erros={erros}
               refValor={campoValor}
+              refData={campoData}
               dataPadrao={hoje}
               acao={
                 <button type="submit" className={`${botaoPrimario} max-lg:w-auto max-lg:flex-[1_1_5.5rem] max-lg:px-4`}>
