@@ -20,10 +20,9 @@ const emReais = (centavos: number) => (centavos / 100).toLocaleString('pt-BR', {
 /**
  * Orçamento no detalhe da categoria (spec da Fase 4, opção A): é aqui que ele se vê, se cria e se muda.
  * Sem orçamento, só um botão fantasma, ao lado de "Ver todos os lançamentos": quem não usa não vê nada novo.
- * Sem `categoria`, só o histórico.
  * `historico` recebe esse botão (ou null) e desenha o cartão do histórico, que vem logo abaixo do cartão do orçamento.
  */
-export function OrcamentoCategoria({ categoria, historico }: { categoria: Categoria | null; historico: (definir: ReactNode) => ReactNode }) {
+export function OrcamentoCategoria({ categoria, historico }: { categoria: Categoria; historico: (definir: ReactNode) => ReactNode }) {
   const { lancamentos, categorias, contas, metas, ajuste, definirOrcamento } = useGrana();
   const oferecerDesfazer = useDesfazer();
   const hoje = useHoje();
@@ -35,27 +34,9 @@ export function OrcamentoCategoria({ categoria, historico }: { categoria: Catego
   /** Devolve o foco ao botão que abre o campo, depois que ele volta à tela. */
   const focarAoFechar = useRef(false);
 
-  // Abrir leva o foco ao campo; fechar (salvar, cancelar, tirar) devolve ao botão que abre, que trocou de lugar.
-  useEffect(() => {
-    if (editando) campo.current?.focus();
-    else if (focarAoFechar.current) {
-      focarAoFechar.current = false;
-      abrir.current?.focus();
-    }
-  }, [editando]);
-
-  // Sem filtro, ou com a categoria excluída em outra aba: só o histórico, na mesma posição, para a edição aberta nele continuar.
-  if (!categoria) {
-    return (
-      <>
-        {null}
-        {historico(null)}
-      </>
-    );
-  }
-  const { id, nome, orcamento } = categoria;
-  const titulo = `${nome} em ${nomeDoMes(hoje)}`;
-  const idTitulo = `orcamento-${id}`;
+  const orcamento = categoria.orcamento;
+  const titulo = `${categoria.nome} em ${nomeDoMes(hoje)}`;
+  const idTitulo = `orcamento-${categoria.id}`;
 
   function abrirCampo() {
     setTexto(orcamento ? emReais(orcamento) : '');
@@ -74,15 +55,23 @@ export function OrcamentoCategoria({ categoria, historico }: { categoria: Catego
       campo.current?.focus();
       return;
     }
-    definirOrcamento(id, centavos);
+    definirOrcamento(categoria.id, centavos);
     fechar();
   }
   function tirar() {
     const anterior = orcamento!;
-    definirOrcamento(id, null);
+    definirOrcamento(categoria.id, null);
     fechar();
-    oferecerDesfazer(`${nome} ficou sem orçamento.`, () => definirOrcamento(id, anterior));
+    oferecerDesfazer(`${categoria.nome} ficou sem orçamento.`, () => definirOrcamento(categoria.id, anterior));
   }
+  // Abrir leva o foco ao campo; fechar (salvar, cancelar, tirar) devolve ao botão que abre, que trocou de lugar.
+  useEffect(() => {
+    if (editando) campo.current?.focus();
+    else if (focarAoFechar.current) {
+      focarAoFechar.current = false;
+      abrir.current?.focus();
+    }
+  }, [editando]);
 
   const definir = !orcamento && !editando && (
     <button ref={abrir} type="button" onClick={abrirCampo} className={`${botaoFantasma} -mx-2`}>
@@ -92,7 +81,7 @@ export function OrcamentoCategoria({ categoria, historico }: { categoria: Catego
 
   let corpo = null;
   if (orcamento && !editando) {
-    const gasto = gastoNoMes(lancamentos, categorias, id, hoje);
+    const gasto = gastoNoMes(lancamentos, categorias, categoria.id, hoje);
     const r = resumirOrcamento(orcamento, gasto, hoje);
     const disponivel = ajuste ? calcularFolego({ ajuste, contas, metas, lancamentos, hoje }).disponivel : Number.MAX_SAFE_INTEGER;
     corpo = (
@@ -101,7 +90,7 @@ export function OrcamentoCategoria({ categoria, historico }: { categoria: Catego
         <p className="valor font-semibold">
           {formatarBRL(gasto)} <span className="whitespace-nowrap">de {formatarBRL(orcamento)}</span>
         </p>
-        <BarraOrcamento resumo={r} rotulo={`Orçamento de ${nome}`} hoje={hoje} />
+        <BarraOrcamento resumo={r} rotulo={`Orçamento de ${categoria.nome}`} hoje={hoje} />
         <p className="max-w-[60ch]">
           <FraseOrcamento estado={r.estado}>{fraseDetalhe(r, disponivel)}</FraseOrcamento>
         </p>
@@ -116,7 +105,7 @@ export function OrcamentoCategoria({ categoria, historico }: { categoria: Catego
     corpo = (
       <form onSubmit={salvar} noValidate className="flex flex-col gap-4">
         <CampoValor
-          id={`orcamento-valor-${id}`}
+          id={`orcamento-valor-${categoria.id}`}
           label="Orçamento por mês"
           valor={texto}
           erro={erro}

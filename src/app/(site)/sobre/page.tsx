@@ -44,7 +44,7 @@ const PONTOS = [
   { titulo: 'Sem planilha.', texto: 'Você diz quanto tem e registra o que gasta. A conta fica com o app.' },
   { titulo: 'Para renda que muda todo mês.', texto: 'Salário, estágio, bico ou mesada: entra o que você digitar, sem precisar de salário fixo nem de banco específico.' },
   { titulo: 'Sem cadastro.', texto: 'Não tem login nem senha. Abriu, já dá para usar.' },
-  { titulo: 'Seus dados ficam no seu aparelho.', texto: 'Ficam guardados no navegador. Você baixa uma cópia com tudo quando quiser e restaura em outro aparelho.' },
+  { titulo: 'Seus dados ficam no seu aparelho.', texto: 'Ficam guardados no navegador, e você leva seus lançamentos num arquivo CSV quando quiser.' },
 ];
 
 const ALT_MES =

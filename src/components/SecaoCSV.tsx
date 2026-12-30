@@ -6,27 +6,25 @@ import { CartaoSecao } from '@/components/CartaoSecao';
 import { botaoSecundario } from '@/components/estilos';
 import { decodificarCSV, exportarCSV, importarCSV, LIMITE_CATEGORIAS_NOVAS, type ResultadoImportacao } from '@/lib/csv';
 import { nomeDeOutros } from '@/lib/categorias/regras';
-import { baixar } from '@/lib/baixar';
-import { sincronizar, useGrana } from '@/lib/dados/store';
-import { useGravacao } from '@/lib/dados/useGravacao';
-import type { Lancamento } from '@/lib/folego/tipos';
+import { useGrana } from '@/lib/dados/store';
 import { hojeLocal } from '@/lib/datas';
 
 export const LIMITE_CSV_BYTES = 2 * 1024 * 1024;
+/** O iOS Safari ainda lê o arquivo depois do clique: liberar o link na hora aborta o download. */
+export const DEMORA_LIBERAR_DOWNLOAD_MS = 10_000;
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
 type Estado =
   | { fase: 'parado' }
   | { fase: 'erro'; mensagem: string }
-  | { fase: 'revisando'; texto: string; resultado: ResultadoImportacao }
-  | { fase: 'importado'; quantos: number; base: Lancamento[] };
+  | { fase: 'revisando'; resultado: ResultadoImportacao }
+  | { fase: 'importado'; quantos: number };
 
-/** Ajustes › Planilha (CSV): exportar os lançamentos e importar com revisão antes de gravar. Não é a cópia de segurança. */
+/** Ajustes › Seus dados (CSV): exportar tudo e importar com revisão antes de gravar. */
 export function SecaoCSV() {
   const { lancamentos, categorias, importarLancamentos } = useGrana();
   const [estado, setEstado] = useState<Estado>({ fase: 'parado' });
-  const salvou = useGravacao() === 'ok';
   const idArquivo = useId();
 
   async function escolher(e: ChangeEvent<HTMLInputElement>) {
@@ -35,27 +33,34 @@ export function SecaoCSV() {
     if (!arquivo) return;
     if (arquivo.size > LIMITE_CSV_BYTES) return setEstado({ fase: 'erro', mensagem: 'Arquivo muito grande (máx. 2 MB)' });
     const texto = decodificarCSV(await arquivo.arrayBuffer());
-    setEstado({ fase: 'revisando', texto, resultado: importarCSV(texto, lancamentos, categorias) });
+    setEstado({ fase: 'revisando', resultado: importarCSV(texto, lancamentos, categorias) });
   }
 
-  function importar(texto: string) {
-    // Confere de novo com o que há agora: outra aba pode ter importado o mesmo arquivo.
-    sincronizar();
-    const agora = useGrana.getState();
-    const resultado = importarCSV(texto, agora.lancamentos, agora.categorias);
+  function importar(resultado: ResultadoImportacao) {
     importarLancamentos(resultado.validas, resultado.categoriasNovas);
-    setEstado({ fase: 'importado', quantos: resultado.validas.length, base: useGrana.getState().lancamentos });
+    setEstado({ fase: 'importado', quantos: resultado.validas.length });
   }
 
   function exportar() {
-    baixar(`grana-${hojeLocal()}.csv`, exportarCSV(lancamentos, categorias), 'text/csv');
+    const url = URL.createObjectURL(new Blob([exportarCSV(lancamentos, categorias)], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `grana-${hojeLocal()}.csv`;
+    a.hidden = true;
+    // Na página no momento do clique: algumas versões do Safari ignoram clique em link solto.
+    document.body.append(a);
+    a.click();
+    setTimeout(() => {
+      a.remove();
+      URL.revokeObjectURL(url);
+    }, DEMORA_LIBERAR_DOWNLOAD_MS);
   }
 
   return (
     <CartaoSecao
       id="secao-csv"
-      titulo="Planilha (CSV)"
-      apoio="Só os lançamentos, para abrir numa planilha ou trazer um histórico. Não é uma cópia de segurança: saldo, contas, metas e orçamentos ficam de fora. Para importar, o arquivo precisa das colunas data, tipo, descricao e valor; categoria é opcional."
+      titulo="Seus dados (CSV)"
+      apoio="Seus dados ficam só neste aparelho. Exporte para guardar uma cópia ou abrir numa planilha; importe um CSV com as colunas data, tipo, descricao e valor. A coluna categoria é opcional."
     >
       <div className="flex flex-col gap-4">
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
@@ -82,19 +87,15 @@ export function SecaoCSV() {
               {estado.mensagem}
             </p>
           )}
-          {estado.fase === 'importado' && estado.base === lancamentos && (
-            <p className={`font-semibold ${salvou ? 'text-folgado-ink' : 'text-apertado-ink'}`}>
-              {salvou
-                ? plural(estado.quantos, 'lançamento importado', 'lançamentos importados')
-                : `${plural(estado.quantos, 'lançamento na tela, ainda não salvo', 'lançamentos na tela, ainda não salvos')} neste aparelho`}
-            </p>
+          {estado.fase === 'importado' && (
+            <p className="font-semibold text-folgado-ink">{plural(estado.quantos, 'lançamento importado', 'lançamentos importados')}</p>
           )}
           {estado.fase === 'revisando' && <Resumo r={estado.resultado} outros={nomeDeOutros(categorias)} />}
         </div>
 
         {estado.fase === 'revisando' && estado.resultado.validas.length > 0 && (
           <div className="flex flex-col gap-2">
-            <button type="button" onClick={() => importar(estado.texto)} className={botaoSecundario}>
+            <button type="button" onClick={() => importar(estado.resultado)} className={botaoSecundario}>
               Importar {plural(estado.resultado.validas.length, 'lançamento', 'lançamentos')}
             </button>
             <button

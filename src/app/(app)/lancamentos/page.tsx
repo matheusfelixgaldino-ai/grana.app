@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { CircleAlert, CircleCheck } from 'lucide-react';
+import { CircleCheck } from 'lucide-react';
 import { CamposLancamento, categoriaDosCampos, descricaoDosCampos, type ValoresLancamento } from '@/components/CamposLancamento';
 import { useDesfazer } from '@/components/Desfazer';
 import { ERRO_VALOR } from '@/components/CampoValor';
@@ -15,8 +15,6 @@ import { botaoFantasma, botaoPrimario, cartaoLancamentos, larguraInicio, padding
 import { maisRecentes } from '@/lib/dados/ordenar';
 import { useGrana, type EdicaoLancamento } from '@/lib/dados/store';
 import { dataComAno, primeirosDias } from '@/lib/dados/porDia';
-import type { FraseDeSalvo } from '@/lib/dados/fraseDeSalvo';
-import { useGravacao } from '@/lib/dados/useGravacao';
 import { useHidratado } from '@/lib/dados/useHidratado';
 import { useHoje } from '@/lib/dados/useHoje';
 import type { DataISO } from '@/lib/datas';
@@ -28,7 +26,6 @@ import { useFocoAoRegistrar } from '@/lib/registrar';
 import { encurtar } from '@/lib/texto';
 import type { Lancamento } from '@/lib/folego/tipos';
 import { anotarRegistro, esquecerRegistro } from '@/lib/movimento/inicio';
-import { useAlturaDoAviso } from '@/lib/alturaDoAviso';
 import { useCabeNaJanela } from '@/lib/useCabeNaJanela';
 
 function Carregando() {
@@ -50,8 +47,6 @@ export default function Lancamentos() {
   );
 }
 
-const completar = (f: FraseDeSalvo, fim: string): FraseDeSalvo => ({ salvo: f.salvo + fim, semSalvar: f.semSalvar + fim });
-
 /** O número do Início logo depois de salvar, pela mesma regra dele. Sem saldo informado, não há número. */
 function numeroAgora(hoje: DataISO): string {
   const { ajuste, contas, metas, lancamentos } = useGrana.getState();
@@ -63,14 +58,6 @@ function Conteudo() {
   const oferecerDesfazer = useDesfazer();
   const idFiltro = useSearchParams()?.get('categoria');
   const filtro = categorias.find((c) => c.id === idFiltro) ?? null;
-  /** A categoria do filtro estava aberta e saiu dos dados: a tela volta a mostrar tudo e diz por quê. */
-  const [ultimoFiltro, setUltimoFiltro] = useState<string | null>(null);
-  if (filtro && filtro.id !== ultimoFiltro) setUltimoFiltro(filtro.id);
-  const filtroSumiu = !filtro && idFiltro !== null && idFiltro === ultimoFiltro;
-  // O orçamento aberto saiu com o foco nele: vai para o título do histórico.
-  useEffect(() => {
-    if (filtroSumiu && document.activeElement === document.body) document.getElementById('titulo-historico')?.focus();
-  }, [filtroSumiu]);
   const noFiltro = (l: Lancamento) => !filtro || (ehGastoVariavel(l) && categoriaDe(l, categorias).id === filtro.id);
   const visiveis = lancamentos.filter(noFiltro);
   const hoje = useHoje();
@@ -86,10 +73,8 @@ function Conteudo() {
   }
   const [erro, setErro] = useState<string | null>(null);
   /** O aviso traz o número do dia: vale enquanto nada de que ele depende mudar (edição, remoção, Desfazer, virada do dia…). */
-  const [avisado, setAvisado] = useState<{ frase: FraseDeSalvo; base: unknown[] } | null>(null);
-  const salvou = useGravacao() === 'ok';
-  const aviso = avisado && [ajuste, contas, metas, lancamentos, hoje].every((x, i) => x === avisado.base[i]) ? avisado.frase[salvou ? 'salvo' : 'semSalvar'] : '';
-  const IconeAviso = salvou ? CircleCheck : CircleAlert;
+  const [avisado, setAvisado] = useState<{ texto: string; base: unknown[] } | null>(null);
+  const aviso = avisado && [ajuste, contas, metas, lancamentos, hoje].every((x, i) => x === avisado.base[i]) ? avisado.texto : '';
   const [salvo, setSalvo] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const campoValor = useRef<HTMLInputElement>(null);
@@ -103,8 +88,7 @@ function Conteudo() {
     avisoVisto.current = salvo;
     avisoSalvo.current?.scrollIntoView?.({ block: 'nearest' }); // ausente no jsdom
   }, [aviso, salvo]);
-  const alturaDoAviso = useAlturaDoAviso();
-  const cabe = useCabeNaJanela(form, 24 + alturaDoAviso);
+  const cabe = useCabeNaJanela(form, 24);
   // O link do Início leva a #historico (orçamento e lista), mas ele só existe depois da hidratação: rola ao montar com o filtro.
   const temFiltro = filtro !== null;
   // No desktop o histórico já está à vista, na coluna da direita: só rola se o começo estiver fora da tela.
@@ -134,36 +118,26 @@ function Conteudo() {
     setSalvo(novo.id);
     mudar({ valor: '', descricao: '', escolha: null });
     const reservado = ficaReservado(novo, hoje);
-    const onde: FraseDeSalvo = noFiltro(novo)
-      ? {
-          semSalvar: 'Este lançamento ainda não foi salvo',
-          // Com outra data, a linha pode ficar além das que aparecem: o aviso diz em que dia ela está.
-          salvo: `Lançamento salvo${data === hoje ? '' : ` em ${dataComAno(data, hoje)}`}${reservado ? '. O valor fica reservado até lá.' : ''}`,
-        }
-      : completar(foraDoFiltro(novo), reservado ? ` O valor fica reservado até ${dataComAno(data, hoje)}.` : '');
+    const onde = noFiltro(novo)
+      ? // Com outra data, a linha pode ficar além das que aparecem: o aviso diz em que dia ela está.
+        `Lançamento salvo${data === hoje ? '' : ` em ${dataComAno(data, hoje)}`}${reservado ? '. O valor fica reservado até lá.' : ''}`
+      : `${foraDoFiltro(novo)}${reservado ? ` O valor fica reservado até ${dataComAno(data, hoje)}.` : ''}`;
     const numero = numeroAgora(hoje);
-    const comNumero = (texto: string) => (numero ? `${texto.replace(/\.$/, '')}. ${numero}` : texto);
     const s = useGrana.getState();
-    setAvisado({ frase: { salvo: comNumero(onde.salvo), semSalvar: comNumero(onde.semSalvar) }, base: [s.ajuste, s.contas, s.metas, s.lancamentos, hoje] });
+    setAvisado({ texto: numero ? `${onde.replace(/\.$/, '')}. ${numero}` : onde, base: [s.ajuste, s.contas, s.metas, s.lancamentos, hoje] });
   }
 
   /** Onde foi parar um lançamento que o filtro não mostra. */
-  const foraDoFiltro = (l: Lancamento): FraseDeSalvo => {
-    const resto = `. O histórico está mostrando só ${filtro?.nome}.`;
-    if (!ehGastoVariavel(l)) return { salvo: `Entrada salva${resto}`, semSalvar: `A entrada ainda não foi salva${resto}` };
-    const categoria = categoriaDe(l, categorias).nome;
-    return { salvo: `Salvo em ${categoria}${resto}`, semSalvar: `O gasto em ${categoria} ainda não foi salvo${resto}` };
-  };
+  const foraDoFiltro = (l: Lancamento) =>
+    `${ehGastoVariavel(l) ? `Salvo em ${categoriaDe(l, categorias).nome}` : 'Entrada salva'}. O histórico está mostrando só ${filtro?.nome}.`;
 
-  function editar(l: Lancamento, dados: EdicaoLancamento, limite: number): FraseDeSalvo | null | false {
+  function editar(l: Lancamento, dados: EdicaoLancamento, limite: number): string | null {
     editarLancamento(l.id, dados);
     const agora = useGrana.getState().lancamentos;
-    const novo = agora.find((x) => x.id === l.id);
-    if (!novo) return false; // removido em outra aba um instante antes
+    const novo = agora.find((x) => x.id === l.id)!;
     if (!noFiltro(novo)) return foraDoFiltro(novo);
     if (primeirosDias(maisRecentes(agora.filter(noFiltro)), limite).includes(novo)) return null;
-    const resto = `em ${dataComAno(novo.data, hoje)}. Para ver, toque em "Mostrar mais antigos".`;
-    return { salvo: `Lançamento salvo ${resto}`, semSalvar: `A mudança ainda não foi salva. O lançamento ficou ${resto}` };
+    return `Lançamento salvo em ${dataComAno(novo.data, hoje)}. Para ver, toque em "Mostrar mais antigos".`;
   }
 
   function remover(l: Lancamento) {
@@ -196,7 +170,7 @@ function Conteudo() {
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-12">
         <div className="lg:col-span-5">
           {/* A partir de 1024px acompanha a rolagem, se couber inteiro: senão o "Salvar" ficaria fora da tela. */}
-          <form ref={form} onSubmit={salvar} noValidate style={alturaDoAviso ? { top: 24 + alturaDoAviso } : undefined} className={`${cartaoLancamentos} flex flex-col gap-3 lg:gap-5 ${cabe ? 'lg:sticky lg:top-[24px]' : ''}`}>
+          <form ref={form} onSubmit={salvar} noValidate className={`${cartaoLancamentos} flex flex-col gap-3 lg:gap-5 ${cabe ? 'lg:sticky lg:top-[24px]' : ''}`}>
             <CamposLancamento
               valores={valores}
               onMudar={(dados) => {
@@ -218,22 +192,21 @@ function Conteudo() {
             <p
               ref={avisoSalvo}
               role="status"
-              className={`-my-2 flex min-h-5 items-start gap-1.5 text-[0.8125rem] font-semibold ${salvou ? 'text-folgado-ink' : 'text-apertado-ink'} ${aviso ? 'opacity-100 transition-opacity duration-200' : 'opacity-0'}`}
+              className={`-my-2 flex min-h-5 items-start gap-1.5 text-[0.8125rem] font-semibold text-folgado-ink ${aviso ? 'opacity-100 transition-opacity duration-200' : 'opacity-0'}`}
             >
-              {aviso && <IconeAviso size={16} aria-hidden="true" className="mt-0.5 shrink-0" />}
+              {aviso && <CircleCheck size={16} aria-hidden="true" className="mt-0.5 shrink-0" />}
               {aviso}
             </p>
           </form>
         </div>
 
         <div id="historico" className="flex scroll-mt-6 flex-col gap-4 lg:col-span-7">
-          {/* Uma posição só, com ou sem filtro: se a categoria sair em outra aba, o histórico não é remontado. */}
-          <OrcamentoCategoria
-            key={idFiltro ?? ''}
-            categoria={filtro}
-            historico={(definir) =>
-              historico(
-                filtro ? (
+          {filtro ? (
+            <OrcamentoCategoria
+              key={filtro.id}
+              categoria={filtro}
+              historico={(definir) =>
+                historico(
                   <>
                     <p className="flex items-center gap-2 pt-1 font-semibold">
                       <IconeCategoria categoria={filtro} tamanho="sm" />
@@ -245,15 +218,13 @@ function Conteudo() {
                       </Link>
                       {definir}
                     </div>
-                  </>
-                ) : (
-                  <p role="status" className="text-[0.8125rem] font-semibold text-texto-suave empty:-mt-1">
-                    {filtroSumiu && 'Esta categoria não existe mais. Ela pode ter sido excluída em outra aba.'}
-                  </p>
-                ),
-              )
-            }
-          />
+                  </>,
+                )
+              }
+            />
+          ) : (
+            historico()
+          )}
         </div>
       </div>
     </main>

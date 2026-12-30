@@ -18,7 +18,7 @@ afterEach(() => vi.useRealTimers());
 describe('Ajustes', () => {
   it('tem as seções de saldo, contas fixas e CSV', async () => {
     const { container } = render(<Ajustes />);
-    for (const nome of ['Saldo', 'Contas fixas', 'Cópia de segurança', 'Planilha (CSV)']) {
+    for (const nome of ['Saldo', 'Contas fixas', 'Seus dados (CSV)']) {
       expect(screen.getByRole('heading', { level: 2, name: nome })).toBeInTheDocument();
     }
     expect(screen.getByText('R$ 3.000,00')).toBeInTheDocument();

@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CartaoSecao } from '@/components/CartaoSecao';
-import { ItemSumiu } from '@/components/ItemSumiu';
 import { FormCategoria } from '@/components/FormCategoria';
 import { IconeCategoria } from '@/components/IconeCategoria';
 import { useDesfazer } from '@/components/Desfazer';
@@ -10,7 +9,6 @@ import { botaoFantasma, botaoSecundario, formNovo, listaSecao } from '@/componen
 import { ID_OUTROS, type Categoria } from '@/lib/categorias/catalogo';
 import { categoriaDe, ehGastoVariavel, nomeDeOutros } from '@/lib/categorias/regras';
 import { useGrana } from '@/lib/dados/store';
-import { useItemAberto } from '@/lib/useItemAberto';
 import { useHoje } from '@/lib/dados/useHoje';
 import { formatarBRL } from '@/lib/dinheiro';
 import { referenciaMesAnterior } from '@/lib/orcamento/textos';
@@ -24,9 +22,8 @@ export function SecaoCategorias() {
   const hoje = useHoje();
   const dica = (c: Categoria) => referenciaMesAnterior(lancamentos, categorias, c, hoje);
   /** Id em edição, 'nova' para criar, ou null. */
-  const existe = (id: string) => useGrana.getState().categorias.some((x) => x.id === id);
+  const [aberto, setAberto] = useState<string | null>(null);
   const botoes = useRef(new Map<string, HTMLButtonElement | null>());
-  const { aberto, setAberto, sumiu } = useItemAberto(existe, () => botoes.current.get('nova')?.focus());
 
   const contagem = new Map<string, number>();
   for (const l of lancamentos) {
@@ -67,7 +64,6 @@ export function SecaoCategorias() {
       titulo="Categorias"
       apoio={<>Com elas, o Início mostra onde o dinheiro mais foi. Gasto sem categoria conta como {nomeDeOutros(categorias)}.</>}
     >
-      <ItemSumiu texto={sumiu && 'Esta categoria não existe mais. Ela pode ter sido excluída em outra aba.'} />
       <ul className={listaSecao}>
         {categorias.map((c) =>
           aberto === c.id ? (
@@ -79,8 +75,6 @@ export function SecaoCategorias() {
                 dicaOrcamento={dica(c)}
                 onSalvar={(dados) => {
                   editarCategoria(c.id, dados);
-                  // Excluída em outra aba um instante antes: o formulário fecha com o aviso.
-                  if (!existe(c.id)) return;
                   fechar(c.id);
                   // Apagar o campo tira o orçamento: o mesmo aviso, com Desfazer, de "Tirar orçamento" no detalhe.
                   const anterior = c.orcamento;

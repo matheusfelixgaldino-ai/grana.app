@@ -125,23 +125,3 @@ export function demoSemMes(): Estado {
 export async function capturasDoDisco(page: Page) {
   await page.route('**/_next/image?*', (rota) => rota.fulfill({ path: `public${new URL(rota.request().url()).searchParams.get('url')}` }));
 }
-
-/** A partir daqui, gravar os dados do app falha nesta aba (espaço cheio), até `liberar`. O tema e o resto seguem gravando. */
-export async function encher(page: Page) {
-  await page.evaluate(() => {
-    const original = Storage.prototype.setItem;
-    (window as unknown as { __liberar: () => void }).__liberar = () => (Storage.prototype.setItem = original);
-    Storage.prototype.setItem = function (chave: string, valor: string) {
-      if (chave === 'grana:v1') throw new DOMException('cheio', 'QuotaExceededError');
-      original.call(this, chave, valor);
-    };
-  });
-}
-export const liberar = (page: Page) => page.evaluate(() => (window as unknown as { __liberar: () => void }).__liberar());
-
-/** Fonte padrão do navegador a 200%: chame antes de abrir a rota. */
-export async function fonte200(page: Page) {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Page.enable');
-  await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
-}

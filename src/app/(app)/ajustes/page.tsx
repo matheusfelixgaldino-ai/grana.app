@@ -3,7 +3,6 @@
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import { CartaoSecao } from '@/components/CartaoSecao';
 import { SecaoContas } from '@/components/SecaoContas';
-import { SecaoCopia } from '@/components/SecaoCopia';
 import { SecaoCSV } from '@/components/SecaoCSV';
 import { SecaoCategorias } from '@/components/SecaoCategorias';
 import { SecaoMetas } from '@/components/SecaoMetas';
@@ -38,7 +37,6 @@ export default function Ajustes() {
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <SecaoCategorias />
-          <SecaoCopia />
           <SecaoCSV />
           <SecaoTema />
         </div>
