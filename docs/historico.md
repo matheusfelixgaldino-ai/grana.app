@@ -1,0 +1,16 @@
+# Histórico do projeto
+
+[← Voltar ao README](../README.md)
+
+O que cada etapa entregou, da primeira versão até hoje. Cada uma passou por PR, com testes e prints. Os planos escritos antes das quatro primeiras fases estão em [`docs/superpowers/plans/`](superpowers/plans/).
+
+- **Fase 1 (MVP), concluída:** R$ por dia, régua de fôlego, lançamentos, contas fixas, CSV e dados de exemplo.
+- **Fase 2 (layout responsivo), concluída:** a primeira navegação adaptativa, trocada depois pelo redesign: barra inferior no celular, trilho lateral em 1024px e lateral com a marca em 1440px; duas colunas a partir de 1024px, com o número do dia e a régua sempre na coluna da esquerda. Prints antes e depois em [`docs/prints/fase-2/`](prints/fase-2/).
+- **Fase 3 (categorias), concluída:** 8 categorias editáveis com ícone e cor; categoria escolhida numa fileira no registro, sugerida pela descrição; "Onde mais foi este mês" no Início; CSV com a coluna `categoria`. Prints antes e depois em [`docs/prints/fase-3/`](prints/fase-3/).
+- **Fases 4 e 5 (orçamentos e metas), concluídas:** orçamento opcional por categoria, comparado com quanto do mês já passou, sem mudar o R$ por dia; metas de economia que saem antes do R$ por dia como uma conta fixa, com "Marcar como guardado" e "Pular este mês". A meta nunca leva mais do que sobra depois das contas, e guardar acima disso pede confirmação, com Desfazer. Prints em [`docs/prints/fase-4/`](prints/fase-4/).
+- **Apresentação (`/sobre`), concluída:** a página para quem ainda não usa, com a conta do R$ por dia, capturas reais do app e os três estados da régua. Prints de antes do redesign em [`docs/prints/landing/`](prints/landing/).
+- **v1 fechada em 23/12/2026.** Prints de todas as telas, antes do redesign, em [`docs/prints/v1/`](prints/v1/). O que fica para depois está nas [issues abertas](https://github.com/matheusfelixgaldino-ai/grana.app/issues).
+- **Redesign, concluído em 28/12/2026:** paleta "Fôlego Elétrico", telas em blocos, gráficos do saldo e dos gastos, animações e tema claro ou escuro à escolha, no app e na apresentação. Prints de antes e depois de cada etapa: [cores](prints/visual-1-cores/), [Início](prints/visual-2-inicio/), [gráficos](prints/visual-3-graficos/), [movimento](prints/visual-4-movimento/), [Lançamentos](prints/visual-5-lancamentos/), [Ajustes](prints/visual-6-ajustes/) e [apresentação](prints/visual-7-sobre/).
+- **Correção do número do dia, 29/12/2026** ([PR #30](https://github.com/matheusfelixgaldino-ai/grana.app/pull/30)): a conta não paga continua na virada do mês, o saldo pode ser zero ou negativo e o lançamento com data futura só mexe no saldo no dia. Prints em [`docs/prints/virada-do-mes/`](prints/virada-do-mes/).
+- **Registrar e editar, 29/12/2026** ([PR #31](https://github.com/matheusfelixgaldino-ai/grana.app/pull/31)): registro em dois toques além do valor, e edição de lançamentos e contas no lugar. Prints em [`docs/prints/editar-e-registrar/`](prints/editar-e-registrar/).
+- **Proteção dos dados, 30/12/2026** ([PR #32](https://github.com/matheusfelixgaldino-ai/grana.app/pull/32) e [PR #33](https://github.com/matheusfelixgaldino-ai/grana.app/pull/33)): aviso quando não dá para salvar, duas abas em sincronia e cópia de segurança completa. Prints em [`docs/prints/proteger-dados/`](prints/proteger-dados/).
