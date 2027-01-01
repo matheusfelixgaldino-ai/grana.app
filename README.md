@@ -83,6 +83,10 @@ Fiz este projeto com o Claude Code, e a maior parte do código foi escrita com e
 
 **Um exemplo:** numa análise que pedi à IA, apareceu um erro. Uma conta fixa não paga sumia na virada do mês, e o app mostrava R$ 12,90 por dia quando, na verdade, faltavam R$ 200,00. Priorizei a correção e aprovei a regra nova: cada conta vale uma vez por mês, até ser paga. A correção está no [PR #30](https://github.com/matheusfelixgaldino-ai/grana.app/pull/30), com testes para esse caso.
 
+## O que aprendi
+
+Aprendi sobre usabilidade em um dashboard: como inserir cada elemento na tela e por que isso é importante na estrutura geral do HTML. Na parte gráfica, aprendi a aplicar as skills do Claude Code e vi como as diferentes formas de usá-las podem mudar o visual de um app.
+
 ## Limites e próximos passos
 
 A primeira versão está completa e no ar. O que ela ainda não faz:
@@ -104,3 +108,7 @@ O resto está nas [issues abertas](https://github.com/matheusfelixgaldino-ai/gra
 | [docs/dados.md](docs/dados.md) | Onde os dados ficam, cópia de segurança e CSV |
 | [docs/desenvolvimento.md](docs/desenvolvimento.md) | Comandos, testes, prints e publicação |
 | [docs/historico.md](docs/historico.md) | O que cada etapa entregou, com prints de antes e depois |
+
+## Licença
+
+O código está sob a [licença MIT](LICENSE): qualquer pessoa pode usar, copiar e modificar, desde que mantenha o aviso com o nome do autor.
